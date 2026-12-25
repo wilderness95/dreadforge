@@ -30,7 +30,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     const q = new Float32Array(IDENTITY);
     q[12] = e.out?.pu || 0;
     b.set(q, 16);
-    l.push({ m: e.weapon ?? 'shotgun', W: G || mulMat(W0, P3.sling), b, held: true });
+    l.push({ m: e.mesh ?? e.weapon ?? 'shotgun', W: G || mulMat(W0, P3.sling), b, held: true });
   }
   if (P3.hands) {
     for (const { model, frame } of P3.hands) l.push({ m: HANDS[model], W: mulMat(W0, frame) });
@@ -44,7 +44,8 @@ export function prepareFigure(k, e, x, y, o = {}) {
   } else if (k === 'O') {
     l.push({ m: 'magnum', W: G });
     l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
-  } else if (k === 'J') {
+  } else if (k === '5') l.push({ m: 'shotgun', W: G });
+  else if (k === 'J') {
     l.push({ m: 'whip', W: G });
     addWhip(e, transform(G, [4.4, -0.8, 0]), dir, y - 0.6, e.an === 'lash' ? e.at : null);
   }

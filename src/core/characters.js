@@ -8,6 +8,7 @@ const IDS = {
   H: 'heavy',
   J: 'driver',
   O: 'overseer',
+  5: 'forgemaster',
   C: 'worm',
   Y: 'hound',
   F: 'wraith',
@@ -30,6 +31,11 @@ const data = await loadSheet();
 export const CHARACTERS = Object.fromEntries(Object.entries(IDS).map(([code, id]) => [code, describe(id)]));
 
 export const isFoe = (k) => ['enemy', 'boss'].includes(CHARACTERS[k]?.role);
+
+// nagydarab: súlyosabban lép, lejjebb tartja a fegyverét
+export const isHuge = (k) => CHARACTERS[k].model.scale >= 1.1;
+
+export const isBoss = (k) => CHARACTERS[k]?.role === 'boss';
 
 // két lábon járó ellenfél: ugyanazzal a csontvázzal mozog, mint Korom
 export const isSoldier = (k) => isFoe(k) && CHARACTERS[k].model.skeleton === 'humanoid';

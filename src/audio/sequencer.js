@@ -9,6 +9,7 @@ import { envelope, noteHz, osc } from './synth.js';
 import { isFoe } from '../core/characters.js';
 import { clamp, hash } from '../core/math.js';
 import { game } from '../core/state.js';
+import { fightingBoss } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
 
 let nextTime = 0;
@@ -42,7 +43,7 @@ export function sequence() {
         ? 'theme'
         : game.player.st === 'cover'
           ? 'cover'
-          : game.entities.some((e) => e.k === 'O' && e.met && e.st !== 'dead' && inRoom(e))
+          : fightingBoss()
             ? 'boss'
             : sound.heat > 0.3 || game.player.aim > 0 || game.player.back > 0
               ? 'fight'

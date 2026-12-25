@@ -9,6 +9,7 @@ export const MODEL_FILES = {
   G: 'characters/guard', // Őr
   H: 'characters/heavy', // Páncélos
   O: 'characters/overseer', // A Felvigyázó
+  5: 'characters/forgemaster', // A Kohómester
   M: 'characters/captive', // Rab
   N: 'characters/survivor-miner', // Túlélő: öreg bányász
   N2: 'characters/survivor-woman', // Túlélő: asszony
@@ -22,6 +23,8 @@ export const MODEL_FILES = {
 
   // Fegyverek
   shotgun: 'weapons/shotgun', // Lefűrészelt puska
+  shotgun2: 'weapons/shotgun-2', // … hűtőköpennyel (2. fokozat)
+  shotgun3: 'weapons/shotgun-3', // … csőfékkel, rézveretekkel (3. fokozat)
   pistol: 'weapons/pistol', // Pisztoly
   machinegun: 'weapons/machinegun', // Gépfegyver
   rifle: 'weapons/rifle', // Őrpuska
@@ -58,6 +61,8 @@ export const MODEL_FILES = {
   lglass: 'props/lantern-glass', // A lámpás üvege
   crate: 'props/bomb-crate', // Bombaláda
   ammo: 'props/ammo', // Lőszeres doboz
+  glider: 'props/glider', // Siklóbomba
+  part: 'props/gun-part', // Fegyveralkatrész
   potion: 'props/potion', // Gyógyital
   levitator: 'props/levitator', // Lebegtető
   drone: 'props/drone', // Vasdongó

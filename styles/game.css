@@ -79,10 +79,28 @@ body.playing.pointer {
 #hdw.show {
   opacity: 1;
 }
-#hkw {
+#keys,
+#keys span {
   display: flex;
   align-items: center;
   gap: 0.2em;
+}
+#keys:empty {
+  display: none;
+}
+/* a fegyver fokozata */
+#gun .pips {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.16em;
+}
+#gun .pips u {
+  width: 0.32em;
+  height: 0.32em;
+  background: #ffffff2e;
+}
+#gun .pips u.on {
+  background: var(--brass);
 }
 #hud svg {
   width: 1.9em;

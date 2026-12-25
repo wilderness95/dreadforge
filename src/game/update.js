@@ -4,27 +4,26 @@ import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
-import { ROOM_W, TILE } from '../core/constants.js';
+import { TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
-import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
+import { updateBombs, updateBullets } from './bullets.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
-import { spark } from './particles.js';
+import { pickUpKey } from './keys.js';
 import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { updateSurvivor } from './survivors.js';
-import { hud, say } from '../ui/hud.js';
+import { say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
 import { saveBeams } from '../world/beam-state.js';
 import { setCam } from '../world/camera.js';
 import { inRoom, liftAt, solidP } from '../world/grid.js';
 
-const { body, defense } = CHARACTERS.hero;
 const captive = CHARACTERS.M;
 
 export function updateGame(dt) {
@@ -93,13 +92,7 @@ export function updateGame(dt) {
       !e.done &&
       game.player.st !== 'dead'
     ) {
-      if (e.k === 'K') {
-        e.done = 1;
-        game.keyCount++;
-        SFX.pick();
-        say('Megvan a kulcs.', 3);
-        hud();
-      }
+      if (e.k === 'K') pickUpKey(e);
       if (PICKUPS[e.k]) pickUp(e);
       if (isGunPickup(e.k)) pickUpGun(e);
       if (e.k === 'S' && !(game.checkpoint.x === e.x && game.checkpoint.y === e.y)) {
@@ -113,75 +106,8 @@ export function updateGame(dt) {
       }
     }
   }
-  for (const b of game.bullets) {
-    for (let i = 0; i < 3 && b.l > 0; i++) {
-      b.x += (b.vx * dt) / 3;
-      if (solidP(b.x, b.y) || b.x < game.cam.x || b.x > game.cam.x + ROOM_W) {
-        b.l = 0;
-        if (b.x >= game.cam.x && b.x <= game.cam.x + ROOM_W) {
-          spark(b.x - Math.sign(b.vx) * 3, b.y, 5, '#ffd98a');
-        }
-        break;
-      }
-      if (b.who) {
-        if (
-          Math.abs(b.x - game.player.x) < body.hitHalfWidth &&
-          b.y >
-            game.player.y -
-              (game.player.an === 'crouch' && game.player.out.hh < 10
-                ? Math.min(26, body.hitHeight)
-                : body.hitHeight) &&
-          b.y < game.player.y &&
-          !(defense.cover && game.player.st === 'cover') &&
-          !isDodging() &&
-          game.player.st !== 'dead' &&
-          game.player.inv <= 0
-        ) {
-          b.l = 0;
-          hurt(b.damage, undefined, b.who);
-        }
-      } else
-        for (const e of game.entities)
-          if (
-            isFoe(e.k) &&
-            e.st !== 'dead' &&
-            Math.abs(b.x - e.x) < CHARACTERS[e.k].body.hitHalfWidth &&
-            b.y < e.y - (e.lift || 0) &&
-            b.y > e.y - (e.lift || 0) - CHARACTERS[e.k].body.hitHeight &&
-            hitEnemy(e, b.damage, Math.sign(b.vx))
-          ) {
-            b.l = 0;
-            break;
-          } else if (
-            isInnocent(e) &&
-            inRoom(e) &&
-            Math.abs(b.x - e.x) < CHARACTERS[e.k].body.hitHalfWidth &&
-            b.y < e.y &&
-            b.y > e.y - (e.cower ? 20 : CHARACTERS[e.k].body.hitHeight)
-          ) {
-            hitInnocent(e, b.damage, Math.sign(b.vx));
-            b.l = 0;
-            break;
-          }
-    }
-    b.l -= dt;
-  }
-  game.bullets = game.bullets.filter((b) => b.l > 0);
-  for (const b of game.bombs) {
-    b.t -= dt;
-    b.vy += 330 * dt;
-    let n = b.x + b.vx * dt;
-    if (solidP(n, b.y - 3)) b.vx *= -0.35;
-    else b.x = n;
-    n = b.y + b.vy * dt;
-    if (solidP(b.x, n)) {
-      b.vy *= -0.35;
-      b.vx *= 0.6;
-      if (Math.abs(b.vy) > 25) SFX.step();
-    } else b.y = n;
-    if (b.t <= 0) boom(b);
-  }
-  game.bombs = game.bombs.filter((b) => b.t > 0);
+  updateBullets(dt);
+  updateBombs(dt);
   for (const q of game.particles) {
     q.l -= dt;
     q.vy += q.g * dt;

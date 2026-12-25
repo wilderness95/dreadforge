@@ -91,12 +91,12 @@ export const SCENES = [
     frame: [188, 160],
   },
   {
-    id: 'akna-4', // az aknában, puskával a kezében
+    id: 'akna-4', // az aknában, pisztollyal a kezében
     theme: 0,
     map: TUNNEL,
     scatter: true,
     actors: [
-      at('hero', 200, 1, 'run', { at: 0.4, ph: 0.12 }),
+      at('hero', 200, 1, 'run', { at: 0.4, ph: 0.12, weapon: 'pistol', mesh: 'pistol' }),
       at('G', 150, -1, 'die', { at: 3, st: 'dead', t: 0.6, fd: 1 }),
     ],
     lights: [

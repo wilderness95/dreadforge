@@ -5,10 +5,12 @@ import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
 import { flipSwitch } from './beams.js';
 import { addItem, busy, carryLimit } from './inventory.js';
+import { takeKeyFor } from './keys.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
 import { startTalk } from './talk.js';
 import { hud, say } from '../ui/hud.js';
+import { livingBoss, textsOf } from '../world/bosses.js';
 
 const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz'];
 
@@ -43,14 +45,12 @@ export function use(e) {
     });
   else if (e.k === 'switch') go(0.35, () => flipSwitch(e));
   else if (e.k === 'D') {
-    if (game.keyCount) {
-      game.keyCount--;
+    if (takeKeyFor(e))
       go(0.5, () => {
         e.closed = false;
         SFX.gate();
         hud();
       });
-    } else say('Zárva. Kulcs kell hozzá.', 2.5);
   } else if (e.k === '6') say('A rácsot egy kar mozgatja, valahol máshol.', 3);
   else if (e.k === 'W') say(crackedWallHint(), 3);
   else if (e.k === 'B') {
@@ -60,7 +60,9 @@ export function use(e) {
       say(`${NUMBERS[carry] ?? carry} bomba. ${ITEMS.bomb.hint}`, 3);
     } else say('Többet nem bírsz el.', 2);
   } else if (e.k === 'X') {
-    if (game.entities.some((q) => q.k === 'O' && q.st !== 'dead')) say('A kapu kulcsa a Felvigyázónál van.', 3);
+    const boss = livingBoss();
+    if (boss) say(textsOf(boss).locked, 3);
+    else if (game.entities.some((q) => q.dropped && !q.done && !q.seen)) say('Ne hagyd itt, amit a főnök elejtett!', 3);
     else go(0.6, finish);
   }
 }

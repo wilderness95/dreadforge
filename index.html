@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
 <title>Hamuakna</title>
-<meta name="claude:search" content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, green moss and waterfalls, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers with a sawn-off shotgun, a pistol and a machine gun, can free or shoot chained miners, talks to survivors, finds keys, levers and bombs across three levels and fights a final boss. Keyboard and touch controls.">
+<meta name="claude:search" content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, green moss and waterfalls, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers with a pistol, an upgradable sawn-off shotgun and a machine gun, can free or shoot chained miners, talks to survivors, finds keys, levers and bombs across three levels and fights a final boss. Keyboard and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;700&family=Saira+Stencil+One&display=swap">
 <link rel="stylesheet" href="styles/base.css">
@@ -10,7 +10,7 @@
 <main id="stage">
 <div id="view"><canvas id="c" width="384" height="216" aria-label="Játéktér"></canvas><canvas id="u" aria-hidden="true"></canvas></div>
 <div id="hud"><div id="hp" role="img" aria-label="Életerő"></div>
-<div class="r"><span id="hmw">Kiszabadítva <b id="hm">0/0</b></span><span id="hdw">Lelőve <b id="hd">0</b></span><span id="hkw" title="Kulcs"><svg viewBox="0 0 24 24" fill="#c08a42" aria-label="Kulcs"><path d="M7 5a5 5 0 1 0 4.6 7H15v3h3v-3h3V9h-9.4A5 5 0 0 0 7 5Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg><b id="hk">0</b></span><button id="gun" tabindex="-1"></button><div id="items" role="group" aria-label="Táska"></div><button id="ps" aria-label="Szünet">II</button></div></div>
+<div class="r"><span id="hmw">Kiszabadítva <b id="hm">0/0</b></span><span id="hdw">Lelőve <b id="hd">0</b></span><span id="keys"></span><button id="gun" tabindex="-1"></button><div id="items" role="group" aria-label="Táska"></div><button id="ps" aria-label="Szünet">II</button></div></div>
 <div id="talk" hidden role="status"><b></b><p></p><i aria-hidden="true"></i></div>
 <div id="msg" hidden role="status"></div>
 <section id="ov" class="loading"><h1 id="ot">Hamuakna</h1><p id="op"></p><div id="load" role="progressbar" aria-label="Betöltés" aria-valuemin="0" aria-valuemax="100"><span id="loadText">Betöltés…</span><i></i></div><nav id="menu"></nav><small id="mn" role="status"></small><input type="file" id="mf" accept="audio/*" multiple hidden></section>

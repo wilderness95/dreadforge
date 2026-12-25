@@ -94,7 +94,14 @@ export function finish() {
 // Próba az editorból: címlap és bevezető nélkül, rögtön a kiválasztott helyen kezd.
 export function beginTrial() {
   game.stats = { ...NEW_STATS };
-  unpackGuns(trial.kit && { gun: 'shotgun', guns: { pistol: true, machinegun: true }, ammo: { machinegun: 999 } });
+  unpackGuns(
+    trial.kit && {
+      gun: 'shotgun',
+      guns: { shotgun: true, machinegun: true },
+      levels: { shotgun: 9 },
+      ammo: { machinegun: 999 },
+    },
+  );
   setItems(trial.kit ? Object.fromEntries(Object.keys(game.items).map((kind) => [kind, 999])) : {});
   loadLevel(0);
   if (trial.start) {

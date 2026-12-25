@@ -1,5 +1,6 @@
 // A termek képei. Minden módosítás után csak azt rajzolja újra, amelyik terem tényleg megváltozott: egy terem kulcsa
 // mindent tartalmaz, amitől a képe függ.
+import { isBoss } from '../../../src/core/characters.js';
 import { colsOf, isBare, isCave, roomsOf, rowsOf, signAt, TILE } from '../level/edit.js';
 import { ROOM_COLS, ROOM_ROWS } from '../level/file.js';
 import { editor, emit, on } from '../state.js';
@@ -42,7 +43,7 @@ function refresh() {
   const { level } = editor,
     { across, down } = roomsOf(level),
     world = worldOf(level),
-    boss = world.some((e) => e.k === 'O'),
+    boss = world.some((e) => isBoss(e.k)),
     base = [level.theme, seedOf(level), editor.show.light, colsOf(level), rowsOf(level)].join();
   keys = {};
   for (let ry = 0; ry < down; ry++)

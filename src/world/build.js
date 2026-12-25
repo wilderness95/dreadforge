@@ -2,6 +2,7 @@
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { BEAMS } from '../../content/levels/beams.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
+import { DOOR_SIGNS, KEY_SIGNS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
 import { animBeast } from '../animation/beasts.js';
 import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
@@ -84,7 +85,7 @@ export function buildWorld(level, report = console.error) {
   game.blockers = new Map();
   for (const k in view.rooms) freeRoom(view.rooms[k]);
   view.rooms = {};
-  game.keyCount = 0;
+  for (const lock in game.keys) game.keys[lock] = 0;
   game.player = null;
   const lines = level.captiveLines ?? [];
   let mi = 0,
@@ -103,8 +104,9 @@ export function buildWorld(level, report = console.error) {
       else if (ch === 'C') game.entities.push(newWorm(x, y));
       else if (isFoe(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
       else if (ch === 'N') game.entities.push(newSurvivor(level.survivors?.[ni++], x, y));
-      else if ('DW6'.includes(ch)) {
-        const e = { k: ch, x, y, c, r, closed: true, open: 0 };
+      else if (ch in DOOR_SIGNS || 'W6'.includes(ch)) {
+        const lock = DOOR_SIGNS[ch],
+          e = { k: lock ? 'D' : ch, lock, x, y, c, r, closed: true, open: 0 };
         game.entities.push(e);
         game.blockers.set(c + ',' + r, e);
         game.blockers.set(c + ',' + (r - 1), e);
@@ -127,7 +129,8 @@ export function buildWorld(level, report = console.error) {
         game.entities.push({ k: 'E', w: 2 * TILE, x: c * TILE, y: r * TILE, stops, i: stops.indexOf(r), t: 0 });
       } else
         game.entities.push({
-          k: ch,
+          k: ch in KEY_SIGNS ? 'K' : ch,
+          lock: KEY_SIGNS[ch],
           x,
           y,
           t: 0,

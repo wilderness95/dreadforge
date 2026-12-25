@@ -10,6 +10,7 @@
 //
 // Új elem: ide egy bejegyzés, a világba: src/world/build.js, a rajza: src/render/scene/objects.js
 import { BEAMS } from './beams.js';
+import { LOCKS } from './locks.js';
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -47,7 +48,14 @@ export const ELEMENTS = [
   ]),
   ...inGroup('Szereplők', [
     { sign: 'P', name: 'Kezdőhely', h: 2, on: 'floor', once: true, hint: 'Itt kezd Korom.' },
-    { sign: 'M', name: 'Rab', h: 2, on: 'floor', fields: ['captiveLine'], hint: 'Kiszabadítható. Van egy mondata.' },
+    {
+      sign: 'M',
+      name: 'Rab',
+      h: 2,
+      on: 'floor',
+      fields: ['captiveLine'],
+      hint: 'Kiszabadítható. Van egy mondata. Az őrök golyója is megöli.',
+    },
     {
       sign: 'N',
       name: 'Túlélő',
@@ -68,7 +76,8 @@ export const ELEMENTS = [
       on: 'floor',
       hint: 'A hátsó falból tör ki. Szabadtéri stílusban csak barlangba való.',
     },
-    { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főellenfél. Amíg él, a kijárat zárva.' },
+    { sign: '5', name: 'A Kohómester', h: 2, on: 'floor', hint: 'Főnök. A puskáját Korom felveheti, ha elesett.' },
+    { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főnök. Amíg él, a kijárat zárva.' },
   ]),
   ...inGroup('Utak', [
     { sign: 'X', name: 'Kijárat', h: 2, on: 'floor', hint: 'Itt ér véget a pálya.' },
@@ -80,10 +89,9 @@ export const ELEMENTS = [
       on: 'gap',
       hint: 'Két csempe széles rés a padló sorában. Szintről szintre jár.',
     },
-    { sign: 'D', name: 'Zárt ajtó', h: 2, on: 'floor', hint: 'Egy kulcs nyitja, és el is fogy.' },
     { sign: '6', name: 'Rács', h: 2, on: 'floor', hint: 'Bármelyik kar felhúzza.' },
     { sign: '1', name: 'Kar', h: 2, on: 'floor', hint: 'Felhúzza a pálya összes rácsát.' },
-    { sign: 'W', name: 'Repedt fal', h: 2, on: 'floor', hint: 'Bomba vagy Vasdongó töri át.' },
+    { sign: 'W', name: 'Repedt fal', h: 2, on: 'floor', hint: 'Bomba, siklóbomba vagy Vasdongó töri át.' },
     {
       sign: 'V',
       name: 'Vízesés, kívül',
@@ -95,16 +103,24 @@ export const ELEMENTS = [
     { sign: 'v', name: 'Vízesés, belül', w: 2, h: 2, on: 'floor', hint: 'A titkos kamra felőli oldal.' },
   ]),
   ...inGroup(
+    'Zárak',
+    Object.values(LOCKS).flatMap(({ name, key, door }) => [
+      { sign: key, name: `${capital(name)}kulcs`, on: 'floor', hint: `Egy ${name} ajtót nyit.` },
+      { sign: door, name: `${capital(name)} ajtó`, h: 2, on: 'floor', hint: `Egy ${name}kulcs nyitja, és el is fogy.` },
+    ]),
+  ),
+  ...inGroup(
     'Sugarak',
     Object.values(BEAMS).flatMap((beam) => beamElements(beam)),
   ),
   ...inGroup('Tárgyak', [
-    { sign: 'K', name: 'Kulcs', on: 'floor', hint: 'Egy ajtót nyit.' },
     { sign: 'B', name: 'Bombaláda', on: 'floor', hint: 'Bombák.' },
     { sign: '+', name: 'Gyógyital', on: 'floor', hint: '3 életerő.' },
     { sign: 'L', name: 'Lebegtető', on: 'floor', hint: 'Letehető, egyszemélyes felvonó.' },
     { sign: 'R', name: 'Vasdongó', on: 'floor', hint: 'Repülő, irányítható bomba.' },
-    { sign: 'I', name: 'Pisztoly', on: 'floor', hint: 'Ha Koromnál már van, nem jelenik meg.' },
+    { sign: 'Z', name: 'Siklóbomba', on: 'floor', hint: 'Vízszintesen siklik, szakadék fölött is.' },
+    { sign: 'I', name: 'Puska', on: 'floor', hint: 'Ha Koromnál már van, nem jelenik meg.' },
+    { sign: '*', name: 'Fegyveralkatrész', on: 'floor', hint: 'Egy fokozattal jobb lesz tőle a puska.' },
     { sign: 'T', name: 'Gépfegyver', on: 'floor', hint: '40 lövéssel.' },
     { sign: 'A', name: 'Lőszer', on: 'floor', hint: '40 lövés a gépfegyverbe.' },
   ]),

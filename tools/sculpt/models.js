@@ -2,9 +2,20 @@
 import { buildBeamHead, buildCrystal, buildGateHead, buildSwitchArm, buildSwitchBase } from './beams.js';
 import { buildCaptive } from './captive.js';
 import { buildDriver, buildWhip } from './driver.js';
+import { buildForgemaster } from './forgemaster.js';
 import { buildGuard } from './guard.js';
 import { buildHand, buildHero } from './hero.js';
-import { buildBomb, buildDrone, buildKey, buildLevitator, buildPotion, buildRotor, buildShell } from './items.js';
+import {
+  buildBomb,
+  buildDrone,
+  buildGlider,
+  buildKey,
+  buildLevitator,
+  buildPart,
+  buildPotion,
+  buildRotor,
+  buildShell,
+} from './items.js';
 import { buildHeavy } from './heavy.js';
 import { buildHound } from './hound.js';
 import { buildOverseer } from './overseer.js';
@@ -116,6 +127,7 @@ export const MODELS = {
   'characters/wraith-lair': buildLair,
   'characters/heavy': buildHeavy,
   'characters/overseer': buildOverseer,
+  'characters/forgemaster': buildForgemaster,
   'characters/hero': buildHero,
   'characters/hero-hand-grip': () => buildHand('grip'),
   'characters/hero-hand-trigger': () => buildHand('trigger'),
@@ -123,7 +135,9 @@ export const MODELS = {
   'characters/worm-head': buildWormHead,
   'characters/worm-segment': buildWormSegment,
   'characters/worm-leg': buildWormLeg,
-  'weapons/shotgun': buildShotgun,
+  'weapons/shotgun': () => buildShotgun(1),
+  'weapons/shotgun-2': () => buildShotgun(2),
+  'weapons/shotgun-3': () => buildShotgun(3),
   'weapons/rifle': buildRifle,
   'weapons/cannon': buildCannon,
   'weapons/magnum': buildMagnum,
@@ -139,6 +153,8 @@ export const MODELS = {
   'props/drone': buildDrone,
   'props/drone-rotor': buildRotor,
   'props/key': buildKey,
+  'props/glider': buildGlider,
+  'props/gun-part': buildPart,
   'props/bones': buildBones,
   'props/cage': buildCage,
   'props/barrel': buildBarrel,

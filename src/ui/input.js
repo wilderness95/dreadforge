@@ -61,7 +61,7 @@ addEventListener('keydown', (e) => {
   if (storyKey(e) || menuKey(e)) return;
   if (e.code === 'KeyM') return toggleMute();
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();
-  const slot = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+  const slot = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
   if (slot && game.mode === 'play') return selectSlot(+slot[1]);
   const k = KEYMAP[e.code];
   if (k && game.mode === 'play') {

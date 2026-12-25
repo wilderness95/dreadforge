@@ -5,10 +5,10 @@ import { WALK_GAIT } from '../../../content/animations/gaits.js';
 import { SFX } from '../../../content/sounds/effects.js';
 import { anim } from '../../animation/animator.js';
 import { hiss } from '../../audio/synth.js';
-import { CHARACTERS, codeOf } from '../../core/characters.js';
-import { clamp, rnd } from '../../core/math.js';
+import { CHARACTERS, codeOf, isBoss } from '../../core/characters.js';
+import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
-import { hurt, isDodging, shoot } from '../combat.js';
+import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
 import { speak } from '../speech.js';
 import { say } from '../../ui/hud.js';
@@ -61,9 +61,9 @@ function step(e, speed, d, dt) {
   e.ph += (dt * speed) / (WALK_GAIT.c * scale);
   if (Math.floor(before * 2) === Math.floor(e.ph * 2)) return;
   if (e.k === 'G') return hiss(0.04, 0.05, 420);
-  hiss(0.09, e.k === 'O' ? 0.3 : 0.18, 260);
+  hiss(0.09, isBoss(e.k) ? 0.3 : 0.18, 260);
   dustPuff(e.x + d * 8, e.y, 2);
-  if (e.k === 'O') game.shake = Math.max(game.shake, 0.05);
+  if (isBoss(e.k)) game.shake = Math.max(game.shake, 0.05);
 }
 
 /* ---------- őrjárat ---------- */
@@ -76,7 +76,7 @@ function patrol(e, dt) {
     clip = 'idle';
     if (e.t < -3.2) e.t = rnd(0.8, 1.8);
     if (e.t < 0) {
-      if (canGo(e, e.dir, 14) && !(e.k === 'O' && e.x + e.dir * 14 < game.cam.x + 90 && e.dir < 0)) {
+      if (canGo(e, e.dir, 14) && !(isBoss(e.k) && e.x + e.dir * 14 < game.cam.x + 90 && e.dir < 0)) {
         step(e, movement.walk, e.dir, dt);
         clip = 'walk';
       } else {
@@ -89,9 +89,9 @@ function patrol(e, dt) {
     alarm(e, ai.alert);
     SFX.alert();
     speak(e, 'spot', 0.7);
-    if (e.k === 'O' && !e.met) {
+    if (isBoss(e.k) && !e.met) {
       e.met = 1;
-      say('„Megszöktél, katona. Most térdre!”', 3);
+      say(CHARACTERS[e.k].boss.greet, 3);
     }
   }
   return clip;
@@ -183,16 +183,7 @@ function gunFight(e, dt, s, distance) {
       const throws = bomb?.every && e.n % bomb.every === bomb.every - 1;
       if (e.t > 0) return throws ? 'toss' : 'aim';
       if (throws) {
-        game.bombs.push({
-          x: e.x + e.dir * 12,
-          y: e.y - 34,
-          vx: clamp((player.x - e.x) / 1.0, -190, 190),
-          vy: -120,
-          t: bomb.fuse,
-          foe: 1,
-          from: e,
-          attack: bomb,
-        });
+        hurl(e, bomb, player.x);
         e.n++;
         e.st = 'rec';
         e.t = 1 * fast;

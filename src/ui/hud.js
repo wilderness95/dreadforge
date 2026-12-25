@@ -3,8 +3,10 @@
 import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
 import { GUNS } from '../../content/items/weapons.js';
+import { LOCKS } from '../../content/levels/locks.js';
 import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
+import { topLevel } from '../core/weapons.js';
 
 export function hud() {
   const max = CHARACTERS.hero.body.hp;
@@ -14,8 +16,7 @@ export function hud() {
   $('hp').setAttribute('aria-label', 'Életerő: ' + game.player.hp + ' / ' + max);
   drawGun();
   drawItems();
-  $('hk').textContent = game.keyCount;
-  $('hkw').hidden = !game.keyCount;
+  drawKeys();
   const m = game.entities.filter((e) => e.k === 'M');
   count('hm', m.filter((e) => e.free).length + '/' + m.length);
   count('hd', game.stats.killed || 0);
@@ -35,6 +36,18 @@ function count(id, value) {
   if (old === `${value}`) return;
   $(id).textContent = value;
   if (game.mode === 'play') reveal(id + 'w');
+}
+
+const KEY_ICON = '<path d="M7 5a5 5 0 1 0 4.6 7H15v3h3v-3h3V9h-9.4A5 5 0 0 0 7 5Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>';
+
+function drawKeys() {
+  $('keys').innerHTML = Object.entries(LOCKS)
+    .filter(([lock]) => game.keys[lock])
+    .map(([lock, { name, color }]) => {
+      const n = game.keys[lock];
+      return `<span title="${name}kulcs"><svg viewBox="0 0 24 24" fill="${color}" aria-label="${name}kulcs">${KEY_ICON}</svg>${n > 1 ? `<b>${n}</b>` : ''}</span>`;
+    })
+    .join('');
 }
 
 // A tárgysáv gombjai: kattintásra, koppintásra kiválasztják a tárgyat (input.js).
@@ -67,10 +80,17 @@ function drawItems() {
 // A kezében lévő fegyver és a lőszere. Kattintásra, koppintásra a következőt veszi elő (input.js).
 function drawGun() {
   const { name, icon } = GUNS[game.gun],
-    ammo = game.ammo[game.gun];
-  $('gun').innerHTML = `<svg viewBox="0 0 24 24" fill="#a9b4c2" aria-hidden="true">${icon}</svg><b>${ammo ?? ''}</b>`;
+    ammo = game.ammo[game.gun],
+    level = game.gunLevels[game.gun],
+    top = topLevel(game.gun);
+  const pips = Array.from({ length: top > 1 ? top : 0 }, (_, i) => `<u class="${i < level ? 'on' : ''}"></u>`).join('');
+  $('gun').innerHTML =
+    `<svg viewBox="0 0 24 24" fill="#a9b4c2" aria-hidden="true">${icon}</svg><i class="pips">${pips}</i><b>${ammo ?? ''}</b>`;
   $('gun').title = name;
-  $('gun').setAttribute('aria-label', 'Fegyver: ' + name + (ammo === undefined ? '' : `, ${ammo} lövés`));
+  $('gun').setAttribute(
+    'aria-label',
+    'Fegyver: ' + name + (top > 1 ? `, ${level}. fokozat` : '') + (ammo === undefined ? '' : `, ${ammo} lövés`),
+  );
 }
 
 export function say(t, d = 4) {

@@ -5,6 +5,8 @@ import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { GUN_PICKUPS } from '../../../content/items/weapons.js';
+import { LOCKS } from '../../../content/levels/locks.js';
+import { livingBoss } from '../../world/bosses.js';
 import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
 import { addBarrier, addBridge, addSwitch } from './beams.js';
@@ -21,8 +23,10 @@ const DRAW = {
   '+': addPotion,
   L: addLevitatorItem,
   R: addDroneItem,
+  Z: addGliderItem,
   I: addGun,
   T: addGun,
+  '*': addPart,
   A: addAmmo,
   1: addLever,
   M: addCaptive,
@@ -47,7 +51,15 @@ function addDoor(e) {
   if (e.open < 1)
     addModel(e.k === 'D' ? 'door' : 'gate', placeModel(x, y - e.open * 46, -1.5, { yaw: e.k === 'D' ? 0.04 : 0 }), {
       sd: x,
+      t: e.k === 'D' ? LOCKS[e.lock].tint.map((v) => 0.55 + v * 0.45) : [1, 1, 1],
     });
+  if (e.k !== 'D' || e.open >= 1) return;
+  // a zár színe mutatja, melyik kulcs kell hozzá
+  const { light } = LOCKS[e.lock],
+    top = y - e.open * 46;
+  if (top - 21 < y - 40 || e.open > 0.4) return;
+  sprite(x + 1, top - 21, 6, 5.5, 5.5, 0, 0, light, 0.75);
+  addLight(x + 1, top - 21, 40, light, 1.5, 12);
 }
 
 function addCrackedWall(e) {
@@ -68,7 +80,7 @@ function addCrackedWall(e) {
 
 function addExit(e) {
   const { x, y } = e;
-  const ok = !game.entities.some((q) => q.k === 'O' && q.st !== 'dead');
+  const ok = !livingBoss();
   if (ok) {
     addLight(x, y - 20, 110, [255, 214, 150], 3, -4);
     sprite(x, y - 20, -19, 13, 21, 0, 0, [255, 205, 130], 1.1);
@@ -88,12 +100,14 @@ function addLantern(e) {
 
 function addKey(e) {
   if (e.done) return;
-  const { x, y } = e;
+  const { x, y } = e,
+    { tint, light } = LOCKS[e.lock];
   addModel(
     'key',
     placeModel(x, y - 13 + Math.sin(game.time * 2.4) * 1.4, 1, { yaw: Math.sin(game.time * 1.3) * 0.7, s: 1.05 }),
+    { t: tint },
   );
-  addLight(x, y - 14, 40, [255, 196, 104], 1.5, 10);
+  addLight(x, y - 14, 40, light, 1.5, 10);
 }
 
 function addPotion(e) {
@@ -111,6 +125,24 @@ function addGun(e) {
   const y = e.y - 13 + Math.sin(game.time * 2.4 + e.x) * 1.4;
   addModel(GUN_PICKUPS[e.k], placeModel(e.x - 2, y, 2, { yaw: 0.35 * Math.sin(game.time * 1.1), roll: 0.2, s: 1.15 }));
   addLight(e.x, y - 2, 46, [255, 206, 130], 1.9, 14);
+}
+
+function addPart(e) {
+  if (e.done) return;
+  const y = e.y - 12 + Math.sin(game.time * 2.4 + e.x) * 1.4;
+  addModel('part', placeModel(e.x, y, 2, { yaw: 0.5 * Math.sin(game.time * 1.1), s: 1.05 }), {});
+  addLight(e.x, y, 48, [255, 190, 110], 2, 14);
+}
+
+function addGliderItem(e) {
+  if (!e.done) addGlider(e.x, e.y - 6 + Math.sin(game.time * 2.2 + e.x) * 0.8, 1, 0.5);
+}
+
+export function addGlider(x, y, dir, power = 1) {
+  const pulse = power * (0.85 + 0.15 * Math.sin(game.time * 21));
+  addModel('glider', placeModel(x, y, 4, { yaw: dir > 0 ? 0.35 : Math.PI - 0.35, s: 0.95 }), { em: 1.2 * pulse });
+  sprite(x, y + 5, 5, 9, 4.5, 0, 0, [70, 170, 255], 0.55 * pulse);
+  addLight(x, y + 5, 46, [90, 180, 255], 1.7 * pulse, 12);
 }
 
 function addAmmo(e) {

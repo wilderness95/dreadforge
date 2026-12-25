@@ -9,14 +9,23 @@ const KEY = 'hamuakna';
 
 export const NEW_STATS = { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0, killed: 0, debt: 0 };
 
+const VERSION = 2;
+
 // l: melyik pályán tart (0: nincs mit folytatni); kits[i]: ezzel érkezett az i. pályára
-let saved = { l: 0, kits: [] };
+let saved = { v: VERSION, l: 0, kits: [] };
 
 try {
   const old = JSON.parse(localStorage.getItem(KEY));
   // a régi mentésben csak az utolsó pálya állapota van
-  if (old) saved = { l: old.l | 0, kits: old.kits ?? Object.assign([], { [old.l | 0]: old }) };
+  if (old) saved = { v: VERSION, l: old.l | 0, kits: old.kits ?? Object.assign([], { [old.l | 0]: old }) };
+  if (old && old.v !== VERSION) saved.kits = saved.kits.map(renew);
 } catch {}
+
+// A régi mentésekben a puska kezdettől megvolt; most a második pálya végén jár érte.
+function renew(kit, level) {
+  const shotgun = level >= 2;
+  return kit && { ...kit, g: { gun: shotgun ? 'shotgun' : 'pistol', guns: { shotgun }, levels: {}, ammo: {} } };
+}
 
 const write = () => {
   try {

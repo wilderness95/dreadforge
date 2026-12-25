@@ -7,7 +7,7 @@ import { game } from '../core/state.js';
 import { launchDrone } from './drone.js';
 import { dustPuff, light } from './particles.js';
 import { hud, say } from '../ui/hud.js';
-import { isGround, liftAt, solid } from '../world/grid.js';
+import { isGround, liftAt, solid, solidP } from '../world/grid.js';
 
 const KINDS = Object.keys(ITEMS);
 
@@ -101,6 +101,17 @@ const USE = {
   drone() {
     spend('drone');
     launchDrone();
+  },
+  glider() {
+    const p = game.player,
+      { height, time, attack } = ITEMS.glider;
+    if (solidP(p.x + p.dir * 14, p.y - height)) return say('Itt nincs előtte hely.', 1.5);
+    busy('act', 0.3, () => {
+      spend('glider');
+      const place = { x: p.x + p.dir * 10, y: p.y - height };
+      game.bombs.push({ ...place, dir: p.dir, vx: p.dir * 20, vy: 0, t: time, hum: 0, glides: true, attack });
+      SFX.gate();
+    });
   },
 };
 

@@ -2,13 +2,14 @@
 // a kapcsolók minden állásában. Becslés: a lebegtetőt, a Vasdongót és az ellenfeleket nem számítja bele.
 import { BEAMS } from '../../../content/levels/beams.js';
 import { elementOf } from '../../../content/levels/elements.js';
+import { DOOR_SIGNS, KEY_GIFTS, KEY_SIGNS } from '../../../content/levels/locks.js';
 import { findSigns, signAt } from '../level/edit.js';
 
 const JUMP = 5, // ennyi csempével odébb ér földet egy ugrással
   DROP = 9; // ekkora esést még túlél (csempe)
 
 const COLORS = Object.values(BEAMS);
-const NEEDED = ['M', 'K', '1', 'S', ...COLORS.map((color) => color.switch)]; // ami nélkül hiányos a pálya
+const NEEDED = ['M', '1', 'S', ...Object.keys(KEY_SIGNS), ...COLORS.map((color) => color.switch)]; // ami nélkül hiányos a pálya
 
 export function checkReach(level) {
   const [start] = findSigns(level, 'P'),
@@ -25,7 +26,8 @@ export function checkReach(level) {
   level.cells.forEach((row, r) =>
     [...row].forEach((sign, c) => {
       const element = elementOf(sign);
-      if (!element || element.on !== 'floor' || 'PXDW6'.includes(sign) || isReached({ c, r })) return;
+      if (!element || element.on !== 'floor' || 'PXW6'.includes(sign) || sign in DOOR_SIGNS || isReached({ c, r }))
+        return;
       if (COLORS.some((color) => color.gate === sign)) return;
       const isNeeded = NEEDED.includes(sign);
       if (isNeeded) found.push({ level: 'warn', text: `${element.name}: nem vezet hozzá út.`, c, r });
@@ -64,7 +66,12 @@ function deadEnds(seen, edges, exits) {
 
 // Állapot: "kapcsolók|oszlop,sor"; a sor az a padlócsempe, amelyiken áll.
 function explore(level, start) {
-  const has = { key: false, lever: false, bomb: false },
+  // a kulcsoknak nem a száma számít, csak a fajtája: brass, jade, ruby
+  const has = {
+      lever: false,
+      bomb: false,
+      ...Object.fromEntries(Object.values(KEY_SIGNS).map((lock) => [lock, false])),
+    },
     lifts = findSigns(level, 'E').map(({ c, r }) => liftStops(level, c, r)),
     outside = findSigns(level, 'V'),
     inside = findSigns(level, 'v');
@@ -108,7 +115,8 @@ function walk(level, start, { has, lifts, outside, inside }) {
       if (sign === COLORS[i].bridge) return !!isOn;
       if (isEither(COLORS[i].gate)) return !isOn;
     }
-    return (isEither('W') && !has.bomb) || (isEither('6') && !has.lever) || (isEither('D') && !has.key);
+    const lock = DOOR_SIGNS[sign] ?? DOOR_SIGNS[below];
+    return (isEither('W') && !has.bomb) || (isEither('6') && !has.lever) || (!!lock && !has[lock]);
   };
   const liftAt = (c, r) => lifts.find((lift) => (c === lift.c || c === lift.c + 1) && lift.stops.includes(r));
 
@@ -152,9 +160,11 @@ function walk(level, start, { has, lifts, outside, inside }) {
       from.forEach((fall, i) => {
         if (fall.r === r - 1 && (c === fall.c || c === fall.c + 1) && to[i]) go(to[i].c, to[i].r + 1);
       });
-    if ('BR'.includes(sign)) got.bomb = true;
+    const gift = sign === 'N' && level.lines[c + ',' + (r - 1)]?.gift,
+      lock = KEY_SIGNS[sign] ?? KEY_GIFTS[gift];
+    if ('BRZ'.includes(sign) || ['bomb', 'drone', 'glider'].includes(gift)) got.bomb = true;
     if (sign === '1') got.lever = true;
-    if (sign === 'K' || (sign === 'N' && level.lines[c + ',' + (r - 1)]?.gift === 'key')) got.key = true;
+    if (lock) got[lock] = true;
   }
   return { seen, edges, got };
 }

@@ -2,7 +2,7 @@
 import { BASE_POSE } from '../../content/animations/base-pose.js';
 import { holdOf } from '../../content/models/weapons/holds.js';
 import { REST_INVERSE } from './skeleton.js';
-import { CHARACTERS } from '../core/characters.js';
+import { CHARACTERS, isHuge } from '../core/characters.js';
 import { TAU, clamp, lerp, lerp3 } from '../core/math.js';
 import {
   IDENTITY,
@@ -73,7 +73,7 @@ export function pose3d(e, k) {
     o = {},
     a1 = p.tl,
     a2 = p.tl + p.tb,
-    big = k === 'H' || k === 'O',
+    big = isHuge(k),
     slim = k === 'M' || k === 'N';
   const base = (an, yw) => {
     const c = Math.cos(yw),

@@ -4,10 +4,11 @@ import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
+import { CHARACTERS, isFoe, isSoldier } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
+import { statsOf } from '../core/weapons.js';
 import { barrierAt, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
@@ -39,7 +40,7 @@ export function updatePlayer(dt) {
   p.tos = (p.tos || 0) - dt;
   let cl = 'idle';
   if ((p.st === 'free' || p.st === 'cover') && take('gun')) nextGun();
-  const weapon = WEAPONS[game.gun],
+  const weapon = statsOf(game.gun),
     hold = holdOf(p);
   const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (take('crouch')) p.crouch = !p.crouch;

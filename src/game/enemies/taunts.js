@@ -8,7 +8,7 @@ import { inRoom } from '../../world/grid.js';
 import { canGo } from './senses.js';
 
 const LAUGH_TIME = 1.15;
-const PITCH = { G: 1, H: 0.72, O: 0.62, J: 0.85 };
+const PITCH = { G: 1, H: 0.72, O: 0.62, J: 0.85, 5: 0.66 };
 
 // Eltalálta Koromot: fegyverét leengedve nevet. Ilyenkor nem lő, és nem is bújik el.
 export function gloat(e) {

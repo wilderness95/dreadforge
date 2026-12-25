@@ -36,7 +36,7 @@ const isLoose = (a) => a.k === 'hero' || a.free === 2; // ezeket nem a játék s
 function makeActor({ k, x, y, dir, clip, at, ...more }) {
   const base =
     k === 'hero'
-      ? newPlayer(x, y)
+      ? { ...newPlayer(x, y), weapon: 'shotgun', mesh: 'shotgun' }
       : k === 'N'
         ? newSurvivor(more, x, y)
         : k === 'M'

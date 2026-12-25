@@ -2,12 +2,13 @@
 // A végén ajándékot ad, ha van. Aki lelőtt valakit, azzal nem állnak szóba, amíg ki nem szabadít néhány rabot.
 import { GUN_PICKUPS, AMMO_PICKUPS } from '../../content/items/weapons.js';
 import { ITEMS } from '../../content/items/index.js';
-import { SFX } from '../../content/sounds/effects.js';
+import { KEY_GIFTS, LOCKS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
 import { game } from '../core/state.js';
-import { pickUpGun } from './guns.js';
+import { pickUpGun, upgradeGun } from './guns.js';
 import { addItem, carryLimit } from './inventory.js';
-import { hud, say } from '../ui/hud.js';
+import { addKey } from './keys.js';
+import { say } from '../ui/hud.js';
 import { keys, take } from '../ui/input.js';
 import { hideTalk, showTalk } from '../ui/talk.js';
 
@@ -15,17 +16,17 @@ const signOf = (table, kind) => Object.keys(table).find((sign) => table[sign] ==
 
 // Mit adhat: egy tárgy, egy kulcs, egy fegyver, vagy lőszer. Igaz, ha át tudta adni.
 const GIVE = {
-  key() {
-    game.keyCount++;
-    SFX.pick();
-    hud();
-    say('Kaptál egy kulcsot.', 3);
-    return true;
-  },
-  pistol: () => giveGun({ k: signOf(GUN_PICKUPS, 'pistol') }),
+  ...Object.fromEntries(Object.entries(KEY_GIFTS).map(([gift, lock]) => [gift, () => giveKey(lock)])),
+  part: () => upgradeGun('shotgun'),
   machinegun: () => giveGun({ k: signOf(GUN_PICKUPS, 'machinegun') }),
   ammo: () => giveGun({ k: signOf(AMMO_PICKUPS, 'machinegun') }),
 };
+
+function giveKey(lock) {
+  addKey(lock);
+  say(`Kaptál egy ${LOCKS[lock].name}kulcsot.`, 3);
+  return true;
+}
 
 function giveGun(pickup) {
   pickUpGun(pickup);
@@ -78,7 +79,7 @@ export function endTalk() {
   if (!talk) return;
   game.talk = null;
   hideTalk();
-  keys.fire = 0; // a továbblépésre lenyomott szóköz ne süsse el a puskát
+  keys.fire = 0; // a továbblépésre lenyomott szóköz ne süsse el a fegyvert
   player.cd = Math.max(player.cd, 0.25);
   if (player.st === 'talk') player.st = 'free';
 }

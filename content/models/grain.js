@@ -9,6 +9,8 @@ export const GRAIN_AXIS = {
   door: [0, 1, 0],
   lantern: [0, 1, 0],
   shotgun: [1, 0, 0],
+  shotgun2: [1, 0, 0],
+  shotgun3: [1, 0, 0],
   minecart: [1, 0, 0],
   sled: [1, 0, 0],
   logs: [0, 0, 1],

@@ -11,7 +11,7 @@ export default {
     'A kulcsot lent őrzik, a középső tárnában.',
     'A kijárat előtt szakadék van. A kék kapcsoló sugárhidat gyújt fölé.',
     'Egy társunk besétált a víz mögé, itt lent, és nem jött vissza. Nézz utána!',
-    'Hátulról egyetlen lövés is elég nekik. És hozd ki a bátyámat az olvasztóból!',
+    'Hátulról kétszer akkorát üt rajtuk a golyó. És hozd ki a bátyámat az olvasztóból!',
     'A kulcsos tárna fölött van egy régi raktár. Létra nincs hozzá, de egy lebegtető felvisz.',
     'Mindenki csak a vizet látja. Te az utat is mögötte.',
   ],
@@ -23,7 +23,7 @@ export default {
       look: 'miner',
       lines: [
         'Korom? Élsz? Azt hittem, akit ide ledobnak, az lent is marad.',
-        'A pisztoly ott hever mögöttem. Vidd, nekem már remeg a kezem.',
+        'Csak egy pisztolyod van? Az őrök sokat bírnak. Lőj, bújj el, lőj megint!',
         'Figyeld a falat! Ahol parázslik a kő, ott lakik benne valami. Ne állj meg előtte!',
       ],
       gift: 'bomb',
@@ -51,7 +51,7 @@ export default {
 #P..M........... .....S..G....... ...G......D..... .2.......G..X..#
 ########..###### ###..#####..#### ######..######## ###======#######
 #..............# #..............# #..............# ###......#######
-#.+..N...I.....# #.M.....C....B.# #.......M..F.L.# ###......#######
+#.+..N...B.....# #.M.....C....B.# #.......M..F.L.# ###......#######
 ############..## ################ ####..########## ###^^^^^^#######
 
 #..............# ##########.....# #..............# ################
@@ -61,7 +61,7 @@ export default {
 #.M....G.......# #K....G......M.# #......M...J.3.# ################
 ##########..#### #########...#### ####..########## ################
 #............... ................ ...............# ###.........####
-#..V..C......... ..S......G...... ........Y..!.T.# ###v..+.R.M.####
+#..V..C......... ..S......G...... ........Y..!.+.# ###v..+.R.M.####
 ################ ####^^########## ################ ################
 `,
 };

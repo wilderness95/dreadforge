@@ -385,3 +385,100 @@ export function buildKey() {
     0.1,
   );
 }
+
+/* ---------- siklóbomba: lapos, páncélozott korong, alatta lebegő mezővel ---------- */
+export function buildGlider() {
+  const shell = new Layer(armour([86, 94, 100], { rust: [108, 60, 34] }))
+    .add(ball([0, 0.6, 0], [6.2, 3.3, 5.2]))
+    .bend((d, p) => Math.max(d, 0.4 - p[1]))
+    .cut(
+      [
+        ...around(6, (a) =>
+          tube(
+            [
+              [1.6 * Math.cos(a), 3.9, 1.4 * Math.sin(a)],
+              [4.6 * Math.cos(a), 2.9, 3.9 * Math.sin(a)],
+              [6.4 * Math.cos(a), 0.6, 5.4 * Math.sin(a)],
+            ],
+            0.17,
+            0.17,
+            {},
+            6,
+          ),
+        ),
+        ball([5.4, 1.6, 0], [1.3, 1.1, 1.5]),
+      ],
+      0.12,
+    );
+  const rim = new Layer(brass).add(oval(-0.35, 0.7, 6.7, 5.7, 0.3)).cut(
+    around(14, (a) => ball([6.8 * Math.cos(a), 0.2, 5.8 * Math.sin(a)], [0.42, 0.42, 0.42]), 0.22),
+    0.06,
+  );
+  const under = new Layer(iron).add(oval(-1.5, -0.2, 4.9, 4.1, 0.5));
+  const field = new Layer((p) => ({
+    color: mix([50, 150, 255], [190, 236, 255], smooth(4.6, 1, Math.hypot(p[0], p[2]))),
+    material: 4,
+  })).add(oval(-2.2, -1.4, 4.1, 3.4, 0.35));
+  const eye = new Layer(() => ({ color: [255, 92, 40], material: 4 })).add(ball([5.05, 1.5, 0], [0.75, 0.62, 0.95]));
+  const cap = new Layer(enamel([172, 34, 22])).add(rod([0, 3.5, 0], [0, 4.2, 0], 1.25, { round: 0.2 }));
+  const fuse = new Layer(brass).add([
+    rod([0, 4.1, 0], [0, 4.7, 0], 0.55, { round: 0.12 }),
+    ring([0, 4.2, 0], 1.0, 0.2, 1),
+  ]);
+  return finish(
+    [shell, rim, under, field, eye, cap, fuse],
+    [
+      [-7.3, -2.8, -6.2],
+      [7.3, 5, 6.2],
+    ],
+    0.14,
+  );
+}
+
+/* ---------- fegyveralkatrész: csődarab, fogaskerék és rugó bőrszíjjal összekötve ---------- */
+export function buildPart() {
+  const barrel = new Layer(iron)
+    .add(rod([-5.4, -0.4, 0], [5.6, 1.1, 0], 1.05, { round: 0.12 }))
+    .add(
+      [
+        rod([4.6, 0.96, 0], [5.8, 1.13, 0], 1.32, { round: 0.12 }),
+        rod([-5.5, -0.42, 0], [-4.7, -0.3, 0], 1.3, { round: 0.12 }),
+      ],
+      0.05,
+    )
+    .cut([rod([4, 0.88, 0], [7, 1.29, 0], 0.62), rod([-7, -0.62, 0], [-4, -0.2, 0], 0.62)], 0.05);
+  const gear = new Layer(brass)
+    .add(rod([-0.4, 1.1, 1.3], [-0.4, 1.1, 2.2], 2.5, { round: 0.12 }))
+    .add(
+      around(10, (a) => block([-0.4 + 2.75 * Math.cos(a), 1.1 + 2.75 * Math.sin(a), 1.75], [0.42, 0.42, 0.42], 0.1)),
+      0.05,
+    )
+    .cut(
+      [
+        rod([-0.4, 1.1, 0.6], [-0.4, 1.1, 3], 0.6),
+        ...around(5, (a) =>
+          rod(
+            [-0.4 + 1.55 * Math.cos(a), 1.1 + 1.55 * Math.sin(a), 0.6],
+            [-0.4 + 1.55 * Math.cos(a), 1.1 + 1.55 * Math.sin(a), 3],
+            0.44,
+          ),
+        ),
+      ],
+      0.05,
+    );
+  const spring = new Layer(iron).add(
+    Array.from({ length: 7 }, (_, i) => ring([-3.9 + i * 0.52, -1.55 + i * 0.07, 1], 0.78, 0.17, 0)),
+  );
+  const strap = new Layer(leather([82, 50, 32])).add(
+    [-2.7, 2.7].map((x) => rod([x - 0.4, 0.12 + x * 0.136, 0], [x + 0.4, 0.2 + x * 0.136, 0], 1.32, { round: 0.12 })),
+  );
+  const spark = new Layer(() => ({ color: [255, 190, 90], material: 4 })).add(ball([-0.4, 1.1, 1.9], 0.42));
+  return finish(
+    [barrel, gear, spring, strap, spark],
+    [
+      [-6.4, -2.9, -1.6],
+      [6.6, 4.6, 2.9],
+    ],
+    0.11,
+  );
+}

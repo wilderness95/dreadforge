@@ -2,7 +2,7 @@
 import { anim } from '../../animation/animator.js';
 import { pack, plant } from '../../animation/rig.js';
 import { CHARACTERS, isSoldier } from '../../core/characters.js';
-import { clamp, hash, lerp, smooth } from '../../core/math.js';
+import { clamp, hash, lerp, rnd, smooth } from '../../core/math.js';
 import { placeModel, transform, vAdd } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { THEMES } from '../../../content/themes/index.js';
@@ -101,6 +101,25 @@ function addEnemy(e) {
     if (e.k === 'H') {
       const c = f.wp(vAdd(f.P3.ch, [4, -3, 0]));
       addLight(c[0] + e.dir * 8, c[1], 42, [255, 120, 30], 1.2, 14);
+    }
+    if (e.k === '5') {
+      // a kohó a hasán és a tégely a hátán
+      const heat = 0.85 + 0.15 * Math.sin(game.time * 7 + x * 0.1),
+        belly = f.wp(vAdd(f.P3.ch, [4, -6, 0])),
+        pot = f.wp(vAdd(f.P3.ch, [-6, 2, 0]));
+      addLight(belly[0] + e.dir * 8, belly[1], 62, [255, 130, 40], 2.2 * heat, 16);
+      addLight(pot[0], pot[1] - 4, 56, [255, 120, 36], 1.8 * heat, 18);
+      sprite(pot[0], pot[1] - 1, pot[2] - 2, 9, 6, 0, 0, [255, 120, 36], 0.35 * heat);
+      if (Math.random() < 0.12)
+        game.particles.push({
+          x: pot[0],
+          y: pot[1] - 3,
+          vx: rnd(-10, 10),
+          vy: rnd(-46, -20),
+          l: rnd(0.4, 0.8),
+          c: '#ffb24a',
+          g: 20,
+        });
     }
   }
 }

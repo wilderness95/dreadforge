@@ -6,7 +6,7 @@ import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { boom } from './combat.js';
-import { isOut } from './enemies/wraith.js';
+import { isOut } from './enemies/senses.js';
 import { smoke } from './particles.js';
 import { say } from '../ui/hud.js';
 import { keys, take } from '../ui/input.js';

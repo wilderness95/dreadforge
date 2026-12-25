@@ -27,7 +27,7 @@ export const STORY = {
     },
     {
       image: 'akna-4.webp',
-      text: 'Három évig hallgatta odalent a láncok csörgését. Ma éjjel elvette egy őr puskáját. És nem egyedül akar kijutni.',
+      text: 'Három évig hallgatta odalent a láncok csörgését. Ma éjjel elvette egy őr pisztolyát. És nem egyedül akar kijutni.',
       from: [-3, 0, 1.1],
       to: [3, 0, 1.1],
     },

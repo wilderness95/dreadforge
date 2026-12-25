@@ -1,13 +1,37 @@
-// Korom fegyverei: felvétel, váltás, lőszer.
-import { AMMO_PICKUPS, GUNS, GUN_PICKUPS } from '../../content/items/weapons.js';
+// Korom fegyverei: felvétel, váltás, lőszer, fejlesztés.
+import { AMMO_PICKUPS, FIRST_GUN, GUNS, GUN_PICKUPS, PART_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { WEAPONS } from '../core/characters.js';
 import { game } from '../core/state.js';
+import { inHand, topLevel } from '../core/weapons.js';
 import { hud, say } from '../ui/hud.js';
 
 const KINDS = Object.keys(GUNS);
 
-export const isGunPickup = (code) => code in GUN_PICKUPS || code in AMMO_PICKUPS;
+export const isGunPickup = (code) => code in GUN_PICKUPS || code in AMMO_PICKUPS || code in PART_PICKUPS;
+
+/* ---------- fokozatok ---------- */
+
+export function upgradeGun(kind) {
+  if (game.gunLevels[kind] >= topLevel(kind)) {
+    say('A puskádon már nincs mit javítani.', 2.5);
+    return false;
+  }
+  const level = ++game.gunLevels[kind];
+  SFX.pick();
+  SFX.clang();
+  if (game.gun === kind) draw(kind);
+  hud();
+  say(
+    game.guns[kind]
+      ? `Fegyveralkatrész. ${level}. fokozatú lett a puskád: nagyobbat üt, és gyorsabban tölt.`
+      : 'Fegyveralkatrész. Egy lefűrészelt puskába való.',
+    4.5,
+  );
+  return true;
+}
+
+/* ---------- lőszer ---------- */
 
 // null: nem fogy
 export const ammoOf = (kind) => (WEAPONS[kind].magazine ? game.ammo[kind] : null);
@@ -18,7 +42,15 @@ const load = (kind) => {
   if (magazine) game.ammo[kind] = Math.min(carry, game.ammo[kind] + magazine);
 };
 
+/* ---------- felvétel, váltás ---------- */
+
 export function pickUpGun(e) {
+  if (e.k in PART_PICKUPS) {
+    if (e.seen) return;
+    if (upgradeGun(PART_PICKUPS[e.k])) e.done = 1;
+    e.seen = 1;
+    return;
+  }
   const kind = GUN_PICKUPS[e.k] ?? AMMO_PICKUPS[e.k],
     { name, hint } = GUNS[kind];
   const isNew = e.k in GUN_PICKUPS && !game.guns[kind];
@@ -46,12 +78,17 @@ export function pickUpGun(e) {
 // előveszi; közben egy pillanatig nem tud lőni
 function draw(kind) {
   const p = game.player;
-  game.gun = p.weapon = kind;
+  hold(kind);
   p.cd = Math.max(p.cd, 0.25);
   p.sg = 9;
   p.swap = 1;
   SFX.draw();
   hud();
+}
+
+function hold(kind) {
+  game.gun = kind;
+  if (game.player) Object.assign(game.player, inHand());
 }
 
 export function nextGun() {
@@ -62,25 +99,32 @@ export function nextGun() {
   say(`${GUNS[next].name}. ${GUNS[next].hint}`, 2);
 }
 
-// Egy lövés ára. Az utolsó után a puskát veszi elő.
+// Egy lövés ára. Az utolsó után a legjobb fegyvert veszi elő, ami nem fogy.
 export function spendRound() {
   if (ammoOf(game.gun) === null) return;
   game.ammo[game.gun]--;
   if (!isEmpty(game.gun)) return hud();
   const { name } = GUNS[game.gun];
-  draw('shotgun');
+  draw(KINDS.filter((kind) => game.guns[kind] && ammoOf(kind) === null).at(-1));
   game.player.cd = 0.45;
   say(`${name}: kifogyott a lőszer.`, 2.5);
 }
 
 /* ---------- mentés ---------- */
-export const packGuns = () => ({ gun: game.gun, guns: { ...game.guns }, ammo: { ...game.ammo } });
 
-// régi vagy hibás mentésnél a puska marad
+export const packGuns = () => ({
+  gun: game.gun,
+  guns: { ...game.guns },
+  levels: { ...game.gunLevels },
+  ammo: { ...game.ammo },
+});
+
+// hiányzó vagy hibás mentésnél csak a pisztoly van nála
 export function unpackGuns(saved) {
   for (const kind of KINDS) {
-    game.guns[kind] = kind === 'shotgun' || saved?.guns?.[kind] === true;
+    game.guns[kind] = kind === FIRST_GUN || saved?.guns?.[kind] === true;
+    game.gunLevels[kind] = Math.max(1, Math.min(topLevel(kind), saved?.levels?.[kind] | 0));
     if (WEAPONS[kind].magazine) game.ammo[kind] = Math.max(0, Math.min(WEAPONS[kind].carry, saved?.ammo?.[kind] | 0));
   }
-  game.gun = game.guns[saved?.gun] && !isEmpty(saved.gun) ? saved.gun : 'shotgun';
+  hold(game.guns[saved?.gun] && !isEmpty(saved.gun) ? saved.gun : FIRST_GUN);
 }

@@ -75,6 +75,20 @@
         "auto": { "description": "Csak Koromnál: sorozatlövő.", "type": "boolean" },
         "magazine": { "description": "Csak Koromnál: ennyi lőszert ad a fegyver vagy egy doboz. Ha nincs megadva, nem fogy.", "type": "integer", "minimum": 1 },
         "carry": { "description": "Csak Koromnál: legfeljebb ennyi lőszert visz magával.", "type": "integer", "minimum": 1 },
+        "upgrades": {
+          "description": "Csak Koromnál: a második, harmadik… fokozat. Ami itt szerepel, az felülírja az alapértéket.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mesh": { "type": "string" },
+              "damage": { "$ref": "#/$defs/positive" },
+              "interval": { "$ref": "#/$defs/positive" },
+              "stand": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
         "muzzle": { "description": "Csőtorkolat a talphoz képest: előre, függőlegesen (felfelé negatív).", "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
       }
     },
@@ -146,7 +160,7 @@
             "cover": { "description": "Fedezékben nem találja el lövés.", "type": "boolean" },
             "roll": { "description": "Gurulás közben nem sebezhető.", "type": "boolean" },
             "frontShield": { "description": "Őrjáratban és felemelt pajzzsal szemből megfogja a lövést, a bombát nem.", "type": "boolean" },
-            "backstab": { "description": "Őrjárat közben hátulról egy lövés megöli.", "type": "boolean" }
+            "backstab": { "description": "Őrjárat közben hátulról kétszeres a sebzés, de épen egyetlen találat sosem öli meg.", "type": "boolean" }
           }
         },
         "ai": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ai" }] },
@@ -158,6 +172,7 @@
             "spot": { "description": "Meglátta Koromot.", "$ref": "#/$defs/lines" },
             "hit": { "description": "Eltalálta Koromot.", "$ref": "#/$defs/lines" },
             "beat": { "description": "Rabot ver.", "$ref": "#/$defs/lines" },
+            "friendly": { "description": "A saját társa lőtte meg.", "$ref": "#/$defs/lines" },
             "beaten": { "description": "Őt verik.", "$ref": "#/$defs/lines" },
             "greet": { "description": "Túlélő: Korom a közelbe ér.", "$ref": "#/$defs/lines" },
             "afraid": { "description": "Túlélő: Korom embert ölt.", "$ref": "#/$defs/lines" },
@@ -176,6 +191,18 @@
           }
         },
         "onDeath": { "enum": ["respawn", "openExit", "countKilled", null] },
+        "boss": {
+          "description": "Csak a főnököknél: amíg él, a pálya kijárata zárva van.",
+          "type": "object",
+          "required": ["greet", "locked", "fallen", "drops"],
+          "additionalProperties": false,
+          "properties": {
+            "greet": { "description": "Ezt mondja, amikor meglátja Koromot.", "type": "string" },
+            "locked": { "description": "A zárt kijáratnál.", "type": "string" },
+            "fallen": { "description": "Amikor elesik.", "type": "string" },
+            "drops": { "description": "Mit hagy maga után: egy tárgy jele a pályatérképről.", "$ref": "#/$defs/optText" }
+          }
+        },
         "animations": {
           "description": "Játékállapot és a hozzá tartozó mozdulat neve. Az első öt mindenkinél kötelező, a többi szabadon bővíthető.",
           "type": "object",
@@ -261,6 +288,8 @@
             "damage": { "$ref": "#/$defs/positive" },
             "radius": { "$ref": "#/$defs/positive" },
             "fuse": { "$ref": "#/$defs/positive" },
+            "look": { "description": "Ha nem bomba: izzó salak, méreg vagy jég.", "enum": ["slag", "venom", "ice"] },
+            "contact": { "description": "Földet érve vagy Koromot eltalálva azonnal szétcsapódik.", "type": "boolean" },
             "every": { "description": "Minden hányadik támadás bomba.", "$ref": "#/$defs/optNumber" },
             "carry": { "description": "Legfeljebb ennyi lehet nála.", "$ref": "#/$defs/optNumber" },
             "self": {

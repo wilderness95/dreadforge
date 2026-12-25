@@ -1,7 +1,7 @@
 // Új játékos és ellenfelek létrehozása.
 import { CHARACTERS } from '../core/characters.js';
 import { rnd } from '../core/math.js';
-import { game } from '../core/state.js';
+import { inHand } from '../core/weapons.js';
 
 export const newPlayer = (x, y) => ({
   x,
@@ -21,7 +21,7 @@ export const newPlayer = (x, y) => ({
   aim: 0,
   back: 0,
   k: 'hero',
-  weapon: game.gun,
+  ...inHand(),
   x0: 0,
 });
 

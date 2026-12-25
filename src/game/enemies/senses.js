@@ -41,3 +41,7 @@ export function slide(e, dt) {
   if (canGo(e, Math.sign(e.kv), 8)) e.x = n;
   e.kv *= Math.pow(0.02, dt);
 }
+
+// Aki el tud rejtőzni (falban, vízben), az csak kinyúlva sebezhető. e.out: mennyire jött elő (0–1)
+const HIDERS = ['F'];
+export const isOut = (e) => !HIDERS.includes(e.k) || e.out > 0.5;

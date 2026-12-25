@@ -6,7 +6,7 @@ import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
-import { addDrone } from './objects.js';
+import { addDrone, addGlider } from './objects.js';
 
 const floatingDust = Array.from({ length: 90 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
 
@@ -30,12 +30,37 @@ function addBullets() {
 
 function addBombs() {
   for (const b of game.bombs) {
+    if (b.glides) {
+      addGlider(b.x, b.y, b.dir);
+      sprite(b.x - b.dir * 12, b.y + 3, 4, 12, 2.4, b.dir > 0 ? 0 : Math.PI, 2, [90, 180, 255], 0.9);
+      continue;
+    }
+    const { color, light } = GOBS[b.attack.look] ?? {};
+    if (color) {
+      addGob(b, color, light);
+      continue;
+    }
     addModel('bomb', placeModel(b.x, b.y - 3.4, 4, { s: 1.15, roll: game.time * 3 * Math.sign(b.vx || 1) }), {
       t: b.foe ? [0.8, 0.5, 1.4] : [1, 1, 1],
     });
     sprite(b.x + 1.4, b.y - 8.5, 7, 4 + Math.sin(game.time * 40), 4, 0, 7, [255, 220, 120], 1.2, 1);
     addLight(b.x, b.y - 8, 46, [255, 150, 60], 1.6, 14);
   }
+}
+
+// izzó salak, méreg, jég: magja, fénye és csóvája van
+const GOBS = {
+  slag: { color: [255, 190, 90], light: [255, 110, 34] },
+  venom: { color: [190, 255, 110], light: [110, 220, 50] },
+  ice: { color: [225, 244, 255], light: [110, 190, 255] },
+};
+function addGob({ x, y, vx, vy }, color, light) {
+  const turn = Math.atan2(vy, vx),
+    tail = Math.min(12, Math.hypot(vx, vy) * 0.05);
+  sprite(x - Math.cos(turn) * tail, y - Math.sin(turn) * tail, 5, tail + 5, 3.6, turn, 2, light, 1.4);
+  sprite(x, y, 6, 6.2, 6.2, 0, 1, light, 1, 3);
+  sprite(x, y, 7, 4.4, 4.4, 0, 0, color, 1.8);
+  addLight(x, y, 52, light, 2, 14);
 }
 
 function addFlyingDrone() {
@@ -92,7 +117,18 @@ function addFlashes() {
       );
       sprite(f.x + f.d * 3, f.y, 9.5, 4.6 * k, 4.6 * k, 0, 7, [255, 230, 180], 1.3, Math.random() * 9);
     } else {
-      sprite(f.x, f.y - 6, 9, 34, 30, 0, 7, [255, 220, 150], 1.6, Math.random() * 9);
+      sprite(
+        f.x,
+        f.y - 6,
+        9,
+        f.r * 0.23,
+        f.r * 0.2,
+        0,
+        7,
+        [255, 220, 150],
+        1.6 * Math.min(1, f.r / 120),
+        Math.random() * 9,
+      );
     }
     sprite(f.x, f.y, 10, f.r * 0.5, f.r * 0.4, 0, 0, [255, 120, 44], 0.28);
     addLight(f.x + (f.d || 0) * 8, f.y, f.r * 1.5, [255, 160, 76], 5.5, 16);

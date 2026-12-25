@@ -1,4 +1,4 @@
-// Korom táskája: mit vihet magával, mennyit, és mit tud a tárgy. A sorrend a tárgysáv sorrendje (1–4 gomb).
+// Korom táskája: mit vihet magával, mennyit, és mit tud a tárgy. A sorrend a tárgysáv sorrendje (1–5 gomb).
 // A dobott bomba erejét és darabszámát a szereplők adatlapja tartja: content/characters/characters.json, korom.
 export const ITEMS = {
   bomb: {
@@ -40,7 +40,19 @@ export const ITEMS = {
     fuel: 9, // ennyi másodperc után magától robban
     attack: { damage: 3, radius: 48, self: { damage: 2, radius: 42 } },
   },
+  glider: {
+    name: 'Siklóbomba',
+    hint: 'A padló fölött siklik, a szakadékon is átjut.',
+    none: 'Nincs siklóbombád.',
+    icon: '<path d="M3 13a9 6 0 0 1 18 0z"/><path d="M2 14h20l-3 3H5z" fill="#c9a24a"/><path d="M6 19h4M14 19h4M9 21.5h6" stroke="#7fd0ff" stroke-width="1.6"/>',
+    color: '#7d8a94',
+    carry: 3,
+    speed: 96,
+    height: 11, // ennyivel a padló fölött
+    time: 5, // ennyi másodperc után magától robban
+    attack: { damage: 3, radius: 42, self: { damage: 2, radius: 36 } },
+  },
 };
 
 // jel a pályatérképen -> tárgy, amit Korom rálépve vesz fel (a bomba ládából jön, annak a jele B)
-export const PICKUPS = { '+': 'potion', L: 'levitator', R: 'drone' };
+export const PICKUPS = { '+': 'potion', L: 'levitator', R: 'drone', Z: 'glider' };

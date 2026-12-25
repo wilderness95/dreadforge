@@ -71,8 +71,6 @@ export function updateWraith(e, dt) {
   }
 }
 
-export const isOut = (e) => e.k !== 'F' || e.out > 0.5;
-
 function pebbles(e, n) {
   for (let i = 0; i < n; i++)
     game.particles.push({

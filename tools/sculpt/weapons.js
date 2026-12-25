@@ -218,7 +218,8 @@ const plain = (color, material, glow = 0) =>
 const onBone = (bone) => () => [bone, bone, 1];
 const moving = (layers, box, cell) => sculpt({ layers, weigh: onBone(1), parts: [{ box, cell }] });
 
-export function buildShotgun() {
+// level: a fokozata. 2: lyuggatott hűtőköpeny a csövön; 3: csőfék és réz zártok is
+export function buildShotgun(level = 1) {
   const body = steel([58, 62, 70])
     .add(block([0.9, 0.5, 0], [2.6, 0.92, 0.56], 0.2))
     .add(block([0.6, 1.36, 0], [2.1, 0.16, 0.3], 0.08), 0.08)
@@ -308,12 +309,55 @@ export function buildShotgun() {
     [rod([4.2, 0, 0], [4.5, 0, 0], 0.6, { round: 0.06 }), rod([8.95, 0, 0], [9.2, 0, 0], 0.6, { round: 0.06 })],
     0,
   );
+  const extras = [];
+  if (level > 1)
+    extras.push(
+      steel([44, 46, 52])
+        .add(rod([4.6, 0.98, 0], [11.2, 0.98, 0], 0.72, { round: 0.1 }))
+        .bend((d, p) => Math.max(d, 0.55 - p[1], 0.5 - Math.hypot(p[1] - 0.92, p[2])))
+        .cut(
+          [0, 1, 2, 3, 4, 5].flatMap((i) => [
+            limb([5.25 + i * 0.98, 1.2, 0], [5.75 + i * 0.98, 1.95, 0], 0.17),
+            ...both((s) => limb([5.25 + i * 0.98, 1.02, s * 0.5], [5.7 + i * 0.98, 1.02, s * 0.95], 0.17)),
+          ]),
+          0.03,
+        ),
+      steel([150, 112, 48], [220, 184, 104]).add(
+        [4.75, 11.05].map((x) => rod([x - 0.14, 0.92, 0], [x + 0.14, 0.92, 0], 0.8, { round: 0.06 })),
+        0,
+      ),
+    );
+  if (level > 2)
+    extras.push(
+      steel([64, 66, 74])
+        .add(rod([11.9, 0.92, 0], [14.2, 0.92, 0], 0.78, { round: 0.14 }))
+        .cut(
+          [
+            rod([11, 0.92, 0], [15, 0.92, 0], 0.4),
+            ...[12.45, 13.05, 13.65].map((x) => block([x, 1.5, 0], [0.13, 0.6, 1], 0.04, { tilt: 0.25 })),
+          ],
+          0.04,
+        ),
+      steel([146, 104, 44], [228, 188, 104])
+        .add(both((s) => block([1.0, 0.36, s * 0.56], [1.75, 0.56, 0.1], 0.08)))
+        .add(rod([-1.35, 0.42, 0], [-0.95, 0.42, 0], 0.74, { round: 0.1 }), 0.03)
+        .cut(
+          both((s) => [
+            ring([0.2, 0.3, s * 0.68], 0.3, 0.06, 2),
+            ring([1.1, 0.3, s * 0.68], 0.3, 0.06, 2),
+            limb([1.7, 0.1, s * 0.68], [2.5, 0.5, s * 0.68], 0.06),
+            limb([1.7, 0.5, s * 0.68], [2.5, 0.1, s * 0.68], 0.06),
+          ]),
+          0.02,
+        ),
+      plain([150, 30, 22], 14).add(rod([10.25, 0, 0], [10.6, 0, 0], 0.52, { round: 0.08 })),
+    );
   return [
     ...finish(
-      [body, pins, stock, plate, sleeve, hulls, brass],
+      [body, pins, stock, plate, sleeve, hulls, brass, ...extras],
       [
         [-7.8, -3.2, -1.2],
-        [13, 2.1, 1.2],
+        [level > 2 ? 14.6 : 13, 2.1, 1.2],
       ],
       0.092,
     ),

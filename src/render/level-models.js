@@ -14,6 +14,7 @@ const CAVE = ['rock0', 'rock1', 'rock2', 'crystal']; // a titkos kamrák szája 
 // modell -> melyik jelű szereplőé
 const OWNERS = {
   O: 'O',
+  5: '5',
   magnum: 'O',
   shield: 'O',
   J: 'J',

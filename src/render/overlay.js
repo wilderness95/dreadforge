@@ -7,6 +7,7 @@ import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { isShouting } from '../game/speech.js';
+import { fightingBoss } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
 
 // a vászonra írt betűket a böngésző csak az első használatkor töltené le: addig más betűvel villanna fel a szöveg
@@ -68,7 +69,7 @@ function drawShouts() {
 }
 
 function drawBossHealth() {
-  const bo = game.entities.find((e) => e.k === 'O' && e.met && e.st !== 'dead' && inRoom(e));
+  const bo = fightingBoss();
   if (bo) {
     ctx.fillStyle = '#050404d0';
     ctx.fillRect(game.cam.x + 92, game.cam.y + 30, 200, 4);

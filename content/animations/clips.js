@@ -4,7 +4,7 @@ import { ROLL_KEYS } from './roll.js';
 import { footCycle } from '../../src/animation/gait.js';
 import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
 import { holdOf } from '../models/weapons/holds.js';
-import { CHARACTERS } from '../../src/core/characters.js';
+import { CHARACTERS, isHuge } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
 import { game } from '../../src/core/state.js';
 
@@ -81,7 +81,7 @@ export const CLIPS = {
       A = footCycle(WALK_GAIT, f),
       B = footCycle(WALK_GAIT, f + 0.5),
       c = Math.cos(2 * TAU * (f - 0.05)),
-      hv = e.k === 'H' || e.k === 'O';
+      hv = isHuge(e.k);
     const q = pose({
       hh: 19.1 - c * (hv ? 0.8 : 0.45),
       tl: (hv ? 0.16 : 0.09) + Math.sin(TAU * f) * (hv ? 0.05 : 0.02),

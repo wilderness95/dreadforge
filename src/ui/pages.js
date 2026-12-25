@@ -90,7 +90,7 @@ const KEYS = [
   ['G', 'guggolás be/ki'],
   ['Q', 'tárgy használata'],
   ['Esc, P', 'szünet'],
-  ['R, 1–4', 'tárgyválasztás'],
+  ['R, 1–5', 'tárgyválasztás'],
   ['M', 'némítás'],
 ];
 

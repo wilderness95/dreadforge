@@ -10,8 +10,11 @@ export const GIFTS = {
   bomb: 'Bomba',
   levitator: 'Lebegtető',
   drone: 'Vasdongó',
-  key: 'Kulcs',
-  pistol: 'Pisztoly',
+  glider: 'Siklóbomba',
+  key: 'Rézkulcs',
+  jadeKey: 'Jádekulcs',
+  rubyKey: 'Rubinkulcs',
+  part: 'Fegyveralkatrész (jobb puska)',
   machinegun: 'Gépfegyver',
   ammo: 'Lőszer',
 };

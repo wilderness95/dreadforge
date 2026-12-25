@@ -76,11 +76,18 @@
   },
 
   "weapons": {
-    "shotgun": { "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.52, "stand": 0.4, "muzzle": [20, -27] },
-    "pistol":  { "name": "Pisztoly",          "mesh": "pistol",  "damage": 0.5, "bulletSpeed": 560, "bulletLife": 0.6, "interval": 0.24, "stand": 0, "muzzle": [20, -27] },
+    "pistol":  { "name": "Pisztoly",          "mesh": "pistol",  "damage": 0.5, "bulletSpeed": 560, "bulletLife": 0.6, "interval": 0.27, "stand": 0, "muzzle": [20, -27] },
+    "shotgun": {
+      "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.56, "stand": 0.42, "muzzle": [20, -27],
+      "upgrades": [
+        { "mesh": "shotgun2", "damage": 1.5, "interval": 0.48, "stand": 0.36 },
+        { "mesh": "shotgun3", "damage": 2, "interval": 0.4, "stand": 0.3 }
+      ]
+    },
     "machinegun": { "name": "Gépfegyver",     "mesh": "machinegun", "damage": 0.5, "bulletSpeed": 600, "bulletLife": 0.7, "interval": 0.095, "stand": 0.16, "auto": true, "magazine": 40, "carry": 120, "muzzle": [20, -27] },
     "rifle":   { "name": "Őrpuska",           "mesh": "rifle",   "damage": 1, "bulletSpeed": 250, "bulletLife": 1.8, "interval": 0.27, "muzzle": [21, -27] },
     "cannon":  { "name": "Forgócsöves ágyú",  "mesh": "cannon",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] },
+    "forgegun": { "name": "A Kohómester puskája", "mesh": "shotgun", "damage": 2, "bulletSpeed": 300, "bulletLife": 1.5, "interval": 0.5, "muzzle": [24, -27] },
     "magnum":  { "name": "Nehéz pisztoly",    "mesh": "magnum",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] }
   },
 
@@ -105,7 +112,7 @@
         "skeleton": "humanoid",
         "scale": 1.0,
         "yaw": 0.18,
-        "attachments": ["shotgun", "pistol", "machinegun"],
+        "attachments": ["pistol", "shotgun", "machinegun"],
         "cloth": []
       },
       "body": { "hp": 6, "hitHalfWidth": 7, "hitHeight": 38, "invulnerable": 0.9 },
@@ -118,7 +125,7 @@
         "climb": { "time": 0.95 }
       },
       "attacks": [
-        { "type": "shoot", "weapon": "shotgun", "burst": [1, 1], "backwards": true },
+        { "type": "shoot", "weapon": "pistol", "burst": [1, 1], "backwards": true },
         { "type": "bomb", "damage": 3, "radius": 48, "fuse": 1.1, "every": null, "carry": 3, "self": { "damage": 2, "radius": 42 } },
         { "type": "melee", "damage": 1.5, "trigger": 13, "reach": 27, "windup": 0.17, "recover": 0.3, "daze": 0.55 }
       ],
@@ -158,7 +165,7 @@
           { "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.30, "color": "#2a2f22" }
         ]
       },
-      "body": { "hp": 3, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
+      "body": { "hp": 4, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
       "movement": { "walk": 27, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
       "attacks": [
         { "type": "shoot", "weapon": "rifle", "burst": [1, 2], "backwards": false },
@@ -182,7 +189,8 @@
       "voice": {
         "spot": ["Ott van!", "Korom! Lőjétek!", "Állj, szökevény!"],
         "hit": ["Haha! Ennyit tudsz?", "Fájt, mi?", "Ez a hős?"],
-        "beat": ["Kelj fel, féreg!", "Dolgozz!", "Ez a tiéd!"]
+        "beat": ["Kelj fel, féreg!", "Dolgozz!", "Ez a tiéd!"],
+        "friendly": ["Hé! Engem találtál el!", "Nyisd ki a szemed!", "Ne rám, te barom!"]
       },
       "interaction": null,
       "onDeath": null,
@@ -236,7 +244,8 @@
       "voice": {
         "spot": ["Morzsa…", "Eltaposlak!"],
         "hit": ["Hahaha! Porszem!", "Még! Könyörögj!"],
-        "beat": ["Gyenge.", "Csend legyen!"]
+        "beat": ["Gyenge.", "Csend legyen!"],
+        "friendly": ["Ki lőtt rám?!", "Vak vagy?"]
       },
       "interaction": null,
       "onDeath": null,
@@ -289,11 +298,67 @@
       "voice": {
         "spot": ["Vissza a láncra!", "Gyere csak, kutya!", "Megnyúzlak!"],
         "hit": ["Haha! Ugrálj!", "Táncolj, Korom!"],
-        "beat": ["Húzd, mocsok!", "Nem hallom, hogy sírsz!", "Gyorsabban!"]
+        "beat": ["Húzd, mocsok!", "Nem hallom, hogy sírsz!", "Gyorsabban!"],
+        "friendly": ["Ki volt az?!", "Rám lőttél?"]
       },
       "interaction": null,
       "onDeath": null,
       "animations": { "idle": "idle", "move": "walk", "aim": null, "melee": "lash", "die": "die" }
+    },
+
+    "forgemaster": {
+      "name": "A Kohómester",
+      "title": "a láncok öntője",
+      "role": "boss",
+      "faction": "ironCrown",
+      "mapCode": "5",
+      "about": "Az olvasztó ura. Puskája nagyot üt, minden második támadásnál izzó salakot hajít. Ha elesik, a puskája Koromé.",
+      "look": {
+        "build": "hatalmas, hordómellű",
+        "head": "vödör formájú vassisak izzó rostéllyal és kéménnyel",
+        "hair": null,
+        "outfit": "hamuszürke tűzálló ruha, égett bőrkötény",
+        "gear": ["kohóajtó a hasán", "izzó tégely a hátán", "fogó és kalapács"],
+        "colors": { "skin": null, "hair": null, "cloth": "#7e7266", "pants": "#7e7266", "accent": "#d2aa64", "glow": "#ff8a28" }
+      },
+      "model": { "mesh": "5", "skeleton": "humanoid", "scale": 1.13, "yaw": 0.36, "attachments": ["shotgun"], "cloth": [] },
+      "body": { "hp": 11, "hitHalfWidth": 12, "hitHeight": 48, "invulnerable": null },
+      "movement": { "walk": 26, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "shoot", "weapon": "forgegun", "burst": [1, 1], "backwards": false },
+        { "type": "bomb", "damage": 1, "radius": 26, "fuse": 3, "every": 2, "look": "slag", "contact": true, "carry": null, "self": null },
+        { "type": "melee", "damage": 2, "trigger": 26, "reach": 34, "windup": 0.38, "recover": 0.8 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": {
+        "sight": { "range": null, "bothWays": true },
+        "hearsShots": true,
+        "alert": 0.8,
+        "aim": 0.7,
+        "recover": 0.95,
+        "reaim": 0.6,
+        "cover": null,
+        "shield": null,
+        "forget": 4,
+        "dodge": null,
+        "cruelty": null,
+        "enrage": { "belowHp": 5.5, "timeScale": 0.72, "summon": "guard" }
+      },
+      "voice": {
+        "spot": ["Te is láncnak való vagy!"],
+        "hit": ["Hahaha! Olvadsz már?", "Jó anyag. Puha."],
+        "beat": ["Dologra!"],
+        "friendly": ["Félre az utamból!"]
+      },
+      "interaction": null,
+      "onDeath": "openExit",
+      "boss": {
+        "greet": "„Ki oltja a tüzemet? Belőled is láncot öntök!”",
+        "locked": "A Kohómester él. Amíg tart a tüze, a kapu nem nyílik.",
+        "fallen": "A Kohómester elesett. Ott a puskája!",
+        "drops": "I"
+      },
+      "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "throw": "toss" }
     },
 
     "overseer": {
@@ -349,6 +414,12 @@
       },
       "interaction": null,
       "onDeath": "openExit",
+      "boss": {
+        "greet": "„Megszöktél, katona. Most térdre!”",
+        "locked": "A kapu kulcsa a Felvigyázónál van.",
+        "fallen": "A Felvigyázó elesett. A kapu nyitva áll.",
+        "drops": null
+      },
       "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "shield": "shield", "throw": "toss" }
     },
 
@@ -358,7 +429,7 @@
       "role": "captive",
       "faction": "rebels",
       "mapCode": "M",
-      "about": "Láncon térdel. Kiszabadítható, de egy eltévedt lövés megöli.",
+      "about": "Láncon térdel. Kiszabadítható, de az eltévedt lövés megöli: Koromé is, az őröké is.",
       "look": {
         "build": "lesoványodott, kilátszó bordák",
         "head": "beesett arc, kopaszodó",
@@ -375,7 +446,7 @@
         "attachments": ["link"],
         "cloth": []
       },
-      "body": { "hp": 1, "hitHalfWidth": 8, "hitHeight": 33, "invulnerable": null },
+      "body": { "hp": 2, "hitHalfWidth": 8, "hitHeight": 33, "invulnerable": null },
       "movement": { "walk": null, "run": 78, "accel": null, "jump": null, "roll": null, "climb": null },
       "attacks": [],
       "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
@@ -546,7 +617,7 @@
         "attachments": ["lair"],
         "cloth": []
       },
-      "body": { "hp": 4, "hitHalfWidth": 15, "hitHeight": 50, "invulnerable": null },
+      "body": { "hp": 3, "hitHalfWidth": 15, "hitHeight": 50, "invulnerable": null },
       "movement": { "walk": null, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
       "attacks": [
         { "type": "slam", "damage": 2, "trigger": 26, "reach": 25, "windup": 0.6, "recover": 1.4 }

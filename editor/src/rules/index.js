@@ -3,13 +3,14 @@
 // error: így nem játszható; warn: valószínűleg nem így akartad; note: jó tudni
 import { BEAMS } from '../../../content/levels/beams.js';
 import { elementOf } from '../../../content/levels/elements.js';
+import { LOCKS } from '../../../content/levels/locks.js';
 import { PROPS } from '../../../content/levels/props.js';
 import { findSigns, footprint, SIGNS, signAt } from '../level/edit.js';
 import { checkReach } from './reach.js';
 
 const LEAST_BRIDGE = 6; // ennél keskenyebb rést Korom híd nélkül is átugrik
 const at = ({ c, r }) => ({ c, r });
-const givesKey = (level, { c, r }) => level.lines[c + ',' + r]?.gift === 'key';
+const giftOf = (level, { c, r }) => level.lines[c + ',' + r]?.gift;
 
 const RULES = [
   function start(level) {
@@ -35,11 +36,14 @@ const RULES = [
   },
 
   function doors(level) {
-    const doorList = findSigns(level, 'D'),
-      keys = findSigns(level, 'K').length + findSigns(level, 'N').filter((e) => givesKey(level, e)).length;
-    return doorList.length > keys
-      ? [{ level: 'error', text: `${doorList.length} zárt ajtóhoz ${keys} kulcs van.`, ...at(doorList[0]) }]
-      : [];
+    return Object.values(LOCKS).flatMap(({ name, key, door, gift }) => {
+      const doorList = findSigns(level, door),
+        given = findSigns(level, 'N').filter((e) => giftOf(level, e) === gift),
+        keys = findSigns(level, key).length + given.length;
+      return doorList.length > keys
+        ? [{ level: 'error', text: `${doorList.length} ${name} ajtóhoz ${keys} kulcs van.`, ...at(doorList[0]) }]
+        : [];
+    });
   },
 
   function levers(level) {
@@ -52,8 +56,9 @@ const RULES = [
 
   function crackedWalls(level) {
     const [wall] = findSigns(level, 'W');
-    return wall && !findSigns(level, 'BR').length
-      ? [{ level: 'warn', text: 'Repedt fal van, de bomba vagy Vasdongó nincs a pályán.', ...at(wall) }]
+    const gifts = findSigns(level, 'N').map((e) => giftOf(level, e));
+    return wall && !findSigns(level, 'BRZ').length && !gifts.some((gift) => ['bomb', 'drone', 'glider'].includes(gift))
+      ? [{ level: 'warn', text: 'Repedt fal van, de semmi, ami áttörné.', ...at(wall) }]
       : [];
   },
 
