@@ -17,6 +17,7 @@ import { warnOfShot } from './enemies/soldier.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
+import { noteRespawn } from './journal.js';
 import { dustPuff, splash } from './particles.js';
 import { enterFall, fallAt, updatePassage } from './passage.js';
 import { updateTalk } from './talk.js';
@@ -370,7 +371,7 @@ export function updatePlayer(dt) {
         footstep(p, clamp(v / 150, 1, 2.4));
         p.ld = clamp(v / 230, 0.3, 1);
         dustPuff(p.x, p.y, 3 + v / 40, 1 + v / 250);
-        if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.');
+        if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.', 'fall');
       } else if (dx && p.y - p.fallY < LAST_GRAB) {
         const c = Math.floor((p.x + dx * 13) / TILE),
           r = Math.round((p.y - 34) / TILE);
@@ -392,7 +393,7 @@ export function updatePlayer(dt) {
     const cc = cell(Math.floor(p.x / TILE), Math.floor((p.y + 2) / TILE));
     if (cc === '^' && p.y % TILE > 8) {
       p.inv = 0;
-      hurt(Infinity, 'A tüskék közé estél.');
+      hurt(Infinity, 'A tüskék közé estél.', 'spikes');
     }
   }
   anim(p, cl, dt);
@@ -432,6 +433,7 @@ function ejectShell(p, s) {
 
 // Az utolsó lámpásnál éled újra.
 export function respawn() {
+  noteRespawn(game.player.st === 'dead');
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
   anim(game.player, 'idle', 0);
   game.player.inv = 1.5;

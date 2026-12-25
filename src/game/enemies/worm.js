@@ -22,7 +22,7 @@ export function updateWorm(e, dt) {
   else if (e.st === 'pat') e.dir *= -1;
   e.ph += dt * Math.abs(v) * 0.3;
   if (ad < bite.reach && Math.abs(game.player.y - e.y) < 20 && e.t <= 0 && !isDodging()) {
-    hurt(bite.damage, 'A vakférgek elkaptak.');
+    hurt(bite.damage, 'A vakférgek elkaptak.', e);
     e.t = bite.recover;
   }
 }

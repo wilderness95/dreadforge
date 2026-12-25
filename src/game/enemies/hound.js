@@ -70,7 +70,7 @@ export function updateHound(e, dt) {
     e.lift = Math.sin(u * Math.PI) * leap.height;
     if (!e.bit && ad < leap.reach && Math.abs(player.y - e.y) < 24 && !isDodging()) {
       e.bit = true;
-      hurt(leap.damage, 'A vérebek széttéptek.');
+      hurt(leap.damage, 'A vérebek széttéptek.', e);
     }
     if (e.t <= 0) {
       e.st = 'rec';

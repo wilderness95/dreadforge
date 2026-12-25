@@ -47,7 +47,7 @@ export function updateWraith(e, dt) {
   } else if (e.st === 'slam') {
     toward('out', 1, 30);
     if (e.t <= 0) {
-      if (near && ad < slam.reach && !isDodging()) hurt(slam.damage, 'A falból jött. Nem engedett el.');
+      if (near && ad < slam.reach && !isDodging()) hurt(slam.damage, 'A falból jött. Nem engedett el.', e);
       e.st = 'rec';
       e.t = slam.recover;
       game.shake = Math.max(game.shake, 0.3);

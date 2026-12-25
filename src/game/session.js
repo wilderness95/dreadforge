@@ -5,6 +5,7 @@ import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
 import { game } from '../core/state.js';
 import { unpackGuns } from './guns.js';
+import { finishRun, resumeRun, saveRun, startRun } from './journal.js';
 import { applyProgress } from './progress.js';
 import { clearKit, closeRun, NEW_STATS, restore, savedLamp, savedLevel, setItems, store, unpackKit } from './save.js';
 import { prepareLevel } from '../render/boot.js';
@@ -26,6 +27,7 @@ export function play() {
 export function pause() {
   if (game.mode !== 'play') return;
   game.mode = 'pause';
+  saveRun();
   openMenu(pausePage());
 }
 
@@ -40,6 +42,7 @@ export function toTitle() {
 export function begin(i) {
   loadLevel(i);
   store();
+  startRun();
   showCard(i);
 }
 
@@ -74,6 +77,7 @@ export function continueGame() {
     loadLevel(i);
     if (applyProgress(lamp.world)) {
       unpackKit(lamp.kit);
+      resumeRun();
       setCam();
       hud();
       return showCard(i);
@@ -89,6 +93,7 @@ export function startFrom(i) {
 }
 
 export function finish() {
+  finishRun();
   const m = game.entities.filter((e) => e.k === 'M');
   game.stats.saved += m.filter((e) => e.free).length;
   game.stats.total += m.length;

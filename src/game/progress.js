@@ -3,6 +3,7 @@ import { anim } from '../animation/animator.js';
 import { isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { game } from '../core/state.js';
+import { mapSum } from '../world/map-sum.js';
 import { newPlayer } from '../world/spawn.js';
 import { applyBeams, isBeam, restoreBeams, saveBeams } from '../world/beam-state.js';
 
@@ -12,11 +13,7 @@ const LONG_AGO = 99; // másodperc: ami meghalt vagy elszaladt, az rég történ
 
 // Ugyanaz a pálya-e még: ha a térképet közben átírták, a régi fénykép nem illik rá.
 // A térkép ellenőrző összege, meg az, hány dolog áll rajta.
-function signature() {
-  let sum = 0;
-  for (const sign of game.level.map.replace(/\s/g, '')) sum = (sum * 31 + sign.charCodeAt(0)) | 0;
-  return `${sum}/${game.placed}`;
-}
+const signature = () => `${mapSum(game.level)}/${game.placed}`;
 
 const keptOf = (e) => {
   const kept = Object.fromEntries(KEPT.filter((key) => e[key] !== undefined).map((key) => [key, e[key]]));

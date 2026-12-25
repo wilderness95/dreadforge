@@ -18,6 +18,8 @@ A **pályaszerkesztő** külön program, a játék nélkül is elindul ([leírá
 npm run editor
 ```
 
+A **játéknapló** megmutatja, hol estél el, és mennyi időt töltöttél egy-egy teremben ([leírás](journal/README.md)). A játékból nyílik: Beállítások, Játéknapló.
+
 ## Mihez hol nyúlj
 
 A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
@@ -54,6 +56,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret     | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))                                                         |
 | **Nehézségi fokozatokat**: mennyit bírnak, sebeznek, milyen gyorsak   | `content/difficulty.js` ([lásd lent](#nehézség))                                                                                   |
 | Mit jegyezzen meg a mentés, és mikor                                  | `src/game/save.js`, a pályán belüli állást: `src/game/progress.js`                                                                 |
+| Mit mérjen a játéknapló                                               | `src/game/journal.js`, a tárolója: `src/game/journal-store.js`                                                                     |
+| A játéknapló lapját, javaslatait                                      | `journal/` ([leírás](journal/README.md))                                                                                           |
 | Korom irányításának működését                                         | `src/game/player.js`                                                                                                               |
 | Az ellenfelek viselkedésének menetét                                  | `src/game/enemies/`, fajtánként egy fájl; ami a főnökökben közös: `boss.js`, a szövegeik és a szakaszaik: az adatlap `boss` mezője |
 | Az ellenfelek gúnyolódását, a rabok és túlélők felkiáltásait          | az adatlap `voice` mezői: `content/characters/characters.json`                                                                     |
@@ -99,6 +103,7 @@ src/              KÓD
   audio/            hangmotor
   ui/               menü, állapotsáv, bemenet
 editor/           a pályaszerkesztő, külön program
+journal/          a játéknapló lapja
 tools/sculpt/     ebből készül minden modell
 tools/story/      ebből készülnek a történet képei
 ```

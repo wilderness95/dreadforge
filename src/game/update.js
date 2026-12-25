@@ -14,6 +14,7 @@ import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
+import { noteLamp, tickRun } from './journal.js';
 import { pickUpKey } from './keys.js';
 import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
@@ -42,6 +43,7 @@ function rideOn(lift) {
 export function updateGame(dt) {
   game.time += dt;
   game.stats.t += dt;
+  tickRun(dt);
   for (const k in taps) taps[k] -= dt;
   if (game.messageTime > 0 && (game.messageTime -= dt) <= 0) $('msg').hidden = true;
   game.shake = Math.max(0, game.shake - dt);
@@ -148,6 +150,7 @@ function reachLamp(e) {
   e.near = true;
   game.checkpoint = { x: e.x, y: e.y, beams: saveBeams() };
   storeLamp();
+  noteLamp();
   if (!isNew) return;
   SFX.pick();
   say('A lámpás ég. Innen folytathatod.', 2.5);

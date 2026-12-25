@@ -1,0 +1,393 @@
+/* A játéknapló lapja */
+:root {
+  color-scheme: dark;
+  --bg: #0b0a09;
+  --panel: #16120f;
+  --raised: #221b16;
+  --line: #33291f;
+  --ink: #dccfb8;
+  --dim: #a0947f;
+  --brass: #ffb547;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0 auto;
+  max-width: 1560px;
+  padding: 18px clamp(14px, 2.5vw, 40px) 60px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.4 'Saira Condensed',
+    'Arial Narrow',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+p,
+dl,
+ol {
+  margin: 0;
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+h2,
+summary {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+a {
+  color: var(--brass);
+}
+.dim,
+small {
+  color: var(--dim);
+}
+small {
+  font-size: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* ---------- fejléc, szűrők ---------- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+#note {
+  color: var(--brass);
+  margin-right: auto;
+}
+#actions,
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  min-height: 36px;
+  padding: 0 12px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover:not(:disabled) {
+  background: #33281f;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #17120e;
+}
+#filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 14px 0 20px;
+}
+#filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+}
+#filters select {
+  color: var(--ink);
+}
+
+/* ---------- elrendezés ---------- */
+#page,
+.column {
+  display: grid;
+  gap: 16px;
+}
+.column {
+  align-content: start;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.card {
+  display: grid;
+  gap: 12px;
+  background: var(--panel);
+  padding: 16px 18px;
+}
+.card > button {
+  justify-self: start;
+}
+details.card:not([open]) {
+  gap: 0;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 1060px) {
+  .split,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- számok ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 16px;
+}
+.tiles > div {
+  align-content: start;
+  display: grid;
+  background: var(--panel);
+  padding: 12px 18px 14px;
+}
+.tiles b {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* ---------- térkép ---------- */
+.map svg[role] {
+  display: block;
+  width: 100%;
+}
+.room {
+  cursor: pointer;
+}
+.room:hover {
+  filter: brightness(1.25);
+}
+.room:focus {
+  outline: 0;
+}
+.room:focus-visible {
+  stroke: #fff;
+  stroke-width: 10;
+}
+.rock {
+  fill: #070605;
+  pointer-events: none;
+}
+.borders,
+.selected {
+  fill: none;
+  pointer-events: none;
+}
+.borders {
+  stroke: #33291f;
+  stroke-width: 2;
+}
+.selected {
+  stroke: #fff;
+  stroke-width: 6;
+}
+.mark,
+.death,
+.value {
+  pointer-events: none;
+}
+.mark {
+  fill: #0b0a09;
+  stroke: #dccfb8;
+  stroke-width: 3;
+}
+.death {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000);
+}
+.value {
+  fill: #fff;
+  font-size: 38px;
+  font-weight: 700;
+}
+.plate {
+  fill: #070605;
+  pointer-events: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 12px;
+  color: var(--dim);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend svg {
+  width: 15px;
+  height: 15px;
+}
+.legend .mark,
+.legend .death {
+  stroke-width: 1.8;
+}
+.legend i {
+  width: 18px;
+  height: 12px;
+}
+.ramp {
+  color: var(--ink);
+}
+.legend .ramp {
+  gap: 2px;
+}
+.ramp i:first-of-type {
+  margin-left: 5px;
+}
+.ramp i:last-of-type {
+  margin-right: 5px;
+}
+.hatch {
+  background: repeating-linear-gradient(45deg, #54473a 0 1.5px, #15110e 1.5px 5px);
+}
+
+/* ---------- javaslatok, terem ---------- */
+.advice {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+#more {
+  display: grid;
+  gap: 14px;
+}
+#more summary {
+  font-size: inherit;
+}
+.advice button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-underline-offset: 4px;
+}
+.advice strong {
+  font-weight: 600;
+}
+.advice p {
+  color: var(--dim);
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+}
+dt {
+  color: var(--dim);
+}
+dd {
+  margin: 0;
+}
+
+/* ---------- sávok, táblázatok ---------- */
+.bars {
+  display: grid;
+  gap: 2px;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) 5em;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.bars > div:hover {
+  background: var(--raised);
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 3.2em;
+}
+.track i {
+  height: 16px;
+  min-width: 3px;
+  background: var(--brass);
+  border-radius: 0 4px 4px 0;
+}
+.track b {
+  font-weight: 600;
+  margin-right: -3.2em;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 900px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: right;
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--dim);
+  font-weight: 500;
+}
+:is(th, td):first-child {
+  text-align: left;
+}
+
+#tip {
+  position: fixed;
+  z-index: 2;
+  max-width: 280px;
+  padding: 8px 12px;
+  background: #050403;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  pointer-events: none;
+}
+#tip b,
+#tip strong {
+  color: var(--ink);
+  font-weight: 600;
+}

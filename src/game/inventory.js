@@ -6,6 +6,7 @@ import { TILE } from '../core/constants.js';
 import { difficulty } from '../core/difficulty.js';
 import { game } from '../core/state.js';
 import { launchDrone } from './drone.js';
+import { count } from './journal.js';
 import { dustPuff, light } from './particles.js';
 import { hud, say } from '../ui/hud.js';
 import { isGround, liftAt, solid, solidP } from '../world/grid.js';
@@ -20,7 +21,9 @@ export const carryLimit = (kind) => (kind === 'bomb' ? CHARACTERS.hero.bomb.carr
 export function addItem(kind, amount = 1) {
   const { items } = game;
   if (!items[game.selected]) game.selected = kind;
-  items[kind] = Math.min(carryLimit(kind), items[kind] + amount);
+  const had = items[kind];
+  items[kind] = Math.min(carryLimit(kind), had + amount);
+  count('got', kind, items[kind] - had);
   SFX.pick();
   hud();
 }
@@ -59,6 +62,7 @@ export function selectNext() {
 
 export function spend(kind) {
   game.items[kind]--;
+  count('used', kind);
   hud();
 }
 

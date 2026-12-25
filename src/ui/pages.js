@@ -103,6 +103,7 @@ const settingsPage = () => ({
       ? { label: 'Saját zene', note: own.f[Math.max(0, own.i)].name, run: removeOwn }
       : { label: 'Zeneszám', value: () => MOOD_NAMES[sound.mood], change: nextMood },
     !own && { label: 'Saját zene', note: 'fájl választása', run: chooseOwn },
+    !trial && { label: 'Játéknapló', note: 'új lapon', run: () => window.open('journal/', 'hamuakna-naplo') },
   ],
 });
 
