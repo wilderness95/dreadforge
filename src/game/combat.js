@@ -3,6 +3,7 @@ import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { hiss } from '../audio/synth.js';
 import { CHARACTERS, isBoss, isFoe } from '../core/characters.js';
+import { difficulty } from '../core/difficulty.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { light, smoke, spark } from './particles.js';
@@ -30,7 +31,7 @@ export const isDodging = () => CHARACTERS.hero.defense.roll && game.player.st ==
 // by: melyik ellenfél találta el; az kineveti érte
 export function hurt(n, why, by) {
   if (game.player.inv > 0 || game.player.st === 'dead' || window.__god) return;
-  game.player.hp -= n;
+  game.player.hp -= n * difficulty().damage;
   game.player.inv = CHARACTERS.hero.body.invulnerable;
   game.shake = 0.25;
   spark(game.player.x, game.player.y - 22, 8, '#c0301f');
@@ -57,6 +58,12 @@ export function hitEnemy(e, n, d, how) {
   if (e.st === 'dead') return false;
   if (isShot && e.st === 'cov') return false;
   if (!isOut(e)) return false;
+  if (e.safe) {
+    spark(e.x + e.dir * 10, e.y - 26, 5, '#ffe2a0');
+    SFX.clang();
+    return true;
+  }
+  n /= difficulty().toughness;
   const { defense } = CHARACTERS[e.k];
   if (isShot && e.sh && d === -e.dir) {
     spark(e.x + e.dir * 16, e.y - 24, 6, '#ffe2a0');
@@ -67,6 +74,7 @@ export function hitEnemy(e, n, d, how) {
   if (how !== 'bomb' && defense.backstab && e.st === 'pat' && d === e.dir)
     n = e.hp === e.max ? Math.min(n * 2, e.hp - 0.5) : n * 2;
   e.hp -= n;
+  if (e.flees) e.hp = Math.max(e.hp, 1); // onnan elmenekül, nem hal meg
   e.w = 0.06;
   e.fl = 1;
   spark(e.x, e.y - 22, 7, '#a02a20');
@@ -112,8 +120,9 @@ export function strike({ damage, reach, daze }) {
   for (const e of targets) {
     const { ai, role } = CHARACTERS[e.k];
     spark(e.x - dir * 6, e.y - 26, 8, '#ffe2a0', 90);
-    if (e.sh && dir === -e.dir) {
+    if (e.safe || (e.sh && dir === -e.dir)) {
       SFX.clang();
+      if (e.safe) continue;
       e.st = 'wind';
       e.t = ai.reaim;
       continue;
@@ -223,10 +232,13 @@ function killInnocent(e, d, by) {
 
 const GRAVITY = 330; // ugyanez húzza le a bombákat a bullets.js-ben is
 
-// Az ellenfél eldob valamit úgy, hogy az a megadott helyre essen. up: milyen magasra ívelje (a folyosók 48 képpont magasak)
-export function hurl(e, attack, targetX, { height = 34, up = attack.contact ? 60 : 120, from = 12 } = {}) {
+// Az ellenfél eldob valamit úgy, hogy az a megadott helyre essen. up: milyen magasra ívelje (a folyosók 48 képpont magasak);
+// rise: ennyivel magasabban van a célja, mint ő
+export function hurl(e, attack, targetX, { height = 34, up = attack.contact ? 60 : 120, from = 12, rise = 0 } = {}) {
+  // a magasabban fekvő perem fölött épp csak átível
+  if (rise > height) up = Math.sqrt(2 * GRAVITY * (rise - height + 20));
   const x = e.x + e.dir * from,
-    flight = (up + Math.sqrt(up * up + 2 * GRAVITY * height)) / GRAVITY;
+    flight = (up + Math.sqrt(Math.max(0, up * up + 2 * GRAVITY * (height - rise)))) / GRAVITY;
   const vx = clamp((targetX - x) / flight, -320, 320);
   game.bombs.push({ x, y: e.y - height, vx, vy: -up, t: attack.fuse, foe: 1, from: e, attack });
 }

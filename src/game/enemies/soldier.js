@@ -6,13 +6,14 @@ import { SFX } from '../../../content/sounds/effects.js';
 import { anim } from '../../animation/animator.js';
 import { hiss } from '../../audio/synth.js';
 import { CHARACTERS, isBoss } from '../../core/characters.js';
+import { difficulty } from '../../core/difficulty.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
 import { speak } from '../speech.js';
 import { inRoom, wallBetween } from '../../world/grid.js';
-import { callForHelp, meet, pace } from './boss.js';
+import { burstOf, callForHelp, meet, pace, throwsOf } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
 import { beatCaptive } from './taunts.js';
 
@@ -25,7 +26,7 @@ export function updateSoldier(e, dt) {
     return anim(e, 'hurt', dt);
   }
   const { ai, defense } = CHARACTERS[e.k];
-  e.sh = defense.frontShield && (e.st === 'pat' || e.st === 'shd');
+  e.sh = defense.frontShield && !e.bare && (e.st === 'pat' || e.st === 'shd');
   if (e.k === 'H' && Math.random() < dt * 7) smoke(e.x - e.dir * 8, e.y - 47, 1, 0, [70, 64, 66]);
   const dx = game.player.x - e.x;
   if (e.hear > 0 && (e.hear -= dt) <= 0 && e.st === 'pat') {
@@ -33,6 +34,7 @@ export function updateSoldier(e, dt) {
     alarm(e, 0.3);
   }
   if (e.st === 'pat') return anim(e, patrol(e, dt), dt);
+  meet(e); // ha lövésre riadt föl, akkor is
 
   const s = sees(e, true);
   e.lost = s && game.player.st !== 'cover' ? 0 : (e.lost || 0) + dt;
@@ -53,11 +55,11 @@ function alarm(e, time) {
   e.beat = null;
 }
 
-function step(e, speed, d, dt) {
+export function step(e, speed, d, dt, stride = WALK_GAIT.c) {
   const { scale } = CHARACTERS[e.k].model,
     before = e.ph;
   e.x += d * dt * speed;
-  e.ph += (dt * speed) / (WALK_GAIT.c * scale);
+  e.ph += (dt * speed) / (stride * scale);
   if (Math.floor(before * 2) === Math.floor(e.ph * 2)) return;
   if (e.k === 'G') return hiss(0.04, 0.05, 420);
   hiss(0.09, isBoss(e.k) ? 0.3 : 0.18, 260);
@@ -103,7 +105,8 @@ export function warnOfShot(d, weapon) {
     if (!dodge || e.ducked || e.duck > 0 || !['alert', 'wind', 'rec'].includes(e.st)) continue;
     if (!inRoom(e) || Math.abs(e.y - player.y) > 20 || Math.sign(e.x - player.x) !== d) continue;
     if (wallBetween(player.x, e.x, player.y)) continue;
-    if (Math.random() < dodge.chance * Math.min(1, weapon.interval / 0.5)) e.duck = dodge.delay * rnd(0.85, 1.25);
+    if (Math.random() < dodge.chance * difficulty().dodge * Math.min(1, weapon.interval / 0.5))
+      e.duck = dodge.delay * rnd(0.85, 1.25);
   }
 }
 
@@ -131,6 +134,7 @@ function burstLength([least, most]) {
 }
 
 const CALLS = { O: '„Férgek! Egyétek meg!”', 5: '„Őrség! Hozzám!”' };
+const SPREAD = 46; // ha többet dob egyszerre, ilyen messze esnek egymástól
 
 function gunFight(e, dt, s, distance) {
   const { ai, movement, defense, weapon, shoot: shooting, bomb, melee } = CHARACTERS[e.k],
@@ -171,7 +175,8 @@ function gunFight(e, dt, s, distance) {
       const throws = bomb?.every && e.n % bomb.every === bomb.every - 1;
       if (e.t > 0) return throws ? 'toss' : 'aim';
       if (throws) {
-        hurl(e, bomb, player.x);
+        const n = throwsOf(e);
+        for (let i = 0; i < n; i++) hurl(e, bomb, player.x + (i - (n - 1) / 2) * SPREAD);
         e.n++;
         e.st = 'rec';
         e.t = 1 * fast;
@@ -179,7 +184,7 @@ function gunFight(e, dt, s, distance) {
         return 'toss';
       }
       e.st = 'fire';
-      e.b = burstLength(shooting.burst);
+      e.b = burstLength(burstOf(e) ?? shooting.burst);
       e.t = 0;
       return 'aim';
     }
@@ -225,7 +230,7 @@ function gunFight(e, dt, s, distance) {
         step(e, ai.shield?.advance ?? movement.walk, e.dir, dt);
         return 'walk';
       }
-      return 'shield';
+      return e.bare ? 'aim' : 'shield';
   }
   return 'idle';
 }

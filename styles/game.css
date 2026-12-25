@@ -61,6 +61,9 @@ body.playing.pointer {
 #hp i.on {
   background: #c4301f;
 }
+#hp i.half {
+  background: linear-gradient(#2c1512b0 50%, #c4301f 50%);
+}
 #hud .r {
   display: flex;
   align-items: center;

@@ -9,11 +9,13 @@ import { game } from '../core/state.js';
 import { topLevel } from '../core/weapons.js';
 
 export function hud() {
-  const max = CHARACTERS.hero.body.hp;
-  $('hp').innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < game.player.hp ? 'on' : ''}"></i>`).join(
-    '',
-  );
-  $('hp').setAttribute('aria-label', 'Életerő: ' + game.player.hp + ' / ' + max);
+  const max = CHARACTERS.hero.body.hp,
+    { hp } = game.player;
+  $('hp').innerHTML = Array.from(
+    { length: max },
+    (_, i) => `<i class="${i + 1 <= hp ? 'on' : i < hp ? 'half' : ''}"></i>`,
+  ).join('');
+  $('hp').setAttribute('aria-label', 'Életerő: ' + hp + ' / ' + max);
   drawGun();
   drawItems();
   drawKeys();

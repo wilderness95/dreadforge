@@ -37,7 +37,7 @@ Amit nem adsz meg, arra az `index.js` elején lévő alapértékek érvényesek.
 | `pit`, `spikes`                             | ami a tüskék alatt van (láva, láp); a tüskék színe                                                                                        |
 | `pool`                                      | a mocsárvíz (`w`) színe                                                                                                                   |
 | `varied`                                    | ha `true`, termenként máshová esnek az oszlopok, fák: nagy pályán nem lesz minden terem egyforma                                          |
-| `water`                                     | a vízesés színe, fénye, gőze; `scenic: false`: a gép nem tesz le díszvízesést                                                             |
+| `water`                                     | a vízesés színe, fénye, gőze; `scenic`: a termek mekkora részébe tesz a gép díszvízesést (0–1), ha van benne akna                         |
 | `air`                                       | ami a levegőben száll: szín, erősség, `up` (felfelé vagy lefelé), `wind`, `count`, `size`, `stretch` (elnyúlt), `blink` (szentjánosbogár) |
 | `torch`                                     | melyik dísz a fényforrás, és hány csempénként kerül ki: `{ prop, every, at }`                                                             |
 | `crystal`, `dust`, `stone`, `wallTint`      | a titkos kamrák kristályai, a por, a szikladarabok és a repedt fal színe                                                                  |

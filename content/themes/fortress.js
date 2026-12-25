@@ -17,6 +17,8 @@ export default {
   },
   wallTint: [0.75, 0.8, 0.9],
   dust: [120, 122, 138],
+  varied: true,
+  water: { scenic: 0.15 },
   crystal: [150, 170, 255],
 
   decorate(spot) {
@@ -26,7 +28,7 @@ export default {
     if (spot.wet) return;
     const r = spot.more(1);
     if (k % 5 === 2 && spot.wide && h > 0.42) {
-      if (r < 0.45) put('stained', x + 11, y - 24);
+      if (r < 0.4) put('stained', x + 11, y - 24);
       else city(spot);
     } else if (k % 5 === 2 && h < 0.3) poster(spot);
     if (k % 5 === 4 && (h > 0.8 || busy)) put('chandelier', x + 12, y - 48, { yaw: h * 3 });
@@ -35,6 +37,7 @@ export default {
       else if (h < 0.5) put('tube', x + 12, y - 43, { sd: h });
       else if (h < 0.7) camera(spot, 10, 40);
       else if (!busy && r < 0.6) put('statue', x + 12, y, { yaw: (h - 0.85) * 1.6 });
+      else if (!busy && r < 0.8 && spot.nextIsFloor) put('gunrack', x + 6, y);
       else if (!busy) bones(spot, h);
     }
   },

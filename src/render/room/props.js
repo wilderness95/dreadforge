@@ -30,6 +30,8 @@ function addPropModel(room, p, { model, tint, native, flames, light }) {
   if (light) room.decor.push([p.x, p.y - light.up * p.s, light.r * p.s, light.color, light.a, p.z + (light.z ?? 13)]);
 }
 
+const SOFT = ['moss', 'vine', 'roots', 'grass', 'icicles']; // a kövek élén nőnek
+
 const SPECIAL = {
   poster(room, { x, y, z, s, roll, v, sd = seedOf(x, y) * 50 }) {
     room.decals.push([poster(v), room.ox + x, room.oy + y, 18 * s, 24 * s, z, roll, 0, sd]);
@@ -49,9 +51,7 @@ const SPECIAL = {
       addToRoom(room, 'link', x, y + (i + 0.6) * LINK * s, z, { s, yaw: i % 2 ? 1.45 : 0.15 });
   },
   // a fixtures.js rajzolja őket az állóképbe
-  ...Object.fromEntries(
-    ['moss', 'wire', 'vine', 'roots', 'grass', 'icicles'].map((name) => [name, (room, p) => room.soft.push(p)]),
-  ),
+  ...Object.fromEntries([...SOFT, 'wire'].map((name) => [name, (room, p) => room.soft.push(p)])),
   waterfall() {}, // a vízesések már a díszlet előtt kellenek: fixtures.js, findWaterfalls
 };
 
@@ -59,6 +59,15 @@ export function placeProp(room, p) {
   const def = PROPS[p.prop];
   if (!def) return console.error(`${game.level.name}: nincs ilyen dísz: ${p.prop}`);
   (SPECIAL[p.prop] ?? addPropModel)(room, fullProp(p), def);
+}
+
+// Útban van-e a gép egyik dísze (p) egy kézzel letettnek? A clear és a half mező mondja meg, mekkora hely kell neki.
+export function isInWay(p, own) {
+  const { clear } = PROPS[own.prop] ?? {};
+  if (!clear || SOFT.includes(p.prop)) return false;
+  const half = (o) => (PROPS[o.prop].half ?? 6) * fullProp(o).s,
+    x = p.x + (p.prop === 'wire' ? p.w / 2 : 0);
+  return Math.abs(x - own.x) < half(own) + half(p) && p.y <= own.y + 2 && p.y > own.y - clear * fullProp(own).s;
 }
 
 // A pályafájlban megadott díszek, amelyek ebben a teremben látszanak.

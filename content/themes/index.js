@@ -33,7 +33,7 @@ const ROCK = {
   coverAmount: 0,
   ice: 0,
 };
-const WATER = { scenic: true, steam: false, color: [255, 255, 255], light: [70, 110, 170], fringe: [38, 50, 21] };
+const WATER = { scenic: 0.78, steam: false, color: [255, 255, 255], light: [70, 110, 170], fringe: [38, 50, 21] };
 const AIR = { color: [150, 150, 160], strength: 0.35, up: -0.5, wind: 0, count: 26, size: 1, stretch: 1, blink: false };
 
 const complete = (theme) => ({

@@ -200,7 +200,32 @@
             "greet": { "description": "Ezt mondja, amikor meglátja Koromot.", "type": "string" },
             "locked": { "description": "A zárt kijáratnál.", "type": "string" },
             "fallen": { "description": "Amikor elesik.", "type": "string" },
-            "drops": { "description": "Mit hagy maga után: egy tárgy jele a pályatérképről.", "$ref": "#/$defs/optText" }
+            "drops": { "description": "Mit hagy maga után: egy tárgy jele a pályatérképről.", "$ref": "#/$defs/optText" },
+            "stages": {
+              "description": "A harc további szakaszai, sorban. Az elsőhöz nem kell bejegyzés. (overseer.js)",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["belowHp", "shout", "timeScale", "summon"],
+                "additionalProperties": false,
+                "properties": {
+                  "belowHp": { "description": "Ennyi életerőnél kezdődik.", "$ref": "#/$defs/positive" },
+                  "shout": { "description": "Ezt kiáltja, amikor belép.", "type": "string" },
+                  "timeScale": { "description": "A várakozási idők szorzója.", "$ref": "#/$defs/positive" },
+                  "summon": { "description": "Szakaszonként egyszer megidézett karakter.", "$ref": "#/$defs/optText" },
+                  "burst": { "description": "Hány lövés egy sorozat.", "$ref": "#/$defs/range" },
+                  "throws": { "description": "Hány bombát dob egyszerre.", "type": "integer", "minimum": 1 },
+                  "bare": { "description": "Elhajítja a pajzsát.", "type": "boolean" }
+                }
+              }
+            },
+            "escape": {
+              "description": "Ha a pályán van első találkozás is (o jel): mit mond, amikor onnan elmenekül, mit lát ekkor a játékos, és mivel fogadja újra.",
+              "type": "object",
+              "required": ["shout", "after", "again"],
+              "additionalProperties": false,
+              "properties": { "shout": { "type": "string" }, "after": { "type": "string" }, "again": { "type": "string" } }
+            }
           }
         },
         "animations": {
@@ -336,7 +361,7 @@
           "additionalProperties": false,
           "properties": {
             "type": {
-              "description": "whip: korbács, slam: a Falrém csapása, lunge: a Lápi rém harapása, sting: a Skorpió farka, charge és smash: a Hórém rohama és ökle.",
+              "description": "whip: korbács, slam: a Falrém csapása, lunge: a Lápi rém harapása, sting: a Skorpió farka, charge és smash: a Hórém rohama és ökle; a Felvigyázó pajzsos rohama is charge.",
               "enum": ["whip", "slam", "lunge", "sting", "charge", "smash"]
             },
             "damage": { "$ref": "#/$defs/positive" },

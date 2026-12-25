@@ -15,6 +15,8 @@
 //                vagy { name, color: true, value }
 //   flames       lángok: [{ dx, up, size }], a modell helyéhez mérve, a up felfelé nő
 //   light        fénye: { up, r (sugár), color, a (erősség), z (mennyivel van a modell előtt) }
+//   half         a szélessége fele, ha nagyobb 6-nál
+//   clear        ilyen magasan nem tesz mellé, elé, mögé semmit a gép, ha ezt kézzel letették
 //   marker       true: magában nem látszik, az editor jelet rajzol a helyére
 //   box          (p) => [bal, felső, jobb, alsó] a helyéhez mérve: az editor kijelölőkerete, ha nincs modellje
 // Ami több egy modellnél (fény, falragasz, víz), annak a rajzolása: src/render/room/props.js
@@ -38,7 +40,7 @@ export const PROPS = {
   speaker: { name: 'Hangszóró', group: 'Tárgyak', model: 'speaker', on: 'ceiling', dy: 1, z: -13 },
   camera: { adjust: [], name: 'Kamera', group: 'Tárgyak', model: 'camera', on: 'ceiling', dy: 9, z: -10 },
 
-  torch: { name: 'Fáklya', group: 'Fények', model: 'torch', on: 'floor', z: -11, flames: [{ up: 27 }] },
+  torch: { name: 'Fáklya', group: 'Fények', model: 'torch', on: 'floor', z: -11, clear: 34, flames: [{ up: 27 }] },
   furnace: {
     name: 'Kemence',
     group: 'Fények',
@@ -95,6 +97,7 @@ export const PROPS = {
     model: 'window',
     on: 'wall',
     z: -18,
+    half: 26,
     tint: [0.42, 0.42, 0.44],
     fields: { v: { name: 'Kilátás', options: ['Első', 'Második', 'Harmadik'], value: 0 } },
   },
@@ -107,7 +110,7 @@ export const PROPS = {
   deck: { name: 'Fapalló', group: 'Szerkezet', model: 'deck', on: 'floor', z: -14 },
   sdeck: { name: 'Acélpalló', group: 'Szerkezet', model: 'sdeck', on: 'floor', z: -13, tint: [0.75, 0.72, 0.7] },
   scol: { name: 'Acéloszlop', group: 'Szerkezet', model: 'scol', on: 'floor', z: -17 },
-  column: { name: 'Kőoszlop', group: 'Szerkezet', model: 'column', on: 'floor', z: -17 },
+  column: { name: 'Kőoszlop', group: 'Szerkezet', model: 'column', on: 'floor', z: -17, half: 10 },
   arch: { name: 'Boltív', group: 'Szerkezet', model: 'arch', on: 'floor', z: -15 },
   rail: { name: 'Sín', group: 'Szerkezet', model: 'rail', on: 'floor', z: -14 },
 
@@ -231,14 +234,39 @@ export const PROPS = {
     s: 0.8,
     light: { up: -15, r: 96, color: [255, 186, 110], a: 1.3 },
   },
-  statue: { name: 'Kőlovag', group: 'Fellegvár', model: 'statue', on: 'floor', z: -16 },
+  statue: { name: 'Kőlovag', group: 'Fellegvár', model: 'statue', on: 'floor', z: -16, half: 10, clear: 42 },
   stained: {
     name: 'Színes üvegablak',
     group: 'Fellegvár',
     model: 'stained',
     on: 'wall',
     z: -19,
+    half: 12,
     light: { up: 0, r: 58, color: [230, 110, 80], a: 0.6 },
+  },
+  throne: {
+    name: 'Trón',
+    group: 'Fellegvár',
+    model: 'throne',
+    on: 'floor',
+    z: -11,
+    s: 1.6, // fele akkora a fájlban, mint amekkorára faragtuk
+    light: { up: 31, r: 40, color: [255, 84, 34], a: 1.2, z: 14 },
+    half: 25,
+    clear: 50,
+  },
+  cell: { name: 'Börtöncella', group: 'Fellegvár', model: 'cell', on: 'floor', z: -18, half: 23, clear: 49 },
+  kennel: { name: 'Állatketrec', group: 'Fellegvár', model: 'kennel', on: 'floor', z: -15, half: 23, clear: 49 },
+  gunrack: { name: 'Fegyverállvány', group: 'Fellegvár', model: 'gunrack', on: 'floor', z: -15, half: 21, clear: 49 },
+  hoard: {
+    name: 'Kincs',
+    group: 'Fellegvár',
+    model: 'hoard',
+    on: 'floor',
+    z: -13,
+    light: { up: 10, r: 54, color: [255, 190, 90], a: 0.8, z: 14 },
+    half: 23,
+    clear: 40,
   },
 
   trunk: {

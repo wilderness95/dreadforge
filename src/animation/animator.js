@@ -56,7 +56,7 @@ export function anim(e, n, dt) {
     e.at += dt;
     e.bt += dt;
   }
-  e.k === 'O' && (e.shw = lerp(e.shw ?? 1, e.sh ? 1 : 0, Math.min(1, dt * 12)));
+  e.k === 'O' && (e.shw = lerp(e.shw ?? 1, e.sh && !e.bare ? 1 : 0, Math.min(1, dt * 12)));
   const T0 = CLIPS[n](e),
     q = smooth(e.bt / ANIMATIONS[n].blend);
   e.pose = q >= 1 ? T0 : mixPose(e.fr, T0, q);

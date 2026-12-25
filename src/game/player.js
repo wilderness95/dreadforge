@@ -12,6 +12,7 @@ import { statsOf } from '../core/weapons.js';
 import { barrierAt, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
+import { recover } from './enemies/boss.js';
 import { warnOfShot } from './enemies/soldier.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
@@ -436,7 +437,7 @@ export function respawn() {
   game.cam.rx = -1;
   setCam();
   game.entities.forEach((e) => {
-    if (isFoe(e.k) && e.max && e.st !== 'dead') e.hp = e.max;
+    if (isFoe(e.k)) recover(e);
   });
   hud();
 }

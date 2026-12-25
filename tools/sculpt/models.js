@@ -81,6 +81,7 @@ import {
   buildSkullPost,
   buildTent,
 } from './scenery/canyon.js';
+import { buildCell, buildHoard, buildKennel, buildRack, buildThrone } from './scenery/fortress.js';
 import {
   buildBoiler,
   buildChandelier,
@@ -217,6 +218,11 @@ export const MODELS = {
   'scenery/fortress/chandelier': buildChandelier,
   'scenery/fortress/statue': buildStatue,
   'scenery/fortress/stained-glass': buildStained,
+  'scenery/fortress/throne': buildThrone,
+  'scenery/fortress/cell': buildCell,
+  'scenery/fortress/kennel': buildKennel,
+  'scenery/fortress/gun-rack': buildRack,
+  'scenery/fortress/hoard': buildHoard,
   'scenery/swamp/trunk': buildTrunk,
   'scenery/swamp/stump': buildStump,
   'scenery/swamp/mushrooms': buildShrooms,

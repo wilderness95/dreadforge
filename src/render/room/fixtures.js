@@ -50,7 +50,7 @@ export function secretFloors(falls) {
 
 // Vízesés egy két csempe széles aknában, ha van ilyen, és a stílus engedi.
 function findScenicFall({ rx, ry, theme, seed }) {
-  if (!THEMES[theme].water.scenic || hash(rx, ry, seed + 1) <= 0.22) return null;
+  if (hash(rx, ry, seed + 1) >= THEMES[theme].water.scenic) return null;
   for (const row of [5, 8, 2])
     for (let k = 1; k < 14; k++) {
       const c = rx * 16 + k,

@@ -7,7 +7,7 @@ import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { isShouting } from '../game/speech.js';
-import { fightingBoss } from '../world/bosses.js';
+import { fightingBoss, textsOf } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
 
 // a vászonra írt betűket a böngésző csak az első használatkor töltené le: addig más betűvel villanna fel a szöveg
@@ -75,6 +75,10 @@ function drawBossHealth() {
     ctx.fillRect(game.cam.x + 92, game.cam.y + 30, 200, 4);
     ctx.fillStyle = '#8f1d14';
     ctx.fillRect(game.cam.x + 92.6, game.cam.y + 30.6, (198.8 * bo.hp) / bo.max, 2.8);
+    // ahol új szakasz kezdődik
+    ctx.fillStyle = '#e4d8c2';
+    for (const { belowHp } of textsOf(bo).stages ?? [])
+      ctx.fillRect(game.cam.x + 92.6 + (198.8 * belowHp) / bo.max - 0.4, game.cam.y + 30, 0.8, 4);
   }
 }
 

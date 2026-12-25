@@ -326,6 +326,8 @@ export function writeMesh(file, parts) {
   const byte = (v) => Math.max(0, Math.min(255, Math.round(v)));
   for (const { vertices, indices } of parts) {
     if (vertices.length > 65535) throw new Error(`${file}: túl sok csúcs egy részben: ${vertices.length}`);
+    if (vertices.some(({ p }) => p.some((v) => Math.abs(v) >= 64)))
+      throw new Error(`${file}: a modell túlnyúlik a ±64 egységen, a kit.js shrink segédje kicsinyíti le`);
     for (let a = 0; a < 3; a++) write16(vertices.map((v) => Math.round(v.p[a] * 512)));
     for (let a = 0; a < 3; a++) write8(vertices.map((v) => Math.round(v.normal[a] * 127)));
     for (let a = 0; a < 3; a++) write8(vertices.map((v) => byte(byte(v.color[a]) ** 2 / 255)));

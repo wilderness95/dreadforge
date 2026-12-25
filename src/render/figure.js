@@ -43,7 +43,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     l.push({ m: 'cannon', W: G, b });
   } else if (k === 'O') {
     l.push({ m: 'magnum', W: G });
-    l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
+    if (!e.bare) l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
   } else if (k === '5') l.push({ m: 'shotgun', W: G });
   else if (k === 'J') {
     l.push({ m: 'whip', W: G });

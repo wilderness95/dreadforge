@@ -108,7 +108,20 @@ export const ELEMENTS = [
     { sign: '8', name: 'A Skorpiókirálynő', h: 3, on: 'floor', hint: 'Főnök. Hosszú, magas csarnokba való.' },
     { sign: '9', name: 'A Jégszarvú', h: 3, on: 'floor', hint: 'Főnök. Hosszú, magas csarnokba, fallal a két végén.' },
     { sign: '5', name: 'A Kohómester', h: 2, on: 'floor', hint: 'Főnök. A puskáját Korom felveheti, ha elesett.' },
-    { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főnök. Amíg él, a kijárat zárva.' },
+    {
+      sign: 'O',
+      name: 'A Felvigyázó',
+      h: 2,
+      on: 'floor',
+      hint: 'Főnök. Falak közé, hosszú padlóra. Amíg él, a kijárat zárva.',
+    },
+    {
+      sign: 'o',
+      name: 'A Felvigyázó, első találkozás',
+      h: 2,
+      on: 'floor',
+      hint: 'Ha megsebesül, elmenekül oda, ahol az O áll.',
+    },
   ]),
   ...inGroup('Utak', [
     { sign: 'X', name: 'Kijárat', h: 2, on: 'floor', hint: 'Itt ér véget a pálya.' },

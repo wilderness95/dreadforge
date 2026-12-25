@@ -30,12 +30,12 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 | `L` | lebegtető                                      | `8` | a Skorpiókirálynő                             |
 | `R` | Vasdongó, a távirányítós bomba                 | `9` | a Jégszarvú                                   |
 | `Z` | siklóbomba                                     | `O` | a Felvigyázó                                  |
-| `I` | lefűrészelt puska; ha már van, nem jelenik meg |     |                                               |
+| `I` | lefűrészelt puska; ha már van, nem jelenik meg | `o` | a Felvigyázó, aki megsebezve elmenekül        |
 | `T` | gépfegyver, 40 lövéssel                        |     |                                               |
 | `A` | lőszer a gépfegyverhez, 40 lövés               |     |                                               |
 | `*` | fegyveralkatrész: egy fokozattal jobb puska    |     |                                               |
 
-Amíg egy pályán főnök él, a kijárat zárva.
+Amíg egy pályán főnök él, a kijárat zárva. Az `o` nem számít főnöknek: ő csak megfutamodik, ezért legyen a pályán `O` is, ahol újra lehet vele találkozni.
 
 Kulcsok és ajtók. Egy kulcs egyetlen, ugyanolyan színű ajtót nyit, és el is fogy:
 
@@ -111,15 +111,17 @@ A külsők és az ajándékok neve a `content/characters/survivors.js` fájlban 
 - **Skorpió:** hosszú, sík padló, ahol Korom a háta mögé tud gurulni.
 - **Hórém:** hosszú padló, a végén fallal: annak rohan neki, és elszédül.
 - **Lápanya:** legalább nyolc csempe széles tócsa, fölötte öt csempe magas csarnok. **Skorpiókirálynő, Jégszarvú:** három csempe magasak; a Jégszarvúnak fal kell a két végén.
+- **A Felvigyázó:** legalább tizenkét csempe széles, sík padló, a két végén fallal, mert annak rohan neki. Fölötte legyen néhány perem, ahová Korom a bombák elől fölmászhat.
 
 ## Nagy pálya
 
-A láp (`03-mocsar.js`) jó minta. Ami bevált:
+A láp (`03-mocsar.js`) és a Vaskorona (`06-vaskorona.js`) jó minta. Ami bevált:
 
 - Legyen egy elágazó csarnok, ahová minden járat visszatalál, és egy túlélő, aki elmondja, merre mi van.
 - Egy kulcs vagy kapcsoló egy régebben látott ajtót nyisson, ne a mellette lévőt.
 - A kapcsoló nyisson rövidítést is visszafelé, hogy ne kelljen ugyanazon az úton visszamenni.
 - Lámpás négy-öt termenként legyen, és mindig a főnök előtt.
+- Minden szárnynak legyen saját arca. A Vaskoronában cellák, ketrecek, fegyverállványok, kincs áll a `props` listában; a gép a maradék helyet tölti ki, és a nagy díszek elől félreáll.
 
 ## Mezők
 

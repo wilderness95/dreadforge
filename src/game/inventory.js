@@ -3,6 +3,7 @@ import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
+import { difficulty } from '../core/difficulty.js';
 import { game } from '../core/state.js';
 import { launchDrone } from './drone.js';
 import { dustPuff, light } from './particles.js';
@@ -82,7 +83,7 @@ const USE = {
       max = CHARACTERS.hero.body.hp;
     if (p.hp >= max) return say('Nem vagy megsebesülve.', 1.5);
     busy('drink', ITEMS.potion.time, () => {
-      p.hp = Math.min(max, p.hp + ITEMS.potion.heal);
+      p.hp = Math.min(max, p.hp + ITEMS.potion.heal + difficulty().heal);
       SFX.drink();
       light(p.x, p.y - 26, 60, 0.2);
       spend('potion');

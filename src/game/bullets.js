@@ -6,6 +6,7 @@ import { CHARACTERS, isFoe } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { game } from '../core/state.js';
 import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
+import { updateDisc } from './enemies/overseer.js';
 import { isOut } from './enemies/senses.js';
 import { spark } from './particles.js';
 import { inRoom, solidP } from '../world/grid.js';
@@ -66,8 +67,8 @@ function hitsAnyone(b) {
 export function updateBombs(dt) {
   for (const b of game.bombs) {
     b.t -= dt;
-    (b.glides ? glide : fly)(b, dt);
-    if (b.t <= 0) boom(b);
+    (b.disc ? updateDisc : b.glides ? glide : fly)(b, dt);
+    if (b.t <= 0 && !b.disc) boom(b);
   }
   game.bombs = game.bombs.filter((b) => b.t > 0);
 }

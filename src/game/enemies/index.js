@@ -3,12 +3,14 @@ import { anim } from '../../animation/animator.js';
 import { animBeast } from '../../animation/beasts.js';
 import { hiss } from '../../audio/synth.js';
 import { isSoldier } from '../../core/characters.js';
+import { difficulty } from '../../core/difficulty.js';
 import { game } from '../../core/state.js';
 import { hitEnemy } from '../combat.js';
 import { dustPuff } from '../particles.js';
 import { isGround } from '../../world/grid.js';
 import { updateHound } from './hound.js';
 import { updateLurker } from './lurker.js';
+import { updateOverseer } from './overseer.js';
 import { updateScorpion } from './scorpion.js';
 import { fall, slide } from './senses.js';
 import { updateSoldier } from './soldier.js';
@@ -26,11 +28,15 @@ const UPDATE = {
   8: updateScorpion,
   h: updateYeti,
   9: updateYeti,
+  O: updateOverseer,
 };
+
+// ezeket a várakozásokat a nehézség is rövidíti vagy nyújtja; a mozdulatok hossza mindig ugyanaz
+const WAITS = ['alert', 'wind', 'rec', 'cov'];
 
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
-  e.t -= dt;
+  e.t -= WAITS.includes(e.st) ? dt * difficulty().tempo : dt;
   if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb');
   if (e.st === 'dead') return updateDead(e, dt);
   (UPDATE[e.k] ?? updateSoldier)(e, dt);

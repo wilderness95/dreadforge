@@ -18,7 +18,7 @@ export default {
   floor: { model: 'sdeck', z: -13, tint: [0.75, 0.72, 0.7] },
   moss: null,
   pit: { color: [255, 255, 255], light: [255, 96, 30] }, // láva
-  water: { scenic: false, steam: true },
+  water: { scenic: 0, steam: true },
   air: { color: [255, 110, 40], strength: 1.2, up: 1.6 }, // pernye
   crystal: [255, 176, 90],
   windowLight: [190, 92, 40],

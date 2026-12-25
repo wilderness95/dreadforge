@@ -29,6 +29,7 @@ const ATTACKS = {
   worm: ['bite'],
   hound: ['leap'],
   wraith: ['slam'],
+  overseer: ['shoot', 'bomb', 'charge'],
   lurker: ['lunge'],
   lurkermother: ['lunge', 'bomb'],
   scorpion: ['sting'],

@@ -389,7 +389,7 @@
       "role": "boss",
       "faction": "ironCrown",
       "mapCode": "O",
-      "about": "Pajzs mögül támad, minden harmadik támadása bomba. Amíg él, a kijárat zárva marad.",
+      "about": "Három szakaszban harcol. Először pajzs mögül lő, aztán pajzsával előre rohamoz, végül elhajítja, és hármasával dobja a bombákat. Az első találkozáskor elmenekül. Amíg él, a kijárat zárva marad.",
       "look": {
         "build": "óriási, széles, páncélos",
         "head": "csontmaszk izzó szemekkel, tüskés vaskorona",
@@ -408,16 +408,17 @@
           { "id": "cape", "anchor": "chest", "points": 11, "segment": 3.50, "color": "#3a0e12" }
         ]
       },
-      "body": { "hp": 14, "hitHalfWidth": 14, "hitHeight": 44, "invulnerable": null },
-      "movement": { "walk": 20, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "body": { "hp": 27, "hitHalfWidth": 14, "hitHeight": 44, "invulnerable": null },
+      "movement": { "walk": 20, "run": 165, "accel": null, "jump": null, "roll": null, "climb": null },
       "attacks": [
         { "type": "shoot", "weapon": "magnum", "burst": [3, 3], "backwards": false },
         { "type": "bomb", "damage": 2, "radius": 42, "fuse": 1.25, "every": 3, "carry": null, "self": null },
+        { "type": "charge", "damage": 2, "trigger": 300, "reach": 24, "windup": 0.6, "recover": 0.5 },
         { "type": "melee", "damage": 2, "trigger": 24, "reach": 30, "windup": 0.32, "recover": 0.6 }
       ],
       "defense": { "cover": false, "roll": false, "frontShield": true, "backstab": false },
       "ai": {
-        "sight": { "range": null, "bothWays": false },
+        "sight": { "range": null, "bothWays": true },
         "hearsShots": true,
         "alert": 0.45,
         "aim": 0.4,
@@ -428,7 +429,7 @@
         "forget": 2.2,
         "dodge": null,
         "cruelty": null,
-        "enrage": { "belowHp": 8, "timeScale": 0.72, "summon": "worm" }
+        "enrage": null
       },
       "voice": {
         "spot": [],
@@ -440,7 +441,16 @@
         "greet": "„Megszöktél, katona. Most térdre!”",
         "locked": "A kapu kulcsa a Felvigyázónál van.",
         "fallen": "A Felvigyázó elesett. A kapu nyitva áll.",
-        "drops": null
+        "drops": null,
+        "stages": [
+          { "belowHp": 18, "shout": "„Elég! Eltaposlak!”", "timeScale": 0.86, "summon": "worm" },
+          { "belowHp": 9, "shout": "„Nem kell pajzs egy bányászhoz!”", "timeScale": 0.7, "summon": "guard", "burst": [4, 5], "throws": 3, "bare": true }
+        ],
+        "escape": {
+          "shout": "„Nem itt halsz meg, katona. A trónom előtt!”",
+          "after": "A Felvigyázó eltűnt a füstben. Odafönt vár, a trónteremben.",
+          "again": "„Idáig jutottál. Innen már nincs hová menned!”"
+        }
       },
       "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "shield": "shield", "throw": "toss" }
     },

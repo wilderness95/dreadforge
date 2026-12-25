@@ -76,7 +76,7 @@ function addEnemy(e) {
     f = prepareFigure(e.k, e, x, y - (cv2 ? 1 : 0), {
       tint: cv2 ? [0.35, 0.35, 0.4] : [1, 1, 1],
       rim: cv2 ? 0.15 : 1,
-      alpha: dead ? clamp(6 - e.t, 0, 1) : 1,
+      alpha: dead ? clamp(6 - e.t, 0, 1) : e.st === 'leave' ? clamp(e.t - 0.25, 0, 1) : 1,
       glow: e.w > 0 ? [0.5, 0.16, 0.08] : [0, 0, 0],
       sd: x % 50,
     });
@@ -100,6 +100,7 @@ function addEnemy(e) {
     if (e.k === 'O') {
       const c = f.wp(vAdd(f.P3.ch, [4, -3, 0]));
       addLight(c[0] + e.dir * 8, c[1], 50, [255, 36, 24], 1.6 + 0.5 * Math.sin(game.time * 4), 14);
+      if (e.bare || e.st === 'rage') addBurningCrown(h, e);
     }
     if (e.k === 'H') {
       const c = f.wp(vAdd(f.P3.ch, [4, -3, 0]));
@@ -125,6 +126,39 @@ function addEnemy(e) {
         });
     }
   }
+}
+
+// a Felvigyázó utolsó szakaszában lángra kap a koronája
+function addBurningCrown(h, e) {
+  const flicker = 0.85 + 0.15 * Math.sin(game.time * 23 + Math.sin(game.time * 9) * 2);
+  for (const [dx, size] of [
+    [-3.6, 7],
+    [0, 10],
+    [3.6, 7],
+  ])
+    sprite(
+      h[0] + dx - e.dir,
+      h[1] - 6 - size,
+      h[2] + 3,
+      size * 0.55,
+      size * flicker,
+      0,
+      3,
+      [255, 255, 255],
+      0.9,
+      dx + e.x0,
+    );
+  addLight(h[0], h[1] - 12, 70, [255, 92, 36], 1.7 * flicker, 16);
+  if (Math.random() < 0.2)
+    game.particles.push({
+      x: h[0] + rnd(-5, 5),
+      y: h[1] - 8,
+      vx: rnd(-14, 14),
+      vy: rnd(-60, -26),
+      l: rnd(0.4, 0.9),
+      c: '#ff8a3c',
+      g: 10,
+    });
 }
 
 // a szeme, a főnöknél a mellében égő jég, és a tömb, amit épp elhajítani készül

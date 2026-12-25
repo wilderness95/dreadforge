@@ -6,7 +6,7 @@ import { view } from '../view.js';
 import { bakeSteps } from './bake.js';
 import { autoDecor } from './decor.js';
 import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
-import { ownProps, placeProp } from './props.js';
+import { isInWay, ownProps, placeProp } from './props.js';
 
 export function getRoom(rx, ry) {
   const id = rx + '_' + ry;
@@ -68,7 +68,7 @@ export function planRoom(rx, ry) {
   const own = ownProps(room);
   room.falls = findWaterfalls(room, own, isBare);
   room.secret = secretFloors(room.falls);
-  room.scattered = isBare ? [] : autoDecor(room);
+  room.scattered = isBare ? [] : autoDecor(room).filter((p) => !own.some((big) => isInWay(p, big)));
   room.props = [...room.scattered, ...own];
   return room;
 }

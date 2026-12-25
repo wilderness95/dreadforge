@@ -104,6 +104,11 @@ export const MODEL_FILES = {
   chandelier: 'scenery/fortress/chandelier', // Csillár
   statue: 'scenery/fortress/statue', // Kőlovag
   stained: 'scenery/fortress/stained-glass', // Színes üvegablak
+  throne: 'scenery/fortress/throne', // A Felvigyázó trónja
+  cell: 'scenery/fortress/cell', // Börtöncella
+  kennel: 'scenery/fortress/kennel', // Állatketrec
+  gunrack: 'scenery/fortress/gun-rack', // Fegyverállvány
+  hoard: 'scenery/fortress/hoard', // Kincs
   trunk: 'scenery/swamp/trunk', // Óriás fatörzs
   stump: 'scenery/swamp/stump', // Tuskó
   shrooms: 'scenery/swamp/mushrooms', // Világító gombák

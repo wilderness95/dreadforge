@@ -116,6 +116,8 @@ export function buildWorld(level, report = console.error) {
       if (ch === 'P') game.player = newPlayer(x, y);
       else if (ch === 'C') game.entities.push(newWorm(x, y));
       else if (isFoe(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
+      // a Felvigyázó első helye: innen elmenekül (src/game/enemies/overseer.js)
+      else if (ch === 'o') game.entities.push({ ...newSoldier('O', x, y, -1), flees: true });
       else if (ch === 'N') game.entities.push(newSurvivor(level.survivors?.[ni++], x, y));
       else if (ch in DOOR_SIGNS || 'W6'.includes(ch)) {
         const lock = DOOR_SIGNS[ch],

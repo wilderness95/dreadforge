@@ -35,6 +35,13 @@ function addBombs() {
       sprite(b.x - b.dir * 12, b.y + 3, 4, 12, 2.4, b.dir > 0 ? 0 : Math.PI, 2, [90, 180, 255], 0.9);
       continue;
     }
+    if (b.disc) {
+      // a Felvigyázó elhajított pajzsa: pörögve repül, a végén a földön hever
+      const W = b.lies ? { roll: Math.PI / 2, yaw: 0.5 } : { yaw: game.time * 21 };
+      addModel('shield', placeModel(b.x, b.y - (b.lies ? 3 : 0), b.lies ? -4 : 4, { s: 1.14, ...W }));
+      if (!b.lies) addLight(b.x, b.y, 40, [255, 150, 90], 0.9, 16);
+      continue;
+    }
     const { color, light } = GOBS[b.attack.look] ?? {};
     if (color) {
       addGob(b, color, light);

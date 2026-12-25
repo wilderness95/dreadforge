@@ -12,7 +12,7 @@ const PITCH = { G: 1, H: 0.72, O: 0.62, J: 0.85, 5: 0.66 };
 
 // Eltalálta Koromot: fegyverét leengedve nevet. Ilyenkor nem lő, és nem is bújik el.
 export function gloat(e) {
-  if (!e || !PITCH[e.k] || e.st === 'dead' || e.daze > 0 || game.time < (e.nextLaugh ?? 0)) return;
+  if (!e || !PITCH[e.k] || e.st === 'dead' || e.safe || e.daze > 0 || game.time < (e.nextLaugh ?? 0)) return;
   e.nextLaugh = game.time + 4;
   e.st = 'joy';
   e.t = LAUGH_TIME;

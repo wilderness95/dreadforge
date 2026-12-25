@@ -35,8 +35,9 @@ const OWNERS = {
 
 // ő maga az, vagy a főnök, aki segítségül hívja
 const bringsAlong = (e, owner) => {
-  const helper = CHARACTERS[e.k]?.ai?.enrage?.summon;
-  return e.k === owner || (helper && codeOf(helper) === owner);
+  const { ai, boss } = CHARACTERS[e.k] ?? {},
+    helpers = [ai?.enrage, ...(boss?.stages ?? [])].map((stage) => stage?.summon);
+  return e.k === owner || helpers.some((helper) => helper && codeOf(helper) === owner);
 };
 
 export function missingModels() {

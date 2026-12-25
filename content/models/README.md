@@ -31,7 +31,7 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `weapons.js`: az összes fegyver, a pajzs és a lőszeres doboz
 - `items.js`: bomba, gyógyital, lebegtető, Vasdongó, siklóbomba, fegyveralkatrész, kulcs, kirepülő hüvely
 - `props.js`: díszek: hordó, láda, ketrec, csontok, kemence, csövek, hangszóró, kamera, lámpák, kar, zászló, láncszem
-- `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, fellegvár), `swamp.js`, `canyon.js`, `snow.js`
+- `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, és a fellegvár csillára, kőlovagja, üvegablaka), `fortress.js` (trón, börtöncella, állatketrec, fegyverállvány, kincs), `swamp.js`, `canyon.js`, `snow.js`
 - `kit.js`: apró segédek, amelyek minden tárgyhoz kellenek
 - `structures.js`: gerendák, pallók, oszlopok, ajtó, rács, boltív, felvonó, ablak, tüskék, falkövek, sziklák
 - `beams.js`: a sugárhíd, a sugárkapu és a kapcsolójuk, a kristály
@@ -52,7 +52,7 @@ Saját, gzippel tömörített formátum; modellező program közvetlenül nem ny
 1. 4 bájt: a fejléc hossza (uint32, kis végű)
 2. JSON fejléc: `{"parts":[{"vertices":N,"indices":M}, …]}`
 3. részenként, oszlopfolytonosan, mindig az előző értéktől vett különbségként:
-   - hely x, y, z: N darab 16 bites szám (cikcakk-kódolva, előbb az alsó, aztán a felső bájtok), 512 egység = 1
+   - hely x, y, z: N darab 16 bites szám (cikcakk-kódolva, előbb az alsó, aztán a felső bájtok), 512 egység = 1, ezért a modell egyik irányban sem érhet 64-ig; a nagyobbat a `kit.js` `shrink` segédje kicsinyíti le, a méretét a `props.js` `s` mezője adja vissza
    - normál x, y, z: N-N bájt
    - szín r, g, b és anyagszám: N-N bájt
    - 1. csont, 2. csont, az 1. csont súlya, takarás: N-N bájt

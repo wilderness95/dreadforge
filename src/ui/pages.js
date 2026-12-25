@@ -4,6 +4,8 @@ import { chooseOwn, own, removeOwn } from '../audio/own-music.js';
 import { nextMood } from '../audio/mood.js';
 import { sound } from '../audio/state.js';
 import { applyVolume } from '../audio/volume.js';
+import { DIFFICULTIES } from '../../content/difficulty.js';
+import { difficulty } from '../core/difficulty.js';
 import { setSetting, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { respawn } from '../game/player.js';
@@ -24,10 +26,29 @@ export const titlePage = () => ({
   text: 'A Vaskorona láncra verte a bánya népét.\nEgy ember visszajött értük.',
   items: () => [
     canContinue() && { id: 'cont', label: 'Folytatás', note: LEVELS[savedLevel()]?.name, run: continueGame },
-    { id: 'go', label: 'Új játék', run: newGame },
+    { id: 'go', label: 'Új játék', run: () => enterPage(difficultyPage()) },
     { label: 'Pályák', run: () => enterPage(levelsPage()) },
     ...COMMON,
   ],
+});
+
+const GRADES = Object.keys(DIFFICULTIES);
+
+// Új játék előtt: a legutóbb választott fokozaton áll.
+const difficultyPage = () => ({
+  title: 'Nehézség',
+  text: 'Játék közben is átállíthatod, a Beállítások között.',
+  at: GRADES.indexOf(settings.difficulty),
+  items: () =>
+    GRADES.map((id) => ({
+      id: id === settings.difficulty ? 'go' : '',
+      label: DIFFICULTIES[id].name,
+      note: DIFFICULTIES[id].note,
+      run() {
+        setSetting('difficulty', id);
+        newGame();
+      },
+    })),
 });
 
 const levelsPage = () => ({
@@ -63,6 +84,14 @@ const settingsPage = () => ({
   title: 'Beállítások',
   wide: true,
   items: () => [
+    {
+      label: 'Nehézség',
+      value: () => difficulty().name,
+      change(d) {
+        const n = GRADES.length;
+        setSetting('difficulty', GRADES[(GRADES.indexOf(settings.difficulty) + d + n) % n]);
+      },
+    },
     onOff('Teljes képernyő', isFullscreen, toggleFullscreen),
     toggle('Retró mód', 'retro'),
     toggle('Képremegés', 'shake'),
@@ -147,6 +176,7 @@ function results() {
     `Titkos helyek: ${secrets} / ${secretsTotal}`,
     `Idő: ${clock(t)}`,
     `Elesett: ${deaths} alkalommal`,
+    `Nehézség: ${difficulty().name}`,
   ]
     .filter(Boolean)
     .join('\n');
