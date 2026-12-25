@@ -1,6 +1,7 @@
 // A rajzoló közös állapota.
 export const view = {
   ready: false,
+  loading: false, // épp modelleket tölt: addig nem rajzolunk
   // Belső kép: hányszoros felbontásban rajzolunk a 384×216-os teremhez képest. A képernyőnél nagyobb is lehet,
   // az utómunka kicsinyíti le; ettől simák az élek (render/quality.js választja ki).
   scale: 2,
@@ -9,8 +10,11 @@ export const view = {
   shakeX: 0,
   shakeY: 0,
   shadowPass: 0,
+  ambient: 1, // a szórt fény szorzója; az editor ezzel világosít
+  vignette: 1, // mennyire sötétedik a kép a széle felé (0–1)
 
   targets: {}, // a képkocka felületei (render/targets.js)
+  wanted: new Set(), // rajzolnánk, de nincs betöltve (render/level-models.js pótolja)
   rooms: {}, // kiszámolt termek (render/room.js)
   hdrFormat: null,
 

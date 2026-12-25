@@ -1,5 +1,8 @@
 // A terem állóképének kiszámolása: szikla, falragaszok, modellek, és a hozzájuk tartozó árnyéktérkép.
 import { game } from '../../core/state.js';
+import { backdrop } from '../../../content/textures/backdrops.js';
+import { THEMES } from '../../../content/themes/index.js';
+import { closedCells } from '../../world/caves.js';
 import { cell } from '../../world/grid.js';
 import { bindTexture, createTexture, gl, useProgram } from '../gl.js';
 import { drawModel } from '../mesh.js';
@@ -37,19 +40,40 @@ export function bakeRoom(room) {
   return { g, sh };
 }
 
+const PATTERNS = ['rock', 'brick', 'root', 'strata'];
+
+// a stílus kőzetét rajzoló shader neve
+export const rockOf = (theme) => 'rock' + PATTERNS.indexOf(THEMES[theme].rock.pattern);
+export const isRock = (name) => /^rock\d$/.test(name);
+
 function drawRock({ ox, oy, theme }) {
-  const { cols, rows } = game;
+  const { cols, rows } = game,
+    { rock, backdrop: scenery } = THEMES[theme],
+    closed = closedCells(),
+    sky = scenery && backdrop(scenery); // előbb készüljön el, mert az elkészítése a textúrahelyeket is használja
   const pixels = new Uint8Array(cols * rows * 4);
   for (let y = 0; y < rows; y++)
-    for (let x = 0; x < cols; x++) pixels[(y * cols + x) * 4] = cell(x, y) === '#' ? 255 : 0;
-  const u = useProgram(theme > 1 ? 'rock1' : 'rock0');
+    for (let x = 0; x < cols; x++) {
+      pixels[(y * cols + x) * 4] = cell(x, y) === '#' ? 255 : 0;
+      pixels[(y * cols + x) * 4 + 1] = closed.has(x + ',' + y) ? 255 : 0;
+    }
+  const u = useProgram(rockOf(theme));
   const map = createTexture(cols, rows, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   bindTexture(u.uM, map, 0);
   gl.uniform2f(u.uC, ox, oy);
   gl.uniform2f(u.uMS, cols, rows);
-  gl.uniform1f(u.uSd, game.levelIndex * 3 + 1);
-  gl.uniform1f(u.uTh, theme);
+  gl.uniform1f(u.uSd, (game.level.seed ?? game.levelIndex) * 3 + 1);
+  gl.uniform3f(u.uDark, ...rock.dark);
+  gl.uniform3f(u.uLight, ...rock.light);
+  gl.uniform3f(u.uFarD, ...rock.farDark);
+  gl.uniform3f(u.uFarL, ...rock.farLight);
+  gl.uniform4f(u.uGrow, ...rock.growth, rock.growthAmount);
+  gl.uniform4f(u.uCover, ...rock.cover, rock.coverAmount);
+  gl.uniform1f(u.uNear, rock.near);
+  gl.uniform1f(u.uIce, rock.ice);
+  gl.uniform1f(u.uSky, sky ? 1 : 0);
+  if (sky) bindTexture(u.uX, sky, 1);
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.deleteTexture(map);

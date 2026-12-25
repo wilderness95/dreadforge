@@ -1,0 +1,458 @@
+/* A pályaszerkesztő felülete */
+:root {
+  color-scheme: dark;
+  --bg: #0b0a09;
+  --panel: #16120f;
+  --raised: #221b16;
+  --line: #33291f;
+  --ink: #dccfb8;
+  --dim: #958a76;
+  --brass: #ffb547;
+  --red: #8f2418;
+  --error: #ff7a5c;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.35 'Saira Condensed',
+    'Arial Narrow',
+    system-ui,
+    sans-serif;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / 288px minmax(0, 1fr) 304px;
+  grid-template-areas: 'top top top' 'palette stage inspector' 'status status status';
+}
+
+/* ---------- vezérlők ---------- */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  min-height: 32px;
+  padding: 0 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: #33281f;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.main {
+  background: var(--red);
+  border-color: #b8402e;
+  color: #fff;
+}
+button.main:hover:not(:disabled) {
+  background: #a82c1e;
+}
+button.on {
+  background: #4a361d;
+  border-color: var(--brass);
+  color: #ffe2ad;
+}
+button.square {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+input,
+select,
+textarea {
+  background: #0d0b09;
+  border: 1px solid var(--line);
+  min-height: 30px;
+  padding: 3px 8px;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+  min-height: 74px;
+}
+input[type='checkbox'] {
+  width: 16px;
+  min-height: 0;
+  height: 16px;
+  accent-color: var(--brass);
+}
+input[type='range'] {
+  padding: 0;
+  min-height: 20px;
+  accent-color: var(--brass);
+}
+input[type='color'] {
+  padding: 2px;
+  height: 30px;
+}
+.icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.dim {
+  color: var(--dim);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.row.end {
+  justify-content: flex-end;
+}
+
+/* ---------- felső sáv ---------- */
+#top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+#top select {
+  width: 250px;
+}
+#top .gap {
+  width: 12px;
+}
+#top .grow {
+  flex: 1;
+}
+#dirty {
+  color: var(--brass);
+  min-width: 78px;
+}
+
+/* ---------- paletta ---------- */
+#palette,
+#inspector {
+  background: var(--panel);
+  overflow-y: auto;
+  scrollbar-color: #4a3b2d transparent;
+}
+#palette {
+  grid-area: palette;
+  border-right: 1px solid var(--line);
+  scrollbar-gutter: stable;
+}
+#palette .head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 10px 10px 8px;
+  display: grid;
+  gap: 8px;
+}
+.tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.tabs button + button {
+  border-left: 0;
+}
+#palette h3 {
+  margin: 10px 10px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 0 10px 4px;
+}
+.tile {
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 3px 3px 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: normal;
+  text-align: center;
+}
+.tile canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #2b241e;
+}
+.tile.wide canvas {
+  aspect-ratio: 16/9;
+}
+.tiles.rooms {
+  grid-template-columns: repeat(2, 1fr);
+}
+.tile .sign {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: #ffffffa0;
+  font:
+    600 12px/1 ui-monospace,
+    Consolas,
+    monospace;
+}
+
+/* ---------- vászon ---------- */
+#stage {
+  grid-area: stage;
+  position: relative;
+  overflow: hidden;
+}
+#map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#tools {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  top: 8px;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  background: #16120fe8;
+  border: 1px solid var(--line);
+}
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50%;
+  max-width: 80%;
+  padding: 9px 16px;
+  background: #2b2119;
+  border: 1px solid var(--brass);
+  font-weight: 600;
+}
+#toast.error {
+  border-color: var(--error);
+  color: #ffd2c6;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  background: var(--bg);
+  font-size: 20px;
+  text-align: center;
+  padding: 20px;
+}
+
+#loadBar {
+  width: 320px;
+  height: 14px;
+  accent-color: var(--brass);
+}
+
+/* ---------- jobb oldal ---------- */
+#inspector {
+  grid-area: inspector;
+  border-left: 1px solid var(--line);
+}
+#inspector section {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 8px;
+}
+#inspector h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+#inspector h2 small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim);
+}
+#inspector p {
+  margin: 0;
+  color: var(--dim);
+}
+.field {
+  display: grid;
+  gap: 2px;
+}
+.field > span {
+  color: var(--dim);
+  font-size: 14px;
+}
+.field .pair {
+  display: grid;
+  grid-template-columns: 1fr 74px;
+  gap: 8px;
+  align-items: center;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.problems {
+  display: grid;
+  gap: 3px;
+}
+.problems button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 5px 8px;
+  border-left: 3px solid #6d6250;
+  color: var(--dim);
+}
+.problems .error {
+  border-left-color: #d8402c;
+  color: var(--ink);
+}
+.problems .warn {
+  border-left-color: #c98a1e;
+  color: var(--ink);
+}
+
+/* ---------- alsó sáv, ablakok, próba ---------- */
+#status {
+  grid-area: status;
+  display: flex;
+  gap: 18px;
+  padding: 5px 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  white-space: nowrap;
+}
+#status .hint {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid #5a4632;
+  padding: 18px 20px;
+  width: min(560px, 92vw);
+  max-height: 88dvh;
+}
+.dialog::backdrop {
+  background: #000a;
+}
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+.dialog p {
+  margin: 0 0 14px;
+  white-space: pre-line;
+}
+.dialog form {
+  display: grid;
+  gap: 12px;
+}
+.levels {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.levels li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
+  background: var(--raised);
+}
+.levels b {
+  color: var(--brass);
+}
+.levels small {
+  color: var(--dim);
+}
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0 0 14px;
+}
+.keys dt {
+  font-weight: 700;
+  color: var(--brass);
+}
+.keys dd {
+  margin: 0;
+}
+.trial {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: #000;
+}
+.trial .bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.trial iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

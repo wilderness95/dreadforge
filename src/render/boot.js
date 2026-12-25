@@ -1,53 +1,54 @@
-// A rajzoló elindítása.
+// A rajzoló elindítása, és a pályák modelljeinek betöltése. Közben a betöltőcsík látszik.
+import { MODEL_FILES } from '../../content/models/index.js';
 import { $ } from '../core/dom.js';
-import { buildProgram, canvas, createFramebuffer, createTexture, gl } from './gl.js';
-import { MeshBatch } from './mesh.js';
+import { game } from '../core/state.js';
+import { failLoading, hideLoading, setLoading, showLoading } from '../ui/loading.js';
+import { canvas, gl } from './gl.js';
+import { missingModels } from './level-models.js';
 import { loadModels } from './model-loader.js';
-import { spriteData } from './sprites.js';
 import { measureQuality } from './quality.js';
+import { nextPaint, setupRenderer } from './setup.js';
 import { view } from './view.js';
 
+const SETUP = 0.85; // a csík ekkora része a letöltésé, a többi az első képé
+
+const FAILED = 'Nem sikerült betölteni a játékot. Frissítsd az oldalt!';
+
 export async function boot() {
-  if (!gl) {
-    $('mn').textContent = 'Ehhez a játékhoz WebGL2-t támogató böngésző kell (friss Chrome, Edge, Firefox vagy Safari).';
-    return;
+  if (!gl)
+    return failLoading('Ehhez a játékhoz WebGL2-t támogató böngésző kell (friss Chrome, Edge, Firefox vagy Safari).');
+  await whileLoading(async () => {
+    await setupRenderer({
+      models: window.__test ? Object.keys(MODEL_FILES) : missingModels(),
+      theme: game.level.theme,
+      onProgress: (share) => setLoading(share * SETUP),
+    });
+    await measureQuality((share) => {
+      setLoading(SETUP + share * (1 - SETUP));
+      return nextPaint();
+    });
+  });
+}
+
+// Pályaváltás után: ami az új pályához még hiányzik.
+export async function prepareLevel() {
+  const names = missingModels();
+  if (!names.length) return;
+  await whileLoading(() => loadModels(names, { onProgress: setLoading }));
+  $('go').focus();
+}
+
+async function whileLoading(work) {
+  showLoading();
+  view.loading = true;
+  try {
+    await work();
+    view.loading = false;
+    hideLoading();
+  } catch (error) {
+    console.error(error);
+    failLoading(FAILED);
   }
-  gl.getExtension('EXT_color_buffer_float');
-  gl.getExtension('EXT_color_buffer_half_float');
-  view.hdrFormat = [gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT];
-  {
-    const t = createTexture(4, 4, ...view.hdrFormat);
-    createFramebuffer([t]);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
-      view.hdrFormat = [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE];
-  }
-  gl.disable(gl.CULL_FACE);
-  view.emptyVao = gl.createVertexArray();
-  view.staticBatch = new MeshBatch(24000);
-  view.dynamicBatch = new MeshBatch(6000);
-  view.spriteBuffer = gl.createBuffer();
-  view.spriteVao = gl.createVertexArray();
-  gl.bindVertexArray(view.spriteVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, view.spriteBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, spriteData.byteLength, gl.DYNAMIC_DRAW);
-  for (let i = 0; i < 3; i++) {
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, i * 16);
-    gl.vertexAttribDivisor(i, 1);
-  }
-  gl.bindVertexArray(null);
-  const old = $('go').textContent;
-  $('go').disabled = true;
-  $('go').textContent = 'Betöltés…';
-  await loadModels();
-  for (const n of ['mesh', 'rock0', 'rock1', 'decal', 'light', 'spr', 'bloom', 'post']) {
-    buildProgram(n);
-    await new Promise((r) => setTimeout(r));
-  }
-  view.ready = true;
-  measureQuality();
-  $('go').disabled = false;
-  $('go').textContent = old;
 }
 
 canvas.addEventListener('webglcontextlost', (e) => {

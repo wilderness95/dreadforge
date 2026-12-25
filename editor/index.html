@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hamuakna pályaszerkesztő</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <header id="top"></header>
+    <aside id="palette" aria-label="Paletta"></aside>
+    <main id="stage">
+      <nav id="tools" aria-label="Eszközök"></nav>
+      <canvas id="map" aria-label="A pálya"></canvas>
+      <div id="toast" role="status" hidden></div>
+      <div id="loading"><span id="loadText">Betöltés…</span><progress id="loadBar" value="0"></progress></div>
+    </main>
+    <aside id="inspector" aria-label="Tulajdonságok"></aside>
+    <footer id="status"></footer>
+    <!-- ide rajzol a játék rajzolója (src/render/gl.js), innen másoljuk át a termek képét -->
+    <canvas id="c" hidden></canvas>
+    <small id="mn" hidden></small>
+    <button id="go" hidden></button>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

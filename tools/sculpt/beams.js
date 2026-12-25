@@ -190,7 +190,7 @@ export function buildSwitchArm() {
 
 /* ---------- kristályok ---------- */
 // hatszögű oszlop, hegyes véggel
-function shard(from, to, radius, turn) {
+export function shard(from, to, radius, turn) {
   const d = to.map((v, i) => v - from[i]),
     len = Math.hypot(...d),
     u = d.map((v) => v / len),

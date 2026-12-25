@@ -1,5 +1,4 @@
 // Fejlesztői fogantyú a böngésző konzoljához: window.hamu
-import { LEVELS } from '../content/levels/index.js';
 import { anim } from './animation/animator.js';
 import { track } from './audio/recorded-track.js';
 import { sound } from './audio/state.js';
@@ -14,6 +13,7 @@ import { keys, press, release } from './ui/input.js';
 import { play } from './ui/panel.js';
 import { setCam } from './world/camera.js';
 import { cell, solid } from './world/grid.js';
+import { LEVELS } from './world/levels.js';
 
 window.hamu = {
   LV: LEVELS,

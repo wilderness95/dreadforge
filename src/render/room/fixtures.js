@@ -1,19 +1,26 @@
-// Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei, moha, kábelek.
+// Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei.
 import { cave } from '../../../content/textures/cave.js';
+import { THEMES } from '../../../content/themes/index.js';
 import { ROOM_H, ROOM_W, TILE } from '../../core/constants.js';
-import { hash, noise } from '../../core/math.js';
+import { fullProp } from '../../../content/levels/props.js';
+import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
-import { moss, wire } from '../soft-geometry.js';
+import { grass, icicles, moss, roots, snowCap, vine, wire } from '../soft-geometry.js';
 import { view } from '../view.js';
-import { addToRoom, isFloor } from './decor.js';
+import { isFloor } from './decor.js';
+import { addToRoom } from './props.js';
 
 const rock = (c, r) => cell(c, r) === '#';
 
-// A vízesések: ahol a pályán V vagy v áll, ott be is lehet menni mögéjük; ezen kívül egy díszlet, ha akad neki akna.
-export function findWaterfalls(room) {
-  const falls = [];
+// A vízesések: ahol a pályán V vagy v áll, ott be is lehet menni mögéjük. A pályafájl díszei között is lehet vízesés.
+// Ha egyik sincs, a gép keres egy aknát egy díszletnek.
+export function findWaterfalls(room, own, isBare) {
+  const falls = own
+    .filter((p) => p.prop === 'waterfall')
+    .map(fullProp)
+    .map(({ x, y, w, h, end = true }) => ({ x, w: w / 2, y0: y - h, y1: y, end }));
   for (const e of game.entities)
     if (e.k === 'fall' && Math.floor(e.x / ROOM_W) === room.rx && Math.floor((e.y - 20) / ROOM_H) === room.ry) {
       let top = e.r;
@@ -28,7 +35,7 @@ export function findWaterfalls(room) {
         inside: !e.secret,
       });
     }
-  const scenic = !falls.length && findScenicFall(room);
+  const scenic = !falls.length && !isBare && findScenicFall(room);
   return scenic ? [scenic] : falls;
 }
 
@@ -41,9 +48,9 @@ export function secretFloors(falls) {
   return floors;
 }
 
-// Vízesés egy két csempe széles aknában, ha van ilyen. Az olvasztóban nincs.
+// Vízesés egy két csempe széles aknában, ha van ilyen, és a stílus engedi.
 function findScenicFall({ rx, ry, theme, seed }) {
-  if (theme === 1 || hash(rx, ry, seed + 1) <= 0.22) return null;
+  if (!THEMES[theme].water.scenic || hash(rx, ry, seed + 1) <= 0.22) return null;
   for (const row of [5, 8, 2])
     for (let k = 1; k < 14; k++) {
       const c = rx * 16 + k,
@@ -61,23 +68,28 @@ function findScenicFall({ rx, ry, theme, seed }) {
         y0: (top - ry * 9) * TILE,
         y1: (bottom + 1 - ry * 9) * TILE,
         end: bottom < ry * 9 + 8, // a teremben ér földet, tehát fröccsen
+        scenic: true,
       };
     }
   return null;
 }
 
 export function addFloors(room) {
+  const { floor, spikes } = THEMES[room.theme];
   for (let row = 0; row < 9; row++)
     for (let k = 0; k < 16; k++) {
       const c = room.rx * 16 + k,
         r = room.ry * 9 + row;
-      if (cell(c, r) === '^') addToRoom(room, 'spikes', k * TILE + 12, (row + 1) * TILE + 1, -12);
+      if (cell(c, r) === '^') addToRoom(room, 'spikes', k * TILE + 12, (row + 1) * TILE + 1, -12, { t: spikes });
       if (!rock(c, r) || rock(c, r - 1)) continue;
       const x = k * TILE + 12,
         y = row * TILE + 0.2;
-      if (room.theme === 1) addToRoom(room, 'sdeck', x, y, -13, { t: [0.75, 0.72, 0.7] });
-      else if (room.theme === 0 && hash(c >> 2, r, room.seed + 41) > 0.62)
-        addToRoom(room, 'deck', x, y, -14, { roll: (hash(c, r, 4) - 0.5) * 0.02 });
+      if (!floor) continue;
+      const { model, z, tint, chance } = floor;
+      if (!chance) addToRoom(room, model, x, y, z, { t: tint });
+      // foltokban, négy csempénként
+      else if (hash(c >> 2, r, room.seed + 41) > 1 - chance)
+        addToRoom(room, model, x, y, z, { roll: (hash(c, r, 4) - 0.5) * 0.02, t: tint });
     }
 }
 
@@ -116,6 +128,7 @@ function addCaveMouth(room, e) {
     ].forEach(([out, up, s], i) => {
       const h = hash(e.c + d, e.r, i);
       addToRoom(room, 'rock' + ((h * 3) | 0), x + d * out + (h - 0.5) * 3, y - up, -17 + h * 2, {
+        t: THEMES[room.theme].stone,
         s: s * (0.9 + h * 0.35),
         yaw: h * 30,
         roll: (h - 0.5) * 1.6 - d * i * 0.32,
@@ -136,50 +149,54 @@ function addLiftShaft(room, lift, add) {
   }
 }
 
-// Moha a sziklák felső (hanging = 0) és alsó (hanging = 1) élén. Az olvasztóban nem nő.
-export function addMoss(room) {
-  const { ox, oy, falls } = room;
-  if (room.theme !== 1)
-    for (let row = 0; row < 9; row++)
-      for (const hanging of [0, 1]) {
-        if (hanging && row === 8) continue;
-        const r = room.ry * 9 + row;
-        let from = -1;
-        for (let x = 0; x <= ROOM_W; x += 2) {
-          const c = Math.floor((x + ox) / TILE),
-            isEdge = x < ROOM_W && rock(c, r) && !rock(c, r + (hanging ? 1 : -1)),
-            n = isEdge ? noise((x + ox) / (hanging ? 13 : 17), r, room.seed + 50 + hanging) : 0,
-            grows = n > (hanging ? 0.68 : 0.64);
-          if (grows && from < 0) from = x;
-          if (grows || from < 0) continue;
-          const width = x - from,
-            length = hanging ? 7 + Math.min(17, width * 0.45) : 3 + Math.min(10, width * 0.28),
-            y = oy + row * TILE + (hanging ? 20 : 0);
-          if (width > 5) moss(view.staticBatch, ox + from, ox + x, y, length, from + row * 31, hanging ? -6 : -3);
-          from = -1;
-        }
-      }
-  for (const fall of falls) {
-    const x0 = ox + fall.x - fall.w - 10,
-      x1 = ox + fall.x + fall.w + 10;
-    moss(view.staticBatch, x0, x1, oy + fall.y0 - 2, 17, room.rx * 7 + room.ry, -6);
-  }
+// Moha, kábel, inda, jégcsap: menet közben épített háromszögek. A díszlet és a pályafájl adja meg, hová kerülnek.
+const SOFT = {
+  moss: (batch, { x, y, z, w, len, sd = x + y }, theme) => moss(batch, x, x + w, y, len, sd, z, theme.moss?.color),
+  wire: (batch, { x, y, z, w, drop, sag, r }, { wires }) =>
+    wire(batch, x, y, x + w, y + drop, sag, z, r, wires?.color ?? [18, 17, 17]),
+  vine: (batch, { x, y, z, len, sd = x + y }, { plants }) =>
+    vine(batch, x, y, len, sd, z, plants?.leaf ?? [34, 58, 20]),
+  roots: (batch, { x, y, z, w, len, sd = x + y }, { plants }) =>
+    roots(batch, x, y, w, len, sd, z, plants?.root ?? [46, 32, 20]),
+  grass: (batch, { x, y, z, w, len, sd = x + y }, { plants }) =>
+    grass(batch, x, x + w, y, len, sd, z, plants?.grass ?? [44, 56, 20]),
+  icicles: (batch, { x, y, z, w, len, sd = x + y }) => icicles(batch, x, y, w, len, sd, z),
+};
+
+export function addSoft(room) {
+  const batch = view.staticBatch,
+    { ox, oy, falls, rx, ry, soft } = room,
+    theme = THEMES[room.theme];
+  const draw = (list) => list.forEach((p) => SOFT[p.prop](batch, { ...p, x: p.x + ox, y: p.y + oy, sd: p.sd }, theme));
+  draw(soft.filter((p) => p.prop === 'moss'));
+  // a vízesések fölött
+  if (theme.water.fringe)
+    for (const fall of falls)
+      moss(
+        batch,
+        ox + fall.x - fall.w - 10,
+        ox + fall.x + fall.w + 10,
+        oy + fall.y0 - 2,
+        17,
+        rx * 7 + ry,
+        -6,
+        theme.water.fringe,
+      );
+  draw(soft.filter((p) => p.prop !== 'moss'));
+  if (theme.snow) addSnow(room);
 }
 
-// Belógó kábelek ott, ahol négy csempén át van padló és mennyezet.
-export function addWires(room) {
-  const { ox, oy, seed } = room;
-  for (const row of [2, 5, 8])
-    for (let k = 0; k < 13; k += 4) {
-      const c = room.rx * 16 + k,
-        r = room.ry * 9 + row;
-      if (![0, 1, 2, 3].every((i) => isFloor(c + i, r) && rock(c + i, r - 3))) continue;
-      const x = ox + k * TILE,
-        y = oy + row * TILE - 48;
-      for (let i = 0; i < 3; i++) {
-        const end = x + 66 + hash(k, row, seed + i) * 28,
-          sag = 7 + hash(k, i, seed) * 12;
-        wire(view.staticBatch, x + 4 + i * 3, y, end, y, sag, -19 + i, 0.55 + i * 0.15, [18, 17, 17]);
-      }
+// Hó minden kőélen, ami fölött szabad a hely.
+function addSnow({ rx, ry, seed }) {
+  for (let row = 0; row < 9; row++)
+    for (let k = 0; k < 16; k++) {
+      const r = ry * 9 + row,
+        isEdge = (i) => rock(rx * 16 + i, r) && !rock(rx * 16 + i, r - 1);
+      if (!isEdge(k) || (k && isEdge(k - 1))) continue;
+      let end = k;
+      while (end < 16 && isEdge(end)) end++;
+      const x0 = (rx * 16 + k) * TILE,
+        x1 = (rx * 16 + end) * TILE;
+      snowCap(view.staticBatch, x0, x1, r * TILE + 0.4, seed + r * 7, !rock(rx * 16 + k - 1, r - 1), end < 16);
     }
 }

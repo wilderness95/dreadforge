@@ -1,0 +1,3 @@
+node_modules/
+# ide kerülnek a szerkesztőben törölt pályák
+editor/kuka/

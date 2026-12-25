@@ -1,4 +1,4 @@
-// Modellek: csontozás, anyagminta, kopás. A vM szám az anyag (0 bőr, 1 szövet, 2 bőrfelszerelés, 3 fém, 5 haj…).
+// Modellek: csontozás, anyagminta, kopás. A vM szám az anyag (0 bőr, 1 szövet, 2 bőrfelszerelés, 3 fém, 5 haj… 18 hó, 19 jég).
 import { HEADER, NOISE } from './common.js';
 
 export const vertex = `${HEADER}
@@ -36,12 +36,14 @@ float hd(vec3 p){vec3 s=p+uSd;
  if(vM==17)return f2(s,1.5)*.10+smoothstep(.70,.78,f2(s,3.1))*-.05;
  if(vM==15)return f2(s,4.)*.05+nn(s,13.)*.022;
  if(vM==16)return f2(s,1.6)*.06+nn(s,11.)*.03+(sin(s.y*46.)+sin((s.x+s.z)*46.))*.003*keep(8.);
+ if(vM==19)return f2(s,.55)*.5+nn(s,2.6)*.05;
+ if(vM==18)return f2(s,.8)*.35+f2(s,4.5)*.05;
  return f2(s,3.)*.16;}
 void main(){if(uShadow==1){o0=vec4(gl_FragCoord.z);return;}
  if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
  px=length(fwidth(vR));
  vec3 n=normalize(vN);float e=max(.05,px*.6);float h=hd(vR);vec3 g=vec3(hd(vR+vec3(e,0,0))-h,hd(vR+vec3(0,e,0))-h,hd(vR+vec3(0,0,e))-h)/e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
- vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.20+.14*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==13)sp=.62;else if(vM==14||vM==17)sp=.36;else if(vM==15)sp=.27;else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1||vM==11||vM==12||vM==16)sp=.02;
+ vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.20+.14*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==13)sp=.62;else if(vM==14||vM==17)sp=.36;else if(vM==15)sp=.27;else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1||vM==11||vM==12||vM==16)sp=.02;else if(vM==19)sp=.8;else if(vM==18)sp=.16+.5*smoothstep(.80,.88,nn(vR+uSd,7.));
  float t=f2(vR+uSd,2.2);
  if(vM==0)c*=.93+.14*f2(vR,1.3);
  else if(vM==11){float w=sin((vR.x+vR.z)*26.+vR.y*44.);c*=(.93+.14*t)*(1.+.07*w*keep(8.5))*(.92+.16*nn(vR,14.));}
@@ -57,7 +59,9 @@ void main(){if(uShadow==1){o0=vec4(gl_FragCoord.z);return;}
   sp=mix(.34*(1.-grime),.6,chip);}
  else if(vM==15)c*=(.90+.20*t)*(.95+.10*nn(vR,12.));
  else if(vM==16)c*=(.92+.16*t)*(.90+.20*nn(vR,15.));
+ else if(vM==19)c*=.86+.28*f2(vR+uSd,.9);
+ else if(vM==18)c*=.94+.12*t;
  else c*=.82+.36*t;
  c=mix(vec3(dot(c,vec3(.33))),c,.92);
  if(vM==4){o0=vec4(0,0,0,0);o1=vec4(n*.5+.5,0);o2=vec4(vC*uL*uT.a,1);return;}
- o0=vec4(sqrt(c*uT.rgb),sp);o1=vec4(n*.5+.5,min(uF*.4,.46)+(vM==0?.5:0.));o2=vec4(uE,vA);}`;
+ o0=vec4(sqrt(c*uT.rgb),sp);o1=vec4(n*.5+.5,min(uF*.4,.46)+(vM==0?.5:0.));o2=vec4(uE+(vM==19?vC*vC*.22*(1.-abs(n.z)):vec3(0)),vA);}`;

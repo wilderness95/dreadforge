@@ -1,9 +1,10 @@
 // Díszek és berendezés: hordó, láda, ketrec, csontok, kemence, csövek, hangszóró, kamera, lámpák, kar, zászló.
 import { basis, mulMat } from '../../src/core/matrix.js';
 import { mix, shade, smooth } from './human.js';
+import { around, both, finish, range } from './kit.js';
 import { bombLayers } from './items.js';
 import { armour, fabric, metal, rusty } from './paint.js';
-import { Layer, sculpt } from './sculpt.js';
+import { Layer } from './sculpt.js';
 import { ball, block, chain, clouds, limb, noise, ring, rod, tube } from './shapes.js';
 
 const STONE = 7,
@@ -12,14 +13,10 @@ const STONE = 7,
   WOOD = 6,
   CLOTH = 16,
   GLOW = 4;
-const both = (make) => [1, -1].map(make);
-const range = (n, make) => Array.from({ length: n }, (_, i) => make(i));
-const around = (n, make, from = 0) => range(n, (i) => make(from + (i / n) * Math.PI * 2, i));
-const finish = (layers, box, cell) => sculpt({ layers, weigh: () => [0, 0, 1], parts: [{ box, cell }] });
 
-const iron = rusty([74, 70, 68], 0.7);
-const steel = metal([84, 86, 92], [176, 172, 164], 0.5);
-const brass = metal([150, 106, 50], [232, 196, 120], 0.55);
+export const iron = rusty([74, 70, 68], 0.7);
+export const steel = metal([84, 86, 92], [176, 172, 164], 0.5);
+export const brass = metal([150, 106, 50], [232, 196, 120], 0.55);
 const enamel =
   (base, worn = [196, 170, 150]) =>
   (p, n, light, layer, edge) => ({
@@ -41,7 +38,7 @@ const plank = (base) => (p, n, light, layer, edge) => ({
   ),
   material: WOOD,
 });
-const embers = (p, n) => {
+export const embers = (p, n) => {
   const v = clouds(p[0] * 0.9, p[1] * 0.9, p[2] * 0.9) + 0.25 * n[1] + 0.06;
   return {
     color:
@@ -51,7 +48,7 @@ const embers = (p, n) => {
     material: GLOW,
   };
 };
-const rivets = (points, r = 0.4, flat = 0.6) =>
+export const rivets = (points, r = 0.4, flat = 0.6) =>
   points.map(([x, y, z, axis = 2]) =>
     ball(
       [x, y, z],
@@ -74,14 +71,14 @@ export const turned = (at, yaw = 0, nod = 0, lean = 0) => {
 };
 
 /* ---------- csontok ---------- */
-const bone = (p, n, light, layer, edge) => {
+export const bone = (p, n, light, layer, edge) => {
   const stain = clouds(p[0] * 0.9, p[1] * 0.9, p[2] * 0.9);
   let c = mix([186, 170, 134], [116, 88, 58], smooth(0.45, 0.72, stain));
   c = mix(c, [214, 204, 176], 0.5 * smooth(0.1, 0.3, edge));
   return { color: shade(mix([44, 30, 22], c, smooth(0.15, 0.75, light)), 0.4 + 0.62 * light), material: BONE };
 };
 // koponya: az arca +x felé néz; s: méret, open: mennyire tátott az álla
-function addSkull(layer, frame, s = 1, { jaw = true, open = 0.2 } = {}) {
+export function addSkull(layer, frame, s = 1, { jaw = true, open = 0.2 } = {}) {
   const o = { frame },
     k = (v) => v.map((q) => q * s);
   layer

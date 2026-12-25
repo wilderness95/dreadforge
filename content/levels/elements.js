@@ -1,0 +1,96 @@
+// A pályatérkép jelei. Az editor palettája és ellenőrzése ebből épül fel, a játék ez alapján szól az ismeretlen jelre.
+//
+//   sign         a jel a térképen
+//   name, group  a neve és a csoportja az editorban; hint: egy mondat róla
+//   w, h         hány csempét foglal; a jel mindig a bal alsó csempén van (alapból 1×1)
+//   on           mi kell alá: floor = padló; gap = a padló sorában lévő rés
+//   paint        true: húzva is festhető
+//   once         true: egy van belőle a pályán
+//   fields       mit lehet hozzá megadni: captiveLine = a rab mondata
+//
+// Új elem: ide egy bejegyzés, a világba: src/world/build.js, a rajza: src/render/scene/objects.js
+import { BEAMS } from './beams.js';
+
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+const beamElements = ({ name, switch: lever, bridge, gate }) => [
+  {
+    sign: lever,
+    name: `${capital(name)} kapcsoló`,
+    h: 2,
+    on: 'floor',
+    hint: `Átváltja az összes ${name} hidat és kaput, akárhányszor.`,
+  },
+  {
+    sign: bridge,
+    name: `${capital(name)} sugárhíd`,
+    on: 'gap',
+    paint: true,
+    hint: 'A padló sorába kerül, legalább 6 csempe szélesen. A pálya elején nem ég.',
+  },
+  {
+    sign: gate,
+    name: `${capital(name)} sugárkapu`,
+    h: 2,
+    on: 'floor',
+    hint: 'Elzárja az utat, a lövést is felfogja. A pálya elején ég.',
+  },
+];
+
+const inGroup = (group, list) => list.map((element) => ({ w: 1, h: 1, ...element, group }));
+
+export const ELEMENTS = [
+  ...inGroup('Alap', [
+    { sign: '#', name: 'Kő', paint: true, hint: 'Fal, padló, mennyezet. A padló a terem 3., 6. és 9. sorában legyen.' },
+    { sign: '.', name: 'Üres', paint: true, hint: 'Barlang, folyosó.' },
+    { sign: '^', name: 'Tüske', paint: true, hint: 'Aki beleesik, meghal. Az akna aljára való.' },
+  ]),
+  ...inGroup('Szereplők', [
+    { sign: 'P', name: 'Kezdőhely', h: 2, on: 'floor', once: true, hint: 'Itt kezd Korom.' },
+    { sign: 'M', name: 'Rab', h: 2, on: 'floor', fields: ['captiveLine'], hint: 'Kiszabadítható. Van egy mondata.' },
+    { sign: 'G', name: 'Őr', h: 2, on: 'floor', hint: 'Fedezékbe húzódik, onnan lő.' },
+    { sign: 'H', name: 'Páncélos', h: 2, on: 'floor', hint: 'Sokat bír, sorozatot lő.' },
+    { sign: 'C', name: 'Vakféreg', on: 'floor', hint: 'Lépésre ébred, és harap.' },
+    { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főellenfél. Amíg él, a kijárat zárva.' },
+  ]),
+  ...inGroup('Utak', [
+    { sign: 'X', name: 'Kijárat', h: 2, on: 'floor', hint: 'Itt ér véget a pálya.' },
+    { sign: 'S', name: 'Lámpás', h: 2, on: 'floor', hint: 'Mentés: innen éled újra Korom.' },
+    {
+      sign: 'E',
+      name: 'Felvonó',
+      w: 2,
+      on: 'gap',
+      hint: 'Két csempe széles rés a padló sorában. Szintről szintre jár.',
+    },
+    { sign: 'D', name: 'Zárt ajtó', h: 2, on: 'floor', hint: 'Egy kulcs nyitja, és el is fogy.' },
+    { sign: '6', name: 'Rács', h: 2, on: 'floor', hint: 'Bármelyik kar felhúzza.' },
+    { sign: '1', name: 'Kar', h: 2, on: 'floor', hint: 'Felhúzza a pálya összes rácsát.' },
+    { sign: 'W', name: 'Repedt fal', h: 2, on: 'floor', hint: 'Bomba vagy Vasdongó töri át.' },
+    {
+      sign: 'V',
+      name: 'Vízesés, kívül',
+      w: 2,
+      h: 2,
+      on: 'floor',
+      hint: 'Mögé lehet lépni. Az első V az első v-hez vezet.',
+    },
+    { sign: 'v', name: 'Vízesés, belül', w: 2, h: 2, on: 'floor', hint: 'A titkos kamra felőli oldal.' },
+  ]),
+  ...inGroup(
+    'Sugarak',
+    Object.values(BEAMS).flatMap((beam) => beamElements(beam)),
+  ),
+  ...inGroup('Tárgyak', [
+    { sign: 'K', name: 'Kulcs', on: 'floor', hint: 'Egy ajtót nyit.' },
+    { sign: 'B', name: 'Bombaláda', on: 'floor', hint: 'Bombák.' },
+    { sign: '+', name: 'Gyógyital', on: 'floor', hint: '3 életerő.' },
+    { sign: 'L', name: 'Lebegtető', on: 'floor', hint: 'Letehető, egyszemélyes felvonó.' },
+    { sign: 'R', name: 'Vasdongó', on: 'floor', hint: 'Repülő, irányítható bomba.' },
+    { sign: 'I', name: 'Pisztoly', on: 'floor', hint: 'Ha Koromnál már van, nem jelenik meg.' },
+    { sign: 'T', name: 'Gépfegyver', on: 'floor', hint: '40 lövéssel.' },
+    { sign: 'A', name: 'Lőszer', on: 'floor', hint: '40 lövés a gépfegyverbe.' },
+  ]),
+];
+
+export const elementOf = (sign) => ELEMENTS.find((element) => element.sign === sign);

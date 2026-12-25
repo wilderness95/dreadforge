@@ -8,7 +8,7 @@ import { ROOM_W, TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
-import { noticeBridge, saveBeams, updateBeam, updateSwitch } from './beams.js';
+import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
 import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies.js';
@@ -19,6 +19,7 @@ import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
+import { saveBeams } from '../world/beam-state.js';
 import { setCam } from '../world/camera.js';
 import { inRoom, liftAt, solidP } from '../world/grid.js';
 

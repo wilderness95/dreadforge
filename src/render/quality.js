@@ -10,9 +10,13 @@ import { view } from './view.js';
 const LEAST = 1.5,
   FRAME = 9, // ennyi ezredmásodperc juthat egy képkocka kirajzolására
   ROOM = 140, // és ennyi egy új terem elkészítésére (teremváltáskor ennyit áll a kép)
-  MAX_WIDTH = 3840;
+  MAX_WIDTH = 3840,
+  SMALLEST = 0.5;
 
 let ratio = 1; // belső kép / képernyő
+
+// reserve: hányszor fér bele a mért idő a megengedettbe
+const ratioFor = (reserve) => clamp(Math.floor(Math.sqrt(reserve) * 4) / 4, SMALLEST, 2);
 
 // ennyiszeres felbontás felel meg pontosan a képernyő képpontjainak
 const native = () => ((canvas.clientWidth || 1000) * (window.devicePixelRatio || 1)) / ROOM_W;
@@ -29,8 +33,8 @@ export function fitCanvas() {
   canvas.height = h;
 }
 
-// Kirajzol pár képet, megméri, és ebből választ.
-export function measureQuality() {
+// Kirajzol pár képet, megméri, és ebből választ. onStep(0–1): hol tart; a mérések között megvárja.
+export async function measureQuality(onStep) {
   apply();
   if (window.__test) return;
   const pixel = new Uint8Array(4),
@@ -40,12 +44,16 @@ export function measureQuality() {
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // megvárja, amíg a videokártya tényleg végez
       return performance.now() - start;
     };
-  frame(); // bemelegítés: a videokártya az első képnél fordítja le a shadereket
+  await onStep(0);
+  frame(); // bemelegítés: a videokártya az első képnél készíti elő a shadereket
+  await onStep(0.5);
   apply(); // eldobja a kész termet, így a következő kép azt is újraszámolja
-  const room = frame(),
-    time = Math.min(frame(), frame(), frame());
-  ratio = clamp(Math.floor(Math.sqrt(Math.min(FRAME / time, ROOM / room)) * 4) / 4, 0.5, 2);
+  ratio = ratioFor(ROOM / frame());
+  await onStep(0.8);
+  // ha már a terem is a legkisebb felbontást kérte, nincs mit tovább mérni
+  if (ratio > SMALLEST) ratio = Math.min(ratio, ratioFor(FRAME / Math.min(frame(), frame(), frame())));
   if (ratio !== 1) apply();
+  await onStep(1);
 }
 
 // Ha játék közben mégis akadozik, lejjebb vesszük.

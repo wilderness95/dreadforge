@@ -2,12 +2,15 @@
 import { HEADER, NOISE } from './common.js';
 
 export const fragment = `${HEADER}
-in vec2 uv;uniform sampler2D g0,g1,g2,gd;uniform highp sampler2D s0,s1;uniform vec2 uC,uPx;uniform mat4 uSh;uniform vec4 uLP[20],uLC[20];uniform int uN;uniform vec3 uA0,uA1,uK,uKL,uRim;out vec4 o;
+in vec2 uv;uniform sampler2D g0,g1,g2,gd;uniform highp sampler2D s0,s1;uniform vec2 uC,uPx;uniform mat4 uSh;uniform vec4 uLP[20],uLC[20];uniform int uN;uniform vec3 uA0,uA1,uK,uKL,uRim;uniform float uSky;out vec4 o;
 ${NOISE}
 // lágy szélű árnyék: 3×3 minta, a szomszédos képpontok között átmenettel
 float sh(highp sampler2D m,vec3 q){vec2 R=vec2(textureSize(m,0)),u=q.xy*R-.5,i=floor(u),f=u-i;float s=0.;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){vec2 w=vec2(x==-1?1.-f.x:x==2?f.x:1.,y==-1?1.-f.y:y==2?f.y:1.);s+=w.x*w.y*step(q.z-.005,textureLod(m,(i+vec2(x,y)+.5)/R,0.).r);}return s/9.;}
 float Z(vec2 u){return -(textureLod(gd,u,0.).r*2.-1.)*64.;}
-void main(){vec4 a=texture(g0,uv),b=texture(g1,uv),e=texture(g2,uv);float z=Z(uv);vec3 P=vec3(uv.x*384.,(1.-uv.y)*216.,z),N=normalize(b.xyz*2.-1.);vec3 al=a.rgb*a.rgb;float sp=a.a,ao=e.a;
+void main(){vec4 a=texture(g0,uv),b=texture(g1,uv),e=texture(g2,uv);float z=Z(uv);vec3 P=vec3(uv.x*384.,(1.-uv.y)*216.,z),N=normalize(b.xyz*2.-1.);vec3 al=a.rgb*a.rgb;
+ // a távoli tájkép saját fényével látszik, nem világítjuk meg (rock.js)
+ if(b.a>.99){o=vec4(al*uSky,1);return;}
+ float sp=a.a,ao=e.a;
  // b.a: a perem fénye, 0,5 fölött bőr; a bőrben szétszóródik a fény, ezért ott lágyabb és vörösebb az átmenet
  float skin=step(.48,b.a),rim=(b.a-.5*skin)/.4;vec3 wr=skin*vec3(.26,.14,.10);
  float oc=0.;for(int i=0;i<8;i++){float t=float(i)*.785+h1(vec3(gl_FragCoord.xy,3.))*.8,r=i%2==0?2.6:6.5;float dz=Z(uv+vec2(cos(t),sin(t))*r/vec2(384.,216.))-z;oc+=smoothstep(.4,3.,dz)*smoothstep(26.,7.,dz);}ao*=1.-oc*.085;
