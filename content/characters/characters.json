@@ -13,21 +13,9 @@
     "humanoid": {
       "type": "bones",
       "bones": [
-        "pelvis",
-        "spine",
-        "chest",
-        "neck",
-        "head",
-        "upperArmNear",
-        "foreArmNear",
-        "upperArmFar",
-        "foreArmFar",
-        "thighNear",
-        "shinNear",
-        "footNear",
-        "thighFar",
-        "shinFar",
-        "footFar",
+        "pelvis", "spine", "chest", "neck", "head",
+        "upperArmNear", "foreArmNear", "upperArmFar", "foreArmFar",
+        "thighNear", "shinNear", "footNear", "thighFar", "shinFar", "footFar",
         "hair"
       ]
     },
@@ -35,98 +23,65 @@
       "type": "segments",
       "segments": 8,
       "legsPerSegment": 2
+    },
+    "hound": {
+      "type": "bones",
+      "bones": [
+        "hip", "chest", "neck", "head", "jaw", "foreNear",
+        "pawNear", "foreFar", "pawFar", "thighNear", "shinNear", "hockNear",
+        "thighFar", "shinFar", "hockFar", "tail"
+      ]
+    },
+    "wraith": {
+      "type": "bones",
+      "bones": [
+        "waist", "chest", "head", "jaw", "armRight", "foreRight",
+        "handRight", "armLeft", "foreLeft", "handLeft"
+      ]
     }
   },
 
   "animations": {
-    "idle": { "loop": true, "blend": 0.2, "about": "Állás, légzés, a játékos vállára veszi a puskát és körülnéz" },
-    "run": { "loop": true, "blend": 0.1, "about": "Futás, a talp a sebességhez igazodik" },
-    "walk": { "loop": true, "blend": 0.16, "about": "Séta és őrjárat, a nehéz alakoknál súlyosabb lépés" },
-    "crouch": { "loop": true, "blend": 0.15, "about": "Guggolás, lassú mozgás és lövés guggolva" },
-    "skid": { "loop": true, "blend": 0.07, "about": "Fékezés futásból" },
-    "jump": { "loop": true, "blend": 0.07, "about": "Elrugaszkodás, emelkedés" },
-    "fall": { "loop": true, "blend": 0.22, "about": "Zuhanás" },
-    "roll": { "loop": false, "blend": 0.07, "about": "Vállgurulás" },
-    "climb": { "loop": false, "blend": 0.09, "about": "Felhúzódás peremre, visszafelé leereszkedés" },
-    "cover": { "loop": true, "blend": 0.13, "about": "Falhoz lapulás" },
-    "aim": { "loop": true, "blend": 0.07, "about": "Célzás és lövés előre" },
-    "back": { "loop": true, "blend": 0.07, "about": "Lövés hátrafelé" },
-    "reload": { "loop": true, "blend": 0.13, "about": "Újratöltés" },
-    "toss": { "loop": false, "blend": 0.04, "about": "Bombadobás" },
-    "melee": { "loop": false, "blend": 0.06, "about": "Ütés a fegyverrel" },
-    "butt": { "loop": false, "blend": 0.05, "about": "Korom puskatussal, pisztollyal üt" },
-    "shield": { "loop": true, "blend": 0.14, "about": "Állás felemelt pajzzsal" },
-    "act": { "loop": false, "blend": 0.1, "about": "Kar, ajtó, lánc használata" },
-    "drink": { "loop": false, "blend": 0.12, "about": "Megissza a gyógyitalt" },
-    "pilot": { "loop": true, "blend": 0.14, "about": "Két kézzel vezeti a Vasdongót" },
-    "hurt": { "loop": true, "blend": 0.05, "about": "Találat éri" },
-    "die": { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
-    "bound": { "loop": true, "blend": 0.01, "about": "Láncon térdel" },
-    "freed": { "loop": false, "blend": 0.06, "about": "Lehull a lánc, feláll" },
-    "slain": { "loop": false, "blend": 0.05, "about": "Holtan lóg a láncon" }
+    "idle":   { "loop": true,  "blend": 0.20, "about": "Állás, légzés, a játékos vállára veszi a puskát és körülnéz" },
+    "run":    { "loop": true,  "blend": 0.10, "about": "Futás, a talp a sebességhez igazodik" },
+    "walk":   { "loop": true,  "blend": 0.16, "about": "Séta és őrjárat, a nehéz alakoknál súlyosabb lépés" },
+    "crouch": { "loop": true,  "blend": 0.15, "about": "Guggolás, lassú mozgás és lövés guggolva" },
+    "skid":   { "loop": true,  "blend": 0.07, "about": "Fékezés futásból" },
+    "jump":   { "loop": true,  "blend": 0.07, "about": "Elrugaszkodás, emelkedés" },
+    "fall":   { "loop": true,  "blend": 0.22, "about": "Zuhanás" },
+    "roll":   { "loop": false, "blend": 0.07, "about": "Vállgurulás" },
+    "climb":  { "loop": false, "blend": 0.09, "about": "Felhúzódás peremre, visszafelé leereszkedés" },
+    "cover":  { "loop": true,  "blend": 0.13, "about": "Falhoz lapulás" },
+    "aim":    { "loop": true,  "blend": 0.07, "about": "Célzás és lövés előre" },
+    "back":   { "loop": true,  "blend": 0.07, "about": "Lövés hátrafelé" },
+    "reload": { "loop": true,  "blend": 0.13, "about": "Újratöltés" },
+    "toss":   { "loop": false, "blend": 0.04, "about": "Bombadobás" },
+    "melee":  { "loop": false, "blend": 0.06, "about": "Ütés a fegyverrel" },
+    "butt":   { "loop": false, "blend": 0.05, "about": "Korom puskatussal, pisztollyal üt" },
+    "shield": { "loop": true,  "blend": 0.14, "about": "Állás felemelt pajzzsal" },
+    "act":    { "loop": false, "blend": 0.10, "about": "Kar, ajtó, lánc használata" },
+    "drink":  { "loop": false, "blend": 0.12, "about": "Megissza a gyógyitalt" },
+    "pilot":  { "loop": true,  "blend": 0.14, "about": "Két kézzel vezeti a Vasdongót" },
+    "hurt":   { "loop": true,  "blend": 0.05, "about": "Találat éri" },
+    "die":    { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
+    "laugh":  { "loop": true,  "blend": 0.10, "about": "Kineveti Koromot, miután eltalálta" },
+    "lash":   { "loop": false, "blend": 0.07, "about": "A Hajcsár lendít és lecsap a korbáccsal" },
+    "stand":  { "loop": true,  "blend": 0.22, "about": "Túlélő: áll, nézelődik" },
+    "talk":   { "loop": true,  "blend": 0.25, "about": "Túlélő: magyaráz, a kezével is" },
+    "offer":  { "loop": true,  "blend": 0.18, "about": "Túlélő: ajándékot nyújt át" },
+    "cower":  { "loop": true,  "blend": 0.12, "about": "Túlélő: lekuporodik a lövések elől" },
+    "bound":  { "loop": true,  "blend": 0.01, "about": "Láncon térdel" },
+    "freed":  { "loop": false, "blend": 0.06, "about": "Lehull a lánc, feláll" },
+    "slain":  { "loop": false, "blend": 0.05, "about": "Holtan lóg a láncon" }
   },
 
   "weapons": {
-    "shotgun": {
-      "name": "Lefűrészelt puska",
-      "mesh": "shotgun",
-      "damage": 1,
-      "bulletSpeed": 620,
-      "bulletLife": 0.7,
-      "interval": 0.52,
-      "stand": 0.4,
-      "muzzle": [20, -27]
-    },
-    "pistol": {
-      "name": "Pisztoly",
-      "mesh": "pistol",
-      "damage": 0.5,
-      "bulletSpeed": 560,
-      "bulletLife": 0.6,
-      "interval": 0.24,
-      "stand": 0,
-      "muzzle": [20, -27]
-    },
-    "machinegun": {
-      "name": "Gépfegyver",
-      "mesh": "machinegun",
-      "damage": 0.5,
-      "bulletSpeed": 600,
-      "bulletLife": 0.7,
-      "interval": 0.095,
-      "stand": 0.16,
-      "auto": true,
-      "magazine": 40,
-      "carry": 120,
-      "muzzle": [20, -27]
-    },
-    "rifle": {
-      "name": "Őrpuska",
-      "mesh": "rifle",
-      "damage": 1,
-      "bulletSpeed": 250,
-      "bulletLife": 1.8,
-      "interval": 0.27,
-      "muzzle": [21, -27]
-    },
-    "cannon": {
-      "name": "Forgócsöves ágyú",
-      "mesh": "cannon",
-      "damage": 1,
-      "bulletSpeed": 270,
-      "bulletLife": 1.8,
-      "interval": 0.27,
-      "muzzle": [25, -27]
-    },
-    "magnum": {
-      "name": "Nehéz pisztoly",
-      "mesh": "magnum",
-      "damage": 1,
-      "bulletSpeed": 270,
-      "bulletLife": 1.8,
-      "interval": 0.27,
-      "muzzle": [25, -27]
-    }
+    "shotgun": { "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.52, "stand": 0.4, "muzzle": [20, -27] },
+    "pistol":  { "name": "Pisztoly",          "mesh": "pistol",  "damage": 0.5, "bulletSpeed": 560, "bulletLife": 0.6, "interval": 0.24, "stand": 0, "muzzle": [20, -27] },
+    "machinegun": { "name": "Gépfegyver",     "mesh": "machinegun", "damage": 0.5, "bulletSpeed": 600, "bulletLife": 0.7, "interval": 0.095, "stand": 0.16, "auto": true, "magazine": 40, "carry": 120, "muzzle": [20, -27] },
+    "rifle":   { "name": "Őrpuska",           "mesh": "rifle",   "damage": 1, "bulletSpeed": 250, "bulletLife": 1.8, "interval": 0.27, "muzzle": [21, -27] },
+    "cannon":  { "name": "Forgócsöves ágyú",  "mesh": "cannon",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] },
+    "magnum":  { "name": "Nehéz pisztoly",    "mesh": "magnum",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] }
   },
 
   "characters": {
@@ -143,14 +98,7 @@
         "hair": "fekete, hátrasöpört, vállig érő, mozgásra meglendülő tincsek",
         "outfit": "szürke trikó, kék oldalzsebes nadrág, fémcsatos bőrcsizma",
         "gear": ["fémcsatos öv", "bőr csuklópántok"],
-        "colors": {
-          "skin": "#c47456",
-          "hair": "#181217",
-          "cloth": "#9ea4b4",
-          "pants": "#1353a8",
-          "accent": "#979fad",
-          "glow": null
-        }
+        "colors": { "skin": "#c47456", "hair": "#181217", "cloth": "#9ea4b4", "pants": "#1353a8", "accent": "#979fad", "glow": null }
       },
       "model": {
         "mesh": "hero",
@@ -171,15 +119,7 @@
       },
       "attacks": [
         { "type": "shoot", "weapon": "shotgun", "burst": [1, 1], "backwards": true },
-        {
-          "type": "bomb",
-          "damage": 3,
-          "radius": 48,
-          "fuse": 1.1,
-          "every": null,
-          "carry": 3,
-          "self": { "damage": 2, "radius": 42 }
-        },
+        { "type": "bomb", "damage": 3, "radius": 48, "fuse": 1.1, "every": null, "carry": 3, "self": { "damage": 2, "radius": 42 } },
         { "type": "melee", "damage": 1.5, "trigger": 13, "reach": 27, "windup": 0.17, "recover": 0.3, "daze": 0.55 }
       ],
       "defense": { "cover": true, "roll": true, "frontShield": false, "backstab": false },
@@ -187,25 +127,9 @@
       "interaction": null,
       "onDeath": "respawn",
       "animations": {
-        "idle": "idle",
-        "move": "run",
-        "walk": "walk",
-        "crouch": "crouch",
-        "aim": "aim",
-        "melee": "butt",
-        "die": "die",
-        "stop": "skid",
-        "jump": "jump",
-        "fall": "fall",
-        "roll": "roll",
-        "climb": "climb",
-        "cover": "cover",
-        "aimBack": "back",
-        "throw": "toss",
-        "use": "act",
-        "drink": "drink",
-        "pilot": "pilot",
-        "hurt": "hurt"
+        "idle": "idle", "move": "run", "walk": "walk", "crouch": "crouch", "aim": "aim", "melee": "butt", "die": "die",
+        "stop": "skid", "jump": "jump", "fall": "fall", "roll": "roll", "climb": "climb",
+        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "drink": "drink", "pilot": "pilot", "hurt": "hurt"
       }
     },
 
@@ -222,22 +146,17 @@
         "hair": null,
         "outfit": "hosszú, rongyos katonai kabát, acél mellvért, lábvért",
         "gear": ["vállvért", "hátizsák", "övtáskák", "korona-szem jel a mellen"],
-        "colors": {
-          "skin": null,
-          "hair": null,
-          "cloth": "#676c5b",
-          "pants": "#525251",
-          "accent": "#7c7e7e",
-          "glow": "#ff6e1e"
-        }
+        "colors": { "skin": null, "hair": null, "cloth": "#676c5b", "pants": "#525251", "accent": "#7c7e7e", "glow": "#ff6e1e" }
       },
       "model": {
         "mesh": "G",
         "skeleton": "humanoid",
         "scale": 1.0,
-        "yaw": 0.3,
+        "yaw": 0.30,
         "attachments": ["rifle"],
-        "cloth": [{ "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.3, "color": "#2a2f22" }]
+        "cloth": [
+          { "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.30, "color": "#2a2f22" }
+        ]
       },
       "body": { "hp": 3, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
       "movement": { "walk": 27, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
@@ -256,7 +175,14 @@
         "cover": [0.7, 1.5],
         "shield": null,
         "forget": 2.2,
+        "dodge": { "chance": 0.45, "delay": 0.12 },
+        "cruelty": { "clip": "melee", "distance": 21, "hitAt": 0.3, "time": 0.62 },
         "enrage": null
+      },
+      "voice": {
+        "spot": ["Ott van!", "Korom! Lőjétek!", "Állj, szökevény!"],
+        "hit": ["Haha! Ennyit tudsz?", "Fájt, mi?", "Ez a hős?"],
+        "beat": ["Kelj fel, féreg!", "Dolgozz!", "Ez a tiéd!"]
       },
       "interaction": null,
       "onDeath": null,
@@ -276,14 +202,7 @@
         "hair": null,
         "outfit": "rozsdásvörös lemezpáncél sárga-fekete figyelmeztető csíkokkal",
         "gear": ["füstölő hátkazán", "izzó mellkasi rostély", "tüskés vállvért"],
-        "colors": {
-          "skin": null,
-          "hair": null,
-          "cloth": "#4d4945",
-          "pants": "#4d4945",
-          "accent": "#854638",
-          "glow": "#ff781e"
-        }
+        "colors": { "skin": null, "hair": null, "cloth": "#4d4945", "pants": "#4d4945", "accent": "#854638", "glow": "#ff781e" }
       },
       "model": {
         "mesh": "H",
@@ -310,11 +229,71 @@
         "cover": null,
         "shield": null,
         "forget": 2.2,
+        "dodge": null,
+        "cruelty": { "clip": "melee", "distance": 21, "hitAt": 0.3, "time": 0.62 },
         "enrage": null
+      },
+      "voice": {
+        "spot": ["Morzsa…", "Eltaposlak!"],
+        "hit": ["Hahaha! Porszem!", "Még! Könyörögj!"],
+        "beat": ["Gyenge.", "Csend legyen!"]
       },
       "interaction": null,
       "onDeath": null,
       "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "reload": "reload" }
+    },
+
+    "driver": {
+      "name": "Hajcsár",
+      "title": "a láncra vertek réme",
+      "role": "enemy",
+      "faction": "ironCrown",
+      "mapCode": "J",
+      "about": "Korbáccsal jár, a rabokat veri. Közel jön, messzire csap, és a fedezékből is kiránt. Gurulva vagy guggolva kikerülhető.",
+      "look": {
+        "build": "széles, görnyedt",
+        "head": "csuklya, izzó szemüveg, vasszájkosár",
+        "hair": null,
+        "outfit": "foltos bőrkötény, csupasz karok",
+        "gear": ["korbács", "kulcskarika", "szíjak"],
+        "colors": { "skin": "#8d7363", "hair": null, "cloth": "#4a3a30", "pants": "#3d3836", "accent": "#6f6a66", "glow": "#ff7a24" }
+      },
+      "model": {
+        "mesh": "J",
+        "skeleton": "humanoid",
+        "scale": 1.04,
+        "yaw": 0.34,
+        "attachments": ["whip"],
+        "cloth": []
+      },
+      "body": { "hp": 4, "hitHalfWidth": 10, "hitHeight": 45, "invulnerable": null },
+      "movement": { "walk": 25, "run": 42, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "whip", "damage": 1, "trigger": 62, "reach": 72, "windup": 0.45, "recover": 0.75 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": true },
+      "ai": {
+        "sight": { "range": null, "bothWays": false },
+        "hearsShots": true,
+        "alert": 0.4,
+        "aim": null,
+        "recover": null,
+        "reaim": null,
+        "cover": null,
+        "shield": null,
+        "forget": 2.4,
+        "dodge": null,
+        "cruelty": { "clip": "lash", "distance": 46, "hitAt": 0.45, "time": 1.0 },
+        "enrage": null
+      },
+      "voice": {
+        "spot": ["Vissza a láncra!", "Gyere csak, kutya!", "Megnyúzlak!"],
+        "hit": ["Haha! Ugrálj!", "Táncolj, Korom!"],
+        "beat": ["Húzd, mocsok!", "Nem hallom, hogy sírsz!", "Gyorsabban!"]
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": "idle", "move": "walk", "aim": null, "melee": "lash", "die": "die" }
     },
 
     "overseer": {
@@ -330,22 +309,17 @@
         "hair": null,
         "outfit": "sötétlila páncél rézszegéllyel, szőrmegallér, hosszú vörös köpeny",
         "gear": ["toronypajzs", "izzó mellkasi mag", "tüskés vállvért"],
-        "colors": {
-          "skin": null,
-          "hair": null,
-          "cloth": "#3a0e12",
-          "pants": "#655971",
-          "accent": "#aa9061",
-          "glow": "#ff2814"
-        }
+        "colors": { "skin": null, "hair": null, "cloth": "#3a0e12", "pants": "#655971", "accent": "#aa9061", "glow": "#ff2814" }
       },
       "model": {
         "mesh": "O",
         "skeleton": "humanoid",
         "scale": 1.14,
-        "yaw": 0.4,
+        "yaw": 0.40,
         "attachments": ["magnum", "shield"],
-        "cloth": [{ "id": "cape", "anchor": "chest", "points": 11, "segment": 3.5, "color": "#3a0e12" }]
+        "cloth": [
+          { "id": "cape", "anchor": "chest", "points": 11, "segment": 3.50, "color": "#3a0e12" }
+        ]
       },
       "body": { "hp": 14, "hitHalfWidth": 14, "hitHeight": 44, "invulnerable": null },
       "movement": { "walk": 20, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
@@ -365,19 +339,17 @@
         "cover": null,
         "shield": { "time": [0.8, 1.3], "advance": 34 },
         "forget": 2.2,
+        "dodge": null,
+        "cruelty": null,
         "enrage": { "belowHp": 8, "timeScale": 0.72, "summon": "worm" }
+      },
+      "voice": {
+        "spot": [],
+        "hit": ["Hahaha! Térdre!", "Az aknában kellett volna maradnod!", "A néped láncon hal meg!"]
       },
       "interaction": null,
       "onDeath": "openExit",
-      "animations": {
-        "idle": "idle",
-        "move": "walk",
-        "aim": "aim",
-        "melee": "melee",
-        "die": "die",
-        "shield": "shield",
-        "throw": "toss"
-      }
+      "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "shield": "shield", "throw": "toss" }
     },
 
     "captive": {
@@ -393,14 +365,7 @@
         "hair": "hosszú, bozontos szakáll",
         "outfit": "szakadt, csíkos rabruha, mezítláb",
         "gear": ["nyakvas", "csuklóbilincs", "lánc"],
-        "colors": {
-          "skin": "#bca18e",
-          "hair": "#6c655d",
-          "cloth": "#aaa79b",
-          "pants": "#737374",
-          "accent": "#7c7976",
-          "glow": null
-        }
+        "colors": { "skin": "#bca18e", "hair": "#6c655d", "cloth": "#aaa79b", "pants": "#737374", "accent": "#7c7976", "glow": null }
       },
       "model": {
         "mesh": "M",
@@ -415,9 +380,51 @@
       "attacks": [],
       "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
       "ai": null,
+      "voice": {
+        "beaten": ["Ne! Kérlek…", "Elég!", "Segítség!"]
+      },
       "interaction": { "action": "free", "time": 0.7, "range": 30 },
       "onDeath": "countKilled",
       "animations": { "idle": "bound", "move": "run", "aim": null, "melee": null, "die": "slain", "freed": "freed" }
+    },
+
+    "survivor": {
+      "name": "Túlélő",
+      "title": "aki elbújt a hajcsárok elől",
+      "role": "captive",
+      "faction": "rebels",
+      "mapCode": "N",
+      "about": "Szabad ember. Útbaigazít, és odaadja, amije van. A neve, a külseje, a mondatai és az ajándéka a pályafájlban van.",
+      "look": {
+        "build": "vékony, megviselt",
+        "head": "bányászsapka lámpával vagy kendő",
+        "hair": "ősz szakáll vagy befont haj",
+        "outfit": "foltozott kabát, szoknya vagy nadrág",
+        "gear": ["batyu", "övtáska"],
+        "colors": { "skin": "#bca18e", "hair": "#8a857c", "cloth": "#5d5348", "pants": "#4c4844", "accent": "#7a5a3c", "glow": null }
+      },
+      "model": {
+        "mesh": "N",
+        "skeleton": "humanoid",
+        "scale": 0.97,
+        "yaw": 0.62,
+        "attachments": [],
+        "cloth": []
+      },
+      "body": { "hp": 2, "hitHalfWidth": 8, "hitHeight": 42, "invulnerable": null },
+      "movement": { "walk": null, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": null,
+      "voice": {
+        "greet": ["Pszt! Ide!", "Te vagy az? Korom?", "Végre egy ember!"],
+        "afraid": ["Ne gyere közelebb!", "Te lőtted le őket!"],
+        "scared": ["Ne lőj!", "Jaj nekem!"],
+        "shot": ["Megőrültél?! Én vagyok az!", "Ne! Veled vagyok!"]
+      },
+      "interaction": { "action": "talk", "time": 0, "range": 34 },
+      "onDeath": "countKilled",
+      "animations": { "idle": "stand", "move": null, "aim": null, "melee": null, "die": "die" }
     },
 
     "worm": {
@@ -433,14 +440,7 @@
         "hair": null,
         "outfit": "barna, tüskés kitinpáncél",
         "gear": [],
-        "colors": {
-          "skin": "#7e6d5f",
-          "hair": null,
-          "cloth": null,
-          "pants": null,
-          "accent": "#95644e",
-          "glow": "#ff3c14"
-        }
+        "colors": { "skin": "#7e6d5f", "hair": null, "cloth": null, "pants": null, "accent": "#95644e", "glow": "#ff3c14" }
       },
       "model": {
         "mesh": "chead",
@@ -452,7 +452,9 @@
       },
       "body": { "hp": 1, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
       "movement": { "walk": 26, "run": 88, "accel": null, "jump": null, "roll": null, "climb": null },
-      "attacks": [{ "type": "bite", "damage": 1, "reach": 13, "recover": 0.5, "retreat": 60 }],
+      "attacks": [
+        { "type": "bite", "damage": 1, "reach": 13, "recover": 0.5, "retreat": 60 }
+      ],
       "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
       "ai": {
         "sight": { "range": 150, "bothWays": true },
@@ -464,6 +466,104 @@
         "cover": null,
         "shield": null,
         "forget": 0,
+        "dodge": null,
+        "cruelty": null,
+        "enrage": null
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "hound": {
+      "name": "Véreb",
+      "title": "a Vaskorona vadászkutyája",
+      "role": "enemy",
+      "faction": "ironCrown",
+      "mapCode": "Y",
+      "about": "Alacsony és gyors: állva ellőnek fölötte. Lelapul, aztán ugrik; ugrás után megcsúszik, akkor a legkönnyebb eltalálni.",
+      "look": {
+        "build": "inas, izmos, hosszú lábú",
+        "head": "kopasz pofa, vicsorgó fogsor, izzó szem",
+        "hair": null,
+        "outfit": "csupasz, sebhelyes bőr",
+        "gear": ["szöges nyakörv", "acél hátlemezek", "hevederek"],
+        "colors": { "skin": "#5c4a44", "hair": null, "cloth": null, "pants": null, "accent": "#7c7976", "glow": "#ff6e1e" }
+      },
+      "model": {
+        "mesh": "hound",
+        "skeleton": "hound",
+        "scale": 1.0,
+        "yaw": 0.32,
+        "attachments": [],
+        "cloth": []
+      },
+      "body": { "hp": 2, "hitHalfWidth": 15, "hitHeight": 24, "invulnerable": null },
+      "movement": { "walk": 30, "run": 130, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "leap", "damage": 1, "trigger": 66, "reach": 17, "windup": 0.24, "time": 0.42, "speed": 175, "height": 17, "recover": 0.65 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": true },
+      "ai": {
+        "sight": { "range": null, "bothWays": true },
+        "hearsShots": true,
+        "alert": 0,
+        "aim": null,
+        "recover": null,
+        "reaim": null,
+        "cover": null,
+        "shield": null,
+        "forget": 3,
+        "dodge": null,
+        "cruelty": null,
+        "enrage": null
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "wraith": {
+      "name": "Falrém",
+      "title": "ami a kőben lakik",
+      "role": "enemy",
+      "faction": "wild",
+      "mapCode": "F",
+      "about": "A hátsó fal hasadékában lapul. Ha Korom megáll előtte, felizzik, kitör és lecsap. Csak kinyúlva sebezhető.",
+      "look": {
+        "build": "csontos felsőtest, embernél hosszabb karok",
+        "head": "koponyaszerű, nyitott száj, izzó torok",
+        "hair": null,
+        "outfit": "a testére nőtt kőlapok",
+        "gear": [],
+        "colors": { "skin": "#6b5c54", "hair": null, "cloth": null, "pants": null, "accent": "#8a776c", "glow": "#ff8a2e" }
+      },
+      "model": {
+        "mesh": "wraith",
+        "skeleton": "wraith",
+        "scale": 1.0,
+        "yaw": 0,
+        "attachments": ["lair"],
+        "cloth": []
+      },
+      "body": { "hp": 4, "hitHalfWidth": 15, "hitHeight": 50, "invulnerable": null },
+      "movement": { "walk": null, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "slam", "damage": 2, "trigger": 26, "reach": 25, "windup": 0.6, "recover": 1.4 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": {
+        "sight": { "range": 64, "bothWays": true },
+        "hearsShots": false,
+        "alert": 0,
+        "aim": null,
+        "recover": null,
+        "reaim": null,
+        "cover": null,
+        "shield": null,
+        "forget": 0,
+        "dodge": null,
+        "cruelty": null,
         "enrage": null
       },
       "interaction": null,

@@ -8,11 +8,14 @@ import { CHARACTERS } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
 import { game } from '../../src/core/state.js';
 
+// A Hajcsár egy kézzel tartja a korbácsot, a másik ökle a csípője mellett van.
+const whipHand = (e, q, sway = 0) => (e.k === 'J' ? Object.assign(q, { gx: 2.4 + sway, gh: -10.6, ga: -0.7, gz: 6, ow: 0, ox: 2.2 - sway, oh: -11.4 }) : q);
+
 export const CLIPS = {
   idle(e) {
     const b = Math.sin(game.time * 2.2 + (e.x0 || 0)),
       q = pose({ hh: 19.75 + b * 0.12, tl: 0.03 + b * 0.012, gh: -8.6 + b * 0.35, ga: -0.42 + b * 0.02, hr: Math.sin(game.time * 0.6 + (e.x0 || 0)) * 0.1 });
-    if (e.k !== 'hero') return q;
+    if (e.k !== 'hero') return whipHand(e, q);
     const t = e.at % 9,
       glance = smooth((t - 2.3) / 0.64) - smooth((t - 3.7) / 0.82),
       up = smooth((t - 6) / 0.75) - smooth((t - 7.1) / 0.66);
@@ -79,7 +82,7 @@ export const CLIPS = {
       B = footCycle(WALK_GAIT, f + 0.5),
       c = Math.cos(2 * TAU * (f - 0.05)),
       hv = e.k === 'H' || e.k === 'O';
-    return pose({
+    const q = pose({
       hh: 19.1 - c * (hv ? 0.8 : 0.45),
       tl: (hv ? 0.16 : 0.09) + Math.sin(TAU * f) * (hv ? 0.05 : 0.02),
       tb: 0.08,
@@ -95,6 +98,7 @@ export const CLIPS = {
       ga: -0.4 + Math.sin(TAU * f) * 0.04,
       hr: Math.sin(game.time * 0.9 + (e.x0 || 0)) * 0.14,
     });
+    return whipHand(e, q, -Math.cos(TAU * f) * 2.2);
   },
   skid() {
     return pose({ hh: 16.4, hx: -1.4, tl: -0.16, fx: 8.5, fr: 0.28, bx: -4, gx: 2.6, gh: -7, ga: 0.5, hr: 0.1 });
@@ -254,6 +258,79 @@ export const CLIPS = {
       [0.37, pose({ hh: 16.8, hx: 1, tl: 0.16, fx: 8, bx: -6.4, gx: 7, gh: -6.6, gz: 4.2, ga: 1.5, gy: -0.3, tw: -1 })],
       [0.47, pose({ hh: 17.4, tl: 0.1, fx: 6.4, bx: -6, gx: 3.4, gh: -7.6, gz: 3.6, ga: 0.6 })],
     ]);
+  },
+  // Eltalálta Koromot: hátravetett fejjel nevet, a szabad kezével rámutat, aztán a hasát fogja.
+  laugh(e) {
+    const s = Math.sin(e.at * 27),
+      base = { hh: 19.3 + s * 0.22, tl: -0.17 + s * 0.02, tb: -0.05 + s * 0.03, hr: -0.36 + s * 0.09, fx: 5, bx: -5, ow: 0 };
+    const gun = e.k === 'J' ? { gx: 1.6, gh: -10, ga: -0.6, gz: 6 } : { gx: 1.8, gh: -7.6 + s * 0.2, ga: 0.95 };
+    return keyframes(e.at, [
+      [0, pose({ ...base, ...gun, tl: 0.1, ox: 5, oh: -6 })],
+      [0.16, pose({ ...base, ...gun, ox: 13, oh: -1.4 + s * 0.3 })],
+      [0.55, pose({ ...base, ...gun, ox: 13, oh: -1.6 + s * 0.3 })],
+      [0.75, pose({ ...base, ...gun, tl: -0.1 + s * 0.03, hr: -0.2 + s * 0.1, ox: 4.6, oh: -8.4 + s * 0.4 })],
+    ]);
+  },
+  // A korbács: a feje fölött hátralendíti, aztán lecsap vele. A szíjat a render/whip.js rajzolja.
+  lash(e) {
+    const free = { ow: 0, nw: 1 };
+    return keyframes(e.at, [
+      [0, pose({ ...free, hh: 18.6, tl: 0.02, gx: 3, gh: -7, ga: 0.3, gz: 6, ox: 5, oh: -8 })],
+      [0.18, pose({ ...free, hh: 18.4, tl: -0.16, fx: 5, bx: -6, gx: -1.5, gh: 5, ga: 1.7, gz: 6.4, tw: 1.6, ox: 8, oh: -5 })],
+      [0.34, pose({ ...free, hh: 18.2, tl: -0.24, hr: -0.1, fx: 5.4, bx: -6.4, gx: -3.6, gh: 7.6, ga: 2.3, gz: 6.4, tw: 2.2, ox: 10, oh: -3 })],
+      [0.45, pose({ ...free, hh: 16.4, hx: 1.6, tl: 0.34, fx: 10, bx: -7, br: -0.5, gx: 10, gh: 0.6, ga: 0.02, gz: 4.6, tw: -2.2, ox: -3, oh: -8 })],
+      [0.6, pose({ ...free, hh: 16.3, hx: 1.6, tl: 0.38, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -3.4, ga: -0.35, gz: 4.6, tw: -2.2, ox: -3, oh: -9 })],
+      [1, pose({ ...free, hh: 18.6, tl: 0.1, fx: 6, bx: -5.4, gx: 3.4, gh: -9.6, ga: -0.6, gz: 6, ox: 2, oh: -11 })],
+    ]);
+  },
+  /* ---------- túlélők ---------- */
+  stand(e) {
+    const b = Math.sin(game.time * 1.9 + (e.x0 || 0));
+    return pose({
+      nw: 0,
+      ow: 0,
+      hh: 19.7 + b * 0.1,
+      tl: 0.05 + b * 0.012,
+      tb: 0.1,
+      hr: 0.06 + 0.05 * Math.sin(game.time * 0.7 + (e.x0 || 0)),
+      look: 0.2 * Math.sin(game.time * 0.43 + (e.x0 || 0)),
+      fx: 2.6,
+      bx: -2.8,
+      nx: 1.4,
+      nh: -12.4 + b * 0.15,
+      ox: 2.4,
+      oh: -12.2 + b * 0.15,
+    });
+  },
+  // magyaráz: hol az egyik, hol a másik kezét emeli
+  talk(e) {
+    const t = game.time + (e.x0 || 0),
+      beat = Math.sin(t * 5.2),
+      near = smooth(Math.sin(t * 1.15) * 1.6),
+      far = smooth(Math.sin(t * 1.15 + 2.6) * 1.6);
+    return pose({
+      nw: 0,
+      ow: 0,
+      hh: 19.5 + 0.12 * Math.sin(t * 2.1),
+      tl: 0.1 + 0.02 * beat,
+      tb: 0.1,
+      hr: 0.02 + 0.09 * Math.sin(t * 3.4),
+      fx: 3.8,
+      bx: -3.4,
+      nx: lerp(2, 8.4 + beat * 0.7, near),
+      nh: lerp(-12, -4.4 + beat * 1.1, near),
+      ox: lerp(2.6, 8.8 - beat * 0.7, far),
+      oh: lerp(-12, -4.2 - beat * 1.1, far),
+    });
+  },
+  offer() {
+    const b = Math.sin(game.time * 3) * 0.2;
+    return pose({ nw: 0, ow: 0, hh: 19, tl: 0.2, tb: 0.1, hr: -0.02, fx: 5.4, bx: -4.6, nx: 10.4, nh: -4.2 + b, ox: 11, oh: -4 + b });
+  },
+  // lekuporodik, a kezét a fejére szorítja
+  cower() {
+    const s = Math.sin(game.time * 31) * 0.12;
+    return pose({ nw: 0, ow: 0, hh: 8.4 + s, hx: -2.4, tl: 0.72, tb: 0.3, hr: 0.62 + s * 0.2, fx: 4.4, bx: -4.8, br: -0.5, nx: 3.4, nh: 5.4, ox: 4, oh: 5.4 });
   },
   shield() {
     return pose({ hh: 17.2, tl: 0.12, fx: 6.4, bx: -6.4, gx: 1, gh: -9, ga: -0.1 });

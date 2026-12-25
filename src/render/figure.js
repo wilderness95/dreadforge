@@ -1,5 +1,6 @@
 // Egy szereplő előkészítése és kirajzolása: test, fegyver, szövet.
 import { figureMatrix, pose3d } from '../animation/pose3d.js';
+import { meshOf } from '../../content/characters/survivors.js';
 import { CHARACTERS } from '../core/characters.js';
 import { hex, lerp } from '../core/math.js';
 import { IDENTITY, basis, mulMat, transform } from '../core/matrix.js';
@@ -8,6 +9,7 @@ import { rope } from './cloth-physics.js';
 import { NO_BONES, drawModel } from './mesh.js';
 import { cloth } from './soft-geometry.js';
 import { view } from './view.js';
+import { addWhip } from './whip.js';
 
 const HANDS = { grip: 'handGrip', trigger: 'handTrigger', relaxed: 'handRelaxed' };
 
@@ -19,7 +21,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     W0 = figureMatrix(e, x, y, s, k, o.yaw ?? lerp(model.yaw, Math.PI / 2, e.out?.cv || 0)),
     dir = (e.fs ?? e.dir) < 0 ? -1 : 1,
     wp = (q) => transform(W0, q),
-    l = [{ m: k, W: W0, b: P3.B }];
+    l = [{ m: k === 'N' ? meshOf(e) : k, W: W0, b: P3.B }];
   W0[14] += o.z || 0;
   if (e.show) W0[14] += 24; // A nagyított figura hátsó karja is a díszlet elé kerüljön.
   const G = P3.gun && mulMat(W0, P3.gun);
@@ -42,6 +44,9 @@ export function prepareFigure(k, e, x, y, o = {}) {
   } else if (k === 'O') {
     l.push({ m: 'magnum', W: G });
     l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
+  } else if (k === 'J') {
+    l.push({ m: 'whip', W: G });
+    addWhip(e, transform(G, [4.4, -0.8, 0]), dir, y - 0.6, e.an === 'lash' ? e.at : null);
   }
   const { points, segment, color } = model.cloth[0] ?? {};
   if (k === 'O' && points) {

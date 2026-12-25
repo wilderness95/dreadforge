@@ -16,6 +16,33 @@ export default {
     'Mindenki csak a vizet látja. Te az utat is mögötte.',
   ],
 
+  // a szabad túlélők, ugyanígy sorban; az ajándékok: content/characters/survivors.js
+  survivors: [
+    {
+      name: 'Salak',
+      look: 'miner',
+      lines: [
+        'Korom? Élsz? Azt hittem, akit ide ledobnak, az lent is marad.',
+        'A pisztoly ott hever mögöttem. Vidd, nekem már remeg a kezem.',
+        'Figyeld a falat! Ahol parázslik a kő, ott lakik benne valami. Ne állj meg előtte!',
+      ],
+      gift: 'bomb',
+      again: 'Ahol parázslik a kő, ott ne állj meg!',
+    },
+    {
+      name: 'Pernye',
+      look: 'woman',
+      lines: [
+        'Halkan! Lent a hajcsár jár, hallom a korbácsát.',
+        'Messzire elér vele. De ha leguggolsz, elsuhan fölötted.',
+        'Vérebet is tartanak. Állva hiába lősz rá, alacsony. Guggolj le, úgy eltalálod!',
+        'Ezt a bátyámnak tettem el. Neked most jobban kell.',
+      ],
+      gift: 'potion',
+      again: 'Ha a bátyámat látod a láncon, mondd meg neki, hogy várom.',
+    },
+  ],
+
   map: `
 ################ ################ ################ ################
 ################ ################ ################ ################
@@ -24,17 +51,17 @@ export default {
 #P..M........... .....S..G....... ...G......D..... .2.......G..X..#
 ########..###### ###..#####..#### ######..######## ###======#######
 #..............# #..............# #..............# ###......#######
-#.+......I.....# #.M.....C....B.# #..L.......M...# ###......#######
+#.+..N...I.....# #.M.....C....B.# #.......M..F.L.# ###......#######
 ############..## ################ ####..########## ###^^^^^^#######
 
 #..............# ##########.....# #..............# ################
-#..............# ##########..+RR# #...........+..# ################
+#.N............# ##########..+RR# #...........+..# ################
 #####..######### ##########.##### ##########..#### ################
 #..............# #..............# #..............# ################
-#.M....G.......# #K....G......M.# #.M.....G....3.# ################
+#.M....G.......# #K....G......M.# #......M...J.3.# ################
 ##########..#### #########...#### ####..########## ################
 #............... ................ ...............# ###.........####
-#..V..C......... ..S......G...... ........C..!.T.# ###v..+.R.M.####
+#..V..C......... ..S......G...... ........Y..!.T.# ###v..+.R.M.####
 ################ ####^^########## ################ ################
 `,
 };

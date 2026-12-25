@@ -9,7 +9,7 @@ import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
 import { addBarrier, addBridge, addSwitch } from './beams.js';
 import { addLight, addModel } from './collector.js';
-import { addCaptive } from './characters.js';
+import { addCaptive, addSurvivor } from './characters.js';
 
 const DRAW = {
   D: addDoor,
@@ -26,6 +26,7 @@ const DRAW = {
   A: addAmmo,
   1: addLever,
   M: addCaptive,
+  N: addSurvivor,
   bridge: addBridge,
   barrier: addBarrier,
   switch: addSwitch,

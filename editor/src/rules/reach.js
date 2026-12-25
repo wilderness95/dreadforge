@@ -154,7 +154,7 @@ function walk(level, start, { has, lifts, outside, inside }) {
       });
     if ('BR'.includes(sign)) got.bomb = true;
     if (sign === '1') got.lever = true;
-    if (sign === 'K') got.key = true;
+    if (sign === 'K' || (sign === 'N' && level.lines[c + ',' + (r - 1)]?.gift === 'key')) got.key = true;
   }
   return { seen, edges, got };
 }

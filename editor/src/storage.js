@@ -42,7 +42,7 @@ export async function loadLevel(file) {
 // Van-e benne kézzel írt megjegyzés, amit az editor mentéskor nem tud megtartani.
 function hasOwnComments(text) {
   const known = new Set(
-    levelText({ ...readLevel({ props: [{}], bareRooms: ['0,0'], caveRooms: ['0,0'] }) })
+    levelText({ ...readLevel({ map: 'N', props: [{}], bareRooms: ['0,0'], caveRooms: ['0,0'] }) })
       .match(/^\s*\/\/.*$/gm)
       .map((l) => l.trim()),
   );

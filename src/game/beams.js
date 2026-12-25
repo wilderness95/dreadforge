@@ -1,6 +1,7 @@
 // Sugárhidak, sugárkapuk és a kapcsolóik. Hogy melyik sugár ég: src/world/beam-state.js
 import { BEAMS } from '../../content/levels/beams.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -29,7 +30,7 @@ export function flipSwitch(e) {
 // Aki épp ott áll, ahol a kapu kigyullad, azt elégeti. Korom ilyenkor a kapcsolónál van.
 function burn(gate) {
   for (const e of game.entities)
-    if ('GHOC'.includes(e.k) && e.st !== 'dead' && Math.abs(e.x - gate.x) < TILE * 0.7 && Math.abs(e.y - gate.y) < 20)
+    if (isFoe(e.k) && e.st !== 'dead' && Math.abs(e.x - gate.x) < TILE * 0.7 && Math.abs(e.y - gate.y) < 20)
       hitEnemy(e, Infinity, Math.sign(e.x - gate.x) || 1, 'bomb');
 }
 

@@ -91,4 +91,48 @@ export const SFX = {
   squeal() {
     tone('sawtooth', 900, 240, 0.2, 0.12);
   },
+  // gúnyos nevetés; pitch: a hang magassága, a nagyobb alakoké mélyebb
+  laugh(pitch = 1) {
+    [0, 150, 290, 440, 610].forEach((at, i) =>
+      setTimeout(() => {
+        const f = (205 - i * 13) * pitch;
+        tone('sawtooth', f * 1.25, f * 0.72, 0.12, 0.15);
+        tone('square', f * 2.1, f * 1.2, 0.07, 0.035);
+        hiss(0.07, 0.12, 1500 * pitch);
+      }, at),
+    );
+  },
+  groan() {
+    setTimeout(() => tone('sawtooth', 250, 130, 0.3, 0.09), 60);
+  },
+  whip() {
+    hiss(0.12, 0.22, 2600);
+    setTimeout(() => {
+      hiss(0.07, 1.1, 7200, 'highpass');
+      tone('square', 2100, 260, 0.05, 0.16);
+    }, 70);
+  },
+  growl() {
+    for (const i of [0, 1, 2, 3, 4]) setTimeout(() => tone('sawtooth', 74 + (i % 2) * 14, 58, 0.07, 0.2), i * 45);
+    hiss(0.3, 0.16, 520);
+  },
+  bark() {
+    tone('sawtooth', 330, 120, 0.13, 0.3);
+    hiss(0.12, 0.4, 1300);
+    setTimeout(() => tone('sawtooth', 270, 105, 0.11, 0.24), 170);
+  },
+  yelp() {
+    tone('triangle', 880, 330, 0.24, 0.26);
+    hiss(0.1, 0.2, 900);
+  },
+  // kő morajlik a falban, aztán a csapás
+  rumble() {
+    hiss(0.65, 0.7, 300);
+    tone('sawtooth', 44, 62, 0.6, 0.3);
+  },
+  slam() {
+    hiss(0.4, 1, 700);
+    tone('sine', 105, 30, 0.45, 0.8);
+    hiss(0.2, 0.3, 3000);
+  },
 };

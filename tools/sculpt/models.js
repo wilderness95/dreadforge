@@ -1,10 +1,12 @@
 // Melyik modellt melyik függvény faragja.
 import { buildBeamHead, buildCrystal, buildGateHead, buildSwitchArm, buildSwitchBase } from './beams.js';
 import { buildCaptive } from './captive.js';
+import { buildDriver, buildWhip } from './driver.js';
 import { buildGuard } from './guard.js';
 import { buildHand, buildHero } from './hero.js';
 import { buildBomb, buildDrone, buildKey, buildLevitator, buildPotion, buildRotor, buildShell } from './items.js';
 import { buildHeavy } from './heavy.js';
+import { buildHound } from './hound.js';
 import { buildOverseer } from './overseer.js';
 import {
   buildBanner,
@@ -99,11 +101,19 @@ import {
   buildTotem,
   buildTrunk,
 } from './scenery/swamp.js';
+import { buildOldMiner, buildWoman } from './survivor.js';
+import { buildLair, buildWraith } from './wraith.js';
 import { buildWormHead, buildWormLeg, buildWormSegment } from './worm.js';
 
 export const MODELS = {
   'characters/captive': buildCaptive,
   'characters/guard': buildGuard,
+  'characters/survivor-miner': buildOldMiner,
+  'characters/survivor-woman': buildWoman,
+  'characters/driver': buildDriver,
+  'characters/hound': buildHound,
+  'characters/wraith': buildWraith,
+  'characters/wraith-lair': buildLair,
   'characters/heavy': buildHeavy,
   'characters/overseer': buildOverseer,
   'characters/hero': buildHero,
@@ -120,6 +130,7 @@ export const MODELS = {
   'weapons/shield': buildShield,
   'weapons/pistol': buildPistol,
   'weapons/machinegun': buildMachinegun,
+  'weapons/whip': buildWhip,
   'weapons/bomb': buildBomb,
   'weapons/shell': buildShell,
   'props/ammo': buildAmmo,

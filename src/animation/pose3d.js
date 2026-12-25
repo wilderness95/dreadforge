@@ -74,7 +74,7 @@ export function pose3d(e, k) {
     a1 = p.tl,
     a2 = p.tl + p.tb,
     big = k === 'H' || k === 'O',
-    M = k === 'M';
+    slim = k === 'M' || k === 'N';
   const base = (an, yw) => {
     const c = Math.cos(yw),
       s = Math.sin(yw);
@@ -106,7 +106,7 @@ export function pose3d(e, k) {
       basis(hd, Xh, Yh, Zh),
     ],
     sb = vAdd(m, vScale(Y2, 5.1)),
-    sw = M ? 3.9 : 4.45,
+    sw = slim ? 3.9 : 4.45,
     S1 = vAdd(sb, vScale(Z2, sw)),
     S2 = vAdd(sb, vScale(Z2, -sw));
   const gy = k === 'H' ? -4.2 : k === 'O' ? -1.6 : 0,

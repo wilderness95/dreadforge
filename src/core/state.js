@@ -19,6 +19,8 @@ export const game = {
   particles: null,
   flashes: [],
 
+  talk: null, // folyó beszélgetés: who, lines, i (src/game/talk.js)
+
   // menet
   mode: 'title', // title | card | play | pause | end
   time: 0,
@@ -29,7 +31,7 @@ export const game = {
   gun: 'shotgun', // ezt tartja
   ammo: { machinegun: 0 },
   keyCount: 0,
-  stats: { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0 },
+  stats: { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0, killed: 0, debt: 0 },
 
   // hatások
   shake: 0,

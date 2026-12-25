@@ -3,6 +3,7 @@
 import { REST_INVERSE } from '../../src/animation/skeleton.js';
 import { rigidInverse, transform } from '../../src/core/matrix.js';
 import { ball, block, chain, clouds, limb, noise, tube } from './shapes.js';
+import { weighWith } from './weigh.js';
 
 export const BONES = REST_INVERSE.map(rigidInverse);
 // a fej kicsit lejjebb ül a csontjánál, hogy ne legyen hosszú a nyaka
@@ -59,17 +60,7 @@ for (const s of SIDES) {
     [11 + n * 3, limb([-0.6, -0.8, 0], [2.4, -1, 0], 1.1, 1, { frame: l.foot })],
   );
 }
-export function weighBody(p, bones, spread = 0.55) {
-  let a = [0, -1],
-    b = [0, -1];
-  for (const [bone, shape] of WEIGHTS) {
-    if (bones && !bones.includes(bone)) continue;
-    const w = Math.exp(-Math.max(-1, shape.distance(p)) / spread);
-    if (w > a[1]) [a, b] = [[bone, w], a];
-    else if (w > b[1]) b = [bone, w];
-  }
-  return [a[0], b[0], a[1] / (a[1] + b[1])];
-}
+export const weighBody = weighWith(WEIGHTS);
 
 // ami az alkaron merev (karvédő, bilincs), csak azzal mozog
 export const onForearm = (p) => (p[2] > 0 ? [6, 6, 1] : [8, 8, 1]);

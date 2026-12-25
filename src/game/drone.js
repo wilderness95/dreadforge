@@ -1,10 +1,12 @@
 // A Vasdongó: távirányítós repülő bomba. Amíg repül, Korom egy helyben áll és védtelen.
 import { ITEMS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { isFoe } from '../core/characters.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { boom } from './combat.js';
+import { isOut } from './enemies/wraith.js';
 import { smoke } from './particles.js';
 import { say } from '../ui/hud.js';
 import { keys, take } from '../ui/input.js';
@@ -58,11 +60,12 @@ export function updateDrone(dt) {
 
   const enemy = game.entities.some(
     (e) =>
-      'GHOC'.includes(e.k) &&
+      isFoe(e.k) &&
       e.st !== 'dead' &&
+      isOut(e) &&
       Math.abs(e.x - d.x) < 13 &&
       d.y < e.y + 2 &&
-      d.y > e.y - (e.k === 'C' ? 14 : 48),
+      d.y > e.y - ({ C: 14, Y: 26 }[e.k] ?? 48),
   );
   const bullet = game.bullets.find((b) => b.who && Math.abs(b.x - d.x) < 7 && Math.abs(b.y - d.y) < 7);
   if (bullet) bullet.l = 0;

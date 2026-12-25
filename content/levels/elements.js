@@ -6,7 +6,7 @@
 //   on           mi kell alá: floor = padló; gap = a padló sorában lévő rés
 //   paint        true: húzva is festhető
 //   once         true: egy van belőle a pályán
-//   fields       mit lehet hozzá megadni: captiveLine = a rab mondata
+//   fields       mit lehet hozzá megadni: captiveLine = a rab mondata, survivor = a túlélő neve, külseje, mondatai, ajándéka
 //
 // Új elem: ide egy bejegyzés, a világba: src/world/build.js, a rajza: src/render/scene/objects.js
 import { BEAMS } from './beams.js';
@@ -48,9 +48,26 @@ export const ELEMENTS = [
   ...inGroup('Szereplők', [
     { sign: 'P', name: 'Kezdőhely', h: 2, on: 'floor', once: true, hint: 'Itt kezd Korom.' },
     { sign: 'M', name: 'Rab', h: 2, on: 'floor', fields: ['captiveLine'], hint: 'Kiszabadítható. Van egy mondata.' },
+    {
+      sign: 'N',
+      name: 'Túlélő',
+      h: 2,
+      on: 'floor',
+      fields: ['survivor'],
+      hint: 'Szabad ember: beszélni lehet vele, és ajándékot adhat.',
+    },
     { sign: 'G', name: 'Őr', h: 2, on: 'floor', hint: 'Fedezékbe húzódik, onnan lő.' },
     { sign: 'H', name: 'Páncélos', h: 2, on: 'floor', hint: 'Sokat bír, sorozatot lő.' },
     { sign: 'C', name: 'Vakféreg', on: 'floor', hint: 'Lépésre ébred, és harap.' },
+    { sign: 'J', name: 'Hajcsár', h: 2, on: 'floor', hint: 'Korbáccsal jár, a közeli rabokat veri.' },
+    { sign: 'Y', name: 'Véreb', h: 2, on: 'floor', hint: 'Gyors és alacsony. Hosszú, sík padlóra való.' },
+    {
+      sign: 'F',
+      name: 'Falrém',
+      h: 2,
+      on: 'floor',
+      hint: 'A hátsó falból tör ki. Szabadtéri stílusban csak barlangba való.',
+    },
     { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főellenfél. Amíg él, a kijárat zárva.' },
   ]),
   ...inGroup('Utak', [

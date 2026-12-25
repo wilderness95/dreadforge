@@ -1,4 +1,5 @@
 // Teremről teremre váltó kamera.
+import { isFoe } from '../core/characters.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -14,9 +15,11 @@ export function setCam() {
     game.particles = [];
     game.fade = Math.max(game.fade, 0.5);
     game.entities.forEach((e) => {
-      if ('GHO'.includes(e.k) && e.st !== 'dead') {
+      if (isFoe(e.k) && e.st !== 'dead') {
         e.st = 'pat';
         e.t = 1;
+        e.lift = 0;
+        e.beat = null;
       }
     });
   }

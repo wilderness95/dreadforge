@@ -1,7 +1,7 @@
 // Pályaműveletek. Egyik sem módosítja a kapott pályát: újat ad vissza, ezért működik egyszerűen a visszavonás.
 import { ELEMENTS, elementOf } from '../../../content/levels/elements.js';
 import { PROPS } from '../../../content/levels/props.js';
-import { newId, ROOM_COLS, ROOM_ROWS } from './file.js';
+import { newId, NEW_SURVIVOR, ROOM_COLS, ROOM_ROWS } from './file.js';
 
 export const TILE = 24;
 export const MAX_ROOMS = 12; // ennyi terem lehet egymás mellett és egymás alatt
@@ -61,7 +61,11 @@ export function placeElement(level, sign, c, r, line) {
     for (let y = r0; y <= r1; y++)
       for (let x = c0; x <= c1; x++) if (signAt(level, x, y) === '#') list.push([x, y, '.']);
   }
-  list.push([c, r, sign, sign === 'M' ? (line ?? level.lines[c + ',' + r] ?? '') : undefined]);
+  // a rab mondata szöveg, a túlélő leírása objektum
+  const words = line ?? level.lines[c + ',' + r];
+  if (sign === 'M') list.push([c, r, sign, typeof words === 'string' ? words : '']);
+  else if (sign === 'N') list.push([c, r, sign, typeof words === 'object' ? words : NEW_SURVIVOR]);
+  else list.push([c, r, sign]);
   return setCells(level, list);
 }
 

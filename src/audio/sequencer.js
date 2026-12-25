@@ -6,6 +6,7 @@ import { own } from './own-music.js';
 import { trackMissing } from './recorded-track.js';
 import { sound } from './state.js';
 import { envelope, noteHz, osc } from './synth.js';
+import { isFoe } from '../core/characters.js';
 import { clamp, hash } from '../core/math.js';
 import { game } from '../core/state.js';
 import { inRoom } from '../world/grid.js';
@@ -16,8 +17,7 @@ export function sequence() {
   if (!sound.ctx) return;
   sound.heat = clamp(
     sound.heat +
-      (game.mode === 'play' &&
-      game.entities.some((e) => 'GHOC'.includes(e.k) && !['dead', 'pat'].includes(e.st) && inRoom(e))
+      (game.mode === 'play' && game.entities.some((e) => isFoe(e.k) && !['dead', 'pat'].includes(e.st) && inRoom(e))
         ? 0.06
         : -0.006),
     0,

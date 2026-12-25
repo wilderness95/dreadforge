@@ -126,7 +126,7 @@ export function moss(bat, x0, x1, y, len, s, z = -4, color = [38, 50, 21]) {
 }
 
 // kerek szál pontok mentén: inda, gyökér, jégcsap
-function strand(bat, points, r0, r1, color, material, sides = 5) {
+export function strand(bat, points, r0, r1, color, material, sides = 5) {
   const ox = game.cam.x + 192,
     oy = game.cam.y,
     n = points.length - 1;

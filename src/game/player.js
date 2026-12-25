@@ -4,18 +4,20 @@ import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS, WEAPONS } from '../core/characters.js';
+import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
 import { barrierAt, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
+import { warnOfShot } from './enemies/soldier.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { dustPuff } from './particles.js';
 import { enterFall, fallAt, updatePassage } from './passage.js';
+import { updateTalk } from './talk.js';
 import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
@@ -55,6 +57,7 @@ export function updatePlayer(dt) {
     return;
   }
   if (p.st === 'pass') return updatePassage(dt);
+  if (p.st === 'talk') return updateTalk(dt);
   if (p.st === 'climb') {
     const c = p.cl;
     p.t += dt / movement.climb.time;
@@ -234,9 +237,9 @@ export function updatePlayer(dt) {
         const e = game.entities
           .filter(
             (e) =>
-              ('MX1D6WB'.includes(e.k) || e.k === 'switch') &&
+              ('MNX1D6WB'.includes(e.k) || e.k === 'switch') &&
               !e.free &&
-              Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range : 30) &&
+              Math.abs(e.x - p.x) < (CHARACTERS[e.k]?.interaction?.range ?? 30) &&
               Math.abs(e.y - p.y) < 4 &&
               !e.done &&
               (!'DW6'.includes(e.k) || e.closed),
@@ -289,14 +292,15 @@ export function updatePlayer(dt) {
           p.an = cl;
           p.at = 0;
         }
-        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? hold.behind : 0);
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, null, weapon, b ? hold.behind : 0);
         SFX[GUN_SOUND[game.gun]]();
         if (!hold.pump) ejectShell(p, 0.7);
         spendRound();
         game.shake = Math.max(game.shake, 0.12);
+        warnOfShot(d, weapon);
         game.entities.forEach((e) => {
           if (
-            'GHO'.includes(e.k) &&
+            isFoe(e.k) &&
             CHARACTERS[e.k].ai.hearsShots &&
             e.st === 'pat' &&
             inRoom(e) &&
@@ -413,7 +417,7 @@ export function respawn() {
   game.cam.rx = -1;
   setCam();
   game.entities.forEach((e) => {
-    if ('GHO'.includes(e.k) && e.st !== 'dead') e.hp = e.max;
+    if (isSoldier(e.k) && e.st !== 'dead') e.hp = e.max;
   });
   hud();
 }

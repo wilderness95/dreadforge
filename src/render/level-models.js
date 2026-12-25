@@ -1,4 +1,5 @@
 // Melyik modell kell az éppen betöltött pályához. Csak ezek töltődnek le előre, a többi pálya a sajátjait kéri majd.
+import { meshOf } from '../../content/characters/survivors.js';
 import { PROPS } from '../../content/levels/props.js';
 import { MODEL_FILES } from '../../content/models/index.js';
 import { game } from '../core/state.js';
@@ -10,6 +11,20 @@ import { view } from './view.js';
 
 const CAVE = ['rock0', 'rock1', 'rock2', 'crystal']; // a titkos kamrák szája és kristályai
 
+// modell -> melyik jelű szereplőé
+const OWNERS = {
+  O: 'O',
+  magnum: 'O',
+  shield: 'O',
+  J: 'J',
+  whip: 'J',
+  N: 'N',
+  N2: 'N',
+  hound: 'Y',
+  wraith: 'F',
+  lair: 'F',
+};
+
 export function missingModels() {
   const optional = new Set(Object.values(PROPS).map((prop) => prop.model)),
     used = new Set(CAVE);
@@ -19,8 +34,8 @@ export function missingModels() {
   const isNeeded = (name) => {
     const folder = MODEL_FILES[name].split('/')[0];
     if (folder === 'props' || folder === 'scenery') return used.has(name) || !optional.has(name);
-    // az O jelű szereplő modellje is O: ha nincs a pályán, nem kell
-    if (name === 'O') return game.entities.some((e) => e.k === name);
+    // egy szereplő modelljei csak akkor kellenek, ha a szereplő a pályán van
+    if (OWNERS[name]) return game.entities.some((e) => e.k === OWNERS[name] && (e.k !== 'N' || meshOf(e) === name));
     return true;
   };
   return Object.keys(MODEL_FILES).filter((name) => !MODELS[name] && isNeeded(name));

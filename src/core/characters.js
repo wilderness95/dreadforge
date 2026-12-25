@@ -2,12 +2,37 @@
 import { $ } from './dom.js';
 
 // a kódban és a pályatérképen használt jel -> név az adatlapon
-const IDS = { hero: 'korom', G: 'guard', H: 'heavy', O: 'overseer', M: 'captive', C: 'worm' };
+const IDS = {
+  hero: 'korom',
+  G: 'guard',
+  H: 'heavy',
+  J: 'driver',
+  O: 'overseer',
+  C: 'worm',
+  Y: 'hound',
+  F: 'wraith',
+  M: 'captive',
+  N: 'survivor',
+};
+
+// e nélkül a támadás nélkül a szereplő viselkedése nem működik (a többi ellenfélnek: shoot)
+const ATTACKS = {
+  korom: ['shoot', 'bomb', 'melee'],
+  driver: ['whip'],
+  worm: ['bite'],
+  hound: ['leap'],
+  wraith: ['slam'],
+};
 
 const data = await loadSheet();
 
-// CHARACTERS.G.body.hp, CHARACTERS.hero.movement.run … A támadások típus szerint is elérhetők: shoot, bomb, melee, bite.
+// CHARACTERS.G.body.hp, CHARACTERS.hero.movement.run … A támadások típus szerint is elérhetők: shoot, bomb, melee, whip…
 export const CHARACTERS = Object.fromEntries(Object.entries(IDS).map(([code, id]) => [code, describe(id)]));
+
+export const isFoe = (k) => ['enemy', 'boss'].includes(CHARACTERS[k]?.role);
+
+// két lábon járó ellenfél: ugyanazzal a csontvázzal mozog, mint Korom
+export const isSoldier = (k) => isFoe(k) && CHARACTERS[k].model.skeleton === 'humanoid';
 
 export const ANIMATIONS = data.animations;
 
@@ -23,15 +48,10 @@ function describe(id) {
   const shoot = attack('shoot');
   const weapon = shoot && data.weapons[shoot.weapon];
   if (shoot && !weapon) fail(`${id}: nincs ilyen fegyver: ${shoot.weapon}`);
-  // e nélkül a szereplő viselkedése nem működik
-  const needed = {
-    player: ['shoot', 'bomb', 'melee'],
-    enemy: [id === 'worm' ? 'bite' : 'shoot'],
-    boss: ['shoot'],
-    captive: [],
-  };
-  for (const type of needed[character.role] ?? []) if (!attack(type)) fail(`${id}: hiányzik a(z) ${type} támadása`);
-  return { ...character, shoot, weapon, bomb: attack('bomb'), melee: attack('melee'), bite: attack('bite') };
+  const needed = ATTACKS[id] ?? (['enemy', 'boss'].includes(character.role) ? ['shoot'] : []);
+  for (const type of needed) if (!attack(type)) fail(`${id}: hiányzik a(z) ${type} támadása`);
+  const byType = Object.fromEntries(character.attacks.map((a) => [a.type, a]));
+  return { ...character, ...byType, weapon };
 }
 
 async function loadSheet() {

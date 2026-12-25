@@ -36,7 +36,7 @@ export const newWorm = (x, y, ph = rnd(6)) => ({
   ph,
 });
 
-// őr, páncélos, Felvigyázó
+// őr, páncélos, Felvigyázó, Hajcsár, véreb, falrém
 export const newSoldier = (k, x, y, dir) => ({
   k,
   x,
@@ -50,4 +50,22 @@ export const newSoldier = (k, x, y, dir) => ({
   ph: rnd(1),
   x0: rnd(9),
   n: 0,
+});
+
+// Szabad túlélő. A leírása a pályafájl survivors mezőjéből jön (content/levels/README.md).
+export const newSurvivor = ({ name = 'Túlélő', look = 'miner', lines = ['…'], gift = null, again } = {}, x, y) => ({
+  k: 'N',
+  x,
+  y,
+  dir: 1,
+  hp: CHARACTERS.N.body.hp,
+  st: 'free',
+  t: 0,
+  ph: rnd(1),
+  x0: rnd(9),
+  name,
+  look,
+  lines,
+  gift,
+  again,
 });

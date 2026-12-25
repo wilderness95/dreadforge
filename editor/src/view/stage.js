@@ -1,6 +1,7 @@
 // Híd a játék rajzolójához: egy pálya egy termét rajzolja ki képbe, pontosan úgy, ahogy a játékban látszik.
 import { MODEL_FILES } from '../../../content/models/index.js';
 import { anim } from '../../../src/animation/animator.js';
+import { animBeast } from '../../../src/animation/beasts.js';
 import { ROOM_H, ROOM_W } from '../../../src/core/constants.js';
 import { hash } from '../../../src/core/math.js';
 import { game } from '../../../src/core/state.js';
@@ -60,7 +61,10 @@ export function showLevel(level) {
     const h = hash(e.x, e.y, 5);
     if ('ph' in e) e.ph = h * (e.k === 'C' ? 6 : 1);
     if ('x0' in e) e.x0 = h * 9;
-    if (e.an) anim(e, e.an, 0);
+    if (e.rig) {
+      e.rig = null;
+      animBeast(e, e.an, 0);
+    } else if (e.an) anim(e, e.an, 0);
   }
 }
 

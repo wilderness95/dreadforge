@@ -1,10 +1,12 @@
 // Feliratok a kép fölött: riadó felkiáltójel, a főnök életereje, az E gomb jelzése.
 import { ITEMS } from '../../content/items/index.js';
 import { CHARACTERS } from '../core/characters.js';
+import { clamp } from '../core/math.js';
 import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
+import { isShouting } from '../game/speech.js';
 import { inRoom } from '../world/grid.js';
 
 const canvas = $('u');
@@ -24,6 +26,7 @@ export function drawOverlay() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   drawAlerts();
+  drawShouts();
   drawBossHealth();
   drawUseHint();
   drawDroneFuel();
@@ -36,6 +39,28 @@ function drawAlerts() {
       ctx.font = '900 11px "Saira Stencil One",Impact,sans-serif';
       ctx.fillText('!', e.x, e.y - 52);
     }
+}
+
+// Kiáltás: buborék a fej fölött. A szélen álló alaké beljebb csúszik, hogy kiférjen.
+function drawShouts() {
+  ctx.font = '500 7.5px "Saira Condensed",Arial,sans-serif';
+  for (const e of game.entities) {
+    if (!e.shout || !isShouting(e) || !inRoom(e) || e.st === 'dead' || e.dead) continue;
+    const w = ctx.measureText(e.shout.text).width + 7,
+      x = clamp(e.x, game.cam.x + w / 2 + 4, game.cam.x + ROOM_W - w / 2 - 4),
+      y = Math.max(game.cam.y + 23, e.y - ({ M: 60, N: 70 }[e.k] ?? 58));
+    ctx.globalAlpha = clamp((e.shout.until - game.time) * 4, 0, 1);
+    ctx.fillStyle = '#0d0a09e8';
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - 5.6, w, 11.2, 2);
+    ctx.moveTo(e.x - 2.4, y + 5.4);
+    ctx.lineTo(e.x + 2.4, y + 5.4);
+    ctx.lineTo(e.x, y + 8.6);
+    ctx.fill();
+    ctx.fillStyle = e.k === 'M' || e.k === 'N' ? '#e4d8c2' : '#ff9d72';
+    ctx.fillText(e.shout.text, x, y + 0.6);
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawBossHealth() {
@@ -66,11 +91,11 @@ function drawUseHint() {
     p.st === 'free' &&
     (game.entities.find(
       (e) =>
-        ('M1DXB'.includes(e.k) || e.k === 'switch') &&
+        ('MN1DXB'.includes(e.k) || e.k === 'switch') &&
         !e.free &&
         !e.done &&
         (e.k !== 'D' || e.closed) &&
-        Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range - 2 : 28) &&
+        Math.abs(e.x - p.x) < (CHARACTERS[e.k]?.interaction?.range ?? 30) - 2 &&
         Math.abs(e.y - p.y) < 4,
     ) ??
       game.entities.find((e) => e.own && !e.mv && Math.abs(e.x + e.w / 2 - p.x) < 28 && Math.abs(e.y - p.y) < 4));

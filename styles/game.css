@@ -175,6 +175,10 @@ body.playing.pointer {
   border-bottom: 0;
   animation: nudge 0.9s infinite alternate;
 }
+#talk i.last {
+  border-top-color: #8a7a62;
+  animation: none;
+}
 @keyframes nudge {
   to {
     transform: translateY(0.3em);

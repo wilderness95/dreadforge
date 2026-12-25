@@ -3,6 +3,7 @@
 // eredménye a content/levels/props.js díszeinek listája; a pályafájl bareRooms mezőjében felsorolt termekben nem fut le.
 import { bones } from '../../../content/themes/pieces.js';
 import { THEMES } from '../../../content/themes/index.js';
+import { isFoe } from '../../core/characters.js';
 import { ROOM_W, TILE } from '../../core/constants.js';
 import { hash, noise } from '../../core/math.js';
 import { game } from '../../core/state.js';
@@ -21,11 +22,11 @@ const headroom = (c, r) => {
   return n;
 };
 
-// van-e itt ajtó, láda, rab, felvonó, amit a díszlet eltakarna
+// van-e itt ajtó, láda, rab, felvonó, a Falrém hasadéka, amit a díszlet eltakarna
 const isBusy = (c, r) =>
   game.entities.some(
     (e) =>
-      !'GHCO'.includes(e.k) &&
+      (!isFoe(e.k) || e.k === 'F') &&
       !e.own &&
       (e.k === 'E'
         ? c * TILE >= e.x - 2 && c * TILE < e.x + 50
@@ -153,11 +154,11 @@ export function autoDecor(room) {
       const byFall = room.falls.some(
         (fall) => Math.abs(x + 12 - fall.x) < (fall.door ? 44 : 32) && y > fall.y0 && y <= fall.y1,
       );
-      const byExit = game.entities.some(
-        (e) => e.k === 'X' && Math.abs(room.ox + x + 12 - e.x) < 40 && e.y === room.oy + y,
-      );
-      if (!byFall && !byExit) THEMES[room.theme].decorate(spot);
-      addTorch(room, spot);
+      const isBy = (sign, distance) =>
+        game.entities.some((e) => e.k === sign && Math.abs(room.ox + x + 12 - e.x) < distance && e.y === room.oy + y);
+      const byLair = isBy('F', 44); // a Falrém hasadéka is szabadon látsszon
+      if (!byFall && !byLair && !isBy('X', 40)) THEMES[room.theme].decorate(spot);
+      if (!byLair) addTorch(room, spot);
       addRock(spot, spot.h);
     }
   addMoss(room, put);

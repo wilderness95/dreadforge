@@ -19,6 +19,32 @@ export default {
     'Azt hittem, a kopogás is csak víz.',
   ],
 
+  // a szabad túlélők, ugyanígy sorban; az ajándékok: content/characters/survivors.js
+  survivors: [
+    {
+      name: 'Rozsda',
+      look: 'woman',
+      lines: [
+        'Csitt! A páncélos félig süket, de a szeme jó.',
+        'A rácsot egy kar húzza fel. Messze van, a keleti csarnok tetején.',
+        'Ezt a hűtővíz mögül hoztam. Idd meg, ha baj van!',
+      ],
+      gift: 'potion',
+      again: 'A kar keleten van, a csarnok tetején. Siess!',
+    },
+    {
+      name: 'Kova',
+      look: 'miner',
+      lines: [
+        'Itt minden kő meleg. Ne támaszkodj sehova, a falban is élnek!',
+        'Fent a hajcsár a mieinket veri. Lopakodj mögé: hátulról egy lövés elég neki is.',
+        'Ezt a hengerek mellől loptam. Repül, és nagyot szól.',
+      ],
+      gift: 'drone',
+      again: 'Hátulról, Korom! Mindig hátulról!',
+    },
+  ],
+
   map: `
 ################ ########.......# ################ ################
 ################ ########.W.R+L.# ################ ################
@@ -27,17 +53,17 @@ export default {
 #.M.......6..... ...G....S....H.. ..G..........H.. ....G.D......X.#
 ####..########## #####..###..#### ####..####..#### ##..###======###
 #..............# #..............# #..............# #.....#......###
-#+.........H...# #.K.W.A..C...B.# #.M...CV.....M.# #.G...#......###
+#+...N.....H...# #.K.W.A..C...B.# #.M...CV.....M.# #.G...#......###
 #######..####### ################ ################ ####..#^^^^^^###
 
 #..............# ################ #..............# #..............#
-#.M...R......G.# ################ #1....A....G...# #M.......G.....#
+#.R.......M..J.# ################ #1....A....G...# #.........M..J.#
 #######E.####### ################ ####..########## #######..#######
 #............... ................ ...............# #..............#
 #.........G..... ......M...G..3.. .......W.M...+.# #.2..C....+..M.#
 #######..####### ################ ###########..### ################
 #............... ................ ...............# #......##......#
-#P..S.I......... ...H.......C..!. ..B..T...G...V.# #v..M.A##R..+v.#
+#P..S.I....N.... ...H.....F.C..!. ..B..T...Y...V.# #v..M.A##R..+v.#
 ################ ######^^######## ################ ################
 `,
 };

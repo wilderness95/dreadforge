@@ -9,6 +9,7 @@ import { checkReach } from './reach.js';
 
 const LEAST_BRIDGE = 6; // ennél keskenyebb rést Korom híd nélkül is átugrik
 const at = ({ c, r }) => ({ c, r });
+const givesKey = (level, { c, r }) => level.lines[c + ',' + r]?.gift === 'key';
 
 const RULES = [
   function start(level) {
@@ -35,7 +36,7 @@ const RULES = [
 
   function doors(level) {
     const doorList = findSigns(level, 'D'),
-      keys = findSigns(level, 'K').length;
+      keys = findSigns(level, 'K').length + findSigns(level, 'N').filter((e) => givesKey(level, e)).length;
     return doorList.length > keys
       ? [{ level: 'error', text: `${doorList.length} zárt ajtóhoz ${keys} kulcs van.`, ...at(doorList[0]) }]
       : [];
@@ -147,6 +148,12 @@ const RULES = [
     return findSigns(level, 'M')
       .filter(({ c, r }) => !level.lines[c + ',' + r]?.trim())
       .map(({ c, r }) => ({ level: 'warn', text: `A rab nem mond semmit. Írj neki egy mondatot!`, c, r }));
+  },
+
+  function survivors(level) {
+    return findSigns(level, 'N')
+      .filter(({ c, r }) => !level.lines[c + ',' + r]?.lines?.some((line) => line.trim()))
+      .map((e) => ({ level: 'warn', text: 'A túlélő nem mond semmit. Írj neki néhány mondatot!', ...at(e) }));
   },
 
   checkReach,

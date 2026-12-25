@@ -3,7 +3,8 @@ import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { BEAMS } from '../../content/levels/beams.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
 import { anim } from '../animation/animator.js';
-import { CHARACTERS, WEAPONS } from '../core/characters.js';
+import { animBeast } from '../animation/beasts.js';
+import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -11,7 +12,7 @@ import { freeRoom } from '../render/targets.js';
 import { view } from '../render/view.js';
 import { resetBeams, saveBeams } from './beam-state.js';
 import { solid } from './grid.js';
-import { newPlayer, newSoldier, newWorm } from './spawn.js';
+import { newPlayer, newSoldier, newSurvivor, newWorm } from './spawn.js';
 
 const SIGNS = new Set(ELEMENTS.map(({ sign }) => sign));
 
@@ -86,7 +87,8 @@ export function buildWorld(level, report = console.error) {
   game.keyCount = 0;
   game.player = null;
   const lines = level.captiveLines ?? [];
-  let mi = 0;
+  let mi = 0,
+    ni = 0;
   for (let r = 0; r < game.rows; r++)
     for (let c = 0; c < game.cols; c++) {
       const ch = game.map[r][c];
@@ -98,8 +100,9 @@ export function buildWorld(level, report = console.error) {
       const x = c * TILE + 12,
         y = (r + 1) * TILE;
       if (ch === 'P') game.player = newPlayer(x, y);
-      else if ('GHO'.includes(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
       else if (ch === 'C') game.entities.push(newWorm(x, y));
+      else if (isFoe(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
+      else if (ch === 'N') game.entities.push(newSurvivor(level.survivors?.[ni++], x, y));
       else if ('DW6'.includes(ch)) {
         const e = { k: ch, x, y, c, r, closed: true, open: 0 };
         game.entities.push(e);
@@ -141,14 +144,17 @@ export function buildWorld(level, report = console.error) {
   resetBeams();
   anim(game.player, 'idle', 0);
   game.entities.forEach((e) => {
-    if ('GHO'.includes(e.k)) {
+    if (isSoldier(e.k)) {
       e.sh = CHARACTERS[e.k].defense.frontShield;
       anim(e, 'idle', 0);
     }
+    if (e.k === 'Y') animBeast(e, 'idle', 0);
+    if (e.k === 'F') animBeast(e, 'lurk', 0);
     if (e.k === 'M') {
       e.dir = 1;
       anim(e, 'bound', 0);
     }
+    if (e.k === 'N') anim(e, 'stand', 0);
   });
   game.checkpoint = { x: game.player.x, y: game.player.y, beams: saveBeams() };
 }

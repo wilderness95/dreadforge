@@ -10,6 +10,12 @@ export const MODEL_FILES = {
   H: 'characters/heavy', // Páncélos
   O: 'characters/overseer', // A Felvigyázó
   M: 'characters/captive', // Rab
+  N: 'characters/survivor-miner', // Túlélő: öreg bányász
+  N2: 'characters/survivor-woman', // Túlélő: asszony
+  J: 'characters/driver', // Hajcsár
+  hound: 'characters/hound', // Véreb
+  wraith: 'characters/wraith', // Falrém
+  lair: 'characters/wraith-lair', // … hasadéka a falban
   chead: 'characters/worm-head', // Vakféreg feje
   cseg: 'characters/worm-segment', // Vakféreg testszelvénye
   cleg: 'characters/worm-leg', // Vakféreg lába
@@ -21,6 +27,7 @@ export const MODEL_FILES = {
   rifle: 'weapons/rifle', // Őrpuska
   cannon: 'weapons/cannon', // Forgócsöves ágyú
   magnum: 'weapons/magnum', // Nehéz pisztoly
+  whip: 'weapons/whip', // A Hajcsár korbácsának nyele
   shield: 'weapons/shield', // A Felvigyázó pajzsa
   shell: 'weapons/shell', // Kirepülő hüvely
   bomb: 'weapons/bomb', // Bomba

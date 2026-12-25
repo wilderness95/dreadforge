@@ -3,20 +3,21 @@ import { RUN_GAIT } from '../../content/animations/gaits.js';
 import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
-import { CHARACTERS } from '../core/characters.js';
+import { CHARACTERS, isFoe } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
-import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
+import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
 import { updateDrone } from './drone.js';
-import { updateEnemy } from './enemies.js';
+import { updateEnemy } from './enemies/index.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
 import { spark } from './particles.js';
 import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
+import { updateSurvivor } from './survivors.js';
 import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
 import { saveBeams } from '../world/beam-state.js';
@@ -77,7 +78,8 @@ export function updateGame(dt) {
     if (e.k === 'bridge') noticeBridge(e);
     else if (e.k === 'switch') updateSwitch(e, dt);
     else if (e.k === 'fall') noticeFall(e, dt);
-    if ('GHOC'.includes(e.k)) updateEnemy(e, dt);
+    if (isFoe(e.k)) updateEnemy(e, dt);
+    else if (e.k === 'N') updateSurvivor(e, dt);
     else if (e.k === 'M') {
       if (e.free || e.dead) e.t += dt;
       if (e.free && e.t > 0.85) {
@@ -136,30 +138,28 @@ export function updateGame(dt) {
           game.player.inv <= 0
         ) {
           b.l = 0;
-          hurt(b.damage);
+          hurt(b.damage, undefined, b.who);
         }
       } else
         for (const e of game.entities)
           if (
-            'GHOC'.includes(e.k) &&
+            isFoe(e.k) &&
             e.st !== 'dead' &&
             Math.abs(b.x - e.x) < CHARACTERS[e.k].body.hitHalfWidth &&
-            b.y < e.y &&
-            b.y > e.y - CHARACTERS[e.k].body.hitHeight &&
+            b.y < e.y - (e.lift || 0) &&
+            b.y > e.y - (e.lift || 0) - CHARACTERS[e.k].body.hitHeight &&
             hitEnemy(e, b.damage, Math.sign(b.vx))
           ) {
             b.l = 0;
             break;
           } else if (
-            e.k === 'M' &&
-            !e.free &&
-            !e.dead &&
+            isInnocent(e) &&
             inRoom(e) &&
-            Math.abs(b.x - e.x) < captive.body.hitHalfWidth &&
+            Math.abs(b.x - e.x) < CHARACTERS[e.k].body.hitHalfWidth &&
             b.y < e.y &&
-            b.y > e.y - captive.body.hitHeight
+            b.y > e.y - (e.cower ? 20 : CHARACTERS[e.k].body.hitHeight)
           ) {
-            hitCaptive(e, b.damage, Math.sign(b.vx));
+            hitInnocent(e, b.damage, Math.sign(b.vx));
             b.l = 0;
             break;
           }

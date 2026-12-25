@@ -6,6 +6,7 @@ import { flipSwitch } from './beams.js';
 import { addItem, busy, carryLimit, describe } from './inventory.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
+import { startTalk } from './talk.js';
 import { hud, say } from '../ui/hud.js';
 
 const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz'];
@@ -19,10 +20,12 @@ export function use(e) {
   const p = game.player;
   if (e.x !== p.x) p.dir = Math.sign(e.x - p.x);
   const go = (time, effect) => busy('act', time, effect);
-  if (e.k === 'M')
+  if (e.k === 'N') startTalk(e);
+  else if (e.k === 'M')
     go(CHARACTERS.M.interaction.time, () => {
       e.free = 1;
       e.t = 0;
+      game.stats.debt = Math.max(0, game.stats.debt - 1);
       SFX.clang();
       spark(e.x, e.y - 24, 10, '#ffe2a0');
       say('„' + e.say + '”', 5.5);

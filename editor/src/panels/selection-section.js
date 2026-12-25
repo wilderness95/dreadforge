@@ -1,4 +1,5 @@
 // A kijelölt dísz, elem vagy terület tulajdonságai.
+import { GIFTS, LOOKS } from '../../../content/characters/survivors.js';
 import { elementOf } from '../../../content/levels/elements.js';
 import { fullProp, PROPS } from '../../../content/levels/props.js';
 import { copySelection, deleteSelection, duplicateProps } from '../commands.js';
@@ -128,6 +129,7 @@ function elementPanel({ c, r }) {
           multiline: true,
           placeholder: 'Egy mondat, amikor Korom kiszabadítja',
         }),
+      ...(fields.includes('survivor') ? survivorFields(key, setLine) : []),
       group(
         'row',
         button('Ilyet még', () => {
@@ -138,6 +140,42 @@ function elementPanel({ c, r }) {
       ),
     ],
   };
+}
+
+// a mondatokat soronként egy mező adja
+function survivorFields(key, set) {
+  const get = () => editor.level.lines[key] ?? {},
+    put = (change) => set(Object.fromEntries(Object.entries({ ...get(), ...change }).filter(([, value]) => value)));
+  return [
+    textField(
+      'Neve',
+      () => get().name ?? '',
+      (name) => put({ name }),
+    ),
+    choiceField(
+      'Külseje',
+      Object.entries(LOOKS).map(([value, { name }]) => ({ value, name })),
+      () => get().look ?? 'miner',
+      (look) => put({ look }),
+    ),
+    textField(
+      'Ezt mondja, soronként egy mondat',
+      () => (get().lines ?? []).join('\n'),
+      (lines) => put({ lines: lines.split('\n') }),
+      { multiline: true, placeholder: 'Merre van az út, mire vigyázzon Korom' },
+    ),
+    choiceField(
+      'Ezt adja',
+      [{ value: '', name: 'Semmit' }, ...Object.entries(GIFTS).map(([value, name]) => ({ value, name }))],
+      () => get().gift ?? '',
+      (gift) => put({ gift }),
+    ),
+    textField(
+      'Ha újra megszólítják',
+      () => get().again ?? '',
+      (again) => put({ again }),
+    ),
+  ];
 }
 
 function areaPanel({ c0, r0, c1, r1 }) {

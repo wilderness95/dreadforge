@@ -1,9 +1,11 @@
 // A szereplők a képkockán: Korom, ellenfelek, vakféreg, rabok, és a címlap nagy figurája.
 import { anim } from '../../animation/animator.js';
-import { CHARACTERS } from '../../core/characters.js';
-import { clamp, lerp, smooth } from '../../core/math.js';
-import { placeModel, vAdd } from '../../core/matrix.js';
+import { pack, plant } from '../../animation/rig.js';
+import { CHARACTERS, isSoldier } from '../../core/characters.js';
+import { clamp, hash, lerp, smooth } from '../../core/math.js';
+import { placeModel, transform, vAdd } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
+import { THEMES } from '../../../content/themes/index.js';
 import { inRoom } from '../../world/grid.js';
 import { prepareFigure } from '../figure.js';
 import { drawModel } from '../mesh.js';
@@ -16,7 +18,9 @@ export function addCharacters() {
   for (const e of game.entities) {
     if (!inRoom(e)) continue;
     if (e.k === 'C') addWorm(e);
-    else if ('GHO'.includes(e.k)) addEnemy(e);
+    else if (e.k === 'Y') addHound(e);
+    else if (e.k === 'F') addWraith(e);
+    else if (isSoldier(e.k)) addEnemy(e);
   }
   if (game.mode === 'title') addTitleHero();
   else if (!game.player.hidden) addPlayer(); // az editorban lehet pálya kezdőhely nélkül
@@ -77,7 +81,7 @@ function addEnemy(e) {
   addFigure(f);
   if (!dead) {
     const h = f.wp(f.P3.hd),
-      al = e.st === 'wind' || e.st === 'fire' || e.st === 'alert';
+      al = ['wind', 'fire', 'alert', 'lash'].includes(e.st);
     sprite(
       h[0] + e.dir * 2.6,
       h[1] - 2.2,
@@ -98,6 +102,99 @@ function addEnemy(e) {
       const c = f.wp(vAdd(f.P3.ch, [4, -3, 0]));
       addLight(c[0] + e.dir * 8, c[1], 42, [255, 120, 30], 1.2, 14);
     }
+  }
+}
+
+const flash = (e) => (e.w > 0 ? [0.5, 0.16, 0.08] : [0, 0, 0]);
+
+const PAWS = [
+  ['pawNear', [6, 0.4, 3.5]],
+  ['pawFar', [6, 0.4, -3.5]],
+  ['hockNear', [-8.6, 0.4, 3.4]],
+  ['hockFar', [-8.6, 0.4, -3.4]],
+];
+
+function addHound(e) {
+  const { scale, yaw } = CHARACTERS.Y.model,
+    dead = e.st === 'dead';
+  if (dead && e.t > 6) return;
+  const rig = plant(pack('hound', e.rig), PAWS),
+    turned = yaw + ((1 - (e.fs ?? e.dir)) / 2) * (Math.PI - 2 * yaw),
+    place = placeModel(e.x, e.y - (e.lift || 0), 0, { s: scale, yaw: turned });
+  addModel('hound', place, {
+    b: rig.bones,
+    f: 1,
+    e: flash(e),
+    fade: dead ? clamp(6 - e.t, 0, 1) : 1,
+    em: dead ? Math.max(0, 1 - e.t) : 1,
+    sd: e.x0,
+  });
+  if (dead) return;
+  const [x, y, z] = transform(place, rig.at('head', [16.2, 24.8, 1.7])),
+    awake = e.st !== 'pat';
+  sprite(x, y, z + 2, 3, 2, 0, 0, [255, 110, 30], awake ? 0.9 : 0.4);
+  addLight(x + e.dir * 8, y, 32, [255, 110, 36], awake ? 1.3 : 0.6, 10);
+}
+
+// A hasadék mindig látszik a falon; a lény a feketeségből nő ki, a karmai Korom síkjáig érnek.
+function addWraith(e) {
+  const { scale } = CHARACTERS.F.model,
+    { x } = e,
+    y = e.y - 25,
+    dead = e.st === 'dead',
+    heat = dead ? Math.max(0, 0.9 - e.t * 0.5) : (e.heat ?? 0.12) * (0.88 + 0.12 * Math.sin(game.time * 6 + x)),
+    out = dead ? clamp(1.9 - e.t * 0.8, 0, 1) : (e.out ?? 0);
+  addModel('lair', placeModel(x, y, -19, { s: 0.94, roll: (hash(x, e.y) - 0.5) * 0.4 }), {
+    lamp: [heat * 1.5, heat * 1.3, heat],
+    t: THEMES[game.level.theme].wallTint,
+    sd: x % 50,
+  });
+  addLight(x, y, 74, [255, 104, 36], heat * 2.6, -4);
+  sprite(x, y, -16, 20, 24, 0, 0, [255, 90, 26], heat * 0.1);
+  if (out < 0.22 && !dead) {
+    // csak a szeme parázslik odabent
+    const blink = Math.sin(game.time * 0.9 + x) > -0.96 ? 1 : 0;
+    for (const s of [-1, 1])
+      sprite(x + s * 2.4, y - 4, -15, 2.1, 1.3, 0, 0, [255, 170, 60], blink * (0.35 + heat * 1.6));
+    return;
+  }
+  if (out < 0.02) return;
+  const rig = pack('wraith', e.rig),
+    s = scale * (0.6 + 0.4 * out),
+    place = placeModel(x, y - 0.5, lerp(-34, -14, out), { s });
+  addModel('wraith', place, {
+    b: rig.bones,
+    f: 0.8,
+    e: flash(e),
+    lamp: dead ? [heat, heat, heat] : [1, 1, 1],
+    fade: dead ? clamp(1.5 - e.t * 0.55, 0, 1) : 1,
+    sd: 3,
+  });
+  if (dead) return;
+  const head = transform(place, rig.at('head', [0, 8, 15]));
+  sprite(head[0], head[1], head[2] + 3, 7, 5, 0, 0, [255, 130, 40], 0.4 * out);
+  addLight(head[0], head[1] + 4, 60, [255, 120, 44], 2.4 * out, 16);
+}
+
+export function addSurvivor(e) {
+  const { model } = CHARACTERS.N,
+    { x, y } = e,
+    talks = game.talk?.who === e;
+  e.turn = lerp(e.turn ?? model.yaw, talks ? model.yaw * 0.75 : model.yaw, 0.1);
+  const f = prepareFigure('N', e, x, y, { yaw: e.turn, sd: x % 50 });
+  addFigure(f);
+  if (e.dead)
+    return void sprite(x - e.dir * (e.fd || 1) * 14, y - 0.3, 6, Math.min(16, e.t * 7), 1.5, 0, 1, [42, 5, 4], 1, x);
+  addLight(x - e.dir * 8, y - 46, 60, [170, 180, 205], 1.2, 30);
+  const h = f.wp(f.P3.hd);
+  if (e.look !== 'woman') {
+    // a sapkalámpája
+    sprite(h[0] + e.dir * 3, h[1] - 4.6, h[2] + 5, 4, 3.4, 0, 0, [255, 214, 140], 0.5);
+    addLight(h[0] + e.dir * 16, h[1] - 2, 56, [255, 206, 130], 1.5, 16);
+  } else addLight(h[0] + e.dir * 14, h[1], 44, [255, 200, 150], 0.9, 20);
+  if (e.offer > 0 && e.gave) {
+    const [hx, hy, hz] = f.wp(f.P3.hand2);
+    addModel(e.gave, placeModel(hx + e.dir * 3, hy + 1, hz + 3, { s: 0.7 }), {});
   }
 }
 
