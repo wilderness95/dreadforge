@@ -6,6 +6,7 @@ import { clamp, hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { sprite } from '../sprites.js';
+import { view } from '../view.js';
 import { addFarModel, addLight } from './collector.js';
 
 const BACK = -36, // itt mozognak; a hátsó fal -25, a legtávolabbi szikla -44 körül van
@@ -296,10 +297,12 @@ const GIANTS = {
 };
 
 // Aki átvonul a termen: merre, hol tart. speed: képpont másodpercenként; half: ennyivel a szélén túl fordul meg.
-function crossing({ sd, s }, speed, half) {
+// A szerkesztőben a helyén áll, hogy látsszon, hová tették.
+function crossing({ sd, s, x }, speed, half) {
   const dir = sd % 2 < 1 ? 1 : -1,
     way = ROOM_W + 2 * half * s,
     at = (game.time * speed + ((sd * 0.618) % 1) * way) % way;
+  if (view.still) return { x, dir };
   return { x: game.cam.x + (dir > 0 ? at - half * s : ROOM_W + half * s - at), dir };
 }
 

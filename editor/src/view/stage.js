@@ -30,6 +30,7 @@ export async function startStage(onProgress) {
   if (!gl) throw new Error('A szerkesztőhöz WebGL2-t támogató böngésző kell (friss Chrome, Edge vagy Firefox).');
   await setupRenderer({ models: Object.keys(MODEL_FILES), onModel: measure, onProgress });
   view.vignette = 0;
+  view.still = true;
 }
 
 function measure(name, parts) {

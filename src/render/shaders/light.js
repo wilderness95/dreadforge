@@ -21,7 +21,9 @@ void main(){vec4 a=texture(g0,uv),b=texture(g1,uv),e=texture(g2,uv);float z=Z(uv
  // a hajlatokban megül a korom, az élek kikopnak; a szereplőkön erősebben, a bőrön alig
  float bd=bend(uv,z)*(rim>.05?1.:.45)*(1.-.85*skin);ao*=1.+min(bd,0.)*.62;al*=1.+max(bd,0.)*(sp>.3?.6:.3);
  float oc=0.;for(int i=0;i<8;i++){float t=float(i)*.785+h1(vec3(gl_FragCoord.xy,3.))*.8,r=i%2==0?2.6:6.5;float dz=Z(uv+vec2(cos(t),sin(t))*r/vec2(384.,216.))-z;oc+=smoothstep(.4,3.,dz)*smoothstep(26.,7.,dz);}ao*=1.-oc*.085;
- vec4 q=uSh*vec4(P.xy+uC,z,1);vec3 sq=q.xyz*.5+.5;float s=min(sh(s0,sq),sh(s1,sq));
+ vec4 q=uSh*vec4(P.xy+uC,z,1);vec3 sq=q.xyz*.5+.5;
+ // ami elfordul a fő fénytől, azt úgysem éri: ott kár az árnyékát keresni
+ float s=0.;if(dot(N,uKL)>-.3){s=sh(s0,sq);if(s>0.)s=min(s,sh(s1,sq));}
  vec3 c=al*mix(uA0,uA1,N.y*.5+.5)*ao;vec3 kd=max((dot(N,uKL)+wr)/(1.+wr),0.);
  // a csiszolt fém a környezetét tükrözi: fent világos, a láthatáron sötét sáv, alul derengés
  float met=smoothstep(.5,.6,sp)*step(.01,b.a);vec3 V=2.*N.z*N-vec3(0,0,1);c*=1.-.55*met;c+=met*ao*(al*.8+.03)*(uA0*3.2*smoothstep(.05,-.75,V.y)+uA1*3.*smoothstep(.1,.8,V.y)+uK*.26*smoothstep(.70,.95,dot(V,normalize(vec3(-.55,-.62,.55))))*s);

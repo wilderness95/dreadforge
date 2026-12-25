@@ -15,6 +15,7 @@ const SCALE = 2.5,
   COL = 7;
 
 const CORRIDOR = ['#', '#', '#', '.', '.', '.', '#', '#', '#'].map((sign) => sign.repeat(16)),
+  HALL = ['#', '.', '.', '.', '.', '.', '.', '.', '#'].map((sign) => sign.repeat(16)), // az óriásoknak
   PIT = ['#', '#', '#', '.', '.', '.', '.', '.', '#'].map((sign, r) =>
     r > 5 && r < 8 ? '###..........###' : sign.repeat(16),
   );
@@ -91,13 +92,14 @@ function drawElement(sign) {
 }
 
 function drawProp(prop) {
-  const { on, dy = 0 } = PROPS[prop],
+  const { on, dy = 0, opening } = PROPS[prop],
+    rows = opening ? HALL : CORRIDOR,
     x = 8 * TILE,
     y = (on === 'floor' ? FLOOR : on === 'ceiling' ? CEILING : (FLOOR + CEILING) / 2) + dy,
     [x0, y0, x1, y1] = propBox({ prop, x, y }),
     pad = prop === 'glow' ? 30 : 6;
   const p = { prop, x, y };
-  return cut(levelOf(CORRIDOR), levelOf(CORRIDOR, [p]), x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad, x, y);
+  return cut(levelOf(rows), levelOf(rows, [p]), x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad, x, y);
 }
 
 const backs = new Map();
