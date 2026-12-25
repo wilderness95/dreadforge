@@ -1,0 +1,81 @@
+// Új játék, pályaváltás, mentés, befejezés.
+import { LEVELS } from '../../content/levels/index.js';
+import { VASER } from '../../content/sounds/songs/moods.js';
+import { startAudio } from '../audio/engine.js';
+import { own } from '../audio/own-music.js';
+import { sound } from '../audio/state.js';
+import { $ } from '../core/dom.js';
+import { clamp } from '../core/math.js';
+import { game } from '../core/state.js';
+import { say } from '../ui/hud.js';
+import { menu } from '../ui/menu-state.js';
+import { panel, play } from '../ui/panel.js';
+import { loadLevel } from '../world/level.js';
+
+let saved = { l: 0, s: {} };
+
+try {
+  saved = JSON.parse(localStorage.getItem('hamuakna')) || saved;
+} catch {}
+
+const store = () => {
+  saved = { l: game.levelIndex, s: game.stats, b: game.bombCount };
+  try {
+    localStorage.setItem('hamuakna', JSON.stringify(saved));
+  } catch {}
+};
+
+export function begin(i) {
+  loadLevel(i);
+  store();
+  panel(game.level.name, game.level.intro, 'Indulás', () => {
+    play();
+    if (!i) say('← → futás, ↑ mászás. Az E gombbal szabadítsd ki a rabot!', 7);
+  });
+  game.mode = 'card';
+}
+
+$('cont').onclick = () => {
+  startAudio();
+  game.stats = { t: 0, saved: 0, total: 0, deaths: 0, ...saved.s };
+  game.bombCount = saved.b | 0;
+  begin(clamp(saved.l | 0, 0, LEVELS.length - 1));
+};
+
+export function finish() {
+  const m = game.entities.filter((e) => e.k === 'M'),
+    f = m.filter((e) => e.free).length;
+  game.stats.saved += f;
+  game.stats.total += m.length;
+  if (sound.mood === VASER && !own && !sound.muted && sound.ctx) {
+    sound.winSteps = 16;
+    sound.step = 0;
+    sound.heat = 0;
+  }
+  if (game.levelIndex < LEVELS.length - 1) {
+    begin(game.levelIndex + 1);
+    return;
+  }
+  game.mode = 'end';
+  saved = { l: 0, s: {} };
+  try {
+    localStorage.removeItem('hamuakna');
+  } catch {}
+  const t = Math.round(game.stats.t);
+  panel(
+    'Fény',
+    `A kapu kinyílt, és a bánya népe kisétált a hajnalba.\n\nKiszabadítva: ${game.stats.saved} / ${game.stats.total}${game.stats.killed ? `\nLelőtt rabok: ${game.stats.killed}` : ''}\nIdő: ${Math.floor(t / 60)} perc ${t % 60} mp\nElesett: ${game.stats.deaths} alkalommal` +
+      (game.stats.saved === game.stats.total ? '\n\nSenki nem maradt lent.' : ''),
+    'Újra az aknába',
+    fresh,
+  );
+}
+
+const fresh = () => {
+  game.stats = { t: 0, saved: 0, total: 0, deaths: 0 };
+  game.bombCount = 0;
+  begin(0);
+};
+
+menu.action = fresh;
+$('cont').hidden = !saved.l;

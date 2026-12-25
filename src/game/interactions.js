@@ -1,0 +1,56 @@
+// A „használat” gomb: rab, kar, ajtó, láda, kijárat.
+import { SFX } from '../../content/sounds/effects.js';
+import { game } from '../core/state.js';
+import { spark } from './particles.js';
+import { finish } from './session.js';
+import { hud, say } from '../ui/hud.js';
+
+export function use(e) {
+  const p = game.player;
+  if (e.x !== p.x) p.dir = Math.sign(e.x - p.x);
+  const go = (t, f) => {
+    p.st = 'act';
+    p.t = t;
+    p.fn = f;
+  };
+  if (e.k === 'M')
+    go(0.7, () => {
+      e.free = 1;
+      e.t = 0;
+      SFX.clang();
+      spark(e.x, e.y - 24, 10, '#ffe2a0');
+      say('„' + e.say + '”', 5.5);
+      hud();
+    });
+  else if (e.k === '1')
+    go(0.5, () => {
+      e.done = 1;
+      SFX.gate();
+      game.entities.forEach((q) => {
+        if (q.k === '6') q.closed = false;
+      });
+      say('Valahol messze felcsikordul egy rács.', 4);
+    });
+  else if (e.k === 'D') {
+    if (game.keyCount) {
+      game.keyCount--;
+      go(0.5, () => {
+        e.closed = false;
+        SFX.gate();
+        hud();
+      });
+    } else say('Zárva. Kulcs kell hozzá.', 2.5);
+  } else if (e.k === '6') say('A rácsot egy kar mozgatja, valahol máshol.', 3);
+  else if (e.k === 'W') say(game.bombCount ? 'Repedt fal. Q: bomba!' : 'Repedt fal. Egy bomba áttörné.', 3);
+  else if (e.k === 'B') {
+    if (game.bombCount < 3) {
+      game.bombCount = 3;
+      SFX.pick();
+      say('Három bomba. Dobás: Q', 2.5);
+      hud();
+    } else say('Többet nem bírsz el.', 2);
+  } else if (e.k === 'X') {
+    if (game.entities.some((q) => q.k === 'O' && q.st !== 'dead')) say('A kapu kulcsa a Felvigyázónál van.', 3);
+    else go(0.6, finish);
+  }
+}

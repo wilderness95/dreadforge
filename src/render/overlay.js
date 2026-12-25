@@ -1,0 +1,74 @@
+// Feliratok a kép fölött: riadó felkiáltójel, a főnök életereje, az E gomb jelzése.
+import { ROOM_W } from '../core/constants.js';
+import { $ } from '../core/dom.js';
+import { game } from '../core/state.js';
+import { inRoom } from '../world/grid.js';
+
+const canvas = $('u');
+const ctx = canvas.getContext('2d');
+
+export function drawOverlay() {
+  const cw = (canvas.clientWidth * (devicePixelRatio || 1)) | 0,
+    ch2 = (canvas.clientHeight * (devicePixelRatio || 1)) | 0;
+  if (canvas.width !== cw || canvas.height !== ch2) {
+    canvas.width = cw;
+    canvas.height = ch2;
+  }
+  const z = cw / ROOM_W;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cw, ch2);
+  ctx.setTransform(z, 0, 0, z, -game.cam.x * z, -game.cam.y * z);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  drawAlerts();
+  drawBossHealth();
+  drawUseHint();
+}
+
+function drawAlerts() {
+  for (const e of game.entities)
+    if (inRoom(e) && e.st === 'alert') {
+      ctx.fillStyle = '#c8321c';
+      ctx.font = '900 11px "Saira Stencil One",Impact,sans-serif';
+      ctx.fillText('!', e.x, e.y - 52);
+    }
+}
+
+function drawBossHealth() {
+  const bo = game.entities.find((e) => e.k === 'O' && e.met && e.st !== 'dead' && inRoom(e));
+  if (bo) {
+    ctx.fillStyle = '#050404d0';
+    ctx.fillRect(game.cam.x + 92, game.cam.y + 30, 200, 4);
+    ctx.fillStyle = '#8f1d14';
+    ctx.fillRect(game.cam.x + 92.6, game.cam.y + 30.6, (198.8 * bo.hp) / bo.max, 2.8);
+  }
+}
+
+function drawUseHint() {
+  const p = game.player;
+  const u2 =
+    game.mode === 'play' &&
+    p.g &&
+    p.st === 'free' &&
+    game.entities.find(
+      (e) =>
+        'M1DXB'.includes(e.k) &&
+        !e.free &&
+        !e.done &&
+        (e.k !== 'D' || e.closed) &&
+        Math.abs(e.x - p.x) < 28 &&
+        Math.abs(e.y - p.y) < 4,
+    );
+  if (u2) {
+    const x = u2.x,
+      y = u2.y - (u2.k === 'B' ? 28 : 51);
+    ctx.fillStyle = '#0b0908dd';
+    ctx.fillRect(x - 5.5, y - 5.5, 11, 11);
+    ctx.strokeStyle = '#a8957a';
+    ctx.lineWidth = 0.7;
+    ctx.strokeRect(x - 5.5, y - 5.5, 11, 11);
+    ctx.fillStyle = '#e0d2b8';
+    ctx.font = '700 8px "Saira Condensed",Arial,sans-serif';
+    ctx.fillText('E', x, y + 0.6);
+  }
+}

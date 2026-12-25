@@ -1,0 +1,23 @@
+// Az összes shader: név -> [vertex, fragment]
+import { HEADER } from './common.js';
+import * as mesh from './mesh.js';
+import * as fullscreen from './fullscreen.js';
+import * as rock from './rock.js';
+import * as decal from './decal.js';
+import * as light from './light.js';
+import * as sprite from './sprite.js';
+import * as bloom from './bloom.js';
+import * as post from './post.js';
+
+const withDefine = (source, line) => source.replace(HEADER, HEADER + '\n' + line + '\n');
+
+export const SHADERS = {
+  mesh: [mesh.vertex, mesh.fragment],
+  rock0: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 0')],
+  rock1: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 1')],
+  decal: [decal.vertex, decal.fragment],
+  light: [fullscreen.vertex, light.fragment],
+  spr: [sprite.vertex, sprite.fragment],
+  bloom: [fullscreen.vertex, bloom.fragment],
+  post: [fullscreen.vertex, post.fragment],
+};
