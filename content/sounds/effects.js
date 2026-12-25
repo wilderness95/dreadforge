@@ -29,6 +29,13 @@ export const SFX = {
     tone('triangle', 520, 780, 0.14, 0.2);
     setTimeout(() => tone('triangle', 780, 1040, 0.2, 0.2), 90);
   },
+  drink() {
+    for (const i of [0, 1, 2]) setTimeout(() => tone('sine', 190 + i * 30, 330 + i * 30, 0.09, 0.2), i * 110);
+  },
+  // a Vasdongó szárnya; v: 0 lebeg, 1 teljes sebesség
+  buzz(v) {
+    tone('sawtooth', 105 + v * 45, 98 + v * 45, 0.12, 0.05);
+  },
   gate() {
     hiss(0.7, 0.3, 700);
     tone('sawtooth', 70, 45, 0.7, 0.2);

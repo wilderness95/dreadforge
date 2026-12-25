@@ -15,14 +15,17 @@ const DRAW = {
   X: addExit,
   S: addLantern,
   K: addKey,
-  '+': addMedkit,
+  '+': addPotion,
+  L: addLevitatorItem,
+  R: addDroneItem,
   1: addLever,
   M: addCaptive,
 };
 
 export function addObjects() {
   for (const e of game.entities) {
-    if (e.k === 'E') {
+    if (e.own) addLevitator(e.x + e.w / 2, e.y, e.mv);
+    else if (e.k === 'E') {
       // a felvonó két terem határán is látszik
       if (e.x + 48 >= game.cam.x && e.x <= game.cam.x + ROOM_W) addModel('lift', placeModel(e.x, e.y + 0.2, -13));
     } else if (inRoom(e)) DRAW[e.k]?.(e);
@@ -83,8 +86,36 @@ function addKey(e) {
   addLight(x, y - 14, 40, [255, 196, 104], 1.5, 10);
 }
 
-function addMedkit(e) {
-  if (!e.done) addModel('medkit', placeModel(e.x, e.y, 0, { yaw: 0.3 }));
+function addPotion(e) {
+  if (e.done) return;
+  addModel('potion', placeModel(e.x, e.y, 1, { s: 1.1 }), { em: 0.8 + 0.3 * Math.sin(game.time * 3 + e.x) });
+  addLight(e.x, e.y - 8, 34, [255, 70, 50], 1.2, 12);
+}
+
+function addLevitatorItem(e) {
+  if (!e.done) addLevitator(e.x, e.y - 3, false);
+}
+
+// y: a korong teteje
+function addLevitator(x, y, isMoving) {
+  const pulse = 0.8 + 0.2 * Math.sin(game.time * (isMoving ? 22 : 4));
+  addModel('levitator', placeModel(x, y - 0.6, 1), { em: pulse * (isMoving ? 1.6 : 0.9) });
+  sprite(x, y + 4, 3, 12, isMoving ? 9 : 4, 0, 0, [70, 170, 255], (isMoving ? 0.55 : 0.25) * pulse);
+  addLight(x, y + 6, isMoving ? 70 : 40, [90, 180, 255], (isMoving ? 2 : 1.1) * pulse, 10);
+}
+
+function addDroneItem(e) {
+  if (e.done) return;
+  addDrone(e.x, e.y - 5, 1, 0.4);
+}
+
+// spin: a rotorok állása
+export function addDrone(x, y, dir, spin, tilt = 0) {
+  const o = { yaw: dir > 0 ? 0.35 : Math.PI - 0.35, roll: tilt };
+  addModel('drone', placeModel(x, y, 5, o), { em: 1 + 0.5 * Math.sin(game.time * 12) });
+  for (const side of [-1, 1])
+    addModel('rotor', placeModel(x + side * 6.6, y - 5 - side * tilt * 7, 5 - side * dir * 2.4, { yaw: spin * side }));
+  addLight(x + dir * 6, y, 42, [255, 110, 50], 1.3, 14);
 }
 
 function addLever(e) {

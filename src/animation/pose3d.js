@@ -146,7 +146,7 @@ export function pose3d(e, k) {
     gunUp = vAdd(vScale(gu, Math.cos(tiltGun)), vScale(gz, Math.sin(tiltGun)));
   const gun = k !== 'hero' || p.nw > 0.5 ? basis(G, gd, gunUp, vCross(gd, gunUp)) : null;
   const sling =
-    k === 'hero' && !gun && (e.an === 'climb' || e.an === 'act')
+    k === 'hero' && !gun && ['climb', 'act', 'pilot'].includes(e.an)
       ? mulMat(F[2], basis([-4.0, -1.5, 1.2], vNorm([-0.05, 0.86, -0.5]), vNorm([-1, -0.05, 0]), vNorm([0, 0.5, 0.86])))
       : null;
   return {

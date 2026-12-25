@@ -27,14 +27,17 @@ function addPlayer() {
     dead = p.st === 'dead',
     cov = p.st === 'cover';
   const bl = p.inv > 0.09 && !dead && p.st !== 'roll' ? 0.6 + 0.4 * Math.sin(game.time * 30) : 1;
-  addFigure(
-    prepareFigure('hero', p, p.x, p.y, {
-      cover: cov,
-      tint: cov ? [0.34, 0.34, 0.4] : [1, 1, 1],
-      rim: cov ? 0.2 : 1.15,
-      alpha: bl,
-    }),
-  );
+  const figure = prepareFigure('hero', p, p.x, p.y, {
+    cover: cov,
+    tint: cov ? [0.34, 0.34, 0.4] : [1, 1, 1],
+    rim: cov ? 0.2 : 1.15,
+    alpha: bl,
+  });
+  addFigure(figure);
+  if (p.an === 'drink' && p.at < 0.82) {
+    const [x, y, z] = figure.wp(figure.P3.hand2);
+    addModel('potion', placeModel(x, y + 2, z + 1, { s: 0.5, roll: p.dir * (p.at < 0.26 ? 0.2 : 1.9) }), { em: 0.5 });
+  }
   if (!dead) {
     addLight(p.x - p.dir * 10, p.y - 46, 74, [150, 165, 200], cov ? 0.25 : 1.15, 34);
     addLight(p.x + p.dir * 26, p.y - 34, 70, [255, 200, 150], cov ? 0.15 : 0.75, 30);

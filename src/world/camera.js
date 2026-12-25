@@ -10,6 +10,7 @@ export function setCam() {
     game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H };
     game.bullets = [];
     game.bombs = [];
+    game.drone = null;
     game.particles = [];
     game.fade = Math.max(game.fade, 0.5);
     game.entities.forEach((e) => {

@@ -37,6 +37,7 @@ export function loadLevel(i) {
   game.bullets = [];
   game.particles = [];
   game.bombs = [];
+  game.drone = null;
   game.blockers = new Map();
   for (const k in view.rooms) freeRoom(view.rooms[k]);
   view.rooms = {};
@@ -70,7 +71,7 @@ export function loadLevel(i) {
           stops.push(q);
         }
         stops.sort((a, b) => a - b);
-        game.entities.push({ k: 'E', x: c * TILE, y: r * TILE, stops, i: stops.indexOf(r), t: 0 });
+        game.entities.push({ k: 'E', w: 2 * TILE, x: c * TILE, y: r * TILE, stops, i: stops.indexOf(r), t: 0 });
       } else
         game.entities.push({
           k: ch,

@@ -7,6 +7,7 @@ import { sound } from '../audio/state.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
+import { carryLimit } from './inventory.js';
 import { say } from '../ui/hud.js';
 import { menu } from '../ui/menu-state.js';
 import { panel, play } from '../ui/panel.js';
@@ -19,11 +20,16 @@ try {
 } catch {}
 
 const store = () => {
-  saved = { l: game.levelIndex, s: game.stats, b: game.bombCount };
+  saved = { l: game.levelIndex, s: game.stats, i: { ...game.items }, h: game.selected };
   try {
     localStorage.setItem('hamuakna', JSON.stringify(saved));
   } catch {}
 };
+
+function setItems(items = {}, selected = 'bomb') {
+  for (const kind in game.items) game.items[kind] = clamp(items[kind] | 0, 0, carryLimit(kind));
+  game.selected = selected in game.items ? selected : 'bomb';
+}
 
 export function begin(i) {
   loadLevel(i);
@@ -38,7 +44,8 @@ export function begin(i) {
 $('cont').onclick = () => {
   startAudio();
   game.stats = { t: 0, saved: 0, total: 0, deaths: 0, ...saved.s };
-  game.bombCount = saved.b | 0;
+  // a régi mentésekben csak a bombák száma van (b)
+  setItems({ bomb: saved.b | 0, ...saved.i }, saved.h);
   begin(clamp(saved.l | 0, 0, LEVELS.length - 1));
 };
 
@@ -73,7 +80,7 @@ export function finish() {
 
 const fresh = () => {
   game.stats = { t: 0, saved: 0, total: 0, deaths: 0 };
-  game.bombCount = 0;
+  setItems();
   begin(0);
 };
 

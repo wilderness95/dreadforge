@@ -1,4 +1,5 @@
 // Feliratok a kép fölött: riadó felkiáltójel, a főnök életereje, az E gomb jelzése.
+import { ITEMS } from '../../content/items/index.js';
 import { CHARACTERS } from '../core/characters.js';
 import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
@@ -24,6 +25,7 @@ export function drawOverlay() {
   drawAlerts();
   drawBossHealth();
   drawUseHint();
+  drawDroneFuel();
 }
 
 function drawAlerts() {
@@ -45,13 +47,22 @@ function drawBossHealth() {
   }
 }
 
+function drawDroneFuel() {
+  const d = game.drone;
+  if (!d) return;
+  ctx.fillStyle = '#050404d0';
+  ctx.fillRect(d.x - 9, d.y - 15, 18, 2.4);
+  ctx.fillStyle = d.fuel < 2 ? '#c8321c' : '#c08a42';
+  ctx.fillRect(d.x - 8.5, d.y - 14.5, (17 * Math.max(0, d.fuel)) / ITEMS.drone.fuel, 1.4);
+}
+
 function drawUseHint() {
   const p = game.player;
   const u2 =
     game.mode === 'play' &&
     p.g &&
     p.st === 'free' &&
-    game.entities.find(
+    (game.entities.find(
       (e) =>
         'M1DXB'.includes(e.k) &&
         !e.free &&
@@ -59,9 +70,10 @@ function drawUseHint() {
         (e.k !== 'D' || e.closed) &&
         Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range - 2 : 28) &&
         Math.abs(e.y - p.y) < 4,
-    );
+    ) ??
+      game.entities.find((e) => e.own && !e.mv && Math.abs(e.x + e.w / 2 - p.x) < 28 && Math.abs(e.y - p.y) < 4));
   if (u2) {
-    const x = u2.x,
+    const x = u2.x + (u2.own ? u2.w / 2 : 0),
       y = u2.y - (u2.k === 'B' ? 28 : 51);
     ctx.fillStyle = '#0b0908dd';
     ctx.fillRect(x - 5.5, y - 5.5, 11, 11);

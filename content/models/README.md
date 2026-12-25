@@ -6,7 +6,8 @@ Egy fájl egy modell. Az `index.js` köti össze a kódban használt rövid neve
 - `weapons/`: fegyverek, bomba, pajzs
 - `structures/`: oszlopok, ajtók, rácsok, felvonó
 - `props/`: tárgyak és díszek
-- `unused/`: Korom régi, faragott modellje. A játék nem tölti be.
+- `unused/`: Korom régi, faragott modellje és a gyógyital elődje, a kötszer. A játék nem tölti be őket.
+- `props/items.js`: a gyógyital, a lebegtető és a Vasdongó, kódból felépítve
 - `grain.js`: a fa és a fém rajzolatának iránya
 
 A szereplők mérete és fordulata a `content/characters/characters.json` fájlban van (`model.scale`, `model.yaw`).

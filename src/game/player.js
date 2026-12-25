@@ -10,8 +10,9 @@ import { game } from '../core/state.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, shoot } from './combat.js';
 import { use } from './interactions.js';
+import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { dustPuff } from './particles.js';
-import { hud, say } from '../ui/hud.js';
+import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
 import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
@@ -30,6 +31,7 @@ export function updatePlayer(dt) {
   let cl = 'idle';
   const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (take('crouch')) p.crouch = !p.crouch;
+  if (take('next')) selectNext();
   if (p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') {
     game.particles.push({
       k: 's',
@@ -120,11 +122,17 @@ export function updatePlayer(dt) {
   } else if (p.st === 'act') {
     p.t -= dt;
     p.vx = 0;
-    anim(p, 'act', dt);
+    anim(p, p.clip || 'act', dt);
     if (p.t <= 0) {
       p.st = 'free';
       p.fn?.();
     }
+    return;
+  } else if (p.st === 'pilot') {
+    // a Vasdongót a drone.js mozgatja
+    if (!game.drone) p.st = 'free';
+    p.vx = 0;
+    anim(p, 'pilot', dt);
     return;
   } else if (p.g) {
     const cov = keys.down || keys.cover;
@@ -229,16 +237,17 @@ export function updatePlayer(dt) {
           use(e);
           return;
         }
+        const own = game.entities.find(
+          (e) => e.own && !e.mv && Math.abs(e.x + e.w / 2 - p.x) < 30 && Math.abs(e.y - p.y) < 4,
+        );
+        if (own) {
+          takeLevitator(own);
+          return;
+        }
       }
-      if (take('bomb')) {
-        if (game.bombCount) {
-          game.bombCount--;
-          hud();
-          p.tos = 0.36;
-          const d = p.dir;
-          p.thr = 0.15;
-          p.thd = d;
-        } else say('Nincs bombád. Keress bombaládát!', 2);
+      if (take('item')) {
+        useItem();
+        if (p.st !== 'free') return;
       }
     }
     if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
@@ -304,7 +313,7 @@ export function updatePlayer(dt) {
       p.y = oy;
     }
     if (p.vy > 0) {
-      const l = game.entities.find((e) => e.k === 'E' && p.x > e.x && p.x < e.x + 48 && oy <= e.y + 2 && p.y >= e.y);
+      const l = game.entities.find((e) => e.k === 'E' && p.x > e.x && p.x < e.x + e.w && oy <= e.y + 2 && p.y >= e.y);
       if (l || isGround(p.x, p.y - 1)) {
         p.y = l ? l.y : Math.floor(p.y / TILE) * TILE;
         p.g = true;

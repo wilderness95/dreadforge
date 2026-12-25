@@ -180,6 +180,35 @@ export const CLIPS = {
       [0.55, pose({ nw: 0, ow: 0, hh: 16.4, tl: -0.12, fx: 7, bx: -6.4, nx: 4, nh: -3, ox: 5, oh: -1.6, hr: 0 })],
     ]);
   },
+  drink(e) {
+    const gulp = Math.sin(e.at * 20) * 0.03;
+    return keyframes(e.at, [
+      [0, pose({ hh: 19, tl: 0.06, ow: 0, ox: 2, oh: -12, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.22, pose({ hh: 19, tl: 0, hr: -0.1, ow: 0, ox: 4.6, oh: 2.6, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.34, pose({ hh: 19.2, tl: -0.1, hr: -0.42 + gulp, ow: 0, ox: 4.2, oh: 4.6, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.76, pose({ hh: 19.2, tl: -0.12, hr: -0.46 + gulp, ow: 0, ox: 4.2, oh: 4.8, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.9, pose({ hh: 19, tl: 0.06, hr: 0, ow: 0, ox: 4, oh: -9, gx: 1.4, gh: -9, ga: -0.5 })],
+    ]);
+  },
+  pilot() {
+    const b = Math.sin(game.time * 2.4),
+      { drone, player } = game;
+    const up = drone ? clamp((player.y - 34 - drone.y) / 160, -0.3, 0.5) : 0;
+    return pose({
+      hh: 18.6 + b * 0.1,
+      tl: 0.1,
+      tb: 0.12,
+      hr: 0.1 - up,
+      fx: 4.8,
+      bx: -4.6,
+      nw: 0,
+      ow: 0,
+      nx: 6.6,
+      nh: -5.4 + b * 0.15,
+      ox: 7,
+      oh: -5.2 - b * 0.15,
+    });
+  },
   toss(e) {
     return keyframes(e.at, [
       [0, pose({ hh: 17, tl: -0.16, fx: 6, bx: -6, ow: 0, ox: -9, oh: 5, tw: 1.6, gh: -10 })],

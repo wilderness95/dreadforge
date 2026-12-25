@@ -18,7 +18,7 @@ export const wallBetween = (a, b, y) => {
 };
 
 export const liftAt = (x, y, m = 3) =>
-  game.entities.find((e) => e.k === 'E' && x > e.x && x < e.x + 48 && Math.abs(y - e.y) < m);
+  game.entities.find((e) => e.k === 'E' && x > e.x && x < e.x + e.w && Math.abs(y - e.y) < m);
 
 export const inRoom = (e) =>
   Math.floor(e.x / ROOM_W) === game.cam.rx && Math.floor((e.y - 20) / ROOM_H) === game.cam.ry;

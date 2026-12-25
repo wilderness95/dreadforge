@@ -21,6 +21,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Pályát rajzolni, átírni, újat adni hozzá | `content/levels/` ([jelmagyarázat](content/levels/README.md)) |
 | A rabok mondatait, pálya nevét, bevezetőjét átírni | `content/levels/01-akna.js` és társai |
 | Egy helyszín fényeit átszínezni | `content/levels/themes.js` |
+| Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js` |
+| Egy tárgy működését | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js` |
 | Modellt cserélni vagy hozzáadni | `content/models/` ([leírás](content/models/README.md)) |
 | Korom külsejét módosítani | `content/models/characters/hero.js` |
 | Mozdulatot javítani | `content/animations/clips.js`, a gurulás: `roll.js` |
@@ -44,6 +46,7 @@ index.html        az oldal váza
 styles/           kinézet
 content/          TARTALOM
   levels/           pályák, szöveges térképként
+  items/            Korom táskájának tárgyai
   models/           modellek, egy fájl egy modell
   animations/       mozdulatok
   sounds/           hangeffektek, zenék
@@ -62,6 +65,19 @@ src/              KÓD
   audio/            hangmotor
   ui/               menü, állapotsáv, bemenet
 ```
+
+## Tárgyak
+
+A **Q** a kiválasztott tárgyat használja; váltani az **R**, az **1–4** gombbal vagy a tárgysávra kattintva lehet.
+
+| Tárgy | Mit tud |
+| --- | --- |
+| Bomba | Eldobja. Áttöri a repedt falat. |
+| Gyógyital | Visszaad 3 életerőt. Ivás közben Korom védtelen. |
+| Lebegtető | Letehető, egyszemélyes felvonó: ↑ és ↓ mozgatja, E felveszi. |
+| Vasdongó | Repülő bomba: a nyilak vezetik, Q-ra, ellenfélhez érve vagy 9 másodperc után robban. Addig Korom egy helyben áll. |
+
+A táska tartalma pályáról pályára megmarad, a letett lebegtető viszont ott marad a pályán.
 
 ## A szereplők adatlapja
 

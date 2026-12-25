@@ -18,7 +18,7 @@ export function findWaterfall({ rx, ry, theme, seed }) {
       const c = rx * 16 + k,
         r = ry * 9 + row;
       const isShaft = !rock(c, r) && !rock(c + 1, r) && rock(c - 1, r) && rock(c + 2, r);
-      const hasLift = game.entities.some((e) => e.k === 'E' && Math.abs(e.x - c * TILE) < 50);
+      const hasLift = game.entities.some((e) => e.k === 'E' && !e.own && Math.abs(e.x - c * TILE) < 50);
       if (!isShaft || cell(c, r) === '^' || hasLift) continue;
       let top = r,
         bottom = r;
@@ -53,6 +53,7 @@ export function addFloors(room) {
 export function addFixtures(room) {
   const add = (m, W, o = {}) => room.models.push({ m, W, o });
   for (const e of game.entities) {
+    if (e.own) continue; // a letett lebegtetőnek nincs aknája
     if (e.k === 'E' && e.x < room.ox + ROOM_W && e.x + 48 > room.ox) addLiftShaft(room, e, add);
     if (Math.floor(e.x / ROOM_W) !== room.rx || Math.floor((e.y - 20) / ROOM_H) !== room.ry) continue;
     if (e.k === 'X') add('arch', placeModel(e.x, e.y, -14, { s: 0.98 }), { sd: 3 });

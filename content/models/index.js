@@ -42,7 +42,6 @@ export const MODEL_FILES = {
   lantern: 'props/lantern', // Mentőlámpás
   lglass: 'props/lantern-glass', // A lámpás üvege
   crate: 'props/bomb-crate', // Bombaláda
-  medkit: 'props/medkit', // Kötszer
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele

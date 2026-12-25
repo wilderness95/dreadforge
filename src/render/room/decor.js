@@ -18,6 +18,7 @@ const isBusy = (c, r) =>
   game.entities.some(
     (e) =>
       !'GHCO'.includes(e.k) &&
+      !e.own &&
       (e.k === 'E'
         ? c * TILE >= e.x - 2 && c * TILE < e.x + 50
         : Math.abs(e.x - (c * TILE + 12)) < TILE && Math.abs(e.y - r * TILE) < 4),

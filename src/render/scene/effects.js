@@ -5,12 +5,14 @@ import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
+import { addDrone } from './objects.js';
 
 const floatingDust = Array.from({ length: 34 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
 
 export function addEffects() {
   addBullets();
   addBombs();
+  addFlyingDrone();
   addParticles();
   addFlashes();
   addFloatingDust();
@@ -33,6 +35,13 @@ function addBombs() {
     sprite(b.x + 1.4, b.y - 8.5, 7, 4 + Math.sin(game.time * 40), 4, 0, 7, [255, 220, 120], 1.2, 1);
     addLight(b.x, b.y - 8, 46, [255, 150, 60], 1.6, 14);
   }
+}
+
+function addFlyingDrone() {
+  const d = game.drone;
+  if (!d) return;
+  addDrone(d.x, d.y + Math.sin(game.time * 9) * 0.6, d.dir, game.time * 47, -d.vx * 0.0028);
+  sprite(d.x + d.dir * 6, d.y, 9, 4, 4, 0, 0, [255, 110, 50], 0.9);
 }
 
 function addParticles() {

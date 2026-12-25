@@ -1,5 +1,6 @@
 // Billentyűzet és érintőgombok.
 import { game } from '../core/state.js';
+import { selectItem, selectSlot } from '../game/inventory.js';
 import { pause, toggleMute } from './panel.js';
 
 export const keys = {};
@@ -26,8 +27,9 @@ const KEYMAP = {
   KeyK: 'back',
   KeyE: 'use',
   Enter: 'use',
-  KeyQ: 'bomb',
-  KeyL: 'bomb',
+  KeyQ: 'item',
+  KeyL: 'item',
+  KeyR: 'next',
 };
 
 export const press = (k) => {
@@ -51,6 +53,8 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyM') return toggleMute();
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();
+  const slot = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+  if (slot && game.mode === 'play') return selectSlot(+slot[1]);
   const k = KEYMAP[e.code];
   if (k && game.mode === 'play') {
     e.preventDefault();
@@ -75,4 +79,12 @@ document.querySelectorAll('#pad button').forEach((b) => {
   });
   for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => release(b.dataset.k));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+
+document.querySelectorAll('#items button').forEach((b) => {
+  // nem kaphat fókuszt, különben a szóköz a gombot is lenyomná
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (game.mode === 'play') selectItem(b.dataset.item);
+  });
 });

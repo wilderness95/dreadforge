@@ -44,6 +44,8 @@
     "melee":  { "loop": false, "blend": 0.06, "about": "Ütés a fegyverrel" },
     "shield": { "loop": true,  "blend": 0.14, "about": "Állás felemelt pajzzsal" },
     "act":    { "loop": false, "blend": 0.10, "about": "Kar, ajtó, lánc használata" },
+    "drink":  { "loop": false, "blend": 0.12, "about": "Megissza a gyógyitalt" },
+    "pilot":  { "loop": true,  "blend": 0.14, "about": "Két kézzel vezeti a Vasdongót" },
     "hurt":   { "loop": true,  "blend": 0.05, "about": "Találat éri" },
     "die":    { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
     "bound":  { "loop": true,  "blend": 0.01, "about": "Láncon térdel" },
@@ -102,7 +104,7 @@
       "animations": {
         "idle": "idle", "move": "run", "walk": "walk", "crouch": "crouch", "aim": "aim", "melee": null, "die": "die",
         "stop": "skid", "jump": "jump", "fall": "fall", "roll": "roll", "climb": "climb",
-        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "hurt": "hurt"
+        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "drink": "drink", "pilot": "pilot", "hurt": "hurt"
       }
     },
 

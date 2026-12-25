@@ -14,6 +14,7 @@ export const game = {
   entities: null, // ellenfelek, rabok, tárgyak, ajtók, felvonók
   bullets: null,
   bombs: null,
+  drone: null, // a repülő Vasdongó, ha épp vezeti
   particles: null,
   flashes: [],
 
@@ -21,7 +22,8 @@ export const game = {
   mode: 'title', // title | card | play | pause | end
   time: 0,
   checkpoint: null,
-  bombCount: 0,
+  items: { bomb: 0, potion: 0, levitator: 0, drone: 0 }, // a táska (content/items)
+  selected: 'bomb', // ezt használja a Q gomb
   keyCount: 0,
   stats: { t: 0, saved: 0, total: 0, deaths: 0 },
 
