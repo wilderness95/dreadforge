@@ -4,7 +4,8 @@
 //   tw          vállcsavar                    cv, rear   fedezékben / hátralövésben (0–1)
 //   fx, fh, fr  közeli láb (előre, magasság, talpdőlés)
 //   bx, bh, br  távoli láb
-//   gx, gh, ga  fegyver a vállhoz képest (előre, magasság, szög); gz a mélysége, pu a pumpálás
+//   gx, gh, ga  fegyver a vállhoz képest (előre, magasság, szög); gz a mélysége,
+//               gy oldalra fordulása (negatív: a cső a túlsó váll felé), pu a pumpálás
 //   nw, ow      közeli / távoli kéz a fegyveren (1) vagy szabadon (0)
 //   nx, nh      a szabad közeli kéz helye     ox, oh     a szabad távoli kéz helye
 //   rt, ly, pv  az egész test fordulása, emelése, forgáspontja; yw, sd a ferdítése
@@ -28,6 +29,7 @@ export const BASE_POSE = {
   gh: -8.6,
   ga: -0.42,
   gz: 2.3,
+  gy: 0,
   pu: 0,
   nw: 1,
   ow: 1,

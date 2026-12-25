@@ -235,21 +235,24 @@ export const CLIPS = {
       [0.6, pose({ hh: 16.6, tl: 0.3, fx: 9, bx: -6, gx: 5, gh: -5, ga: 0.7 })],
     ]);
   },
-  // Korom ütése: a tus előrelendül; a pisztollyal fentről sújt le
+  // Korom ütése: a tus alulról, előre lendül, a cső közben a túlsó válla fölé fordul. A pisztollyal fentről sújt le.
   butt(e) {
     if (e.weapon === 'pistol')
       return keyframes(e.at, [
-        [0, pose({ hh: 17.6, tl: 0, gx: 1, gh: -2, ga: 1.1, ow: 0, ox: 6, oh: -5 })],
-        [0.1, pose({ hh: 18, tl: -0.16, fx: 5, bx: -6, gx: -1.6, gh: 5, ga: 1.9, tw: 1.8, ow: 0, ox: 8, oh: -4 })],
-        [0.18, pose({ hh: 16, tl: 0.44, fx: 10, bx: -7, br: -0.5, gx: 9.5, gh: -2, ga: 0.2, tw: -2, ow: 0, ox: -4, oh: -7 })],
-        [0.45, pose({ hh: 16.8, tl: 0.26, fx: 8, bx: -6, gx: 6, gh: -7, ga: -0.4, ow: 0, ox: 0, oh: -10 })],
+        [0, pose({ hh: 17.6, tl: 0, gx: 3, gh: -3, gz: 4.6, ga: 0.9, ow: 0, ox: 6, oh: -6 })],
+        [0.1, pose({ hh: 18, tl: -0.12, fx: 5, bx: -6, gx: 3.2, gh: 0.2, gz: 7, ga: 1.2, tw: 1.6, ow: 0, ox: 8, oh: -5 })],
+        [0.18, pose({ hh: 16.2, hx: 1.5, tl: 0.36, fx: 10, bx: -7, br: -0.5, gx: 10, gh: -3, gz: 3.6, ga: 0.35, tw: -2, ow: 0, ox: 1, oh: -8 })],
+        [0.27, pose({ hh: 16.2, hx: 1.5, tl: 0.36, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -4.4, gz: 3.6, ga: 0.1, tw: -2, ow: 0, ox: 1, oh: -8 })],
+        [0.47, pose({ hh: 17.2, tl: 0.16, fx: 7, bx: -6, gx: 5, gh: -6, gz: 3.6, ga: 0, ow: 0, ox: 2, oh: -10 })],
       ]);
     return keyframes(e.at, [
-      [0, pose({ hh: 17.6, tl: 0, gx: 1.5, gh: -5, ga: 0.9 })],
-      [0.1, pose({ hh: 17.8, tl: -0.18, fx: 5, bx: -6, gx: -0.6, gh: -4, ga: 1.5, tw: 1.8 })],
-      [0.18, pose({ hh: 16, tl: 0.42, fx: 10, bx: -7, br: -0.5, gx: 6.4, gh: -1.2, ga: 2.7, tw: -2.2 })],
-      [0.28, pose({ hh: 16, tl: 0.42, fx: 10, bx: -7, br: -0.5, gx: 6.2, gh: -1.8, ga: 2.6, tw: -2 })],
-      [0.47, pose({ hh: 17, tl: 0.2, fx: 7, bx: -6, gx: 3, gh: -6, ga: 1.2 })],
+      [0, pose({ hh: 17.8, tl: 0.04, gx: 2.4, gh: -7, gz: 4.6, ga: 0.75 })],
+      [0.09, pose({ hh: 17.4, tl: -0.1, fx: 5, bx: -6, gx: 0.6, gh: -8.2, gz: 5.4, ga: 0.95, gy: -0.1, tw: 1.8 })],
+      [0.135, pose({ hh: 16.9, hx: 1, tl: 0.08, fx: 8, bx: -6.6, br: -0.3, gx: 7.4, gh: -7.4, gz: 4.6, ga: 1.55, gy: -0.32, tw: -0.6 })],
+      [0.18, pose({ hh: 16.2, hx: 2, tl: 0.26, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -4, gz: 3.4, ga: 2.05, gy: -0.42, tw: -2.4 })],
+      [0.27, pose({ hh: 16.2, hx: 2, tl: 0.28, fx: 10, bx: -7, br: -0.5, gx: 9.8, gh: -3.4, gz: 3.2, ga: 2.15, gy: -0.44, tw: -2.4 })],
+      [0.37, pose({ hh: 16.8, hx: 1, tl: 0.16, fx: 8, bx: -6.4, gx: 7, gh: -6.6, gz: 4.2, ga: 1.5, gy: -0.3, tw: -1 })],
+      [0.47, pose({ hh: 17.4, tl: 0.1, fx: 6.4, bx: -6, gx: 3.4, gh: -7.6, gz: 3.6, ga: 0.6 })],
     ]);
   },
   shield() {

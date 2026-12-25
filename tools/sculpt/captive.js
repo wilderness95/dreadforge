@@ -2,6 +2,7 @@
 import { ball, block, chain, clouds, limb, noise, ring } from './shapes.js';
 import { Layer, sculpt } from './sculpt.js';
 import {
+  CANVAS,
   CLOTH,
   HAND_POSES,
   HEAD,
@@ -34,7 +35,7 @@ const FRAIL = 0.62;
 export function buildCaptive() {
   const trunk = new Layer(null, { hidden: true }).add(torso(FRAIL));
   const head = headShapes({ jaw: 0.9, gaunt: 1, brow: 1 });
-  const tone = paintSkin({ base: [178, 132, 108], dark: [84, 52, 44], dirt: 0.6, stubble: [84, 70, 62] });
+  const tone = paintSkin({ base: [178, 132, 108], dark: [84, 52, 44], dirt: 0.34, stubble: [84, 70, 62] });
 
   // bordák, kulcscsont, csontos lábszár
   const bones = [];
@@ -117,10 +118,10 @@ export function buildCaptive() {
   const stripes = (along, p, light) => {
     const wobble = (noise(p[0] * 0.8, p[1] * 0.8, p[2] * 0.8) - 0.5) * 0.35,
       t = ((((along + wobble) / 2.5) % 1) + 1) % 1;
-    const band = smooth(0, 0.06, t) * smooth(0.5, 0.44, t);
+    const band = smooth(0, 0.12, t) * smooth(0.56, 0.44, t);
     let c = mix([160, 150, 130], [50, 56, 68], band);
-    c = mix(c, [84, 64, 46], smooth(0.46, 0.76, clouds(p[0] * 0.45, p[1] * 0.35, p[2] * 0.45)) * 0.7);
-    return shade(c, (0.5 + 0.55 * light) * (0.88 + 0.24 * noise(p[0] * 3.2, p[1] * 3.2, p[2] * 3.2)));
+    c = mix(c, [84, 64, 46], smooth(0.4, 0.9, clouds(p[0] * 0.3, p[1] * 0.22, p[2] * 0.3)) * 0.55);
+    return shade(c, 0.42 + 0.62 * light);
   };
   const tatter = (p, size) => (noise(p[0] * 1.6, 3, p[2] * 1.6 + p[0]) - 0.4) * size;
   const folds = (p, amount) =>
@@ -135,7 +136,7 @@ export function buildCaptive() {
     const s = p[2] > 0 ? 1 : -1,
       q = local(s > 0 ? 5 : 7, p);
     const sleeve = q[1] > 0.9 && Math.abs(p[2]) > 4;
-    return { color: stripes(sleeve ? q[1] + 0.4 : p[1], p, light), material: CLOTH };
+    return { color: stripes(sleeve ? q[1] + 0.4 : p[1], p, light), material: CANVAS };
   })
     .over(cut)
     .bend((d, p) => {
@@ -175,7 +176,7 @@ export function buildCaptive() {
       (s) => Math.max(Math.abs(p[1] - 11.6), Math.abs(p[2] - s * 3.1) * 1.05) < 1.15 && p[0] > 0.4 && s > 0,
     );
     const c = stripes(p[1] + 1, p, light);
-    return { color: patch ? mix(c, shade([98, 78, 54], 0.5 + 0.6 * light), 0.85) : c, material: CLOTH };
+    return { color: patch ? mix(c, shade([98, 78, 54], 0.5 + 0.6 * light), 0.85) : c, material: CANVAS };
   })
     .over(legCut)
     .bend((d, p) => {

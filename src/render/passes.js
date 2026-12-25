@@ -1,5 +1,6 @@
 // A képkocka rajzolási menetei, sorrendben: árnyék, állókép másolása, modellek, fények, fényfoltok, izzás, utómunka.
 import { THEMES } from '../../content/levels/themes.js';
+import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, lerp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { drawFigure } from './figure.js';
@@ -43,8 +44,8 @@ function shadowPass() {
 
 // A terem állóképe a képkocka alapja.
 function copyRoom(room) {
-  const w = canvas.width,
-    h = canvas.height,
+  const w = view.width,
+    h = view.height,
     g = view.targets.g;
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, room.g.f);
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, g.f);
@@ -59,7 +60,7 @@ function copyRoom(room) {
 
 function modelPass() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, view.targets.g.f);
-  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.viewport(0, 0, view.width, view.height);
   meshPass(0, drawAll);
 }
 
@@ -135,11 +136,12 @@ function postPass([shakeX, shakeY]) {
     w = canvas.width,
     h = canvas.height;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.viewport(Math.round(shakeX * view.scale), -Math.round(shakeY * view.scale), w, h);
+  gl.viewport(Math.round((shakeX * w) / ROOM_W), -Math.round((shakeY * h) / ROOM_H), w, h);
   const u = useProgram('post');
   bindTexture(u.uX, view.targets.h, 0);
   bindTexture(u.uY, view.targets.b[1].t, 1);
   gl.uniform2f(u.uPx, 1 / w, 1 / h);
+  gl.uniform1f(u.uSS, view.width / w);
   gl.uniform1f(u.uTm, game.time % 500);
   gl.uniform1f(u.uDim, 1 - clamp(game.fade, 0, 1));
   hurtFlash = lerp(

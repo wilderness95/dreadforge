@@ -51,6 +51,23 @@ const wristFor = (grip, x, y, back) => {
   return vSub(grip, transform(m, PALM));
 };
 
+// A csukló legfeljebb ennyire hajolhat el az alkar vonalától; a fegyver ennél nagyobb elfordulását a kéz nem követi.
+const WRIST_LIMIT = 0.85;
+
+// A fegyvert fogó kéz állása: a marok a megadott ponton marad, a csukló nem csavarodik ki.
+function holdWith(grip, [x, y], back, shoulder, pole) {
+  y = vNorm(y);
+  for (let i = 0; i < 3; i++) {
+    const [elbow, wrist] = solveIk(shoulder, wristFor(grip, x, y, back), 7, 6.8, pole);
+    const forearm = vNorm(vSub(wrist, elbow)),
+      bend = Math.acos(clamp(vDot(forearm, y), -1, 1));
+    if (bend <= WRIST_LIMIT) break;
+    const across = vNorm(vSub(y, vScale(forearm, vDot(forearm, y))));
+    y = vAdd(vScale(forearm, Math.cos(WRIST_LIMIT)), vScale(across, Math.sin(WRIST_LIMIT)));
+  }
+  return { axes: [x, y], wrist: wristFor(grip, x, y, back) };
+}
+
 export function pose3d(e, k) {
   const p = e.out || BASE_POSE,
     o = {},
@@ -98,7 +115,7 @@ export function pose3d(e, k) {
       ch[1] + p.gh + gy * (Math.abs(p.ga) < 0.5 && p.gh > -6 ? 1 : 0.35),
       big ? 3.4 : p.gz + 1.5 * p.cv,
     ],
-    gd = [Math.cos(p.ga), Math.sin(p.ga), 0],
+    gd = [Math.cos(p.ga) * Math.cos(p.gy), Math.sin(p.ga) * Math.cos(p.gy), Math.sin(p.gy)],
     bk = p.ga > 2.9 ? -1 : 1,
     gu = [-Math.sin(p.ga) * bk, Math.cos(p.ga) * bk, 0],
     gz = vCross(gd, gu);
@@ -131,12 +148,14 @@ export function pose3d(e, k) {
     h1 = [e.grab[0] - 0.4, e.grab[1], 5.4];
     h2 = [e.grab[0] + 0.4, e.grab[1] + 0.5, -5.4];
   }
-  // Korom keze a fegyverhez igazodik: a jobb a markolatot fogja, a bal alulról tartja, vagy a jobbra kulcsolódik
-  const hands = k === 'hero' && heroHands(e, p, { G, gd, gu, gz, ch, fz });
-  if (hands) [h1, h2] = [hands.near.wrist, hands.far.wrist];
   // Fedezékben az egyik könyök lent marad, a másik alkar keresztezi a mellkast.
-  const [E1, W1, x1] = solveIk(S1, h1, 7, 6.8, [-0.35, -1, 0.62]),
-    [E2, W2, x2] = solveIk(S2, h2, 7, 6.8, lerp3([-0.35, -1, -0.62], [1, -0.1, -0.45], p.cv));
+  const pole1 = [-0.35, -1, 0.62],
+    pole2 = lerp3([-0.35, -1, -0.62], [1, -0.1, -0.45], p.cv);
+  // Korom keze a fegyverhez igazodik: a jobb a markolatot fogja, a bal alulról tartja, vagy a jobbra kulcsolódik
+  const hands = k === 'hero' && heroHands(e, p, { G, gd, gu, gz, ch, fz, S1, S2, pole1, pole2 });
+  if (hands) [h1, h2] = [hands.near.wrist, hands.far.wrist];
+  const [E1, W1, x1] = solveIk(S1, h1, 7, 6.8, pole1),
+    [E2, W2, x2] = solveIk(S2, h2, 7, 6.8, pole2);
   F.push(
     basisAlongY(S1, vSub(E1, S1), vScale(x1, -1)),
     basisAlongY(E1, vSub(W1, E1), vScale(x1, -1)),
@@ -210,31 +229,34 @@ export function pose3d(e, k) {
 
 const FREE_GRIP = { climb: 'grip', drink: 'grip', pilot: 'grip', act: 'grip' };
 
-function heroHands(e, p, { G, gd, gu, gz, ch, fz }) {
+function heroHands(e, p, { G, gd, gu, gz, ch, fz, S1, S2, pole1, pole2 }) {
   const hold = holdOf(e),
     onGun = ([x, y]) => vAdd(G, vAdd(vScale(gd, x), vScale(gu, y)));
-  const nearAxes = [vAdd(gu, vScale(gd, -0.25)), vAdd(gd, vScale(gu, -0.12))],
+  // Tusütésnél a cső oldalra fordul (gy): ilyenkor ököllel fogja a tus nyakát, a hüvelykujja a cső felé áll.
+  const fist = clamp(-p.gy / 0.4, 0, 1);
+  const nearAxes = [
+      lerp3(vAdd(gu, vScale(gd, -0.25)), gd, fist),
+      lerp3(vAdd(gd, vScale(gu, -0.12)), [1, 0.1, 0.15], fist),
+    ],
     farAxes = hold.cup
       ? [vAdd(gu, vScale(gd, 0.35)), vAdd(gd, vAdd(vScale(gz, 0.35), vScale(gu, -0.2)))]
       : [gd, vAdd(vScale(gu, 0.5), vAdd(vScale(gz, 0.8), vScale(gd, 0.12)))];
   const pump = hold.cup ? 0 : p.pu;
   const free = FREE_GRIP[e.an] || 'relaxed';
+  const near = holdWith(onGun(hold.near), nearAxes, -1, S1, pole1),
+    far = holdWith(onGun([hold.far[0] + pump, hold.far[1]]), farAxes, 1, S2, pole2);
   return {
     near: {
-      model: p.nw > 0.5 ? 'trigger' : free,
-      axes: nearAxes,
+      model: p.nw <= 0.5 ? free : fist > 0.4 ? 'grip' : 'trigger',
+      axes: near.axes,
       held: p.nw,
-      wrist: lerp3([ch[0] + p.nx, ch[1] + p.nh, fz(p.nx)], wristFor(onGun(hold.near), ...nearAxes, -1), p.nw),
+      wrist: lerp3([ch[0] + p.nx, ch[1] + p.nh, fz(p.nx)], near.wrist, p.nw),
     },
     far: {
       model: p.ow > 0.5 ? 'grip' : free,
-      axes: farAxes,
+      axes: far.axes,
       held: p.ow,
-      wrist: lerp3(
-        [ch[0] + p.ox, ch[1] + p.oh, -fz(p.ox)],
-        wristFor(onGun([hold.far[0] + pump, hold.far[1]]), ...farAxes, 1),
-        p.ow,
-      ),
+      wrist: lerp3([ch[0] + p.ox, ch[1] + p.oh, -fz(p.ox)], far.wrist, p.ow),
     },
   };
 }

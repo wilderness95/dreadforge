@@ -12,21 +12,38 @@ export const fragment = `${HEADER}
 in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE;uniform float uF,uSd,uFade;uniform int uShadow;uniform vec3 uAx;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 ${NOISE}
+// Minden mintát csak addig rajzolunk, amíg a képpontoknál durvább; ami finomabb lenne, az zajként vibrálna.
+float px;
+float keep(float f){return 1.-smoothstep(.28,.62,px*f);}
+float nn(vec3 p,float f){return mix(.5,n3(p*f),keep(f));}
+float ns(vec3 p,vec3 f){return mix(.5,n3(p*f),keep(max(f.x,max(f.y,f.z))));}
+float f2(vec3 p,float f){return nn(p,f)*.6+mix(.5,n3(p*f*2.1+5.),keep(f*2.1))*.4;}
 float hd(vec3 p){vec3 s=p+uSd;
- if(vM==0)return fb2(s*5.5)*.040+n3(s*2.1)*.022;
- if(vM==10)return fb2(s*6.)*.028+n3(s*vec3(2.,9.,9.))*.018;
- if(vM==1)return fb2(s*2.6)*.13+n3(s*8.)*.045;
- if(vM==2)return fb2(s*3.6)*.24+n3(s*1.1)*.2;
- if(vM==3)return fb2(s*2.3)*.2+n3(s*vec3(1.2,7.,7.))*.05+smoothstep(.55,.75,n3(s*1.1+3.))*.18;
- if(vM==5)return n3(s*vec3(9.,1.6,9.))*.10;
- if(vM==6){vec3 q=s*mix(vec3(2.6),vec3(.2),uAx);return fb2(q)*.7+n3(q*vec3(2.,2.,2.))*.12;}
- if(vM==7)return fb2(s*1.9)*.42+n3(s*6.)*.08;
- if(vM==9)return fb2(s*2.6)*.3;
- return fb2(s*3.)*.16;}
+ if(vM==0)return f2(s,5.5)*.026+nn(s,2.1)*.018+nn(s,15.)*.012;
+ if(vM==10)return f2(s,6.)*.028+ns(s,vec3(2.,9.,9.))*.018;
+ if(vM==1)return f2(s,2.6)*.12+nn(s,8.)*.045;
+ if(vM==2)return f2(s,3.6)*.20+nn(s,1.1)*.2+nn(s,11.)*.03;
+ if(vM==3)return f2(s,2.3)*.2+ns(s,vec3(1.2,7.,7.))*.05+smoothstep(.55,.75,nn(s,1.1))*.18;
+ if(vM==5)return ns(s,vec3(9.,1.6,9.))*.10+ns(s,vec3(22.,2.,22.))*.05;
+ if(vM==6){vec3 q=mix(vec3(2.6),vec3(.2),uAx);return (ns(s,q)*.6+ns(s,q*2.1)*.4)*.7+ns(s,q*2.)*.12;}
+ if(vM==7)return f2(s,1.9)*.42+nn(s,6.)*.08;
+ if(vM==9)return f2(s,2.6)*.3;
+ // 11: vastag vászon, átlós szövéssel; 12: bordás kötés; 13: fegyveracél
+ if(vM==11)return f2(s,1.7)*.05+nn(s,9.)*.02+sin((s.x+s.z)*26.+s.y*44.)*.004*keep(8.5);
+ if(vM==12)return f2(s,1.9)*.05+nn(s,12.)*.012+sin(atan(p.z,p.x)*64.)*.014*keep(5.);
+ if(vM==13)return ns(s,vec3(1.,9.,9.))*.02;
+ return f2(s,3.)*.16;}
 void main(){if(uShadow==1){o0=vec4(gl_FragCoord.z);return;}
  if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
- vec3 n=normalize(vN);float e=.07;float h=hd(vR);vec3 g=vec3(hd(vR+vec3(e,0,0))-h,hd(vR+vec3(0,e,0))-h,hd(vR+vec3(0,0,e))-h)/e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
- vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.24+.16*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1)sp=.02;
- c*=vM==0?.90+.2*fb2(vR*1.3):.74+.52*fb2(vR*2.2+uSd);c=mix(vec3(dot(c,vec3(.33))),c,.92);
+ px=length(fwidth(vR));
+ vec3 n=normalize(vN);float e=max(.05,px*.6);float h=hd(vR);vec3 g=vec3(hd(vR+vec3(e,0,0))-h,hd(vR+vec3(0,e,0))-h,hd(vR+vec3(0,0,e))-h)/e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
+ vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.20+.14*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==13)sp=.62;else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1||vM==11||vM==12)sp=.02;
+ float t=f2(vR+uSd,2.2);
+ if(vM==0)c*=.93+.14*f2(vR,1.3);
+ else if(vM==11){float w=sin((vR.x+vR.z)*26.+vR.y*44.);c*=(.93+.14*t)*(1.+.07*w*keep(8.5))*(.92+.16*nn(vR,14.));}
+ else if(vM==12)c*=(.93+.14*t)*(1.+.05*sin(atan(vR.z,vR.x)*64.)*keep(5.));
+ else if(vM==13)c*=.96+.08*t;
+ else c*=.82+.36*t;
+ c=mix(vec3(dot(c,vec3(.33))),c,.92);
  if(vM==4){o0=vec4(0,0,0,0);o1=vec4(n*.5+.5,0);o2=vec4(vC*uT.a,1);return;}
  o0=vec4(sqrt(c*uT.rgb),sp);o1=vec4(n*.5+.5,uF);o2=vec4(uE,vA);}`;

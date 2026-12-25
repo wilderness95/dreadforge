@@ -1,6 +1,6 @@
 // Képernyőn kívüli felületek és a felbontás állítása.
 import { ROOM_H, ROOM_W } from '../core/constants.js';
-import { canvas, createFramebuffer, createTexture, gl } from './gl.js';
+import { createFramebuffer, createTexture, gl } from './gl.js';
 import { view } from './view.js';
 
 export const SHADOW_SIZE = 1024;
@@ -39,10 +39,8 @@ export const freeRoom = (r) => {
 
 export function setScale(n) {
   view.scale = n;
-  canvas.width = Math.round(ROOM_W * view.scale);
-  canvas.height = Math.round(ROOM_H * view.scale);
-  const w = canvas.width,
-    h = canvas.height;
+  const w = (view.width = Math.round(ROOM_W * view.scale)),
+    h = (view.height = Math.round(ROOM_H * view.scale));
   for (const k in view.rooms) freeRoom(view.rooms[k]);
   view.rooms = {};
   if (view.targets.g) {

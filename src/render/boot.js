@@ -1,12 +1,10 @@
 // A rajzoló elindítása.
-import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
-import { clamp } from '../core/math.js';
 import { buildProgram, canvas, createFramebuffer, createTexture, gl } from './gl.js';
 import { MeshBatch } from './mesh.js';
 import { loadModels } from './model-loader.js';
 import { spriteData } from './sprites.js';
-import { setScale } from './targets.js';
+import { measureQuality } from './quality.js';
 import { view } from './view.js';
 
 export async function boot() {
@@ -46,14 +44,8 @@ export async function boot() {
     buildProgram(n);
     await new Promise((r) => setTimeout(r));
   }
-  setScale(
-    clamp(
-      Math.round((((canvas.clientWidth || 1000) * (window.devicePixelRatio || 1)) / ROOM_W) * 2) / 2,
-      2,
-      matchMedia('(pointer:coarse)').matches ? 3 : 4,
-    ),
-  );
   view.ready = true;
+  measureQuality();
   $('go').disabled = false;
   $('go').textContent = old;
 }

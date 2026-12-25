@@ -19,7 +19,7 @@ export function getRoom(rx, ry) {
 
 function dropOldest() {
   const ids = Object.keys(view.rooms);
-  if (ids.length <= 3) return;
+  if (ids.length <= (view.width > 2200 ? 2 : 3)) return; // nagy felbontásnál egy terem 80 MB videomemória
   const oldest = ids.sort((a, b) => view.rooms[a].used - view.rooms[b].used)[0];
   freeRoom(view.rooms[oldest]);
   delete view.rooms[oldest];

@@ -2,9 +2,10 @@
 import { ball, block, chain, clouds, limb, noise, ring } from './shapes.js';
 import { Layer, sculpt } from './sculpt.js';
 import {
-  CLOTH,
+  CANVAS,
   HAND_POSES,
   HEAD,
+  KNIT,
   LEATHER,
   METAL,
   SIDES,
@@ -28,14 +29,12 @@ import {
 } from './human.js';
 import { beard, hairCap, paintHair, strands, weighHair } from './hair.js';
 
-const skinTone = { base: [190, 128, 98], dirt: 0.42 };
+const skinTone = { base: [190, 128, 98], dirt: 0.2 };
 const LEATHER_COLOR = [70, 48, 36];
 
-const worn = (color, dirtColor, amount) => (p, n, light) => {
-  const wear = clouds(p[0] * 0.5, p[1] * 0.4, p[2] * 0.5),
-    c = mix(shade(color, 0.55 + 0.5 * light), dirtColor, smooth(0.5, 0.75, wear) * amount);
-  return { color: shade(c, 0.88 + 0.24 * noise(p[0] * 3, p[1] * 3, p[2] * 3)), material: CLOTH };
-};
+// A ruha alapszíne; a redők mélyén sötétebb és melegebb.
+const cloth = (color, light, deep = 0.42) => mix(shade(color, deep), color, smooth(0.2, 1, light));
+const bump = (x, at, width) => Math.exp(-(((x - at) / width) ** 2));
 
 export function buildHero() {
   const trunk = new Layer(null, { hidden: true }).add(torso(1));
@@ -46,9 +45,9 @@ export function buildHero() {
   // trikó
   const shirt = new Layer(
     (p, n, light) => {
-      const { color } = worn([168, 170, 172], [104, 88, 72], 0.5)(p, n, light);
-      const sweat = smooth(3, 0.5, Math.hypot(p[0] - 1.8, p[1] - 28, p[2])) * 0.18;
-      return { color: shade(color, 1 - sweat), material: CLOTH };
+      const grime = smooth(26.5, 21.5, p[1]) * (0.25 + 0.45 * clouds(p[0] * 0.35, p[1] * 0.25, p[2] * 0.35)),
+        sweat = smooth(3.4, 0.6, Math.hypot(p[0] - 1.8, (p[1] - 28.4) * 0.7, p[2])) * 0.2;
+      return { color: mix(cloth([166, 164, 158], light, 0.72), [104, 90, 74], grime + sweat), material: KNIT };
     },
     { weigh: (p) => weighBody(p, [0, 1, 2]) },
   )
@@ -86,10 +85,14 @@ export function buildHero() {
     }),
   ]);
   const trousers = new Layer((p, n, light) => {
-    const { color } = worn([52, 84, 128], [70, 58, 48], 0.55)(p, n, light);
-    const knee = SIDES.some((s) => Math.hypot(p[0] - 1.6, (p[1] - 11.4) * 0.6, p[2] - s * 3.1) < 1.2);
-    const seam = Math.abs(p[0] + 0.1) < 0.09 && Math.abs(p[2]) > 3 && p[1] < 19;
-    return { color: shade(knee ? mix(color, [120, 132, 146], 0.35) : color, seam ? 0.6 : 1), material: CLOTH };
+    // elöl a comb és a térd kifakult, a szárak alja poros, oldalt varrás fut
+    const front = smooth(-0.1, 0.8, n[0]);
+    const faded = front * (0.4 * bump(p[1], 15.5, 2.8) + 0.62 * bump(p[1], 11.3, 1.5)) + 0.25 * smooth(0.75, 1, light);
+    const dust = 0.5 * smooth(8, 3.6, p[1]);
+    const seam = 0.35 * bump(p[0], -0.1, 0.16) * smooth(2.6, 3.2, Math.abs(p[2])) * smooth(20, 19, p[1]);
+    let color = mix(cloth([58, 74, 102], light), [122, 134, 150], faded);
+    color = mix(color, [92, 80, 66], dust);
+    return { color: shade(color, 1 - seam), material: CANVAS };
   })
     .over(legs)
     .bend((d, p) => {
@@ -306,7 +309,7 @@ export function buildHand(name) {
     const red = Math.max(...knuckles.map((k) => smooth(0.18, -0.12, k.distance(p))));
     let color = mix(out.color, [172, 88, 66], red * 0.38);
     if (hand.nails.some((nail) => nail.distance(p) < 0.02)) color = mix(color, [214, 168, 142], 0.65);
-    color = mix(color, [66, 46, 36], 0.5 * smooth(0.5, 0.75, clouds(p[0] * 1.1, p[1] * 1.1 + 4, p[2] * 1.1)));
+    color = mix(color, [66, 46, 36], 0.25 * smooth(0.5, 0.85, clouds(p[0] * 1.1, p[1] * 1.1 + 4, p[2] * 1.1)));
     return { color, material: SKIN };
   });
   addHand(skin, hand);

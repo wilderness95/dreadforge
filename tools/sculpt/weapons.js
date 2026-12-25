@@ -1,17 +1,17 @@
 // Korom megszerezhető fegyverei és a tárdoboz. x a cső iránya, y felfelé; a kéz helye: content/models/weapons/holds.js
 import { ball, block, chain, clouds, limb, noise, ring, rod } from './shapes.js';
 import { Layer, sculpt } from './sculpt.js';
-import { LEATHER, METAL, mix, shade } from './human.js';
+import { LEATHER, METAL, STEEL, mix, shade, smooth } from './human.js';
 
 const steel = (base, worn = [150, 148, 144]) =>
   new Layer((p, n, light) => {
     const scratch = Math.max(0, noise(p[0] * 0.9, p[1] * 5, p[2] * 5) - 0.7) * 0.5;
     // a kiálló élek fényesre koptak
-    const edge = Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(n[2])) < 0.9 ? 0.22 : 0;
+    const edge = 0.3 * smooth(0.97, 0.8, Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(n[2])));
     const c = mix(base, worn, Math.min(0.7, scratch + edge * light));
     return {
-      color: shade(c, (0.45 + 0.6 * light) * (0.94 + 0.12 * clouds(p[0] * 1.5, p[1] * 1.5, p[2] * 1.5))),
-      material: METAL,
+      color: shade(c, (0.45 + 0.6 * light) * (0.97 + 0.06 * clouds(p[0], p[1], p[2]))),
+      material: STEEL,
     };
   });
 const bakelite = (base) =>

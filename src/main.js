@@ -4,7 +4,7 @@ import { game } from './core/state.js';
 import { updateGame } from './game/update.js';
 import { boot } from './render/boot.js';
 import { draw } from './render/frame.js';
-import { setScale } from './render/targets.js';
+import { watchSpeed } from './render/quality.js';
 import { view } from './render/view.js';
 import { setCam } from './world/camera.js';
 import { loadLevel } from './world/level.js';
@@ -27,18 +27,10 @@ let last = performance.now();
 
 let acc = 0;
 
-let slow = 0;
-
 function loop(n) {
   requestAnimationFrame(loop);
   const dt = n - last;
-  if (view.ready && !window.__test && game.mode === 'play' && dt < 400) {
-    slow = slow * 0.97 + dt * 0.03;
-    if (slow > 26 && view.scale > 1.25) {
-      setScale(Math.max(1.25, view.scale - 0.5));
-      slow = 8;
-    }
-  }
+  if (view.ready && !window.__test && game.mode === 'play' && dt < 400) watchSpeed(dt);
   acc += Math.min(0.1, dt / 1000);
   last = n;
   if (!window.__test) {

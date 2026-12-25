@@ -11,7 +11,10 @@ export const SKIN = 0,
   CLOTH = 1,
   LEATHER = 2,
   METAL = 3,
-  HAIR = 5;
+  HAIR = 5,
+  CANVAS = 11, // farmer, vászon: a szövést a shader rajzolja
+  KNIT = 12, // bordás trikó
+  STEEL = 13; // karbantartott fegyveracél, rozsda nélkül
 
 export const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -307,7 +310,7 @@ export const paintSkin =
   (p, n, light, layer) => {
     const [x, y, z] = p;
     let c = mix(base, dark, (1 - light) * 0.75);
-    c = shade(c, 0.9 + 0.22 * clouds(x * 0.9, y * 0.9, z * 0.9));
+    c = shade(c, 0.95 + 0.1 * clouds(x * 0.5, y * 0.5, z * 0.5));
     const q = local(4, p);
     if (y > 34) {
       const red = Math.max(
@@ -325,7 +328,7 @@ export const paintSkin =
         c = mix(c, stubble, mask * (0.45 + 0.35 * noise(x * 14, y * 14, z * 14)));
       }
     }
-    const smear = smooth(0.52, 0.74, clouds(x * 0.42 + 9, y * 0.36, z * 0.42));
+    const smear = smooth(0.5, 0.85, clouds(x * 0.3 + 9, y * 0.22, z * 0.3));
     c = mix(c, [66, 48, 38], smear * dirt);
     return { color: c, material: layer.material ?? SKIN };
   };
