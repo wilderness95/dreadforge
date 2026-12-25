@@ -382,9 +382,9 @@
       "about": "Nem bújik el, hármas sorozatokat lő, de lassan tölt.",
       "look": {
         "build": "hatalmas, tömzsi, gépszerű",
-        "head": "vasszájú sisak keskeny, izzó réssel és két szarvval",
+        "head": "kerek vassisak izzó szemekkel, rácsos szájjal, a tetején kürtővel",
         "hair": null,
-        "outfit": "gőzhajtású rohampáncél: rozsdás, vörösre festett lemezek",
+        "outfit": "gőzhajtású rohampáncél: kormos acél, vörösre festett vállak",
         "gear": ["gőzkazán a hátán, füstölő kéményekkel", "izzó mellkasi rostély", "tüskés vállvért"],
         "colors": {
           "skin": null,
