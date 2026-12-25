@@ -45,9 +45,10 @@ export const noiseBuf = () => {
   return noise1s;
 };
 
-export function tone(type, a, b, d, v) {
+// Az effektek két alaphangja. after: ennyi másodperc múlva szóljon
+export function tone(type, a, b, d, v, after = 0) {
   if (!sound.ctx || sound.muted) return;
-  const t = sound.ctx.currentTime,
+  const t = sound.ctx.currentTime + after,
     o = sound.ctx.createOscillator(),
     q = sound.ctx.createGain();
   o.type = type;
@@ -56,15 +57,15 @@ export function tone(type, a, b, d, v) {
   q.gain.setValueAtTime(0.0001, t);
   q.gain.linearRampToValueAtTime(v, t + 0.008);
   q.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(q).connect(sound.master);
+  o.connect(q).connect(sound.effects);
   o.start(t);
   o.stop(t + d + 0.05);
 }
 
-export function hiss(d, v, fr, ty = 'lowpass') {
+export function hiss(d, v, fr, ty = 'lowpass', after = 0) {
   if (!sound.ctx || sound.muted) return;
   noiseBuf();
-  const t = sound.ctx.currentTime,
+  const t = sound.ctx.currentTime + after,
     s = sound.ctx.createBufferSource(),
     f = sound.ctx.createBiquadFilter(),
     q = sound.ctx.createGain();
@@ -75,7 +76,7 @@ export function hiss(d, v, fr, ty = 'lowpass') {
   f.frequency.exponentialRampToValueAtTime(fr / 5, t + d);
   q.gain.setValueAtTime(v, t);
   q.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  s.connect(f).connect(q).connect(sound.master);
+  s.connect(f).connect(q).connect(sound.effects);
   s.start(t, rnd(0.5));
   s.stop(t + d);
 }

@@ -27,16 +27,32 @@ export function strings(t, ms, d, v, br = 1500) {
   for (const m of ms) for (const x of [-11, 9]) osc('sawtooth', noteHz(m), t, t + d + 0.55, f, x);
 }
 
-export function choir(t, ms, d, v) {
-  const g0 = envelope(t, v, 0.45, Math.max(0.05, d - 0.45), 0.6, sound.chorus),
-    e = t + d + 0.65,
-    b = sound.ctx.createGain();
-  b.gain.value = 1;
-  for (const [f, q, a] of [
+// A kórus magánhangzói: [frekvencia, élesség, erő]
+export const VOWELS = {
+  a: [
     [650, 7, 1],
     [1080, 9, 0.55],
     [2650, 11, 0.26],
-  ]) {
+  ],
+  o: [
+    [400, 5, 1],
+    [760, 8, 0.5],
+    [2400, 11, 0.1],
+  ],
+  u: [
+    [310, 5, 1],
+    [820, 9, 0.2],
+    [2250, 11, 0.05],
+  ],
+};
+
+export function choir(t, ms, d, v, vowel = 'a') {
+  const rise = Math.min(0.45, d * 0.35),
+    g0 = envelope(t, v, rise, Math.max(0.05, d - rise), 0.6, sound.chorus),
+    e = t + d + 0.65,
+    b = sound.ctx.createGain();
+  b.gain.value = 1;
+  for (const [f, q, a] of VOWELS[vowel]) {
     const w = sound.ctx.createGain();
     w.gain.value = a * 2.6;
     w.connect(g0);
@@ -84,11 +100,11 @@ export function guitar(t, m, d, v) {
     osc('sawtooth', noteHz(m + o), t, e, g0, x);
 }
 
-export function bell(t, f, d, v, ra, ix) {
+export function bell(t, f, d, v, ra, ix, to = sound.chorus) {
   const c = sound.ctx.createOscillator(),
     m = sound.ctx.createOscillator(),
     mg = sound.ctx.createGain(),
-    q = envelope(t, v, 0.002, 0, d, sound.chorus);
+    q = envelope(t, v, 0.002, 0, d, to);
   c.frequency.value = f;
   m.frequency.value = f * ra;
   mg.gain.setValueAtTime(f * ix, t);

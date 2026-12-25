@@ -1,4 +1,5 @@
-// A Web Audio lánc: főhangerő, zenecsatorna, visszhang, kórus, torzító.
+// A hangok útja: a zene, az effektek és a háttérhangok csatornája, a visszhangok, a kórus, a torzító, a főhangerő.
+import { startAmbience } from './ambience.js';
 import { startTrack } from './recorded-track.js';
 import { sequence } from './sequencer.js';
 import { sound } from './state.js';
@@ -14,84 +15,122 @@ export function startAudio() {
   } catch {
     return;
   }
-  sound.master = sound.ctx.createGain();
-  sound.master.connect(sound.ctx.destination);
-  sound.music = sound.ctx.createGain();
+  buildChannels();
+  setInterval(sequence, 50);
+  startAmbience();
+  startTrack();
+}
+
+const gain = (value) => {
+  const node = sound.ctx.createGain();
+  node.gain.value = value;
+  return node;
+};
+const equalizer = (type, frequency, boost = 0) => {
+  const node = sound.ctx.createBiquadFilter();
+  node.type = type;
+  node.frequency.value = frequency;
+  node.gain.value = boost;
+  return node;
+};
+
+// Egy terem visszhangja: elhaló zaj. dark: mennyire tompa (0–1, a kisebb a tompább)
+function reverb(seconds, dark, fall) {
+  const { ctx } = sound,
+    length = Math.floor(ctx.sampleRate * seconds),
+    buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let side = 0; side < 2; side++) {
+    const a = buffer.getChannelData(side);
+    let last = 0;
+    for (let i = 0; i < length; i++) {
+      last += (Math.random() * 2 - 1 - last) * dark;
+      a[i] = last * (1 - i / length) ** fall;
+    }
+  }
+  const node = ctx.createConvolver();
+  node.buffer = buffer;
+  return node;
+}
+
+// Visszaverődés: ugyanaz újra és újra, egyre tompábban
+function echo(delay, feedback, tone, wet) {
+  const line = sound.ctx.createDelay(1),
+    dampen = equalizer('lowpass', tone);
+  line.delayTime.value = delay;
+  line.connect(dampen).connect(gain(feedback)).connect(line);
+  dampen.connect(wet).connect(sound.master);
+  return line;
+}
+
+export function buildChannels() {
+  const { ctx } = sound;
+  sound.master = gain(1);
+  sound.master.connect(ctx.destination);
+  buildMusic();
+  buildEffects();
   applyVolume();
-  const lp = sound.ctx.createBiquadFilter();
-  lp.type = 'highshelf';
-  lp.frequency.value = 1700;
-  lp.gain.value = 4;
-  const dl = sound.ctx.createDelay(1),
-    fb = sound.ctx.createGain(),
-    wet = sound.ctx.createGain(),
-    dp = sound.ctx.createBiquadFilter();
-  dl.delayTime.value = 0.31;
-  fb.gain.value = 0.42;
-  wet.gain.value = 0.3;
-  dp.type = 'lowpass';
-  dp.frequency.value = 1100;
-  const cp0 = sound.ctx.createDynamicsCompressor();
-  cp0.threshold.value = -17;
-  cp0.ratio.value = 3.5;
-  cp0.attack.value = 0.006;
-  cp0.release.value = 0.16;
-  cp0.connect(sound.master);
-  sound.chorus = sound.ctx.createGain();
+}
+
+function buildMusic() {
+  const { ctx } = sound;
+  sound.music = gain(1);
+  sound.muffle = equalizer('lowpass', 20000); // fedezékben tompább
+  const glue = ctx.createDynamicsCompressor();
+  glue.threshold.value = -17;
+  glue.ratio.value = 3.5;
+  glue.attack.value = 0.006;
+  glue.release.value = 0.16;
+  sound.trim = gain(1);
+  sound.music.connect(sound.trim).connect(sound.muffle);
+  sound.muffle
+    .connect(equalizer('highshelf', 1700, 4))
+    .connect(glue)
+    .connect(sound.master);
+  sound.muffle
+    .connect(reverb(2.6, 0.35, 3.2))
+    .connect(gain(0.55))
+    .connect(sound.master);
+  sound.muffle.connect(echo(0.31, 0.42, 1100, gain(0.3)));
+
+  sound.chorus = gain(1);
   sound.chorus.connect(sound.music);
-  for (const [tm, rt2] of [
+  for (const [delay, speed] of [
     [0.017, 0.43],
     [0.026, 0.31],
   ]) {
-    const d = sound.ctx.createDelay(0.1),
-      l = sound.ctx.createOscillator(),
-      lg = sound.ctx.createGain(),
-      w = sound.ctx.createGain();
-    d.delayTime.value = tm;
-    l.frequency.value = rt2;
-    lg.gain.value = 0.0032;
-    w.gain.value = 0.55;
-    l.connect(lg).connect(d.delayTime);
-    l.start();
-    sound.chorus.connect(d).connect(w).connect(sound.music);
+    const line = ctx.createDelay(0.1),
+      sway = ctx.createOscillator();
+    line.delayTime.value = delay;
+    sway.frequency.value = speed;
+    sway.connect(gain(0.0032)).connect(line.delayTime);
+    sway.start();
+    sound.chorus.connect(line).connect(gain(0.55)).connect(sound.music);
   }
-  sound.distortion = sound.ctx.createWaveShaper();
-  {
-    const c = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) {
-      const x = i / 511.5 - 1;
-      c[i] = Math.tanh(x * 9) * 0.8 + Math.tanh(x * 2) * 0.2;
-    }
-    sound.distortion.curve = c;
+
+  sound.distortion = ctx.createWaveShaper();
+  sound.distortion.curve = Float32Array.from({ length: 1024 }, (_, i) => {
+    const x = i / 511.5 - 1;
+    return Math.tanh(x * 9) * 0.8 + Math.tanh(x * 2) * 0.2;
+  });
+  sound.distortion
+    .connect(equalizer('lowpass', 3800))
+    .connect(equalizer('highpass', 95))
+    .connect(gain(0.17))
+    .connect(sound.music);
+}
+
+// Az effektek és a háttérhangok ugyanabban a teremben szólnak. A visszhang erejét az ambience.js állítja.
+function buildEffects() {
+  sound.effects = gain(1);
+  sound.ambience = gain(0);
+  sound.hall = gain(0); // csarnok, barlang
+  sound.slap = gain(0); // szemközti sziklafal
+  const hall = reverb(3.2, 0.22, 3.6),
+    slap = echo(0.36, 0.38, 1300, sound.slap);
+  hall.connect(sound.hall).connect(sound.master);
+  for (const channel of [sound.effects, sound.ambience]) {
+    channel.connect(sound.master);
+    channel.connect(hall);
+    channel.connect(slap);
   }
-  const dl2 = sound.ctx.createBiquadFilter(),
-    dh = sound.ctx.createBiquadFilter(),
-    dg2 = sound.ctx.createGain();
-  dl2.type = 'lowpass';
-  dl2.frequency.value = 3800;
-  dh.type = 'highpass';
-  dh.frequency.value = 95;
-  dg2.gain.value = 0.17;
-  sound.distortion.connect(dl2).connect(dh).connect(dg2).connect(sound.music);
-  sound.music.connect(lp).connect(cp0);
-  const cr = sound.ctx.createConvolver(),
-    n0 = Math.floor(sound.ctx.sampleRate * 2.6),
-    ib = sound.ctx.createBuffer(2, n0, sound.ctx.sampleRate),
-    rv = sound.ctx.createGain();
-  for (let c = 0; c < 2; c++) {
-    const a = ib.getChannelData(c);
-    let lpv = 0;
-    for (let i = 0; i < n0; i++) {
-      lpv += (Math.random() * 2 - 1 - lpv) * 0.35;
-      a[i] = lpv * (1 - i / n0) ** 3.2;
-    }
-  }
-  cr.buffer = ib;
-  rv.gain.value = 0.55;
-  sound.music.connect(cr).connect(rv).connect(sound.master);
-  sound.music.connect(dl);
-  dl.connect(dp).connect(fb).connect(dl);
-  dp.connect(wet).connect(sound.master);
-  setInterval(sequence, 50);
-  startTrack();
 }

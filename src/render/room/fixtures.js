@@ -7,6 +7,7 @@ import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
+import { hasPlanks } from '../../world/ground.js';
 import { grass, icicles, moss, roots, snowCap, vine, wire } from '../soft-geometry.js';
 import { view } from '../view.js';
 import { isFloor } from './decor.js';
@@ -86,10 +87,8 @@ export function addFloors(room) {
         y = row * TILE + 0.2;
       if (!floor) continue;
       const { model, z, tint, chance } = floor;
-      if (!chance) addToRoom(room, model, x, y, z, { t: tint });
-      // foltokban, négy csempénként
-      else if (hash(c >> 2, r, room.seed + 41) > 1 - chance)
-        addToRoom(room, model, x, y, z, { roll: (hash(c, r, 4) - 0.5) * 0.02, t: tint });
+      if (hasPlanks(room, c, r))
+        addToRoom(room, model, x, y, z, { roll: chance ? (hash(c, r, 4) - 0.5) * 0.02 : 0, t: tint });
     }
 }
 

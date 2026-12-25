@@ -1,5 +1,5 @@
 // A pálya adatai: név, helyszín, bevezető, történet, zene.
-import { TRACKS } from '../../../content/sounds/songs/moods.js';
+import { SONGS } from '../../../content/sounds/songs/index.js';
 import { STORY } from '../../../content/story/index.js';
 import { THEMES } from '../../../content/themes/index.js';
 import { capital } from '../dom.js';
@@ -44,8 +44,8 @@ export const levelSection = {
       choiceField(
         'Zene',
         [
-          { value: undefined, name: 'A pálya sorszáma szerint' },
-          ...TRACKS.map((_, i) => ({ value: i, name: `${i + 1}. pálya zenéje` })),
+          { value: undefined, name: 'A helyszín zenéje' },
+          ...SONGS.map((song, i) => ({ value: i, name: `${song.name} (${THEMES[i].name})` })),
         ],
         ...bind('music'),
       ),

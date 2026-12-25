@@ -18,11 +18,8 @@ export function startTrial(start = null) {
     return toast('Nincs kezdőhely a pályán. Tegyél le egyet, vagy használd a „Próba innen” eszközt.', 'error');
   const frame = h('iframe', { title: 'Próbajáték', allow: 'autoplay' });
   const run = () => {
-    const { level, index } = editor;
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({ level: { music: index, ...toGameLevel(level), seed: seedOf(level) }, start, kit }),
-    );
+    const { level } = editor;
+    localStorage.setItem(KEY, JSON.stringify({ level: { ...toGameLevel(level), seed: seedOf(level) }, start, kit }));
     frame.src = '../index.html?proba';
   };
   frame.addEventListener('load', () => {

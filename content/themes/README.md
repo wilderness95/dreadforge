@@ -18,7 +18,8 @@ A díszek nincsenek stílushoz kötve: a szerkesztő palettájáról bármelyik 
 ## Új stílus
 
 1. Másolj le egy fájlt, írd át, és vedd fel az `index.js` listájának **a végére**. A sorrendet ne változtasd, mert a pályák sorszámmal hivatkoznak rá.
-2. Ennyi. A játék, a szerkesztő listája és az ellenőrzése is ebből dolgozik.
+2. Zenét és háttérhangot a `content/sounds/songs/index.js` és a `content/sounds/places/index.js` listájának végén kap. Amíg nincs, a bányáé szól.
+3. Ennyi. A játék, a szerkesztő listája és az ellenőrzése is ebből dolgozik.
 
 Amit nem adsz meg, arra az `index.js` elején lévő alapértékek érvényesek. A színek 0–1 közötti számok a fényeknél és a kőzetnél, 0–255 közöttiek minden másnál.
 

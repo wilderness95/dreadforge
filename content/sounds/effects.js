@@ -1,5 +1,48 @@
 // Hangeffektek. Mind szintetizált, nincs hozzájuk hangfájl.
 import { hiss, tone } from '../../src/audio/synth.js';
+import { rnd } from '../../src/core/math.js';
+
+// Egy lépés a különböző talajokon. v: erő, k: egy kis véletlen eltérés, hogy ne legyen két egyforma
+const STEPS = {
+  stone(v, k) {
+    hiss(0.05, 0.14 * v, 640 * k);
+    tone('sine', 150 * k, 68, 0.05, 0.1 * v);
+    hiss(0.02, 0.04 * v, 3600 * k, 'bandpass');
+  },
+  wood(v, k) {
+    tone('triangle', 190 * k, 96, 0.09, 0.12 * v);
+    tone('sine', 415 * k, 300, 0.04, 0.05 * v);
+    hiss(0.05, 0.09 * v, 1000);
+  },
+  metal(v, k) {
+    tone('sine', 1180 * k, 1120, 0.13, 0.026 * v);
+    tone('sine', 1790 * k, 1740, 0.09, 0.016 * v);
+    tone('triangle', 240 * k, 130, 0.06, 0.11 * v);
+    hiss(0.035, 0.08 * v, 2600);
+  },
+  // ropog: három apró törés egymás után
+  snow(v, k) {
+    for (const [after, level] of [
+      [0, 0.8],
+      [0.028, 1],
+      [0.064, 0.6],
+    ])
+      hiss(0.045, 0.2 * v * level, 3400 * k, 'bandpass', after + rnd(0.008));
+    hiss(0.08, 0.09 * v, 420);
+  },
+  sand(v, k) {
+    hiss(0.11, 0.15 * v, 2300 * k, 'bandpass');
+    hiss(0.06, 0.07 * v, 480);
+  },
+  mud(v, k) {
+    hiss(0.1, 0.17 * v, 460 * k);
+    tone('sine', 130 * k, 250 * k, 0.05, 0.07 * v, 0.05);
+  },
+  beam(v, k) {
+    tone('sine', 880 * k, 620, 0.1, 0.045 * v);
+    hiss(0.03, 0.05 * v, 6200, 'highpass');
+  },
+};
 
 export const SFX = {
   shot() {
@@ -36,8 +79,8 @@ export const SFX = {
     tone('square', 900, 480, 0.12, 0.08);
     tone('triangle', 1400, 900, 0.2, 0.1);
   },
-  step() {
-    hiss(0.05, 0.1, 500);
+  step(ground = 'stone', v = 1) {
+    STEPS[ground](1.5 * v, rnd(0.88, 1.14));
   },
   hurt() {
     tone('sawtooth', 210, 80, 0.25, 0.25);

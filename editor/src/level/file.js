@@ -136,7 +136,7 @@ export function levelText(level) {
   ];
   if (story !== undefined) parts.push(`${field('story', story)} // képes történet előtte: content/story/index.js`);
   if (seed !== undefined) parts.push(`  seed: ${seed}, // ettől függ, hogyan szóródik szét a díszlet`);
-  if (music !== undefined) parts.push(`  music: ${music}, // melyik pálya zenéje szól`);
+  if (music !== undefined) parts.push(`  music: ${music}, // melyik helyszín zenéje szól`);
   parts.push(field('intro', intro));
   for (const key in extra) parts.push(field(key, extra[key]));
   parts.push('', '  // ezt mondják a rabok, a térkép szerinti sorrendben', field('captiveLines', captiveLines));

@@ -1,9 +1,11 @@
-// A zenék neve és a pályák hangjegyei, a pályák sorrendjében. A Vasér külön fájl: vaser.js
-/* Saját szerzemény, pályánként egy tétel. Hangszerek: morgó basszus, vonósok, kórus, üst- és ipari dobok, harang, torzított gitár.
+// A választható zenék neve, és a „feszült”, „lopakodó”, „zúzós” hangulat hangjegyei helyszínenként, a
+// content/themes/index.js sorrendjében. A Vasér külön fájl: vaser.js; a helyszínek saját zenéi: index.js
+/* Saját szerzemény, helyszínenként egy tétel. Hangszerek: morgó basszus, vonósok, kórus, üst- és ipari dobok, harang, torzított gitár.
    Hangulat: 1 feszült, 2 lopakodó (alig dob), 3 zúzós (gitár, teljes dob); a 0 a kapott felvétel */
 export const VASER = 4;
+export const PLACES = 5; // minden helyszínen a sajátja; ez az alapértelmezett
 
-export const MOOD_NAMES = ['sötét akció', 'feszült', 'lopakodó', 'zúzós', 'Vasér'];
+export const MOOD_NAMES = ['sötét akció', 'feszült', 'lopakodó', 'zúzós', 'Vasér', 'helyszínenként'];
 
 export const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], s: [0, 5, 7] };
 
@@ -69,6 +71,36 @@ export const TRACKS = [
       [112, 6, 15],
     ],
     ar: [0, 3, 7, 8, 7, 3, 12, 7],
+  },
+  // fellegvár
+  {
+    choir: true, // itt végig szól a kórus
+    bpm: 108,
+    root: 37,
+    A: ['0m', '-4M', '-7m', '-5M', '0m', '1M', '-4M', '-5M'],
+    B: ['-7m', '0m', '-4M', '1M', '-7m', '0m', '1M', '-5M'],
+    b1: '0..00..0.0..0.3.',
+    b2: '0..00.0.c..07.z.',
+    k: 'x...x..xx...x...',
+    s: '....x.......x.xx',
+    t: '0..0..1.0..0.221',
+    m: '........x.......',
+    le: [
+      [0, 12, 7],
+      [8, 12, 3],
+      [12, 15, 4],
+      [16, 20, 14],
+      [32, 19, 7],
+      [40, 17, 7],
+      [48, 15, 14],
+      [64, 13, 7],
+      [72, 12, 7],
+      [80, 8, 14],
+      [96, 7, 7],
+      [104, 11, 7],
+      [112, 12, 15],
+    ],
+    ar: [0, 12, 7, 15, 12, 8, 7, 3],
   },
   // mocsár: lassú, üresen kongó
   {
@@ -154,34 +186,5 @@ export const TRACKS = [
       [112, 14, 15],
     ],
     ar: [0, 12, 19, 15, 24, 19, 12, 15],
-  },
-  // fellegvár; a kórus csak itt szól végig
-  {
-    bpm: 108,
-    root: 37,
-    A: ['0m', '-4M', '-7m', '-5M', '0m', '1M', '-4M', '-5M'],
-    B: ['-7m', '0m', '-4M', '1M', '-7m', '0m', '1M', '-5M'],
-    b1: '0..00..0.0..0.3.',
-    b2: '0..00.0.c..07.z.',
-    k: 'x...x..xx...x...',
-    s: '....x.......x.xx',
-    t: '0..0..1.0..0.221',
-    m: '........x.......',
-    le: [
-      [0, 12, 7],
-      [8, 12, 3],
-      [12, 15, 4],
-      [16, 20, 14],
-      [32, 19, 7],
-      [40, 17, 7],
-      [48, 15, 14],
-      [64, 13, 7],
-      [72, 12, 7],
-      [80, 8, 14],
-      [96, 7, 7],
-      [104, 11, 7],
-      [112, 12, 15],
-    ],
-    ar: [0, 12, 7, 15, 12, 8, 7, 3],
   },
 ];

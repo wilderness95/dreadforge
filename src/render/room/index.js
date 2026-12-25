@@ -1,6 +1,7 @@
 // Egy terem állóképe. Egyszer számoljuk ki, utána csak másoljuk; legfeljebb négy termet tartunk meg.
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { game } from '../../core/state.js';
+import { roomSeed } from '../../world/ground.js';
 import { freeRoom } from '../targets.js';
 import { view } from '../view.js';
 import { bakeSteps } from './bake.js';
@@ -50,7 +51,7 @@ export function planRoom(rx, ry) {
     ox: rx * ROOM_W, // a terem bal felső sarka a pályán
     oy: ry * ROOM_H,
     theme: level.theme,
-    seed: (level.seed ?? game.levelIndex) * 50 + 7,
+    seed: roomSeed(level),
 
     // az állóképbe égetjük
     models: [],

@@ -1,5 +1,5 @@
 // Új játék, folytatás, pályaváltás, szünet, befejezés.
-import { VASER } from '../../content/sounds/songs/moods.js';
+import { PLACES, VASER } from '../../content/sounds/songs/moods.js';
 import { STORY } from '../../content/story/index.js';
 import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
@@ -93,7 +93,7 @@ export function finish() {
   game.stats.saved += m.filter((e) => e.free).length;
   game.stats.total += m.length;
   game.stats.secretsTotal += game.entities.filter((e) => e.secret).length;
-  if (sound.mood === VASER && !own && !sound.muted && sound.ctx) {
+  if ([VASER, PLACES].includes(sound.mood) && !own && !sound.muted && sound.ctx) {
     sound.winSteps = 16;
     sound.step = 0;
     sound.heat = 0;

@@ -1,7 +1,9 @@
 // Ütemező: a játék feszültségéhez igazítja a zenét.
-import { CHORDS, NOTE_CODES, TRACKS, VASER } from '../../content/sounds/songs/moods.js';
+import { SONGS } from '../../content/sounds/songs/index.js';
+import { CHORDS, NOTE_CODES, PLACES, TRACKS, VASER } from '../../content/sounds/songs/moods.js';
 import { playVaser } from '../../content/sounds/songs/vaser.js';
-import { DRUMS, bass, bell, choir, guitar, lead, strings } from './instruments.js';
+import { taiko } from './acoustic.js';
+import { DRUMS, bass, bell, choir, guitar, hit, lead, strings } from './instruments.js';
 import { own } from './own-music.js';
 import { trackMissing } from './recorded-track.js';
 import { sound } from './state.js';
@@ -11,6 +13,9 @@ import { clamp, hash } from '../core/math.js';
 import { game } from '../core/state.js';
 import { fightingBoss } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
+
+const LOOK_AHEAD = 0.24, // ennyivel előre írja meg a hangokat
+  VASER_STEP = 15 / 96;
 
 let nextTime = 0;
 
@@ -34,30 +39,78 @@ export function sequence() {
     nextTime = 0;
     return;
   }
-  const q = TRACKS[(game.level.music ?? game.levelIndex) % TRACKS.length],
-    st = 15 / (sound.mood === VASER ? 96 : q.bpm);
   if (nextTime < sound.ctx.currentTime) nextTime = sound.ctx.currentTime + 0.06;
-  if (sound.mood === VASER) {
-    const scene =
-      game.mode !== 'play'
-        ? 'theme'
-        : game.player.st === 'cover'
-          ? 'cover'
-          : fightingBoss()
-            ? 'boss'
-            : sound.heat > 0.3 || game.player.aim > 0 || game.player.back > 0
-              ? 'fight'
-              : 'explore';
-    while (nextTime < sound.ctx.currentTime + 0.24) {
-      if (sound.winSteps) {
-        playVaser(nextTime, 16 - sound.winSteps, st, 'win');
-        sound.winSteps--;
-      } else playVaser(nextTime, sound.step++, st, scene);
-      nextTime += st;
-    }
+  const until = sound.ctx.currentTime + LOOK_AHEAD,
+    place = game.level.music ?? game.level.theme;
+  if (sound.mood === VASER || sound.mood === PLACES) {
+    while (nextTime < until) nextTime += playScene(nextTime, SONGS[place] ?? SONGS[0]);
     return;
   }
-  while (nextTime < sound.ctx.currentTime + 0.24) {
+  playMood(TRACKS[place] ?? TRACKS[0], until);
+}
+
+// Mi történik most: ettől függ, hogyan szól a zene.
+function sceneNow() {
+  if (game.mode === 'title' || game.mode === 'end') return 'theme';
+  if (game.mode !== 'play') return 'explore';
+  if (fightingBoss()) return 'boss';
+  return sound.heat > 0.3 || game.player.aim > 0 || game.player.back > 0 ? 'fight' : 'explore';
+}
+
+let song = null, // ami épp szól, és ahogyan
+  scene = 'explore';
+
+// Egy lépés a Vasérból vagy a helyszín zenéjéből; visszaadja, milyen hosszú volt.
+function playScene(t, local) {
+  if (sound.winSteps) {
+    playVaser(t, 16 - sound.winSteps--, VASER_STEP, 'win');
+    return VASER_STEP;
+  }
+  const wanted = sceneNow(),
+    inCover = game.mode === 'play' && game.player.st === 'cover';
+  if (sound.mood === VASER || wanted === 'theme') {
+    song = null;
+    dress(false);
+    playVaser(t, sound.step++, VASER_STEP, game.mode !== 'play' ? 'theme' : inCover ? 'cover' : wanted);
+    return VASER_STEP;
+  }
+  if (song !== local) {
+    song = local;
+    scene = wanted;
+    sound.step = 0;
+  }
+  const beat = song.beat ?? 4;
+  // csak lüktetésre vált, hogy ne essen ki az ütemből
+  if (wanted !== scene && sound.step % beat === 0) {
+    if (wanted !== 'explore' && scene !== 'boss') clash(t);
+    scene = wanted;
+  }
+  const step = 60 / song.tempo[scene] / beat,
+    i = sound.step % (beat * 4);
+  dress(inCover, scene === 'explore' ? song.loudness : 1);
+  if (inCover && (i === 0 || i === beat - 1)) hit(t, 78, 42, 0.34, i ? 0.13 : 0.3, 0); // szívdobogás
+  song.play(t, sound.step++, step, scene);
+  return step;
+}
+
+// Kitör a harc.
+function clash(t) {
+  taiko(t, 0.7, 0.85);
+  DRUMS.g(t, 0.4);
+}
+
+// Fedezékben tompább a zene; a halkabb hangszerelésű részeket a loudness emeli meg.
+function dress(inCover, loudness = 1) {
+  const now = sound.ctx.currentTime;
+  sound.muffle.frequency.setTargetAtTime(inCover ? 620 : 20000, now, inCover ? 0.12 : 0.05);
+  sound.trim.gain.setTargetAtTime(loudness, now, 0.2);
+}
+
+// Feszült, lopakodó, zúzós: ugyanaz a hangszerelés minden helyszínen, más hangjegyekkel.
+function playMood(q, until) {
+  const st = 15 / q.bpm;
+  dress(false);
+  while (nextTime < until) {
     const n = sound.step,
       i = n % 16,
       bar = Math.floor(n / 16),
@@ -81,7 +134,7 @@ export function sequence() {
       if (sec === 0 || am)
         osc('triangle', noteHz(R - 12 + (R < 38 ? 12 : 0)), t, t + L, envelope(t, 0.24, 0.6, L - 0.9, 0.4));
     }
-    if ((i === 0 && (sec === 3 || sec === 4 || (am && sec % 2))) || (i === 0 && q === TRACKS.at(-1) && sec))
+    if ((i === 0 && (sec === 3 || sec === 4 || (am && sec % 2))) || (i === 0 && q.choir && sec))
       choir(t, [vc[0], vc[2], vc[1] + 12], st * 15.5, 0.085);
     const bp = (b8 % 4 === 3 ? q.b2 : q.b1)[i];
     if (bp !== '.' && (sec !== 0 || hot) && (sec !== 3 || hot || hv) && (!am || hot || i % 8 === 0)) {
@@ -110,7 +163,7 @@ export function sequence() {
     if (sec === 3 || sec === 0 || am) {
       if (i % 4 === 0) {
         const z = q.ar[(bar * 4 + i / 4) % 8];
-        if (hash(bar, i, game.levelIndex + 9) > 0.3) bell(t, noteHz(q.root + 36 + z), 1.5, 0.055, 3.5, 2.2);
+        if (hash(bar, i, game.level.theme + 9) > 0.3) bell(t, noteHz(q.root + 36 + z), 1.5, 0.055, 3.5, 2.2);
       }
     }
     if ((sec === 1 && i % 2 === 0 && b8 > 3) || (sec === 4 && i % 2 === 0))

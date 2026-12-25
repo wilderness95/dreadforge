@@ -25,6 +25,7 @@ import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
 import { restoreBeams } from '../world/beam-state.js';
 import { cell, inRoom, isBridge, isGround, isWall, liftAt, poolAt, solid, solidP } from '../world/grid.js';
+import { groundAt } from '../world/ground.js';
 import { newPlayer } from '../world/spawn.js';
 
 const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
@@ -99,7 +100,7 @@ export function updatePlayer(dt) {
       p.y = c.down ? c.y + 72 : c.y;
       p.fallY = p.y;
       p.ld = 0.5;
-      SFX.step();
+      footstep(p, 1.3);
       dustPuff(p.x, p.y, 3);
     }
     return;
@@ -122,7 +123,7 @@ export function updatePlayer(dt) {
       dustPuff(p.x, p.y, 3);
     }
     if (o < 0.76 && u >= 0.76 && p.g) {
-      SFX.step();
+      footstep(p);
       dustPuff(p.x + p.dir * 6, p.y, 3);
     }
     if (u >= 1) {
@@ -238,7 +239,7 @@ export function updatePlayer(dt) {
         if (Math.floor(o * 2) !== Math.floor(p.ph * 2)) {
           if (p.wet) wade(p);
           else {
-            SFX.step();
+            footstep(p, walk || p.crouch ? 0.5 : 1);
             if (!walk && !p.crouch) dustPuff(p.x + p.dir * 7, p.y, 2);
           }
         }
@@ -366,7 +367,7 @@ export function updatePlayer(dt) {
         p.vy = 0;
         p.st = p.st === 'roll' ? 'roll' : 'free';
         const f = p.y - p.fallY;
-        SFX.step();
+        footstep(p, clamp(v / 150, 1, 2.4));
         p.ld = clamp(v / 230, 0.3, 1);
         dustPuff(p.x, p.y, 3 + v / 40, 1 + v / 250);
         if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.');
@@ -396,6 +397,8 @@ export function updatePlayer(dt) {
   }
   anim(p, cl, dt);
 }
+
+const footstep = (p, v = 1) => SFX.step(groundAt(p.x, p.y), v);
 
 function wade(p) {
   hiss(0.12, 0.16, 1300);

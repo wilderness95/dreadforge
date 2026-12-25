@@ -4,6 +4,7 @@ const KEY = 'hamuakna-beallitasok';
 export const settings = {
   volume: 0.8, // hangerő (0–1)
   music: 0.8, // a zene aránya ehhez képest (0–1)
+  ambience: 0.8, // a háttérhangok aránya (0–1)
   retro: false, // kevés szín, nagy képpontok, szaggatott mozgás
   difficulty: 'normal', // content/difficulty.js
   shake: true, // képremegés robbanáskor, találatkor

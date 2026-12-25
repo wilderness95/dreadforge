@@ -7,6 +7,7 @@ import { game } from '../../core/state.js';
 import { hurt, isDodging } from '../combat.js';
 import { dustPuff } from '../particles.js';
 import { say } from '../../ui/hud.js';
+import { groundAt } from '../../world/ground.js';
 import { canGo, inSight, sees, slide } from './senses.js';
 
 export function updateHound(e, dt) {
@@ -76,7 +77,7 @@ export function updateHound(e, dt) {
       e.t = leap.recover;
       e.lift = 0;
       dustPuff(e.x + e.dir * 10, e.y, 5);
-      SFX.step();
+      SFX.step(groundAt(e.x, e.y));
     }
     return animBeast(e, 'leap', dt, 30);
   } else if (e.st === 'rec') {

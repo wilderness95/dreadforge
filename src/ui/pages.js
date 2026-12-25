@@ -98,6 +98,7 @@ const settingsPage = () => ({
     toggle('E jel a tárgyak fölött', 'hints'),
     slider('Hangerő', 'volume'),
     slider('Zene', 'music'),
+    slider('Háttérhangok', 'ambience'),
     own
       ? { label: 'Saját zene', note: own.f[Math.max(0, own.i)].name, run: removeOwn }
       : { label: 'Zeneszám', value: () => MOOD_NAMES[sound.mood], change: nextMood },

@@ -136,7 +136,7 @@ Elhagyható mezők:
 - `seed`: a szétszórt díszlet mintája. Ha nincs megadva, a pálya sorszáma; más számtól másképp szóródik.
 - `survivors`: a szabad túlélők ([lásd fent](#a-túlélők)).
 - `story`: melyik képes történet játszódjon le a pálya előtt, a `content/story/index.js` egyik neve, például `'akna'`.
-- `music`: melyik pálya zenéje szóljon, nullától. Ha nincs megadva, a sorszáma szerinti.
+- `music`: melyik helyszín zenéje szóljon (a `theme` számai). Ha nincs megadva, a sajátja.
 
 ## Új pálya
 

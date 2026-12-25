@@ -44,6 +44,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Fegyverek felvételét, váltását, lőszerét                              | `src/game/guns.js`                                                                                                                 |
 | Mozdulatot javítani                                                   | `content/animations/clips.js`, a gurulás: `roll.js`                                                                                |
 | Hangeffektet módosítani                                               | `content/sounds/effects.js`                                                                                                        |
+| Egy helyszín zenéjét                                                  | `content/sounds/songs/`, leírás: `content/sounds/README.md`                                                                        |
+| Egy helyszín háttérhangjait, a lépések hangját                        | `content/sounds/places/`, `content/sounds/effects.js`                                                                              |
 | Zenét módosítani                                                      | `content/sounds/songs/`                                                                                                            |
 | Falragaszt, városképet, távoli tájat módosítani                       | `content/textures/`                                                                                                                |
 | Szabadon elhelyezhető díszek listája                                  | `content/levels/props.js`                                                                                                          |
@@ -79,7 +81,7 @@ content/          TARTALOM
   items/            Korom táskájának tárgyai, fegyverei
   models/           modellek, egy fájl egy modell
   animations/       mozdulatok
-  sounds/           hangeffektek, zenék
+  sounds/           hangeffektek, zenék, háttérhangok
   textures/         festett képek
   characters/       a szereplők adatlapja, a túlélők
   story/            a képes történet a pályák között
