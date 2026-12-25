@@ -1,16 +1,17 @@
 // Az ellenfelek viselkedése: őrjárat, riadó, célzás, lövés, fedezék.
 import { WALK_GAIT } from '../../content/animations/gaits.js';
-import { FIGURE_SCALE } from '../../content/models/figure-settings.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
+import { CHARACTERS, codeOf } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
-import { hurt, shoot } from './combat.js';
+import { hurt, isDodging, shoot } from './combat.js';
 import { dustPuff, smoke } from './particles.js';
 import { say } from '../ui/hud.js';
 import { cell, solidP } from '../world/grid.js';
+import { newSoldier, newWorm } from '../world/spawn.js';
 
 const sees = (e, back) => {
   const dx = game.player.x - e.x;
@@ -29,6 +30,25 @@ const canGo = (e, d, m = 9) => {
     (solidP(nx, e.y + 2) || cell(Math.floor(nx / TILE), Math.floor((e.y + 2) / TILE)) === '#')
   );
 };
+
+const inSight = (distance, ai) => ai.sight.range === null || distance < ai.sight.range;
+
+// a legkevesebb fölött minden további lövésre 40% az esély
+function burstLength([least, most]) {
+  let n = least;
+  while (n < most && Math.random() < 0.4) n++;
+  return n;
+}
+
+function summon(k, x, y) {
+  if (k === 'C') {
+    game.entities.push({ ...newWorm(x, y, 0), st: 'go' });
+    say('„Férgek! Egyétek meg!”', 2.5);
+  } else if ('GH'.includes(k)) {
+    game.entities.push({ ...newSoldier(k, x, y, 1), st: 'alert', t: CHARACTERS[k].ai.alert });
+    say('„Őrség! Hozzám!”', 2.5);
+  }
+}
 
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
@@ -52,24 +72,25 @@ export function updateEnemy(e, dt) {
     }
     return;
   }
+  const { ai, movement, defense, model, weapon, shoot: shooting, bomb, melee, bite } = CHARACTERS[e.k];
   const dx = game.player.x - e.x,
     ad = Math.abs(dx);
   if (e.k === 'C') {
-    const s = sees(e, 1);
-    if (s && ad < 150 && e.st === 'pat') {
+    const s = sees(e, ai.sight.bothWays || e.st === 'go');
+    if (s && inSight(ad, ai) && e.st === 'pat') {
       e.st = 'go';
       SFX.squeal();
     }
     if (e.st === 'go' && !s) e.st = 'pat';
     if (e.st === 'go' && ad > 6 && e.t <= 0) e.dir = Math.sign(dx);
-    const v = e.t > 0 ? -60 : e.st === 'go' ? 88 : 26;
+    const v = e.t > 0 ? -bite.retreat : e.st === 'go' ? movement.run : movement.walk;
     const d = e.dir * Math.sign(v);
     if (canGo(e, d)) e.x += v * e.dir * dt;
     else if (e.st === 'pat') e.dir *= -1;
     e.ph += dt * Math.abs(v) * 0.3;
-    if (ad < 13 && Math.abs(game.player.y - e.y) < 20 && e.t <= 0 && game.player.st !== 'roll') {
-      hurt(1, 'A vakférgek elkaptak.');
-      e.t = 0.5;
+    if (ad < bite.reach && Math.abs(game.player.y - e.y) < 20 && e.t <= 0 && !isDodging()) {
+      hurt(bite.damage, 'A vakférgek elkaptak.');
+      e.t = bite.recover;
     }
     return;
   }
@@ -78,7 +99,7 @@ export function updateEnemy(e, dt) {
     step2 = (v, d) => {
       const o = e.ph;
       e.x += d * dt * v;
-      e.ph += (dt * v) / (WALK_GAIT.c * FIGURE_SCALE[e.k]);
+      e.ph += (dt * v) / (WALK_GAIT.c * model.scale);
       if (Math.floor(o * 2) !== Math.floor(e.ph * 2)) {
         if (big) {
           hiss(0.09, e.k === 'O' ? 0.3 : 0.18, 260);
@@ -87,7 +108,7 @@ export function updateEnemy(e, dt) {
         } else hiss(0.04, 0.05, 420);
       }
     };
-  e.sh = e.k === 'O' && (e.st === 'pat' || e.st === 'shd');
+  e.sh = defense.frontShield && (e.st === 'pat' || e.st === 'shd');
   if (e.k === 'H' && Math.random() < dt * 7) smoke(e.x - e.dir * 8, e.y - 47, 1, 0, [70, 64, 66]);
   if (e.hear > 0) {
     e.hear -= dt;
@@ -104,16 +125,16 @@ export function updateEnemy(e, dt) {
     }
     if (e.t < 0) {
       if (canGo(e, e.dir, 14) && !(e.k === 'O' && e.x + e.dir * 14 < game.cam.x + 90 && e.dir < 0)) {
-        step2(big ? 20 : 27, e.dir);
+        step2(movement.walk, e.dir);
         cl = 'walk';
       } else {
         e.dir *= -1;
         e.t = rnd(0.5, 1.2);
       }
     }
-    if (sees(e) && game.player.st !== 'cover' && game.player.st !== 'climb') {
+    if (sees(e, ai.sight.bothWays) && inSight(ad, ai) && game.player.st !== 'cover' && game.player.st !== 'climb') {
       e.st = 'alert';
-      e.t = big ? 0.45 : 0.38;
+      e.t = ai.alert;
       e.lost = 0;
       SFX.alert();
       if (e.k === 'O' && !e.met) {
@@ -125,51 +146,54 @@ export function updateEnemy(e, dt) {
     const s = sees(e, 1);
     e.lost = s && game.player.st !== 'cover' ? 0 : (e.lost || 0) + dt;
     if (s && ad > 8) e.dir = Math.sign(dx);
-    if (e.lost > (s ? 6 : 2.2)) {
+    if (e.lost > (s ? 6 : ai.forget)) {
       e.st = 'pat';
       e.t = 1;
       return;
     }
     if (
+      melee &&
       s &&
-      ad < 24 &&
-      game.player.st !== 'roll' &&
+      ad < melee.trigger &&
+      !isDodging() &&
       game.player.inv <= 0 &&
       e.st !== 'mel' &&
       e.st !== 'alert' &&
       e.st !== 'rec'
     ) {
       e.st = 'mel';
-      e.t = 0.32;
+      e.t = melee.windup;
     }
-    const fast = e.k === 'O' && e.hp < 8 ? 0.72 : 1;
+    const fast = ai.enrage && e.hp < ai.enrage.belowHp ? ai.enrage.timeScale : 1;
     if (e.st === 'alert') {
       cl = 'aim';
       if (e.t <= 0) {
         e.st = 'wind';
-        e.t = 0.4;
+        e.t = ai.aim;
         e.n = 0;
       }
     } else if (e.st === 'mel') {
       cl = 'melee';
       if (e.t <= 0) {
-        if (ad < 30 && Math.abs(game.player.y - e.y) < 20 && game.player.st !== 'roll') hurt(big ? 2 : 1);
+        if (ad < melee.reach && Math.abs(game.player.y - e.y) < 20 && !isDodging()) hurt(melee.damage);
         e.st = 'rec';
-        e.t = 0.6;
+        e.t = melee.recover;
         e.ml = 1;
       }
     } else if (e.st === 'wind') {
       cl = 'aim';
-      if (e.k === 'O' && e.n % 3 === 2) cl = 'toss';
+      const throws = bomb?.every && e.n % bomb.every === bomb.every - 1;
+      if (throws) cl = 'toss';
       if (e.t <= 0) {
-        if (e.k === 'O' && e.n % 3 === 2) {
+        if (throws) {
           game.bombs.push({
             x: e.x + e.dir * 12,
             y: e.y - 34,
             vx: clamp(dx / 1.0, -190, 190),
             vy: -120,
-            t: 1.25,
+            t: bomb.fuse,
             foe: 1,
+            attack: bomb,
           });
           e.n++;
           e.st = 'rec';
@@ -177,7 +201,7 @@ export function updateEnemy(e, dt) {
           SFX.grab();
         } else {
           e.st = 'fire';
-          e.b = e.k === 'G' ? (Math.random() < 0.4 ? 2 : 1) : 3;
+          e.b = burstLength(shooting.burst);
           e.t = 0;
         }
       }
@@ -185,52 +209,51 @@ export function updateEnemy(e, dt) {
       cl = 'aim';
       if (e.t <= 0) {
         if (e.b-- > 0) {
-          shoot(e.x + e.dir * (big ? 25 : 21), e.y - 27, e.dir, 1, big ? 270 : 250);
+          shoot(e.x + e.dir * weapon.muzzle[0], e.y + weapon.muzzle[1], e.dir, 1, weapon);
           SFX.eshot();
           e.rc = big ? 0.8 : 0.9;
-          e.t = 0.27 * fast;
+          e.t = weapon.interval * fast;
         } else {
           e.n++;
           e.st = 'rec';
           e.ml = 0;
-          e.t = e.k === 'G' ? 0.3 : e.k === 'H' ? 1.05 : 0.9 * fast;
+          e.t = ai.recover * fast;
         }
       }
     } else if (e.st === 'rec') {
       cl = e.ml ? 'melee' : e.k === 'H' ? 'reload' : 'aim';
       if (e.t <= 0) {
         e.ml = 0;
-        if (e.k === 'G') {
-          e.st = 'cov';
-          e.t = rnd(0.7, 1.5);
-        } else if (e.k === 'O') {
+        if (ai.shield) {
           e.st = 'shd';
-          e.t = rnd(0.8, 1.3) * fast;
-          if (e.hp < 8 && !e.sum) {
-            e.sum = 1;
-            game.entities.push({ k: 'C', x: game.cam.x + 30, y: e.y, dir: 1, hp: 1, st: 'go', t: 0, ph: 0 });
-            say('„Férgek! Egyétek meg!”', 2.5);
-          }
+          e.t = rnd(...ai.shield.time) * fast;
+        } else if (defense.cover && ai.cover) {
+          e.st = 'cov';
+          e.t = rnd(...ai.cover);
         } else {
           e.st = 'wind';
-          e.t = 0.5;
+          e.t = ai.reaim * fast;
+        }
+        if (ai.enrage?.summon && e.hp < ai.enrage.belowHp && !e.sum) {
+          e.sum = 1;
+          summon(codeOf(ai.enrage.summon), game.cam.x + 30, e.y);
         }
       }
     } else if (e.st === 'cov') {
       cl = 'reload';
       if (e.t <= 0) {
         e.st = 'wind';
-        e.t = 0.3;
+        e.t = ai.reaim * fast;
       }
     } else if (e.st === 'shd') {
       cl = 'shield';
       if (ad > 70 && canGo(e, e.dir, 14)) {
-        step2(34, e.dir);
+        step2(ai.shield?.advance ?? movement.walk, e.dir);
         cl = 'walk';
       }
       if (e.t <= 0) {
         e.st = 'wind';
-        e.t = 0.45 * fast;
+        e.t = ai.reaim * fast;
       }
     }
   }

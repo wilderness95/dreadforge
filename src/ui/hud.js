@@ -1,10 +1,14 @@
 // Életerő, bomba, kulcs, rabok és az üzenetsáv.
 import { $ } from '../core/dom.js';
+import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
 
 export function hud() {
-  $('hp').innerHTML = Array.from({ length: 6 }, (_, i) => `<i class="${i < game.player.hp ? 'on' : ''}"></i>`).join('');
-  $('hp').setAttribute('aria-label', 'Életerő: ' + game.player.hp + ' / 6');
+  const max = CHARACTERS.hero.body.hp;
+  $('hp').innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < game.player.hp ? 'on' : ''}"></i>`).join(
+    '',
+  );
+  $('hp').setAttribute('aria-label', 'Életerő: ' + game.player.hp + ' / ' + max);
   $('hb').textContent = game.bombCount;
   $('hk').textContent = game.keyCount;
   const m = game.entities.filter((e) => e.k === 'M');

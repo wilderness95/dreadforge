@@ -1,9 +1,9 @@
 // Korom irányítása és mozgása.
 import { RUN_GAIT, WALK_GAIT } from '../../content/animations/gaits.js';
-import { ROLL_TIME } from '../../content/animations/roll.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
+import { CHARACTERS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -15,7 +15,9 @@ import { hud, say } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
 import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
-import { newPlayer } from '../world/level.js';
+import { newPlayer } from '../world/spawn.js';
+
+const { movement, weapon, shoot: shooting, bomb, defense } = CHARACTERS.hero;
 
 export function updatePlayer(dt) {
   const p = game.player;
@@ -53,7 +55,7 @@ export function updatePlayer(dt) {
   }
   if (p.st === 'climb') {
     const c = p.cl;
-    p.t += dt / 0.95;
+    p.t += dt / movement.climb.time;
     const u = c.down ? 1 - p.t : p.t,
       hy = c.y + 43;
     if (u < 0.4) {
@@ -88,11 +90,12 @@ export function updatePlayer(dt) {
   }
   const lf = p.vy >= 0 ? liftAt(p.x, p.y, 4) : 0;
   if (p.st === 'roll') {
-    const o = p.t / ROLL_TIME;
+    const { time, speed } = movement.roll,
+      o = p.t / time;
     p.t += dt;
-    const u = p.t / ROLL_TIME;
-    p.vx = p.dir * (u < 0.2 ? lerp(150, 168, u * 5) : lerp(168, 104, (u - 0.2) / 0.8));
-    p.inv = Math.max(p.inv, 0.05);
+    const u = p.t / time;
+    p.vx = p.dir * (u < 0.2 ? lerp(speed[0], speed[1], u * 5) : lerp(speed[1], speed[2], (u - 0.2) / 0.8));
+    if (defense.roll) p.inv = Math.max(p.inv, 0.05);
     cl = 'roll';
     if (o < 0.24 && u >= 0.24 && p.g) {
       hiss(0.12, 0.34, 420);
@@ -141,13 +144,13 @@ export function updatePlayer(dt) {
         dustPuff(p.x, p.y, 4);
         if (dx) {
           p.dir = dx;
-          p.vx = dx * 135;
-          p.vy = -125;
+          p.vx = dx * movement.jump.forward[0];
+          p.vy = -movement.jump.forward[1];
           p.g = false;
           p.fallY = p.y;
           SFX.grab();
         } else {
-          p.vy = -110;
+          p.vy = -movement.jump.up;
           p.g = false;
           p.fallY = p.y;
         }
@@ -162,7 +165,7 @@ export function updatePlayer(dt) {
         p.t = 0;
         hiss(0.2, 0.15, 700);
       }
-    } else if (cov && p.cd < 0.35) {
+    } else if (cov && p.cd < weapon.interval - 0.17) {
       if (taps.down > 0) {
         taps.down = 0;
         if (lf && lf.i < lf.stops.length - 1 && !lf.mv) {
@@ -177,7 +180,7 @@ export function updatePlayer(dt) {
           return;
         }
       }
-      if (dx && Math.abs(p.vx) > 60) {
+      if (dx && Math.abs(p.vx) > Math.min(60, movement.run * 0.6)) {
         p.dir = dx;
         p.st = 'roll';
         p.t = 0;
@@ -188,16 +191,16 @@ export function updatePlayer(dt) {
         p.vx = 0;
       }
     } else {
-      const fr = p.cd > 0.12;
-      const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? 42 : 108);
-      p.vx += clamp(want - p.vx, -900 * dt, 900 * dt);
+      const fr = p.cd > weapon.interval - 0.4; // lövés után ennyi ideig áll egy helyben
+      const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? movement.walk : movement.run);
+      p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
         if (dx !== p.dir && Math.abs(p.vx) > 30) dustPuff(p.x, p.y, 4);
         p.dir = dx;
       }
       if (Math.abs(p.vx) > 12 && (dx || Math.abs(p.vx) > 70)) {
         const o = p.ph,
-          walk = keys.walk && Math.abs(p.vx) <= 55;
+          walk = keys.walk && Math.abs(p.vx) <= movement.walk + 13;
         p.ph += (p.vx * p.dir * dt) / (p.crouch ? WALK_GAIT.c * 0.8 : walk ? WALK_GAIT.c : RUN_GAIT.c);
         cl = walk ? 'walk' : 'run';
         if (Math.floor(o * 2) !== Math.floor(p.ph * 2)) {
@@ -216,7 +219,7 @@ export function updatePlayer(dt) {
             (e) =>
               'MX1D6WB'.includes(e.k) &&
               !e.free &&
-              Math.abs(e.x - p.x) < 30 &&
+              Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range : 30) &&
               Math.abs(e.y - p.y) < 4 &&
               !e.done &&
               (!'DW6'.includes(e.k) || e.closed),
@@ -239,28 +242,29 @@ export function updatePlayer(dt) {
       }
     }
     if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
-      const b = taps.back > 0;
+      const b = shooting.backwards && taps.back > 0;
       if (b || taps.fire > 0 || keys.fire) {
         take('fire');
         take('back');
         p.st = 'free';
-        p.cd = 0.52;
+        p.cd = weapon.interval;
         p.vx = 0;
         b ? (p.back = 0.45) : (p.aim = 0.9);
         const d = b ? -p.dir : p.dir,
-          mx = p.x + d * 20;
+          mx = p.x + d * weapon.muzzle[0];
         p.rc = 1;
         p.sg = 0;
         cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
         p.bt = 9;
         p.an = cl;
         p.at = 0;
-        shoot(mx, p.y - (p.crouch ? (b ? 19 : 15) : 27), d, 0, 620, b ? 13 : 0);
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? 13 : 0);
         SFX.shot();
         game.shake = Math.max(game.shake, 0.12);
         game.entities.forEach((e) => {
           if (
             'GHO'.includes(e.k) &&
+            CHARACTERS[e.k].ai.hearsShots &&
             e.st === 'pat' &&
             inRoom(e) &&
             Math.abs(e.y - p.y) < 20 &&
@@ -272,7 +276,7 @@ export function updatePlayer(dt) {
     }
   } else cl = p.vy < 30 ? 'jump' : 'fall';
   if (p.thr > 0 && (p.thr -= dt) <= 0)
-    game.bombs.push({ x: p.x + p.thd * 9, y: p.y - 32, vx: p.thd * 105, vy: -70, t: 1.1 });
+    game.bombs.push({ x: p.x + p.thd * 9, y: p.y - 32, vx: p.thd * 105, vy: -70, t: bomb.fuse, attack: bomb });
   if (p.vx) {
     const nx = p.x + p.vx * dt,
       s = Math.sign(p.vx);
@@ -311,7 +315,7 @@ export function updatePlayer(dt) {
         SFX.step();
         p.ld = clamp(v / 230, 0.3, 1);
         dustPuff(p.x, p.y, 3 + v / 40, 1 + v / 250);
-        if (f > 200) hurt(f > 280 ? 6 : 2, 'Túl nagyot zuhantál.');
+        if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.');
       } else if (dx) {
         const c = Math.floor((p.x + dx * 13) / TILE),
           r = Math.round((p.y - 34) / TILE);
@@ -332,7 +336,7 @@ export function updatePlayer(dt) {
     const cc = cell(Math.floor(p.x / TILE), Math.floor((p.y + 2) / TILE));
     if (cc === '^' && p.y % TILE > 8) {
       p.inv = 0;
-      hurt(9, 'A tüskék közé estél.');
+      hurt(Infinity, 'A tüskék közé estél.');
     }
   }
   anim(p, cl, dt);

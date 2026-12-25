@@ -2,11 +2,12 @@
 import { RUN_GAIT } from '../../content/animations/gaits.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
+import { CHARACTERS } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
-import { boom, hitEnemy, hurt, killCaptive } from './combat.js';
+import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
 import { updateEnemy } from './enemies.js';
 import { spark } from './particles.js';
 import { updatePlayer } from './player.js';
@@ -14,6 +15,9 @@ import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
 import { inRoom, liftAt, solidP } from '../world/grid.js';
+
+const { body, defense } = CHARACTERS.hero;
+const captive = CHARACTERS.M;
 
 export function updateGame(dt) {
   game.time += dt;
@@ -62,7 +66,7 @@ export function updateGame(dt) {
     else if (e.k === 'M') {
       if (e.free || e.dead) e.t += dt;
       if (e.free && e.t > 0.85) {
-        e.ph += (dt * 78) / RUN_GAIT.c;
+        e.ph += (dt * captive.movement.run) / RUN_GAIT.c;
         e.dir = 1;
       } else if (!e.dead && !e.free) e.dir = Math.sign(game.player.x - e.x) || 1;
       anim(e, e.dead ? 'slain' : e.free ? (e.t > 0.85 ? 'run' : 'freed') : 'bound', dt);
@@ -79,9 +83,9 @@ export function updateGame(dt) {
         say('Megvan a kulcs.', 3);
         hud();
       }
-      if (e.k === '+' && game.player.hp < 6) {
+      if (e.k === '+' && game.player.hp < body.hp) {
         e.done = 1;
-        game.player.hp = Math.min(6, game.player.hp + 3);
+        game.player.hp = Math.min(body.hp, game.player.hp + 3);
         SFX.pick();
         hud();
       }
@@ -108,26 +112,30 @@ export function updateGame(dt) {
       }
       if (b.who) {
         if (
-          Math.abs(b.x - game.player.x) < 7 &&
-          b.y > game.player.y - (game.player.an === 'crouch' && game.player.out.hh < 10 ? 26 : 38) &&
+          Math.abs(b.x - game.player.x) < body.hitHalfWidth &&
+          b.y >
+            game.player.y -
+              (game.player.an === 'crouch' && game.player.out.hh < 10
+                ? Math.min(26, body.hitHeight)
+                : body.hitHeight) &&
           b.y < game.player.y &&
-          game.player.st !== 'cover' &&
-          game.player.st !== 'roll' &&
+          !(defense.cover && game.player.st === 'cover') &&
+          !isDodging() &&
           game.player.st !== 'dead' &&
           game.player.inv <= 0
         ) {
           b.l = 0;
-          hurt(1);
+          hurt(b.damage);
         }
       } else
         for (const e of game.entities)
           if (
             'GHOC'.includes(e.k) &&
             e.st !== 'dead' &&
-            Math.abs(b.x - e.x) < (e.k === 'O' ? 14 : 9) &&
+            Math.abs(b.x - e.x) < CHARACTERS[e.k].body.hitHalfWidth &&
             b.y < e.y &&
-            b.y > e.y - 44 &&
-            hitEnemy(e, 1, Math.sign(b.vx))
+            b.y > e.y - CHARACTERS[e.k].body.hitHeight &&
+            hitEnemy(e, b.damage, Math.sign(b.vx))
           ) {
             b.l = 0;
             break;
@@ -136,11 +144,11 @@ export function updateGame(dt) {
             !e.free &&
             !e.dead &&
             inRoom(e) &&
-            Math.abs(b.x - e.x) < 8 &&
+            Math.abs(b.x - e.x) < captive.body.hitHalfWidth &&
             b.y < e.y &&
-            b.y > e.y - 33
+            b.y > e.y - captive.body.hitHeight
           ) {
-            killCaptive(e, Math.sign(b.vx));
+            hitCaptive(e, b.damage, Math.sign(b.vx));
             b.l = 0;
             break;
           }

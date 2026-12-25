@@ -1,9 +1,12 @@
 // A „használat” gomb: rab, kar, ajtó, láda, kijárat.
 import { SFX } from '../../content/sounds/effects.js';
+import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
 import { hud, say } from '../ui/hud.js';
+
+const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz'];
 
 export function use(e) {
   const p = game.player;
@@ -14,7 +17,7 @@ export function use(e) {
     p.fn = f;
   };
   if (e.k === 'M')
-    go(0.7, () => {
+    go(CHARACTERS.M.interaction.time, () => {
       e.free = 1;
       e.t = 0;
       SFX.clang();
@@ -43,10 +46,11 @@ export function use(e) {
   } else if (e.k === '6') say('A rácsot egy kar mozgatja, valahol máshol.', 3);
   else if (e.k === 'W') say(game.bombCount ? 'Repedt fal. Q: bomba!' : 'Repedt fal. Egy bomba áttörné.', 3);
   else if (e.k === 'B') {
-    if (game.bombCount < 3) {
-      game.bombCount = 3;
+    const { carry } = CHARACTERS.hero.bomb;
+    if (game.bombCount < carry) {
+      game.bombCount = carry;
       SFX.pick();
-      say('Három bomba. Dobás: Q', 2.5);
+      say(`${NUMBERS[carry] ?? carry} bomba. Dobás: Q`, 2.5);
       hud();
     } else say('Többet nem bírsz el.', 2);
   } else if (e.k === 'X') {

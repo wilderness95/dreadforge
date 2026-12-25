@@ -1,5 +1,6 @@
 // A szereplők a képkockán: Korom, ellenfelek, vakféreg, rabok, és a címlap nagy figurája.
 import { anim } from '../../animation/animator.js';
+import { CHARACTERS } from '../../core/characters.js';
 import { clamp, lerp, smooth } from '../../core/math.js';
 import { placeModel, vAdd } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
@@ -91,6 +92,7 @@ function addEnemy(e) {
 }
 
 function addWorm(e) {
+  const { model } = CHARACTERS.C;
   const { x, y } = e;
   const dead = e.st === 'dead',
     f = dead ? clamp(1.6 - e.t / 2, 0, 1) : 1;
@@ -105,10 +107,10 @@ function addWorm(e) {
       hu = Math.max(0, 1 - i / 3) * e.up * 8,
       X = x - (i - 2.6) * 3.5 * c,
       z = Math.sin(e.ph * 0.5 + i * 0.6) * 1.6,
-      s = (1 - i * 0.055) * 1.05,
+      s = (1 - i * 0.055) * model.scale,
       Y = y - (dead ? 2.6 : 4.6) - hu + w * 0.5,
       ro = dead ? 0.5 * (i % 2 ? 1 : -1) : -(hu > 0 ? 0.28 * c : 0);
-    addModel(i ? 'cseg' : 'chead', placeModel(X, Y, z, { s: s * (i ? 0.98 : 1.08), yaw: e.cy + 0.25, roll: ro }), {
+    addModel(i ? 'cseg' : 'chead', placeModel(X, Y, z, { s: s * (i ? 0.98 : 1.08), yaw: e.cy + model.yaw, roll: ro }), {
       ...o,
       sd: i * 5,
     });
@@ -132,12 +134,13 @@ function addWorm(e) {
 }
 
 export function addCaptive(e) {
+  const { model, movement } = CHARACTERS.M;
   const { x, y } = e;
   if (e.free && e.t > 2.9) return;
   const wk = e.free && e.t > 0.85,
-    mx = x + (wk ? (e.t - 0.85) * 78 : 0),
+    mx = x + (wk ? (e.t - 0.85) * movement.run : 0),
     bo = !e.free,
-    yw = bo ? 1.02 : lerp(1.02, 0.35, smooth(e.t / 0.6));
+    yw = bo ? model.yaw : lerp(model.yaw, 0.35, smooth(e.t / 0.6));
   e.grab = bo ? [0, 34.4] : 0;
   if (e.free) e.dir = 1;
   e.fs = e.fs ?? 1;

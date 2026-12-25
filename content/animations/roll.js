@@ -3,8 +3,6 @@
 import { pose } from '../../src/animation/pose.js';
 import { TAU } from '../../src/core/math.js';
 
-export const ROLL_TIME = 0.54;
-
 export const ROLL_KEYS = [
   [
     0,

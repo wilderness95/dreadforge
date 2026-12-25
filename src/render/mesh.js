@@ -1,5 +1,5 @@
 // Modellek kirajzolása és menet közben épített háromszögek.
-import { GRAIN_AXIS } from '../../content/models/figure-settings.js';
+import { GRAIN_AXIS } from '../../content/models/grain.js';
 import { clamp } from '../core/math.js';
 import { IDENTITY, basis, mulMat } from '../core/matrix.js';
 import { game } from '../core/state.js';

@@ -28,10 +28,10 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Zenét módosítani | `content/sounds/songs/` |
 | Falragaszt, városképet módosítani | `content/textures/` |
 | Hogy hol milyen díszlet jelenjen meg | `src/render/room/decor.js` |
-| Korom sebességét, ugrását, gurulását | `src/game/player.js` |
-| Az ellenfelek viselkedését | `src/game/enemies.js` |
-| Az ellenfelek életerejét | `src/world/level.js` |
-| Sebzést, találatot, robbanást | `src/game/combat.js` |
+| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja)) |
+| Korom irányításának működését | `src/game/player.js` |
+| Az ellenfelek viselkedésének menetét | `src/game/enemies.js` |
+| A találat és a robbanás szabályait | `src/game/combat.js` |
 | Mi történjen az E gombra | `src/game/interactions.js` |
 | Billentyűket | `src/ui/input.js` |
 | Menüt, feliratokat, kinézetet | `index.html`, `styles/`, `src/ui/` |
@@ -63,8 +63,27 @@ src/              KÓD
   ui/               menü, állapotsáv, bemenet
 ```
 
+## A szereplők adatlapja
+
+A `content/characters/characters.json` számait a játék induláskor olvassa be: írd át, mentsd el, és töltsd újra az oldalt. A mezők magyarázata a mellette lévő `characters.schema.json` fájlban van; a VS Code ez alapján alá is húzza a hibás értéket. Ha elgépelés miatt nem olvasható, vagy hiányzik belőle egy szereplő vagy fegyver, a játék nem indul el, és a címlapon kiírja, mi a baj. Egy-egy hiányzó mezőnél a böngésző konzolja segít.
+
+**Hat a játékra:**
+
+- `body`, `movement`: életerő, találati doboz, sebességek
+- `attacks` és `weapons`: sebzés, tűzgyorsaság, sorozat, bomba, ütés, harapás
+- `defense`, `ai`, `interaction`: védekezés, az ellenfelek időzítései, a rab kiszabadítása
+- `model`: `scale`, `yaw`, és a `cloth` pontjai, hossza, színe
+- `animations` (a fájl elején): `blend`
+
+**Csak leírás, átírva nem történik semmi:**
+
+- a nevek és szövegek, a `look` a színekkel együtt, a `role`, `faction`, `mapCode`, `onDeath`
+- a `mesh`, `skeleton`, `attachments`, a mozdulatok `loop` értéke, és a szereplőnkénti `animations` lista
+- ami az adott szereplőnél nem értelmezhető: az ellenfelek `roll` és `backwards` mezője, Korom `burst` értéke és pajzsa, a rab védekezése, a féreg fedezéke, pajzsa, `hearsShots`, `alert` és `forget` mezője
+
+Új szereplőt nem elég ide felvenni, ahhoz kód is kell. A guggolás sebessége és az esés sebzése a `src/game/player.js` fájlban maradt.
+
 ## Jó tudni
 
 - A játék állapota egyetlen objektum: `game` a `src/core/state.js` fájlban.
-- **A `content/characters/characters.json` egyelőre csak leírás, a játék nem olvassa.** Ha ott átírsz egy számot, a játék nem változik; az élő értékek a fenti táblázat szerinti kódfájlokban vannak.
 - A böngésző konzoljában a `hamu` objektummal lehet kísérletezni, például `hamu.begin(2)` a harmadik pályára ugrik.

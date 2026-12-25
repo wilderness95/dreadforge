@@ -1,4 +1,5 @@
 // Feliratok a kép fölött: riadó felkiáltójel, a főnök életereje, az E gomb jelzése.
+import { CHARACTERS } from '../core/characters.js';
 import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
@@ -56,7 +57,7 @@ function drawUseHint() {
         !e.free &&
         !e.done &&
         (e.k !== 'D' || e.closed) &&
-        Math.abs(e.x - p.x) < 28 &&
+        Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range - 2 : 28) &&
         Math.abs(e.y - p.y) < 4,
     );
   if (u2) {

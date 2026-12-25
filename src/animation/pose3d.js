@@ -1,7 +1,7 @@
 // A 2D pózból 3D csontváz: karok és lábak inverz kinematikával.
 import { BASE_POSE } from '../../content/animations/base-pose.js';
-import { FIGURE_YAW } from '../../content/models/figure-settings.js';
 import { REST_INVERSE } from './skeleton.js';
+import { CHARACTERS } from '../core/characters.js';
 import { TAU, clamp, lerp, lerp3 } from '../core/math.js';
 import { IDENTITY, basis, basisAlongY, mulMat, vAdd, vCross, vDot, vNorm, vScale, vSub } from '../core/matrix.js';
 import { game } from '../core/state.js';
@@ -187,7 +187,7 @@ export const bodyTilt = (p) => {
 export function figureMatrix(e, x, y, s, k, yawX) {
   const p = e.out || BASE_POSE,
     fs = e.fs ?? e.dir ?? 1,
-    d = yawX ?? FIGURE_YAW[k],
+    d = yawX ?? CHARACTERS[k].model.yaw,
     th = d + ((1 - fs) / 2) * (Math.PI - 2 * d);
   let m = basis(
     [0, p.ly + p.pv, 0],

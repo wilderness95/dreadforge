@@ -1,7 +1,8 @@
 // Kiválasztja és átvezeti az animációt, majd ráadja a visszarúgást, találatot, földet érést.
-import { BLEND_TIME, CLIPS } from '../../content/animations/clips.js';
+import { CLIPS } from '../../content/animations/clips.js';
 import { mixPose } from './pose.js';
 import { bodyTilt, pose3d } from './pose3d.js';
+import { ANIMATIONS, CHARACTERS } from '../core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../core/math.js';
 import { transform } from '../core/matrix.js';
 import { game } from '../core/state.js';
@@ -56,7 +57,7 @@ export function anim(e, n, dt) {
   }
   e.k === 'O' && (e.shw = lerp(e.shw ?? 1, e.sh ? 1 : 0, Math.min(1, dt * 12)));
   const T0 = CLIPS[n](e),
-    q = smooth(e.bt / BLEND_TIME[n]);
+    q = smooth(e.bt / ANIMATIONS[n].blend);
   e.pose = q >= 1 ? T0 : mixPose(e.fr, T0, q);
   if (e === game.player && (n === 'run' || n === 'walk' || n === 'skid')) e.pose.nw = e.pose.ow = 1;
   // ráadás: visszarúgás, pumpálás, találat, földet érés
@@ -80,7 +81,7 @@ export function anim(e, n, dt) {
   o.hx -= r * 0.9 * bk;
   if (e.k === 'hero') {
     const follow = 1 - Math.exp(-8 * dt);
-    e.hairSpeed = lerp(e.hairSpeed || 0, Math.min(1, Math.abs(e.vx || 0) / 108), follow);
+    e.hairSpeed = lerp(e.hairSpeed || 0, Math.min(1, Math.abs(e.vx || 0) / CHARACTERS.hero.movement.run), follow);
     e.hairLook = lerp(e.hairLook || 0, o.look, follow);
   }
   if (n === 'roll' || (e === game.player && Math.abs(o.rt) > 0.02 && n !== 'die')) fitGround(e, e.k);

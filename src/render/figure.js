@@ -1,7 +1,7 @@
 // Egy szereplő előkészítése és kirajzolása: test, fegyver, szövet.
-import { FIGURE_SCALE, FIGURE_YAW } from '../../content/models/figure-settings.js';
 import { figureMatrix, pose3d } from '../animation/pose3d.js';
-import { lerp } from '../core/math.js';
+import { CHARACTERS } from '../core/characters.js';
+import { hex, lerp } from '../core/math.js';
 import { IDENTITY, basis, mulMat, transform } from '../core/matrix.js';
 import { game } from '../core/state.js';
 import { rope } from './cloth-physics.js';
@@ -11,9 +11,10 @@ import { view } from './view.js';
 
 /* mátrixok és szövet; a tényleges rajzolás az árnyék- és a színmenetben is ugyanez */
 export function prepareFigure(k, e, x, y, o = {}) {
-  const s = (o.s || 1) * FIGURE_SCALE[k],
+  const { model } = CHARACTERS[k];
+  const s = (o.s || 1) * model.scale,
     P3 = pose3d(e, k),
-    W0 = figureMatrix(e, x, y, s, k, o.yaw ?? lerp(FIGURE_YAW[k], Math.PI / 2, e.out?.cv || 0)),
+    W0 = figureMatrix(e, x, y, s, k, o.yaw ?? lerp(model.yaw, Math.PI / 2, e.out?.cv || 0)),
     dir = (e.fs ?? e.dir) < 0 ? -1 : 1,
     wp = (q) => transform(W0, q),
     l = [{ m: k, W: W0, b: P3.B }];
@@ -36,27 +37,28 @@ export function prepareFigure(k, e, x, y, o = {}) {
     l.push({ m: 'magnum', W: G });
     l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
   }
-  if (k === 'O') {
+  const { points, segment, color } = model.cloth[0] ?? {};
+  if (k === 'O' && points) {
     const q = wp(P3.back);
     cloth(
       view.dynamicBatch,
-      rope(e, 'c', q[0], q[1], 11, 3.5 * s, dir, { wind: 120, g: 330, off: 1, floor: y - 1 }),
+      rope(e, 'c', q[0], q[1], points, segment * s, dir, { wind: 120, g: 330, off: 1, floor: y - 1 }),
       -3.5,
       3.6 * s,
       8 * s,
-      [58, 14, 18],
+      hex(color),
       { sd: 5, fold: 8, tear: 2.4 },
     );
   }
-  if (k === 'G') {
+  if (k === 'G' && points) {
     const q = wp(P3.hipb);
     cloth(
       view.dynamicBatch,
-      rope(e, 'c', q[0], q[1], 6, 2.3 * s, dir, { wind: 80, g: 330, off: 0.4, floor: y - 1 }),
+      rope(e, 'c', q[0], q[1], points, segment * s, dir, { wind: 80, g: 330, off: 0.4, floor: y - 1 }),
       -2.5,
       2.2 * s,
       3.4 * s,
-      [42, 47, 34],
+      hex(color),
       { sd: 4, fold: 6 },
     );
   }

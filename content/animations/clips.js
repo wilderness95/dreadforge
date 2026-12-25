@@ -1,8 +1,9 @@
 // Az összes mozdulat. Egy mozdulat = egy függvény, ami pózt ad vissza.
 import { RUN_GAIT, WALK_GAIT } from './gaits.js';
-import { ROLL_KEYS, ROLL_TIME } from './roll.js';
+import { ROLL_KEYS } from './roll.js';
 import { footCycle } from '../../src/animation/gait.js';
 import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
+import { CHARACTERS } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
 import { game } from '../../src/core/state.js';
 
@@ -153,7 +154,7 @@ export const CLIPS = {
     });
   },
   roll() {
-    return hermiteKeys(clamp(game.player.t / ROLL_TIME, 0, 1), ROLL_KEYS);
+    return hermiteKeys(clamp(game.player.t / CHARACTERS.hero.movement.roll.time, 0, 1), ROLL_KEYS);
   },
   climb() {
     const c = game.player.cl,
@@ -280,29 +281,4 @@ export const CLIPS = {
       [1.2, pose({ rt: 1.53, ly: 3.4, hh: 19, tl: 0.03, hr: -0.2, fx: 0, bx: -1, fr: -1.4, br: -1.4, ow: 0, ox: 1, oh: 10, gx: -3, gh: 4, ga: 1 })],
     ]);
   },
-};
-
-export const BLEND_TIME = {
-  idle: 0.2,
-  run: 0.1,
-  walk: 0.16,
-  crouch: 0.15,
-  aim: 0.07,
-  back: 0.07,
-  cover: 0.13,
-  reload: 0.13,
-  jump: 0.07,
-  fall: 0.22,
-  roll: 0.07,
-  climb: 0.09,
-  act: 0.1,
-  toss: 0.04,
-  hurt: 0.05,
-  melee: 0.06,
-  die: 0.04,
-  skid: 0.07,
-  bound: 0.01,
-  slain: 0.05,
-  freed: 0.06,
-  shield: 0.14,
 };

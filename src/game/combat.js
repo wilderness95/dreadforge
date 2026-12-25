@@ -1,23 +1,27 @@
 // Lövés, találat, halál, robbanás.
 import { SFX } from '../../content/sounds/effects.js';
+import { CHARACTERS } from '../core/characters.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { light, smoke, spark } from './particles.js';
 import { hud, say } from '../ui/hud.js';
 
-export function shoot(x, y, d, who, sp, barrel = 0) {
+export function shoot(x, y, d, who, weapon, barrel = 0) {
   // A hosszabb hátranyúlás ne ugorja át a közeli célpontokat.
-  game.bullets.push({ x, y, vx: d * sp, who, l: who ? 1.8 : 0.7 });
+  game.bullets.push({ x, y, vx: d * weapon.bulletSpeed, who, l: weapon.bulletLife, damage: weapon.damage });
   x += d * barrel;
   game.flashes.push({ x, y, r: who ? 50 : 92, l: 0.085, d, big: !who });
   spark(x, y, 6, '#ffd98a', 70, 60);
   smoke(x + d * 3, y, who ? 3 : 7, d);
 }
 
+// gurulás közben nem sebezhető
+export const isDodging = () => CHARACTERS.hero.defense.roll && game.player.st === 'roll';
+
 export function hurt(n, why) {
   if (game.player.inv > 0 || game.player.st === 'dead' || window.__god) return;
   game.player.hp -= n;
-  game.player.inv = 0.9;
+  game.player.inv = CHARACTERS.hero.body.invulnerable;
   game.shake = 0.25;
   spark(game.player.x, game.player.y - 22, 8, '#c0301f');
   SFX.hurt();
@@ -38,12 +42,13 @@ export function hurt(n, why) {
 export function hitEnemy(e, n, d, boom) {
   if (e.st === 'dead') return false;
   if (!boom && e.st === 'cov') return false;
-  if (e.k === 'O' && !boom && e.sh && d === -e.dir) {
+  const { defense } = CHARACTERS[e.k];
+  if (!boom && e.sh && d === -e.dir) {
     spark(e.x + e.dir * 16, e.y - 24, 6, '#ffe2a0');
     SFX.clang();
     return true;
   }
-  if (!boom && e.k === 'G' && e.st === 'pat' && d === e.dir) n = 9;
+  if (!boom && defense.backstab && e.st === 'pat' && d === e.dir) n = Math.max(9, e.hp);
   e.hp -= n;
   e.w = 0.06;
   e.fl = 1;
@@ -51,7 +56,7 @@ export function hitEnemy(e, n, d, boom) {
   if (e.hp <= 0) die(e, d);
   else {
     SFX.clang();
-    if (e.k === 'G' && !'wind,fire'.includes(e.st)) {
+    if (defense.cover && !'wind,fire'.includes(e.st)) {
       e.dir = -d;
       e.st = 'cov';
       e.t = rnd(0.45, 0.8);
@@ -80,7 +85,15 @@ function die(e, d) {
   }
 }
 
-export function killCaptive(e, d) {
+export function hitCaptive(e, n, d) {
+  const left = (e.hp ?? CHARACTERS.M.body.hp) - n;
+  if (left <= 0) return killCaptive(e, d);
+  e.hp = left;
+  spark(e.x, e.y - 20, 7, '#a02218');
+  SFX.hurt();
+}
+
+function killCaptive(e, d) {
   e.dead = e.done = 1;
   e.t = 0;
   e.fd = d;
@@ -106,12 +119,15 @@ export function boom(b) {
   smoke(b.x, b.y - 6, 16, -1, [92, 84, 82]);
   spark(b.x, b.y, 34, '#ffb24a', 150);
   spark(b.x, b.y, 16, '#5a4a48', 90, -20);
-  if (Math.hypot(game.player.x - b.x, game.player.y - 18 - b.y) < 42) hurt(2, 'A bomba téged is elért.');
+  const { damage, radius } = b.attack;
+  const onPlayer = b.foe ? b.attack : b.attack.self; // a saját bombája gyengébben sebzi
+  if (onPlayer && Math.hypot(game.player.x - b.x, game.player.y - 18 - b.y) < onPlayer.radius)
+    hurt(onPlayer.damage, 'A bomba téged is elért.');
   if (!b.foe)
     game.entities.forEach((e) => {
-      if ('GHCO'.includes(e.k) && e.st !== 'dead' && Math.hypot(e.x - b.x, e.y - 16 - b.y) < 48)
-        hitEnemy(e, 3, Math.sign(e.x - b.x) || 1, 1);
-      if (e.k === 'W' && e.closed && Math.hypot(e.x - b.x, e.y - 20 - b.y) < 50) {
+      if ('GHCO'.includes(e.k) && e.st !== 'dead' && Math.hypot(e.x - b.x, e.y - 16 - b.y) < radius)
+        hitEnemy(e, damage, Math.sign(e.x - b.x) || 1, 1);
+      if (e.k === 'W' && e.closed && Math.hypot(e.x - b.x, e.y - 20 - b.y) < radius + 2) {
         e.closed = false;
         spark(e.x, e.y - 24, 40, '#8a776c', 110);
       }

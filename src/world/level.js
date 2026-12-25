@@ -1,6 +1,7 @@
 // Pálya betöltése: a szöveges térképből szereplők és tárgyak lesznek.
 import { LEVELS } from '../../content/levels/index.js';
 import { anim } from '../animation/animator.js';
+import { CHARACTERS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -9,6 +10,7 @@ import { view } from '../render/view.js';
 import { hud } from '../ui/hud.js';
 import { setCam } from './camera.js';
 import { solid } from './grid.js';
+import { newPlayer, newSoldier, newWorm } from './spawn.js';
 
 // A szóközök és az üres sorok csak a termeket tagolják a pályafájlban.
 function parseMap(level) {
@@ -48,22 +50,8 @@ export function loadLevel(i) {
       const x = c * TILE + 12,
         y = (r + 1) * TILE;
       if (ch === 'P') game.player = newPlayer(x, y);
-      else if ('GHO'.includes(ch))
-        game.entities.push({
-          k: ch,
-          x,
-          y,
-          hx: x,
-          dir: hash(c, r) > 0.5 ? 1 : -1,
-          hp: { G: 3, H: 6, O: 14 }[ch],
-          max: { G: 3, H: 6, O: 14 }[ch],
-          st: 'pat',
-          t: rnd(1, 3),
-          ph: rnd(1),
-          x0: rnd(9),
-          n: 0,
-        });
-      else if (ch === 'C') game.entities.push({ k: 'C', x, y, dir: 1, hp: 1, st: 'pat', t: 0, ph: rnd(6) });
+      else if ('GHO'.includes(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
+      else if (ch === 'C') game.entities.push(newWorm(x, y));
       else if ('DW6'.includes(ch)) {
         const e = { k: ch, x, y, c, r, closed: true, open: 0 };
         game.entities.push(e);
@@ -97,7 +85,7 @@ export function loadLevel(i) {
   anim(game.player, 'idle', 0);
   game.entities.forEach((e) => {
     if ('GHO'.includes(e.k)) {
-      e.sh = e.k === 'O';
+      e.sh = CHARACTERS[e.k].defense.frontShield;
       anim(e, 'idle', 0);
     }
     if (e.k === 'M') {
@@ -111,24 +99,3 @@ export function loadLevel(i) {
   setCam();
   hud();
 }
-
-export const newPlayer = (x, y) => ({
-  x,
-  y,
-  vx: 0,
-  vy: 0,
-  dir: 1,
-  st: 'free',
-  crouch: false,
-  t: 0,
-  hp: 6,
-  g: true,
-  ph: 0,
-  cd: 0,
-  inv: 0,
-  fallY: y,
-  aim: 0,
-  back: 0,
-  k: 'hero',
-  x0: 0,
-});
