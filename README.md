@@ -107,8 +107,8 @@ tools/story/      ebből készülnek a történet képei
 
 | Pálya           | Termek | Mi van benne                                                                                    |
 | --------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| I. Az akna      | 4×2    | Korom egyetlen pisztollyal indul                                                                |
-| II. Az olvasztó | 5×2    | a végén a Kohómester; az ő puskája lesz Koromé                                                  |
+| I. Az akna      | 6×4    | egyetlen pisztollyal; szállás, kristálytárna, elöntött szint; mindent egyesével tanít meg       |
+| II. Az olvasztó | 5×5    | láncműhely, pörölyök, hengerek egy felvonó körül; fölül a Kohómester, az övé lesz a puska       |
 | III. A láp      | 6×5    | útvesztő három kulccsal, a víz alatt lápi rémekkel; a fenekén a Lápanya                         |
 | IV. A kanyon    | 6×4    | szurdok, kialudt hidakkal és felvonókkal; itt van a gépfegyver; a tetején a Skorpiókirálynő     |
 | V. A hágó       | 5×5    | két út a hegyre, a kapcsolóik egymás oldalán vannak; a közepén a Jégszarvú                      |

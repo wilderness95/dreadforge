@@ -2,14 +2,14 @@
 
 Egy fájl egy stílus (helyszín): a kőzete, a fényei, a háttere, az időjárása, és hogy milyen díszek kerüljenek a padlóira. A pályafájl `theme` mezője az `index.js` listájának sorszáma.
 
-| `theme` | Stílus        | Fájl          | Kőzet, háttér                              | Ami csak itt van                                         |
-| ------- | ------------- | ------------- | ------------------------------------------ | -------------------------------------------------------- |
-| 0       | bánya         | `mine.js`     | barna szikla, sötét mélység                | faácsolat, csille, ládák, szerszámok                     |
-| 1       | olvasztó      | `foundry.js`  | vörös szikla, acélpallók                   | kemence, kazán, öntőüst, fogaskerekek, láva, gőz, pernye |
-| 2       | fellegvár     | `fortress.js` | kváderkő                                   | oszlopok, zászlók, csillár, kőlovag, színes üvegablak    |
-| 3       | mocsár        | `swamp.js`    | gyökérszövet, ködös őserdő fakunyhókkal    | óriásfák, világító gombák, totem, indák, mérges láp      |
-| 4       | kanyon        | `canyon.js`   | réteges homokkő, táblahegyek alkonyatkor   | bordák, sátor, romok, kaktusz, tűzkosár, homokfolyam     |
-| 5       | havas hegység | `snow.js`     | behavazott szikla, hegyek sarki fény alatt | fenyők, jégoszlop, jégcsapok, szán, tábortűz, hóesés     |
+| `theme` | Stílus        | Fájl          | Kőzet, háttér                              | Ami csak itt van                                        |
+| ------- | ------------- | ------------- | ------------------------------------------ | ------------------------------------------------------- |
+| 0       | bánya         | `mine.js`     | barna szikla, sötét mélység                | faácsolat, csille, csörlő, kristályos ércfal, omladék   |
+| 1       | olvasztó      | `foundry.js`  | vörös szikla, acélpallók                   | kemence, öntőüst, pöröly, hengermű, láncöntő, láva, gőz |
+| 2       | fellegvár     | `fortress.js` | kváderkő                                   | oszlopok, zászlók, csillár, kőlovag, színes üvegablak   |
+| 3       | mocsár        | `swamp.js`    | gyökérszövet, ködös őserdő fakunyhókkal    | óriásfák, világító gombák, totem, indák, mérges láp     |
+| 4       | kanyon        | `canyon.js`   | réteges homokkő, táblahegyek alkonyatkor   | bordák, sátor, romok, kaktusz, tűzkosár, homokfolyam    |
+| 5       | havas hegység | `snow.js`     | behavazott szikla, hegyek sarki fény alatt | fenyők, jégoszlop, jégcsapok, szán, tábortűz, hóesés    |
 
 Egy pálya stílusát a szerkesztőben (`npm run editor`) a **Helyszín** listában lehet átváltani: a díszlet azonnal átöltözik, a térkép marad.
 

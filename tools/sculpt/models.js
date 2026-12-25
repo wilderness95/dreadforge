@@ -114,6 +114,17 @@ import {
   buildTotem,
   buildTrunk,
 } from './scenery/swamp.js';
+import {
+  buildBunks,
+  buildCaveIn,
+  buildChainHeap,
+  buildCoal,
+  buildHammer,
+  buildMoulds,
+  buildRollers,
+  buildSeam,
+  buildWinch,
+} from './scenery/works.js';
 import { buildOldMiner, buildWoman } from './survivor.js';
 import { buildLair, buildWraith } from './wraith.js';
 import { buildWormHead, buildWormLeg, buildWormSegment } from './worm.js';
@@ -212,9 +223,18 @@ export const MODELS = {
   'scenery/mine/minecart': buildMinecart,
   'scenery/mine/crates': buildCrates,
   'scenery/mine/tools': buildTools,
+  'scenery/mine/winch': buildWinch,
+  'scenery/mine/ore-seam': buildSeam,
+  'scenery/mine/bunks': buildBunks,
+  'scenery/mine/cave-in': buildCaveIn,
   'scenery/foundry/crucible': buildCrucible,
   'scenery/foundry/gears': buildGears,
   'scenery/foundry/boiler': buildBoiler,
+  'scenery/foundry/steam-hammer': buildHammer,
+  'scenery/foundry/rolling-mill': buildRollers,
+  'scenery/foundry/chain-moulds': buildMoulds,
+  'scenery/foundry/chain-heap': buildChainHeap,
+  'scenery/foundry/coal': buildCoal,
   'scenery/fortress/chandelier': buildChandelier,
   'scenery/fortress/statue': buildStatue,
   'scenery/fortress/stained-glass': buildStained,

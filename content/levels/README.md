@@ -78,8 +78,8 @@ A `V` vízesés mögé a ↑ vagy az E gombbal lehet besétálni; a hozzá tarto
 
 ## Rejtett kamrák
 
-- **Csak lebegtetővel elérhető:** a kamra pereme két szinttel a padló fölött legyen, és a köztes szinten legalább három csempe széles lyuk nyíljon, közepén a perem melletti oszloppal. Keskenyebb lyuknál Korom magától is felmászik. Minta: `01-akna.js`, a kulcsos tárna fölött.
-- **Csak Vasdongóval nyitható:** a repedt fal (`W`) közvetlenül a perem szélén álljon, egy szinttel a padló fölött. Ott a dobott bomba nem éri el, és Korom sem tud felkapaszkodni, amíg a fal áll. Minta: `02-olvaszto.js`, második terem.
+- **Csak lebegtetővel elérhető:** a kamra pereme két szinttel a padló fölött legyen, és a köztes szinten legalább három csempe széles lyuk nyíljon, közepén a perem melletti oszloppal. Keskenyebb lyuknál Korom magától is felmászik. Minta: `01-akna.js`, a kristálytárna vízesése fölött.
+- **Csak Vasdongóval nyitható:** a repedt fal (`W`) közvetlenül a perem szélén álljon, egy szinttel a padló fölött. Ott a dobott bomba nem éri el, és Korom sem tud felkapaszkodni, amíg a fal áll. Minta: `02-olvaszto.js`, a felvonó tetején.
 - **Siklóbombával is nyitható:** ugyanilyen fal, vele szemben, egy magasságban egy másik perem, ahonnan a bomba átsiklik a rés fölött. Minta: `03-mocsar.js`, a harmadik teremsor jobb széle.
 
 A tárgyak elfogyhatnak, ezért ami kell a továbbjutáshoz (kulcs, kar) vagy rab, ne kerüljön ilyen helyre.

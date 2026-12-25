@@ -20,12 +20,24 @@ import { updatePlayer } from './player.js';
 import { storeLamp } from './save.js';
 import { updateSurvivor } from './survivors.js';
 import { say } from '../ui/hud.js';
-import { taps } from '../ui/input.js';
+import { keys, taps } from '../ui/input.js';
 import { saveBeams } from '../world/beam-state.js';
 import { setCam } from '../world/camera.js';
 import { inRoom, liftAt, solidP } from '../world/grid.js';
 
 const captive = CHARACTERS.M;
+
+// a felvonó sebessége (képpont másodpercenként): Korommal, Korommal hosszú úton, illetve üresen, amikor hívják
+const LIFT = { ride: 52, far: 95, call: 150 };
+
+// Aki nyomva tartja a ↑ vagy a ↓ gombot, megállás nélkül, egyre gyorsabban megy tovább.
+function rideOn(lift) {
+  const next = lift.i + (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+  if (next === lift.i || !lift.stops[next] || liftAt(game.player.x, game.player.y, 4) !== lift) return false;
+  lift.i = next;
+  lift.far = true;
+  return true;
+}
 
 export function updateGame(dt) {
   game.time += dt;
@@ -43,16 +55,18 @@ export function updateGame(dt) {
     if (e.k === 'E') {
       const ty = e.stops[e.i] * TILE;
       if (Math.abs(ty - e.y) > 0.5) {
-        const speed = e.own ? ITEMS.levitator.speed : 52;
-        const m = clamp(ty - e.y, -speed * dt, speed * dt),
-          on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y);
+        const on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y);
+        const speed = e.own ? ITEMS.levitator.speed : on !== e ? LIFT.call : e.far ? LIFT.far : LIFT.ride,
+          m = clamp(ty - e.y, -speed * dt, speed * dt);
         e.y += m;
         if (on) game.player.y = e.y;
         // a keskeny lebegtetőn középre húzza, hogy ne súrolja a falat
         if (on === e && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * dt, 40 * dt);
-      } else {
+      } else if (e.mv && rideOn(e)) e.y = ty;
+      else {
         e.y = ty;
         e.mv = 0;
+        e.far = false;
         if (
           game.player.g &&
           !liftAt(game.player.x, game.player.y) &&

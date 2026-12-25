@@ -98,9 +98,18 @@ export const MODEL_FILES = {
   minecart: 'scenery/mine/minecart', // Csille
   crates: 'scenery/mine/crates', // Faládák
   tools: 'scenery/mine/tools', // Csákány, lapát, vödör
+  winch: 'scenery/mine/winch', // Csörlő
+  seam: 'scenery/mine/ore-seam', // Ércfal
+  bunks: 'scenery/mine/bunks', // Priccs
+  cavein: 'scenery/mine/cave-in', // Beomlott járat
   crucible: 'scenery/foundry/crucible', // Öntőüst
   gears: 'scenery/foundry/gears', // Fogaskerekek
   boiler: 'scenery/foundry/boiler', // Kazán
+  hammer: 'scenery/foundry/steam-hammer', // Gőzpöröly
+  rollers: 'scenery/foundry/rolling-mill', // Hengermű
+  moulds: 'scenery/foundry/chain-moulds', // Láncöntő
+  chainHeap: 'scenery/foundry/chain-heap', // Láncrakás
+  coal: 'scenery/foundry/coal', // Szénhalom
   chandelier: 'scenery/fortress/chandelier', // Csillár
   statue: 'scenery/fortress/statue', // Kőlovag
   stained: 'scenery/fortress/stained-glass', // Színes üvegablak

@@ -31,7 +31,7 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `weapons.js`: az összes fegyver, a pajzs és a lőszeres doboz
 - `items.js`: bomba, gyógyital, lebegtető, Vasdongó, siklóbomba, fegyveralkatrész, kulcs, kirepülő hüvely
 - `props.js`: díszek: hordó, láda, ketrec, csontok, kemence, csövek, hangszóró, kamera, lámpák, kar, zászló, láncszem
-- `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, és a fellegvár csillára, kőlovagja, üvegablaka), `fortress.js` (trón, börtöncella, állatketrec, fegyverállvány, kincs), `swamp.js`, `canyon.js`, `snow.js`
+- `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, és a fellegvár csillára, kőlovagja, üvegablaka), `works.js` (csörlő, ércfal, priccs, omladék; gőzpöröly, hengermű, láncöntő, láncrakás, szénhalom), `fortress.js` (trón, börtöncella, állatketrec, fegyverállvány, kincs), `swamp.js`, `canyon.js`, `snow.js`
 - `kit.js`: apró segédek, amelyek minden tárgyhoz kellenek
 - `structures.js`: gerendák, pallók, oszlopok, ajtó, rács, boltív, felvonó, ablak, tüskék, falkövek, sziklák
 - `beams.js`: a sugárhíd, a sugárkapu és a kapcsolójuk, a kristály

@@ -21,6 +21,7 @@ export default {
   water: { scenic: 0, steam: true },
   air: { color: [255, 110, 40], strength: 1.2, up: 1.6 }, // pernye
   crystal: [255, 176, 90],
+  varied: true,
   windowLight: [190, 92, 40],
 
   decorate(spot) {
@@ -44,6 +45,10 @@ export default {
       else if (!busy) put('boiler', x + 12, y, { yaw: (h - 0.85) * 2 });
     }
     if (k % 6 === 3 && h < 0.4) camera(spot, 18, 40);
+    else if (k % 6 === 3 && h < 0.7 && !busy && spot.wide) {
+      const r = spot.more(2);
+      put(r < 0.4 ? 'coal' : r < 0.75 ? 'chainHeap' : 'moulds', x, y, { s: 0.92, yaw: (h - 0.55) * 0.8 });
+    }
     if (k % 6 === 3 && h > 0.75 && !busy) bones(spot, h);
   },
 };

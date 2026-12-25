@@ -16,7 +16,9 @@ export default {
     farLight: [0.058, 0.08, 0.105],
   },
   floor: { model: 'deck', z: -14, chance: 0.38 },
+  water: { scenic: 0.5 },
   crystal: [96, 220, 255],
+  varied: true,
 
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
@@ -41,6 +43,7 @@ export default {
     if (k % 5 === 3 && !busy && h < 0.62) {
       if (r < 0.34) put('minecart', x + 12, y, { yaw: (h - 0.3) * 0.5 });
       else if (r < 0.6) put('crates', x + 12, y, { yaw: (h - 0.3) * 0.7 });
+      else if (spot.wide) put(r < 0.72 ? 'winch' : r < 0.86 ? 'cavein' : 'seam', x + 34, y, { yaw: (h - 0.3) * 0.4 });
     }
     if (k % 5 === 0 && !busy && h > 0.3 && h < 0.5) put('tools', x + 12, y);
     if (k % 5 === 0 && h < 0.3) speaker(spot);
