@@ -1,0 +1,154 @@
+// A pálya felépítése: a szöveges térképből szereplők és tárgyak lesznek. Nem nyúl a felülethez, az editor is ezt használja.
+import { GUN_PICKUPS } from '../../content/items/weapons.js';
+import { BEAMS } from '../../content/levels/beams.js';
+import { ELEMENTS } from '../../content/levels/elements.js';
+import { anim } from '../animation/animator.js';
+import { CHARACTERS, WEAPONS } from '../core/characters.js';
+import { TILE } from '../core/constants.js';
+import { hash, rnd } from '../core/math.js';
+import { game } from '../core/state.js';
+import { freeRoom } from '../render/targets.js';
+import { view } from '../render/view.js';
+import { resetBeams, saveBeams } from './beam-state.js';
+import { solid } from './grid.js';
+import { newPlayer, newSoldier, newWorm } from './spawn.js';
+
+const SIGNS = new Set(ELEMENTS.map(({ sign }) => sign));
+
+// A szóközök és az üres sorok csak a termeket tagolják a pályafájlban.
+function parseMap(level, report) {
+  const rows = level.map
+    .split('\n')
+    .map((line) => line.replace(/\s/g, ''))
+    .filter(Boolean)
+    .map((line) => [...line]);
+  rows.forEach((row, y) => {
+    if (row.length !== rows[0].length || row.length % 16)
+      report(`${level.name}: a térkép ${y + 1}. sora ${row.length} karakter`);
+  });
+  const unknown = new Set(rows.flat().filter((sign) => !SIGNS.has(sign)));
+  if (unknown.size) report(`${level.name}: ismeretlen jel a térképen: ${[...unknown].join(' ')}`);
+  if (rows.length % 9) report(`${level.name}: a térkép ${rows.length} sor, 9 többszöröse kell`);
+  return rows;
+}
+
+// jel -> melyik színű sugár melyik darabja
+const BEAM_SIGNS = Object.fromEntries(
+  Object.entries(BEAMS).flatMap(([color, signs]) => [
+    [signs.switch, { k: 'switch', color }],
+    [signs.bridge, { k: 'bridge', color }],
+    [signs.gate, { k: 'barrier', color }],
+  ]),
+);
+
+// A kapu két csempe magas, a jele az alsón van; a híd annyi csempe, ahány jel egymás mellett áll.
+function addBeam(sign, c, r) {
+  const { k, color } = BEAM_SIGNS[sign];
+  const e = { k, color, x: c * TILE + 12, y: (r + 1) * TILE, c, r, v: 0 };
+  if (k === 'bridge') {
+    e.w = 1;
+    while (game.map[r][c + e.w] === sign) game.map[r][c + e.w++] = '.';
+    e.x = (c + e.w / 2) * TILE;
+    e.y = r * TILE; // a járófelülete
+    for (let i = 0; i < e.w; i++) game.blockers.set(c + i + ',' + r, e);
+  } else if (k === 'barrier') for (const q of [r, r - 1]) game.blockers.set(c + ',' + q, e);
+  game.entities.push(e);
+}
+
+// Az első V az első v-hez vezet, a második a másodikhoz, és így tovább.
+function pairFalls(report) {
+  const falls = game.entities.filter((e) => e.k === 'fall'),
+    outside = falls.filter((e) => e.secret),
+    inside = falls.filter((e) => !e.secret);
+  if (outside.length !== inside.length)
+    report(`${game.level.name}: ${outside.length} V, de ${inside.length} v van a térképen`);
+  outside.forEach((e, i) => {
+    const pair = inside[i] ?? e;
+    e.to = { x: pair.x, y: pair.y };
+    pair.to = { x: e.x, y: e.y };
+  });
+}
+
+// report: hová kerüljenek a pálya hibái; az editor maga ellenőriz, ott nem kellenek
+export function buildWorld(level, report = console.error) {
+  game.level = level;
+  game.map = parseMap(level, report);
+  game.cols = game.map[0].length;
+  game.rows = game.map.length;
+  game.entities = [];
+  game.bullets = [];
+  game.particles = [];
+  game.bombs = [];
+  game.drone = null;
+  game.blockers = new Map();
+  for (const k in view.rooms) freeRoom(view.rooms[k]);
+  view.rooms = {};
+  game.keyCount = 0;
+  game.player = null;
+  const lines = level.captiveLines ?? [];
+  let mi = 0;
+  for (let r = 0; r < game.rows; r++)
+    for (let c = 0; c < game.cols; c++) {
+      const ch = game.map[r][c];
+      if ('#.^'.includes(ch)) continue;
+      game.map[r][c] = '.';
+      // ami már nála van, és lőszer sem kell bele, azt nem teszi le még egyszer
+      const gun = GUN_PICKUPS[ch];
+      if (gun && game.guns[gun] && !WEAPONS[gun].magazine) continue;
+      const x = c * TILE + 12,
+        y = (r + 1) * TILE;
+      if (ch === 'P') game.player = newPlayer(x, y);
+      else if ('GHO'.includes(ch)) game.entities.push(newSoldier(ch, x, y, hash(c, r) > 0.5 ? 1 : -1));
+      else if (ch === 'C') game.entities.push(newWorm(x, y));
+      else if ('DW6'.includes(ch)) {
+        const e = { k: ch, x, y, c, r, closed: true, open: 0 };
+        game.entities.push(e);
+        game.blockers.set(c + ',' + r, e);
+        game.blockers.set(c + ',' + (r - 1), e);
+      } else if (BEAM_SIGNS[ch]) addBeam(ch, c, r);
+      else if (ch === 'V' || ch === 'v')
+        game.entities.push({ k: 'fall', secret: ch === 'V', x: (c + 1) * TILE, y, c, r });
+      else if (ch === 'E') {
+        const stops = [r];
+        let q = r;
+        while (q + 3 < game.rows && !solid(c, q) && !solid(c, q + 1) && !solid(c, q + 2)) {
+          q += 3;
+          stops.push(q);
+        }
+        q = r;
+        while (q - 3 > 0 && !solid(c, q - 3) && !solid(c, q - 1) && !solid(c, q - 2)) {
+          q -= 3;
+          stops.push(q);
+        }
+        stops.sort((a, b) => a - b);
+        game.entities.push({ k: 'E', w: 2 * TILE, x: c * TILE, y: r * TILE, stops, i: stops.indexOf(r), t: 0 });
+      } else
+        game.entities.push({
+          k: ch,
+          x,
+          y,
+          t: 0,
+          ph: rnd(1),
+          x0: rnd(9),
+          say: ch === 'M' ? (lines[mi++ % lines.length] ?? '…') : 0,
+        });
+    }
+  if (!game.player) {
+    report(`${level.name}: nincs kezdőhely (P) a térképen`);
+    game.player = newPlayer(TILE * 1.5, TILE * 5);
+  }
+  pairFalls(report);
+  resetBeams();
+  anim(game.player, 'idle', 0);
+  game.entities.forEach((e) => {
+    if ('GHO'.includes(e.k)) {
+      e.sh = CHARACTERS[e.k].defense.frontShield;
+      anim(e, 'idle', 0);
+    }
+    if (e.k === 'M') {
+      e.dir = 1;
+      anim(e, 'bound', 0);
+    }
+  });
+  game.checkpoint = { x: game.player.x, y: game.player.y, beams: saveBeams() };
+}

@@ -19,7 +19,7 @@ export function addCharacters() {
     else if ('GHO'.includes(e.k)) addEnemy(e);
   }
   if (game.mode === 'title') addTitleHero();
-  else addPlayer();
+  else if (!game.player.hidden) addPlayer(); // az editorban lehet pálya kezdőhely nélkül
 }
 
 function addPlayer() {

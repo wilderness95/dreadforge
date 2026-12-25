@@ -48,7 +48,7 @@ function drawRock({ ox, oy, theme }) {
   bindTexture(u.uM, map, 0);
   gl.uniform2f(u.uC, ox, oy);
   gl.uniform2f(u.uMS, cols, rows);
-  gl.uniform1f(u.uSd, game.levelIndex * 3 + 1);
+  gl.uniform1f(u.uSd, (game.level.seed ?? game.levelIndex) * 3 + 1);
   gl.uniform1f(u.uTh, theme);
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);

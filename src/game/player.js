@@ -8,7 +8,7 @@ import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
-import { barrierAt, restoreBeams, touchBarrier } from './beams.js';
+import { barrierAt, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
 import { nextGun, spendRound } from './guns.js';
@@ -19,6 +19,7 @@ import { enterFall, fallAt, updatePassage } from './passage.js';
 import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
+import { restoreBeams } from '../world/beam-state.js';
 import { cell, inRoom, isBridge, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
 import { newPlayer } from '../world/spawn.js';
 

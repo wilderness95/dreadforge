@@ -33,7 +33,7 @@ export function sequence() {
     nextTime = 0;
     return;
   }
-  const q = TRACKS[game.levelIndex % TRACKS.length],
+  const q = TRACKS[(game.level.music ?? game.levelIndex) % TRACKS.length],
     st = 15 / (sound.mood === VASER ? 96 : q.bpm);
   if (nextTime < sound.ctx.currentTime) nextTime = sound.ctx.currentTime + 0.06;
   if (sound.mood === VASER) {

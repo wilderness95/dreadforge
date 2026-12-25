@@ -1,0 +1,158 @@
+// Ellenőrzések. Új szabály: egy függvény a RULES listában, ami a pályából hibalistát ad:
+//   { level: 'error' | 'warn' | 'note', text, c, r }   (c, r: hol; elhagyható)
+// error: így nem játszható; warn: valószínűleg nem így akartad; note: jó tudni
+import { BEAMS } from '../../../content/levels/beams.js';
+import { elementOf } from '../../../content/levels/elements.js';
+import { PROPS } from '../../../content/levels/props.js';
+import { findSigns, footprint, SIGNS, signAt } from '../level/edit.js';
+import { checkReach } from './reach.js';
+
+const LEAST_BRIDGE = 6; // ennél keskenyebb rést Korom híd nélkül is átugrik
+const at = ({ c, r }) => ({ c, r });
+
+const RULES = [
+  function start(level) {
+    const [first, ...more] = findSigns(level, 'P');
+    if (!first) return [{ level: 'error', text: 'Nincs kezdőhely.' }];
+    return more.map((e) => ({ level: 'error', text: 'Csak egy kezdőhely lehet.', ...at(e) }));
+  },
+
+  function exit(level) {
+    return findSigns(level, 'X').length ? [] : [{ level: 'error', text: 'Nincs kijárat.' }];
+  },
+
+  function unknown(level) {
+    const found = [];
+    level.cells.forEach((row, r) =>
+      [...row].forEach(
+        (sign, c) => SIGNS.includes(sign) || found.push({ level: 'error', text: `Ismeretlen jel: ${sign}`, c, r }),
+      ),
+    );
+    for (const { prop } of level.props)
+      if (!PROPS[prop]) found.push({ level: 'error', text: `Ismeretlen dísz: ${prop}` });
+    return found;
+  },
+
+  function doors(level) {
+    const doorList = findSigns(level, 'D'),
+      keys = findSigns(level, 'K').length;
+    return doorList.length > keys
+      ? [{ level: 'error', text: `${doorList.length} zárt ajtóhoz ${keys} kulcs van.`, ...at(doorList[0]) }]
+      : [];
+  },
+
+  function levers(level) {
+    const [gate] = findSigns(level, '6'),
+      [lever] = findSigns(level, '1');
+    if (gate && !lever) return [{ level: 'error', text: 'A rácshoz nincs kar.', ...at(gate) }];
+    if (lever && !gate) return [{ level: 'warn', text: 'A kar nem nyit semmit: nincs rács.', ...at(lever) }];
+    return [];
+  },
+
+  function crackedWalls(level) {
+    const [wall] = findSigns(level, 'W');
+    return wall && !findSigns(level, 'BR').length
+      ? [{ level: 'warn', text: 'Repedt fal van, de bomba vagy Vasdongó nincs a pályán.', ...at(wall) }]
+      : [];
+  },
+
+  function waterfalls(level) {
+    const out = findSigns(level, 'V'),
+      inside = findSigns(level, 'v');
+    if (out.length === inside.length) return [];
+    const alone = (out.length > inside.length ? out : inside).at(-1);
+    return [
+      {
+        level: 'error',
+        text: `${out.length} külső vízeséshez ${inside.length} belső tartozik; párban legyenek.`,
+        ...at(alone),
+      },
+    ];
+  },
+
+  function beams(level) {
+    const found = [];
+    for (const { name, switch: lever, bridge, gate } of Object.values(BEAMS)) {
+      const levers = findSigns(level, lever),
+        bridges = findSigns(level, bridge).filter(({ c, r }) => signAt(level, c - 1, r) !== bridge),
+        gates = findSigns(level, gate);
+      if (!levers.length && bridges.length)
+        found.push({
+          level: 'error',
+          text: `A ${name} híd sosem gyullad ki: nincs ${name} kapcsoló.`,
+          ...at(bridges[0]),
+        });
+      if (!levers.length && gates.length)
+        found.push({
+          level: 'error',
+          text: `A ${name} kapu sosem nyílik ki: nincs ${name} kapcsoló.`,
+          ...at(gates[0]),
+        });
+      if (levers.length && !bridges.length && !gates.length)
+        found.push({ level: 'warn', text: `A ${name} kapcsoló nem kapcsol semmit.`, ...at(levers[0]) });
+      for (const { c, r } of bridges) {
+        let width = 1;
+        while (signAt(level, c + width, r) === bridge) width++;
+        if (width < LEAST_BRIDGE)
+          found.push({ level: 'warn', text: `A ${name} híd ${width} csempe: ekkora rést Korom átugrik.`, c, r });
+      }
+    }
+    return found;
+  },
+
+  // padló alatta, hely fölötte, és a három szint egyikén áll-e
+  function footing(level) {
+    const found = [];
+    level.cells.forEach((row, r) =>
+      [...row].forEach((sign, c) => {
+        const element = elementOf(sign);
+        if (!element?.on) return;
+        const name = element.name,
+          { c0, r0, c1 } = footprint(sign, c, r);
+        if (element.on === 'gap') {
+          if (r % 3 !== 2) found.push({ level: 'warn', text: `${name}: a terem 3., 6. vagy 9. sorába való.`, c, r });
+          return;
+        }
+        for (let x = c0; x <= c1; x++) {
+          const below = signAt(level, x, r + 1);
+          if (below !== '#' && elementOf(below)?.on !== 'gap' && signAt(level, x - 1, r + 1) !== 'E')
+            return found.push({ level: 'warn', text: `${name}: nincs alatta padló.`, c, r });
+          if (r0 < r && signAt(level, x, r0) === '#')
+            return found.push({ level: 'warn', text: `${name}: két csempe magas, nincs fölötte hely.`, c, r });
+        }
+        if (r % 3 !== 1)
+          found.push({ level: 'warn', text: `${name}: a padló a terem 3., 6. vagy 9. sorában legyen alatta.`, c, r });
+      }),
+    );
+    return found;
+  },
+
+  function lifts(level) {
+    return findSigns(level, 'E')
+      .filter(({ c, r }) => {
+        const free = (y) => [0, 1].every((d) => signAt(level, c + d, y) !== '#');
+        const down = free(r) && free(r + 1) && free(r + 2) && r + 3 < level.cells.length,
+          up = r > 3 && free(r - 1) && free(r - 2) && free(r - 3);
+        return !(down || up) || signAt(level, c + 1, r) === '#';
+      })
+      .map(({ c, r }) => ({
+        level: 'warn',
+        text: 'A felvonónak két csempe széles, szintről szintre nyitott akna kell.',
+        c,
+        r,
+      }));
+  },
+
+  function captives(level) {
+    return findSigns(level, 'M')
+      .filter(({ c, r }) => !level.lines[c + ',' + r]?.trim())
+      .map(({ c, r }) => ({ level: 'warn', text: `A rab nem mond semmit. Írj neki egy mondatot!`, c, r }));
+  },
+
+  checkReach,
+];
+
+const ORDER = { error: 0, warn: 1, note: 2 };
+
+export const checkLevel = (level) =>
+  RULES.flatMap((rule) => rule(level)).sort((a, b) => ORDER[a.level] - ORDER[b.level]);

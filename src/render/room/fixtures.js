@@ -1,19 +1,25 @@
-// Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei, moha, kábelek.
+// Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei.
 import { cave } from '../../../content/textures/cave.js';
 import { ROOM_H, ROOM_W, TILE } from '../../core/constants.js';
-import { hash, noise } from '../../core/math.js';
+import { fullProp } from '../../../content/levels/props.js';
+import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
 import { moss, wire } from '../soft-geometry.js';
 import { view } from '../view.js';
-import { addToRoom, isFloor } from './decor.js';
+import { isFloor } from './decor.js';
+import { addToRoom } from './props.js';
 
 const rock = (c, r) => cell(c, r) === '#';
 
-// A vízesések: ahol a pályán V vagy v áll, ott be is lehet menni mögéjük; ezen kívül egy díszlet, ha akad neki akna.
-export function findWaterfalls(room) {
-  const falls = [];
+// A vízesések: ahol a pályán V vagy v áll, ott be is lehet menni mögéjük. A pályafájl díszei között is lehet vízesés.
+// Ha egyik sincs, a gép keres egy aknát egy díszletnek.
+export function findWaterfalls(room, own, isBare) {
+  const falls = own
+    .filter((p) => p.prop === 'waterfall')
+    .map(fullProp)
+    .map(({ x, y, w, h, end = true }) => ({ x, w: w / 2, y0: y - h, y1: y, end }));
   for (const e of game.entities)
     if (e.k === 'fall' && Math.floor(e.x / ROOM_W) === room.rx && Math.floor((e.y - 20) / ROOM_H) === room.ry) {
       let top = e.r;
@@ -28,7 +34,7 @@ export function findWaterfalls(room) {
         inside: !e.secret,
       });
     }
-  const scenic = !falls.length && findScenicFall(room);
+  const scenic = !falls.length && !isBare && findScenicFall(room);
   return scenic ? [scenic] : falls;
 }
 
@@ -61,6 +67,7 @@ function findScenicFall({ rx, ry, theme, seed }) {
         y0: (top - ry * 9) * TILE,
         y1: (bottom + 1 - ry * 9) * TILE,
         end: bottom < ry * 9 + 8, // a teremben ér földet, tehát fröccsen
+        scenic: true,
       };
     }
   return null;
@@ -136,50 +143,13 @@ function addLiftShaft(room, lift, add) {
   }
 }
 
-// Moha a sziklák felső (hanging = 0) és alsó (hanging = 1) élén. Az olvasztóban nem nő.
-export function addMoss(room) {
-  const { ox, oy, falls } = room;
-  if (room.theme !== 1)
-    for (let row = 0; row < 9; row++)
-      for (const hanging of [0, 1]) {
-        if (hanging && row === 8) continue;
-        const r = room.ry * 9 + row;
-        let from = -1;
-        for (let x = 0; x <= ROOM_W; x += 2) {
-          const c = Math.floor((x + ox) / TILE),
-            isEdge = x < ROOM_W && rock(c, r) && !rock(c, r + (hanging ? 1 : -1)),
-            n = isEdge ? noise((x + ox) / (hanging ? 13 : 17), r, room.seed + 50 + hanging) : 0,
-            grows = n > (hanging ? 0.68 : 0.64);
-          if (grows && from < 0) from = x;
-          if (grows || from < 0) continue;
-          const width = x - from,
-            length = hanging ? 7 + Math.min(17, width * 0.45) : 3 + Math.min(10, width * 0.28),
-            y = oy + row * TILE + (hanging ? 20 : 0);
-          if (width > 5) moss(view.staticBatch, ox + from, ox + x, y, length, from + row * 31, hanging ? -6 : -3);
-          from = -1;
-        }
-      }
-  for (const fall of falls) {
-    const x0 = ox + fall.x - fall.w - 10,
-      x1 = ox + fall.x + fall.w + 10;
-    moss(view.staticBatch, x0, x1, oy + fall.y0 - 2, 17, room.rx * 7 + room.ry, -6);
-  }
-}
-
-// Belógó kábelek ott, ahol négy csempén át van padló és mennyezet.
-export function addWires(room) {
-  const { ox, oy, seed } = room;
-  for (const row of [2, 5, 8])
-    for (let k = 0; k < 13; k += 4) {
-      const c = room.rx * 16 + k,
-        r = room.ry * 9 + row;
-      if (![0, 1, 2, 3].every((i) => isFloor(c + i, r) && rock(c + i, r - 3))) continue;
-      const x = ox + k * TILE,
-        y = oy + row * TILE - 48;
-      for (let i = 0; i < 3; i++) {
-        const end = x + 66 + hash(k, row, seed + i) * 28,
-          sag = 7 + hash(k, i, seed) * 12;
-        wire(view.staticBatch, x + 4 + i * 3, y, end, y, sag, -19 + i, 0.55 + i * 0.15, [18, 17, 17]);
-      }
-    }
+// Moha, kábel: menet közben épített háromszögek. A díszlet és a pályafájl adja meg, hová kerülnek.
+export function addSoft({ ox, oy, falls, rx, ry, moss: patches, wires }) {
+  const batch = view.staticBatch;
+  for (const { x, y, z, w, len, sd = x + y } of patches) moss(batch, ox + x, ox + x + w, oy + y, len, sd, z);
+  // a vízesések fölött mindig nő
+  for (const fall of falls)
+    moss(batch, ox + fall.x - fall.w - 10, ox + fall.x + fall.w + 10, oy + fall.y0 - 2, 17, rx * 7 + ry, -6);
+  for (const { x, y, z, w, drop, sag, r } of wires)
+    wire(batch, ox + x, oy + y, ox + x + w, oy + y + drop, sag, z, r, [18, 17, 17]);
 }

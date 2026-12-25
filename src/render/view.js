@@ -9,6 +9,8 @@ export const view = {
   shakeX: 0,
   shakeY: 0,
   shadowPass: 0,
+  ambient: 1, // a szórt fény szorzója; az editor ezzel világosít
+  vignette: 1, // mennyire sötétedik a kép a széle felé (0–1)
 
   targets: {}, // a képkocka felületei (render/targets.js)
   rooms: {}, // kiszámolt termek (render/room.js)

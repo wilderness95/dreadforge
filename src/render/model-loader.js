@@ -5,11 +5,14 @@ import { createVao, MODELS, STRIDE } from './mesh.js';
 
 const FOLDER = new URL('../../content/models/', import.meta.url);
 
-export async function loadModels() {
+// onModel(név, részek): az editor ebből méri ki a modelleket
+export async function loadModels(onModel) {
   await Promise.all(
     Object.entries(MODEL_FILES).map(async ([name, file]) => {
-      const [first, ...more] = readMesh(await unpack(file + '.mesh')).map(upload);
+      const parts = readMesh(await unpack(file + '.mesh')),
+        [first, ...more] = parts.map(upload);
       MODELS[name] = { ...first, more };
+      onModel?.(name, parts);
     }),
   );
 }

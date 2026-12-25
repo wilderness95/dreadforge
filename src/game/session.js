@@ -1,5 +1,4 @@
 // Új játék, pályaváltás, mentés, befejezés.
-import { LEVELS } from '../../content/levels/index.js';
 import { VASER } from '../../content/sounds/songs/moods.js';
 import { startAudio } from '../audio/engine.js';
 import { own } from '../audio/own-music.js';
@@ -12,7 +11,9 @@ import { carryLimit } from './inventory.js';
 import { say } from '../ui/hud.js';
 import { menu } from '../ui/menu-state.js';
 import { panel, play } from '../ui/panel.js';
+import { setCam } from '../world/camera.js';
 import { loadLevel } from '../world/level.js';
+import { LEVELS, trial } from '../world/levels.js';
 
 const NEW_STATS = { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0 };
 
@@ -23,6 +24,7 @@ try {
 } catch {}
 
 const store = () => {
+  if (trial) return; // a próba nem írja felül a játékos mentését
   saved = { l: game.levelIndex, s: game.stats, i: { ...game.items }, h: game.selected, g: packGuns() };
   try {
     localStorage.setItem('hamuakna', JSON.stringify(saved));
@@ -64,6 +66,7 @@ export function finish() {
     sound.step = 0;
     sound.heat = 0;
   }
+  if (trial) return endTrial();
   if (game.levelIndex < LEVELS.length - 1) {
     begin(game.levelIndex + 1);
     return;
@@ -90,5 +93,33 @@ const fresh = () => {
   begin(0);
 };
 
-menu.action = fresh;
-$('cont').hidden = !saved.l;
+/* ---------- próba az editorból ---------- */
+
+// Címlap és bevezető nélkül, rögtön a kiválasztott helyen kezd.
+export function beginTrial() {
+  game.stats = { ...NEW_STATS };
+  unpackGuns(trial.kit && { gun: 'shotgun', guns: { pistol: true, machinegun: true }, ammo: { machinegun: 999 } });
+  setItems(trial.kit ? Object.fromEntries(Object.keys(game.items).map((kind) => [kind, 999])) : {});
+  loadLevel(0);
+  if (trial.start) {
+    const { x, y } = trial.start;
+    Object.assign(game.player, { x, y, fallY: y });
+    Object.assign(game.checkpoint, { x, y });
+    setCam();
+  }
+  play();
+}
+
+function endTrial() {
+  game.mode = 'end';
+  const { saved: free, total, secrets, secretsTotal, t, deaths } = game.stats;
+  panel(
+    'Kijutottál',
+    `${game.level.name}\n\nKiszabadítva: ${free} / ${total}\nTitkos helyek: ${secrets} / ${secretsTotal}\nIdő: ${Math.floor(t / 60)} perc ${Math.round(t % 60)} mp\nElesett: ${deaths} alkalommal`,
+    'Újra',
+    beginTrial,
+  );
+}
+
+menu.action = trial ? beginTrial : fresh;
+$('cont').hidden = !saved.l || !!trial;

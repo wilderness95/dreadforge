@@ -12,13 +12,20 @@ npm start
 
 Ezután: http://localhost:8080. Node.js nélkül ugyanezt tudja a `python3 -m http.server 8080`, vagy a VS Code Live Server bővítménye.
 
+A **pályaszerkesztő** külön program, a játék nélkül is elindul ([leírás](editor/README.md)):
+
+```bash
+npm run editor
+```
+
 ## Mihez hol nyúlj
 
 A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 
 | Mit szeretnél?                                                       | Hol?                                                                         |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Pályát rajzolni, átírni, újat adni hozzá                             | `content/levels/` ([jelmagyarázat](content/levels/README.md))                |
+| Pályát építeni, átírni, sorrendbe tenni                              | `npm run editor` ([leírás](editor/README.md))                                |
+| Ugyanezt kézzel, szövegként                                          | `content/levels/` ([jelmagyarázat](content/levels/README.md))                |
 | A rabok mondatait, pálya nevét, bevezetőjét átírni                   | `content/levels/01-akna.js` és társai                                        |
 | Egy helyszín fényeit átszínezni                                      | `content/levels/themes.js`                                                   |
 | Sugárhidak, sugárkapuk színét, jelét                                 | `content/levels/beams.js`, a működésük: `src/game/beams.js`                  |
@@ -34,7 +41,9 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Hangeffektet módosítani                                              | `content/sounds/effects.js`                                                  |
 | Zenét módosítani                                                     | `content/sounds/songs/`                                                      |
 | Falragaszt, városképet módosítani                                    | `content/textures/`                                                          |
-| Hogy hol milyen díszlet jelenjen meg                                 | `src/render/room/decor.js`                                                   |
+| Szabadon elhelyezhető díszek listája                                 | `content/levels/props.js`                                                    |
+| A térkép jelei: mi micsoda, mit foglal el                            | `content/levels/elements.js`, a világba: `src/world/build.js`                |
+| Hogy hol milyen díszletet szórjon szét a gép                         | `src/render/room/decor.js`                                                   |
 | **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret    | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))   |
 | Korom irányításának működését                                        | `src/game/player.js`                                                         |
 | Az ellenfelek viselkedésének menetét                                 | `src/game/enemies.js`                                                        |
@@ -71,6 +80,7 @@ src/              KÓD
     shaders/          a videokártya programjai
   audio/            hangmotor
   ui/               menü, állapotsáv, bemenet
+editor/           a pályaszerkesztő, külön program
 tools/sculpt/     ebből készül minden modell
 ```
 

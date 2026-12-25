@@ -1,4 +1,4 @@
-// Sugárhidak, sugárkapuk és a kapcsolóik. Színenként egy állás van (game.beams), abból következik, melyik sugár ég.
+// Sugárhidak, sugárkapuk és a kapcsolóik. Hogy melyik sugár ég: src/world/beam-state.js
 import { BEAMS } from '../../content/levels/beams.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { TILE } from '../core/constants.js';
@@ -7,24 +7,12 @@ import { game } from '../core/state.js';
 import { hitEnemy } from './combat.js';
 import { light, spark } from './particles.js';
 import { say } from '../ui/hud.js';
+import { applyBeams, isBeam } from '../world/beam-state.js';
 import { inRoom } from '../world/grid.js';
 
 const hexOf = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
 export const COLORS = Object.fromEntries(Object.entries(BEAMS).map(([color, { light }]) => [color, hexOf(light)]));
-
-const isBeam = (e) => e.k === 'bridge' || e.k === 'barrier';
-
-// closed: a sugár ég, tehát szilárd (world/grid.js)
-function applyBeams() {
-  for (const e of game.entities) if (isBeam(e)) e.closed = (e.k === 'barrier') !== game.beams[e.color];
-}
-
-export function resetBeams() {
-  game.beams = Object.fromEntries(Object.keys(BEAMS).map((color) => [color, false]));
-  applyBeams();
-  for (const e of game.entities) if (isBeam(e)) e.v = e.closed ? 1 : 0;
-}
 
 export function flipSwitch(e) {
   const { color } = e;
@@ -80,13 +68,3 @@ export function noticeBridge(e) {
 
 export const barrierAt = (x, y) =>
   game.entities.find((e) => e.k === 'barrier' && e.closed && Math.abs(x - e.x) < 12.1 && Math.abs(y - e.y) < 6);
-
-/* ---------- mentés a lámpásnál ---------- */
-
-// Az újraéledő Korom ugyanazt a kapcsolóállást kapja vissza, amellyel a lámpáshoz ért: így nem rekedhet egy kapu mögé.
-export const saveBeams = () => ({ ...game.beams });
-
-export function restoreBeams(saved) {
-  game.beams = { ...saved };
-  applyBeams();
-}

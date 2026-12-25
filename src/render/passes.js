@@ -93,7 +93,7 @@ function lightPass(room) {
   gl.uniform4fv(u.uLP, lp);
   gl.uniform4fv(u.uLC, lc);
   gl.uniform1i(u.uN, N);
-  const dm2 = game.mode === 'title' ? 0.55 : 1;
+  const dm2 = (game.mode === 'title' ? 0.55 : 1) * view.ambient;
   gl.uniform3f(u.uA0, ...theme.ambientTop.map((v) => v * dm2));
   gl.uniform3f(u.uA1, ...theme.ambientBottom.map((v) => v * dm2));
   gl.uniform3f(u.uK, ...theme.key.map((v) => v * dm2));
@@ -151,6 +151,7 @@ function postPass([shakeX, shakeY]) {
     0.12,
   );
   gl.uniform1f(u.uHurt, hurtFlash);
+  gl.uniform1f(u.uVig, view.vignette);
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }

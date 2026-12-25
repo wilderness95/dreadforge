@@ -1,8 +1,7 @@
 // Falragaszok.
 import { hash } from '../../src/core/math.js';
 import { cache, canvasTexture, poly } from '../../src/render/canvas-texture.js';
-
-const POSTER_TEXTS = ['ENGEDELMESKEDJ', 'A KORONA LÁT', 'DOLGOZZ. HALLGASS.', 'NINCS KIÚT'];
+import { POSTER_TEXTS } from './poster-texts.js';
 
 export const poster = (v) =>
   cache['p' + v] ||

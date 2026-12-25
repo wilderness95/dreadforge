@@ -2,7 +2,7 @@
 import { HEADER, NOISE } from './common.js';
 
 export const fragment = `${HEADER}
-in vec2 uv;uniform sampler2D uX,uY;uniform vec2 uPx;uniform float uTm,uDim,uHurt,uSS;out vec4 o;
+in vec2 uv;uniform sampler2D uX,uY;uniform vec2 uPx;uniform float uTm,uDim,uHurt,uSS,uVig;out vec4 o;
 ${NOISE}
 vec3 T(vec2 u){vec3 c=textureLod(uX,u,0.).rgb+textureLod(uY,u,0.).rgb*.9;c*=1.55;c=(c*(2.2*c+.05))/(c*(1.85*c+.62)+.10);return c;}
 float lu(vec3 c){return dot(c,vec3(.3,.59,.11));}
@@ -11,4 +11,4 @@ vec3 fxaa(){vec3 m=T(uv),a=T(uv+vec2(-1,-1)*uPx*.5),b=T(uv+vec2(1,-1)*uPx*.5),c=
 // a nagyobb belső kép lekicsinyítése: a képpontot lefedő mintákat átlagoljuk
 vec3 shrink(){vec3 s=vec3(0);for(int y=0;y<3;y++)for(int x=0;x<3;x++)s+=T(uv+(vec2(x,y)-1.)*uPx*.36);return s/9.;}
 void main(){vec3 k=uSS>1.2?shrink():fxaa();
- k=clamp(k,0.,1.);float l=lu(k);k=mix(vec3(l),k,.80);k=mix(k,k*vec3(.90,.97,1.08),(1.-smoothstep(0.,.35,l))*.7);k=mix(k,k*vec3(1.05,1.,.93),smoothstep(.3,.8,l));vec2 v=uv-.5;k*=1.-smoothstep(.16,.62,dot(v,v)*1.7)*.8;k+=(h1(vec3(gl_FragCoord.xy,floor(uTm*24.)))-.5)*(.014*(1.-l)+.006);k=mix(k,vec3(l*.5+.05,0,0),uHurt*smoothstep(.05,.45,dot(v,v)));o=vec4(max(k*uDim,0.),1);}`;
+ k=clamp(k,0.,1.);float l=lu(k);k=mix(vec3(l),k,.80);k=mix(k,k*vec3(.90,.97,1.08),(1.-smoothstep(0.,.35,l))*.7);k=mix(k,k*vec3(1.05,1.,.93),smoothstep(.3,.8,l));vec2 v=uv-.5;k*=1.-smoothstep(.16,.62,dot(v,v)*1.7)*.8*uVig;k+=(h1(vec3(gl_FragCoord.xy,floor(uTm*24.)))-.5)*(.014*(1.-l)+.006);k=mix(k,vec3(l*.5+.05,0,0),uHurt*smoothstep(.05,.45,dot(v,v)));o=vec4(max(k*uDim,0.),1);}`;

@@ -4,8 +4,9 @@ import { game } from '../../core/state.js';
 import { freeRoom } from '../targets.js';
 import { view } from '../view.js';
 import { bakeRoom } from './bake.js';
-import { addDecor } from './decor.js';
-import { addFixtures, addFloors, addMoss, addWires, findWaterfalls, secretFloors } from './fixtures.js';
+import { autoDecor } from './decor.js';
+import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
+import { ownProps, placeProp } from './props.js';
 
 export function getRoom(rx, ry) {
   const id = rx + '_' + ry;
@@ -25,18 +26,23 @@ function dropOldest() {
   delete view.rooms[oldest];
 }
 
-function buildRoom(rx, ry) {
+// Mi van a teremben. A pályaeditor is ebből tudja meg, mit tett le magától a gép.
+export function planRoom(rx, ry) {
+  const { level } = game,
+    isBare = level.bareRooms?.includes(rx + ',' + ry) ?? false;
   const room = {
     rx,
     ry,
     ox: rx * ROOM_W, // a terem bal felső sarka a pályán
     oy: ry * ROOM_H,
-    theme: game.level.theme,
-    seed: game.levelIndex * 50 + 7,
+    theme: level.theme,
+    seed: (level.seed ?? game.levelIndex) * 50 + 7,
 
     // az állóképbe égetjük
     models: [],
     decals: [],
+    moss: [],
+    wires: [],
 
     // képkockánként mozog vagy világít (render/scene/environment.js), a terem sarkához képest
     torch: [],
@@ -46,16 +52,21 @@ function buildRoom(rx, ry) {
     falls: [], // vízesések
     crystals: [], // a titkos kamrákban
   };
-  room.falls = findWaterfalls(room);
+  const own = ownProps(room);
+  room.falls = findWaterfalls(room, own, isBare);
   room.secret = secretFloors(room.falls);
-  addDecor(room);
+  room.scattered = isBare ? [] : autoDecor(room);
+  room.props = [...room.scattered, ...own];
+  return room;
+}
+
+function buildRoom(rx, ry) {
+  const room = planRoom(rx, ry);
+  for (const p of room.props) placeProp(room, p);
   addFloors(room);
   addFixtures(room);
-
   view.staticBatch.reset();
-  addMoss(room);
-  addWires(room);
+  addSoft(room);
   view.staticBatch.up();
-
   return { ...room, ...bakeRoom(room) };
 }
