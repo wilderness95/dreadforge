@@ -234,6 +234,19 @@ export const SFX = {
     hiss(0.65, 0.7, 300);
     tone('sawtooth', 44, 62, 0.6, 0.3);
   },
+  // a főnök belépője: mély dobütés, alóla emelkedő, súlyos kürt
+  entrance() {
+    tone('sine', 96, 27, 1.5, 0.9);
+    hiss(1.1, 0.7, 240);
+    for (const [f, v] of [
+      [49, 0.2],
+      [73.4, 0.13],
+      [98.6, 0.1],
+    ])
+      tone('sawtooth', f, f * 0.97, 2.6, v, 0.5);
+    tone('sine', 88, 25, 1.6, 0.9, 0.55);
+    hiss(0.9, 0.5, 420, 'lowpass', 0.55);
+  },
   slam() {
     hiss(0.4, 1, 700);
     tone('sine', 105, 30, 0.45, 0.8);

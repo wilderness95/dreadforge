@@ -11,6 +11,7 @@ import { CHARACTERS } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { hurl, hurt, isDodging } from '../combat.js';
+import { film } from '../film.js';
 import { dustPuff, light, smoke, spark } from '../particles.js';
 import { shout } from '../speech.js';
 import { say } from '../../ui/hud.js';
@@ -71,6 +72,7 @@ function rage(e, stage) {
   SFX.roar();
   SFX.clang();
   game.hitStop = 0.08;
+  film('rage', e);
   game.shake = Math.max(game.shake, 0.5);
   light(e.x, e.y - 40, 120, 0.3);
   spark(e.x, e.y - 40, 34, '#ff5a2c', 130, -10);

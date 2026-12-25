@@ -92,6 +92,7 @@ export function buildWorld(level, report = console.error) {
   game.bullets = [];
   game.particles = [];
   game.marks = [];
+  game.film = null;
   game.bombs = [];
   game.drone = null;
   game.blockers = new Map();

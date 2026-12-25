@@ -13,6 +13,7 @@ import { RETRO_BACK } from './shaders/retro.js';
 import { slideNow, startSlide } from './slide.js';
 import { SHADOW_SIZE } from './targets.js';
 import { view } from './view.js';
+import { zoomNow } from './zoom.js';
 
 const RIM = 1.5; // a szereplők peremfényének ereje a stílusokéhoz képest
 const BACK = 0.7; // ennyiszeres fényű a hátsó fal, hogy a szereplők elváljanak tőle
@@ -170,7 +171,9 @@ function postPass([shakeX, shakeY]) {
     0.12,
   );
   gl.uniform1f(u.uHurt, hurtFlash);
-  gl.uniform1f(u.uVig, view.vignette);
+  const shot = zoomNow();
+  gl.uniform3f(u.uZoom, shot.x, 1 - shot.y, 1 / shot.zoom);
+  gl.uniform1f(u.uVig, view.vignette * (1 + 0.35 * shot.k));
   gl.uniform1f(u.uRetro, view.retro ? 1 : 0);
   gl.bindVertexArray(view.emptyVao);
   // x, y: hol van a kép a képernyőhöz mérve

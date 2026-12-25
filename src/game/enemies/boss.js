@@ -2,6 +2,7 @@
 import { CHARACTERS, codeOf, isBoss, isSoldier } from '../../core/characters.js';
 import { game } from '../../core/state.js';
 import { say } from '../../ui/hud.js';
+import { film } from '../film.js';
 import { smoke } from '../particles.js';
 import { textsOf } from '../../world/bosses.js';
 import { newSoldier, newWorm } from '../../world/spawn.js';
@@ -10,6 +11,7 @@ import { newSoldier, newWorm } from '../../world/spawn.js';
 export function meet(e) {
   if (!isBoss(e.k) || e.met) return;
   e.met = 1;
+  film('entrance', e);
   const { greet, escape } = textsOf(e),
     first = !e.flees && escape && game.entities.find((q) => q.flees);
   if (!first) return say(greet, 3);

@@ -6,11 +6,13 @@ import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
+import { isStaged } from '../game/film.js';
 import { isShouting } from '../game/speech.js';
 import { isPadInUse } from '../ui/gamepad.js';
 import { fightingBoss, textsOf } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
 import { slideNow } from './slide.js';
+import { zoomNow } from './zoom.js';
 
 // a vászonra írt betűket a böngésző csak az első használatkor töltené le: addig más betűvel villanna fel a szöveg
 for (const font of ['500 8px "Saira Condensed"', '700 8px "Saira Condensed"', '11px "Saira Stencil One"'])
@@ -30,12 +32,23 @@ export function drawOverlay() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cw, ch2);
   const { x: slideX, y: slideY } = slideNow() ?? { x: 0, y: 0 };
-  ctx.setTransform(z, 0, 0, z, slideX * cw - game.cam.x * z, slideY * ch2 - game.cam.y * z);
+  const shot = zoomNow(),
+    s = z * shot.zoom; // a felirat együtt nő a képpel
+  ctx.setTransform(
+    s,
+    0,
+    0,
+    s,
+    (slideX + 0.5 - shot.x * shot.zoom) * cw - game.cam.x * s,
+    (slideY + 0.5 - shot.y * shot.zoom) * ch2 - game.cam.y * s,
+  );
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  drawAlerts();
-  drawShouts();
-  drawBossHealth();
+  if (!isStaged()) {
+    drawAlerts();
+    drawShouts();
+    drawBossHealth();
+  }
   drawUseHint();
   drawDroneFuel();
 }

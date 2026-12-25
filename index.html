@@ -1,21 +1,80 @@
-<!DOCTYPE html>
-<html lang="hu"><head><meta charset="utf-8">
-<title>Hamuakna</title>
-<meta name="claude:search" content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, swamps, canyons and snowy mountains, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers and swamp, desert and mountain beasts with a pistol, an upgradable sawn-off shotgun and a machine gun, can free or shoot chained miners, talks to survivors, finds keys, levers and bombs across six levels and fights a boss in each region. Keyboard and touch controls.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;700&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="styles/base.css">
-<link rel="stylesheet" href="styles/game.css">
-<link rel="stylesheet" href="styles/menu.css"></head><body>
-<main id="stage">
-<div id="view"><canvas id="c" width="384" height="216" aria-label="Játéktér"></canvas><canvas id="u" aria-hidden="true"></canvas></div>
-<div id="hud"><div id="hp" role="img" aria-label="Életerő"></div>
-<div class="r"><span id="hmw">Kiszabadítva <b id="hm">0/0</b></span><span id="hdw">Lelőve <b id="hd">0</b></span><span id="keys"></span><button id="gun" tabindex="-1"></button><div id="items" role="group" aria-label="Táska"></div><button id="ps" aria-label="Szünet">II</button></div></div>
-<div id="talk" hidden role="status"><b></b><p></p><i aria-hidden="true"></i></div>
-<div id="msg" hidden role="status"></div>
-<section id="ov" class="loading"><h1 id="ot">Hamuakna</h1><p id="op"></p><div id="load" role="progressbar" aria-label="Betöltés" aria-valuemin="0" aria-valuemax="100"><span id="loadText">Betöltés…</span><i></i></div><nav id="menu"></nav><small id="mn" role="status"></small><input type="file" id="mf" accept="audio/*" multiple hidden></section>
-<section id="story" hidden aria-live="polite"><img alt=""><img alt=""><p></p><button tabindex="-1">Átugrás</button></section>
-<div id="pad"><div><button data-k="crouch">Guggol</button><button data-k="up">↑</button><button data-k="walk">Séta</button><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div>
-<div><button data-k="back">Hátra</button><button data-k="item">Tárgy</button><button data-k="gun">Fegyver</button><button data-k="up">Ugrás</button><button data-k="use">Használ</button><button data-k="melee">Üt</button><button data-k="cover">Lapul</button><button data-k="fire" class="f">Tűz</button></div></div>
-</main>
-<script type="module" src="src/main.js" onerror="document.getElementById('load').hidden=true;document.getElementById('mn').textContent='A játék nem indult el. Webszerver kell hozzá: npm start, utána http://localhost:8080'"></script></body></html>
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hamuakna</title>
+    <meta
+      name="claude:search"
+      content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, swamps, canyons and snowy mountains, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers and swamp, desert and mountain beasts with a pistol, an upgradable sawn-off shotgun and a machine gun, can free or shoot chained miners, talks to survivors, finds keys, levers and bombs across six levels and fights a boss in each region. Keyboard and touch controls."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;700&family=Saira+Stencil+One&display=swap"
+    />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/game.css" />
+    <link rel="stylesheet" href="styles/menu.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <div id="view">
+        <canvas id="c" width="384" height="216" aria-label="Játéktér"></canvas
+        ><canvas id="u" aria-hidden="true"></canvas>
+      </div>
+      <div id="hud">
+        <div id="hp" role="img" aria-label="Életerő"></div>
+        <div class="r">
+          <span id="hmw">Kiszabadítva <b id="hm">0/0</b></span
+          ><span id="hdw">Lelőve <b id="hd">0</b></span
+          ><span id="keys"></span><button id="gun" tabindex="-1"></button>
+          <div id="items" role="group" aria-label="Táska"></div>
+          <button id="ps" aria-label="Szünet">II</button>
+        </div>
+      </div>
+      <div id="film" role="status">
+        <p><i></i><b></b></p>
+      </div>
+      <div id="talk" hidden role="status">
+        <b></b>
+        <p></p>
+        <i aria-hidden="true"></i>
+      </div>
+      <div id="msg" hidden role="status"></div>
+      <section id="ov" class="loading">
+        <h1 id="ot">Hamuakna</h1>
+        <p id="op"></p>
+        <div id="load" role="progressbar" aria-label="Betöltés" aria-valuemin="0" aria-valuemax="100">
+          <span id="loadText">Betöltés…</span><i></i>
+        </div>
+        <nav id="menu"></nav>
+        <small id="mn" role="status"></small><input type="file" id="mf" accept="audio/*" multiple hidden />
+      </section>
+      <section id="story" hidden aria-live="polite">
+        <img alt="" /><img alt="" />
+        <p></p>
+        <button tabindex="-1">Átugrás</button>
+      </section>
+      <div id="pad">
+        <div>
+          <button data-k="crouch">Guggol</button><button data-k="up">↑</button><button data-k="walk">Séta</button
+          ><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button>
+        </div>
+        <div>
+          <button data-k="back">Hátra</button><button data-k="item">Tárgy</button><button data-k="gun">Fegyver</button
+          ><button data-k="up">Ugrás</button><button data-k="use">Használ</button><button data-k="melee">Üt</button
+          ><button data-k="cover">Lapul</button><button data-k="fire" class="f">Tűz</button>
+        </div>
+      </div>
+    </main>
+    <script
+      type="module"
+      src="src/main.js"
+      onerror="
+        document.getElementById('load').hidden = true;
+        document.getElementById('mn').textContent =
+          'A játék nem indult el. Webszerver kell hozzá: npm start, utána http://localhost:8080';
+      "
+    ></script>
+  </body>
+</html>

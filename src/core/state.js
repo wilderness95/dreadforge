@@ -43,5 +43,6 @@ export const game = {
   slide: null, // épp átcsúszik a kép a szomszéd terembe (render/slide.js)
   hitStop: 0, // ennyi másodpercre megáll a világ: nagy ütésnél
   slow: 0, // ennyi másodpercig lassítva megy: halálnál
+  film: null, // a kép épp ráközelít valakire: kind, who, t (src/game/film.js)
   messageTime: 0,
 };

@@ -70,6 +70,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                                                                         |
 | Billentyűket                                                          | `src/ui/input.js`                                                                                                                  |
 | A kontroller gombjait                                                 | `src/ui/gamepad.js`                                                                                                                |
+| Mi mozogjon a termek mögött, a mélyben                                | a stílus `depths` mezője: `content/themes/`, a mozgásuk: `src/render/scene/depths.js`, a helyük: `src/render/room/depths.js`       |
+| Főnök belépőjét, közelítést, lassítást                                | `src/game/film.js`, a névtábla: `src/ui/film.js`, a mozdulat: az adatlap `boss.entrance` mezője                                    |
 | Betöltőcsíkot                                                         | `src/ui/loading.js`, a menete: `src/render/boot.js`                                                                                |
 | Melyik pályához mely modellek töltődjenek le                          | `src/render/level-models.js`                                                                                                       |
 | Menüpontokat, a menü oldalait                                         | `src/ui/pages.js`                                                                                                                  |

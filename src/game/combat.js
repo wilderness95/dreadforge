@@ -7,6 +7,7 @@ import { difficulty } from '../core/difficulty.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { blastBreakables, strikeBreakables } from './breakables.js';
+import { film } from './film.js';
 import { bloodBehind, mark } from './marks.js';
 import { fireball, light, smoke, spark } from './particles.js';
 import { gloat } from './enemies/taunts.js';
@@ -56,6 +57,7 @@ export function hurt(n, why, by) {
     game.player.st = 'dead';
     game.player.t = 0;
     game.slow = 0.7;
+    film('death', game.player);
     game.stats.deaths++;
     noteDeath(cause);
     say(why || 'Korom elesett.', 3);
@@ -215,7 +217,8 @@ function die(e, d, how) {
     const { fallen, drops } = textsOf(e);
     say(fallen, 6);
     game.shake = 0.6;
-    game.slow = 1;
+    game.slow = 1.7;
+    film('fall', e);
     SFX.boom();
     // ami már nála van, azt nem ejti el még egyszer
     if (drops && !game.guns[GUN_PICKUPS[drops]])

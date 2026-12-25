@@ -3,6 +3,7 @@ import { STORY } from '../content/story/index.js';
 import { game } from './core/state.js';
 import { beginTrial } from './game/session.js';
 import { settings } from './core/settings.js';
+import { isStaged, updateFilm } from './game/film.js';
 import { updateGame } from './game/update.js';
 import { boot } from './render/boot.js';
 import { draw } from './render/frame.js';
@@ -17,7 +18,7 @@ import { loadLevel } from './world/level.js';
 import { LEVELS, trial } from './world/levels.js';
 
 // ezek csak a billentyűket és a konzolt kötik be
-import './ui/input.js';
+import { taps } from './ui/input.js';
 import './debug.js';
 
 loadLevel(0);
@@ -52,9 +53,10 @@ function loop(n) {
   readPad(Math.min(0.1, dt / 1000));
   if (!window.__test) {
     while (acc >= 1 / 60) {
+      if (game.mode === 'play') updateFilm(1 / 60, taps);
       if (game.hitStop > 0) game.hitStop -= 1 / 60;
-      else if (game.mode === 'play') updateGame(slowed(1 / 60));
-      else game.time += 1 / 60;
+      else if (game.mode === 'play' && !isStaged()) updateGame(slowed(1 / 60));
+      else if (game.mode !== 'play') game.time += 1 / 60;
       acc -= 1 / 60;
     }
     if (game.mode === 'title' || game.mode === 'card' || game.mode === 'end') game.fade = 0;

@@ -4,12 +4,13 @@ import { track } from './audio/recorded-track.js';
 import { sound } from './audio/state.js';
 import { game } from './core/state.js';
 import { begin, play } from './game/session.js';
+import { updateFilm } from './game/film.js';
 import { updateGame } from './game/update.js';
 import { draw } from './render/frame.js';
 import { titleHero } from './render/scene/characters.js';
 import { setScale } from './render/targets.js';
 import { view } from './render/view.js';
-import { keys, press, release } from './ui/input.js';
+import { keys, press, release, taps } from './ui/input.js';
 import { setCam } from './world/camera.js';
 import { cell, solid } from './world/grid.js';
 import { LEVELS } from './world/levels.js';
@@ -20,6 +21,7 @@ window.hamu = {
     for (let i = 0; i < n && game.mode === 'play'; i++) updateGame(1 / 60);
   },
   draw,
+  film: (dt) => updateFilm(dt, taps),
   press,
   rel: release,
   begin,
