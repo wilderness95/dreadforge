@@ -175,7 +175,7 @@ export function buildHeavy() {
     cuffs = new Layer(leather([42, 34, 30]), onLowerArm),
     pistons = new Layer(metal([120, 116, 108], [196, 190, 176], 0.2), onLowerArm);
   for (const s of SIDES) {
-    const [upper, lower] = armBones(s),
+    const [, lower] = armBones(s),
       u = { frame: arm(s).upper },
       f = { frame: arm(s).lower };
     const hollow = [

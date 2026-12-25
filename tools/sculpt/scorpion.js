@@ -47,8 +47,8 @@ const weights = weighWith([
 
 export function buildScorpion({ queen = false } = {}) {
   const rand = random(queen ? 19 : 61);
-  const base = queen ? [46, 26, 34] : [124, 58, 32],
-    light1 = queen ? [204, 140, 52] : [196, 120, 62];
+  const base = queen ? [46, 26, 34] : [56, 36, 31],
+    light1 = queen ? [204, 140, 52] : [154, 80, 38];
   const chitin = (p, n, light, layer, edge) => {
     const mottled = clouds(p[0] * 0.5, p[1] * 0.5, p[2] * 0.5);
     let c = mix(shade(base, 0.72), base, smooth(0.35, 0.65, mottled));

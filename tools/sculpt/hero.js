@@ -71,10 +71,11 @@ export function buildHero() {
     .bend((d, p) => (p[1] < 20 ? 1e3 : d - 0.16 - shirtFolds.reduce((sum, f) => sum + f(p), 0)));
   const shirt = new Layer(
     (p, n, light, layer, edge) => {
-      const grime = smooth(26, 21.5, p[1]) * (0.2 + 0.5 * clouds(p[0] * 0.35, p[1] * 0.25, p[2] * 0.35)),
+      const grime = smooth(26, 21.5, p[1]) * (0.3 + 0.6 * clouds(p[0] * 0.35, p[1] * 0.25, p[2] * 0.35)),
+        soot = 0.5 * smooth(0.5, 0.72, clouds(p[0] * 0.5 + 3, p[1] * 0.4, p[2] * 0.5)),
         sweat = smooth(3.2, 0.6, Math.hypot(p[0] - 1.9, (p[1] - 28.2) * 0.62, p[2])) * 0.24;
-      const color = mix(cloth([176, 172, 162], light, 0.55), [206, 202, 192], smooth(0.05, 0.25, edge) * 0.6);
-      return { color: mix(color, [100, 84, 68], Math.min(0.7, grime + sweat)), material: KNIT };
+      const color = mix(cloth([140, 133, 120], light, 0.5), [178, 170, 154], smooth(0.05, 0.25, edge) * 0.6);
+      return { color: mix(color, [72, 58, 46], Math.min(0.75, grime + sweat + soot)), material: KNIT };
     },
     { weigh: (p) => weighBody(p, [0, 1, 2]) },
   )
@@ -161,12 +162,12 @@ export function buildHero() {
     // a comb eleje, a térd és a redők gerince kifakult, a szárak alja poros
     const ahead = smooth(-0.1, 0.8, n[0]);
     const faded = ahead * (0.34 * bump(p[1], 15.3, 3) + 0.45 * bump(p[1], 11.3, 1.5)) + 0.34 * smooth(0.08, 0.34, edge);
-    let color = mix(cloth([58, 68, 88], light, 0.36), [122, 132, 146], Math.min(0.7, faded));
+    let color = mix(cloth([42, 48, 60], light, 0.36), [96, 102, 110], Math.min(0.7, faded));
     const spot = patch(p);
     if (spot > 0) color = mix(color, cloth([92, 70, 50], light), spot);
     const stitch = Math.max(bump(pocket(p), 0.35, 0.2), bump(spot, 0.35, 0.2));
     color = mix(color, [176, 130, 70], stitch * 0.55 * smooth(0.4, 0.5, noise(p[0] * 4, p[1] * 4, p[2] * 4)));
-    color = mix(color, [92, 80, 66], 0.5 * smooth(8, 3.6, p[1]));
+    color = mix(color, [74, 60, 47], 0.65 * smooth(9.5, 3.6, p[1]));
     return { color: shade(color, 1 - 0.3 * seam(p)), material: CANVAS };
   })
     .over(legs)

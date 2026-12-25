@@ -185,7 +185,7 @@
         "yaw": 0.30,
         "attachments": ["rifle"],
         "cloth": [
-          { "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.30, "color": "#2a2f22" }
+          { "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.30, "color": "#1e1f1a" }
         ]
       },
       "body": { "hp": 4, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },

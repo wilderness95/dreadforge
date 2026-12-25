@@ -123,7 +123,7 @@ export function buildOldMiner() {
   const eyes = new Layer(paintEyes([92, 106, 112])).add(head.eyes, 0);
 
   /* ---------- ing, kabát ---------- */
-  const shirt = new Layer(canvas([146, 132, 104], { worn: [186, 174, 146], low: 6 }))
+  const shirt = new Layer(canvas([112, 102, 84], { worn: [158, 146, 122], low: 6 }))
     .over(trunk)
     .add(sleeves(0.92, 5.8))
     .bend((d, p) => (d > 2 ? d : Math.max(d - 0.1 - puff(sleeveFolds(8, 0.22), p), 19 - p[1])));
@@ -149,9 +149,10 @@ export function buildOldMiner() {
     ),
   ];
   const hem = (p) => 11.4 + (noise(p[0] * 1.1, 5, p[2] * 1.1) - 0.4) * 2.2;
-  const coatPaint = patched(fabric([132, 96, 58], { worn: [178, 140, 92], dust: [86, 72, 54], low: 9 }), [
-    [15.6, 2.7, 1.15, [96, 84, 74]],
-    [26.4, -2.5, 0.95, [104, 60, 44]],
+  const coatPaint = patched(fabric([82, 66, 48], { worn: [136, 112, 82], dust: [70, 58, 46], low: 9 }), [
+    [15.6, 2.7, 1.15, [66, 62, 58]],
+    [26.4, -2.5, 0.95, [78, 44, 34]],
+    [23.2, 2.4, 0.8, [94, 84, 64]],
   ]);
   const coat = new Layer((p, n, light, layer, edge) => {
     const out = coatPaint(p, n, light, layer, edge);
@@ -173,7 +174,7 @@ export function buildOldMiner() {
     )
     // elöl nyitva: látszik az ing
     .cut([block([4.6, 24.5, 0], [3.4, 9, 0.85], 0.3), block([4, 12, 0], [5, 7, 0.4], 0.1)], 0.14);
-  const cuffs = new Layer(fabric([98, 70, 44], { worn: [146, 112, 74], low: -9 })).add(
+  const cuffs = new Layer(fabric([64, 50, 38], { worn: [116, 92, 66], low: -9 })).add(
     both((s) => [ring([0, 4.2, 0], 1.2, 0.36, 1, { frame: arm(s).lower, k: 0.1 })]),
   );
   const suspenders = new Layer(leather([62, 42, 28]), { weigh: () => [2, 2, 1] }).plate(
@@ -186,7 +187,7 @@ export function buildOldMiner() {
   /* ---------- nadrág, bakancs, öv, táska ---------- */
   const under = legFolds(21, 0.28);
   const trousers = new Layer(
-    patched(fabric([74, 70, 66], { worn: [116, 110, 100], low: 1 }), [[9.4, 3.1, 1, [110, 86, 56]]]),
+    patched(fabric([54, 51, 49], { worn: [94, 88, 80], low: 1 }), [[9.4, 3.1, 1, [82, 66, 46]]]),
   )
     .add(trouserLegs(0.92, 6.4))
     .bend((d, p) => (d > 2 ? d : d - puff(under, p)));
@@ -194,19 +195,24 @@ export function buildOldMiner() {
   const soles = new Layer((p, n, light) => ({ color: shade([34, 28, 25], 0.5 + 0.6 * light), material: CANVAS }));
   const caps = new Layer(metal([64, 60, 56], [126, 118, 106]));
   addBoots({ boots, soles, caps }, 1.02, 5.8);
-  const wraps = new Layer(canvas([124, 112, 90], { low: 0 })).add(
+  const wraps = new Layer(canvas([88, 80, 66], { low: 0 })).add(
     both((s) => [4.6, 5.2, 5.8, 6.4].map((y) => ring([0, y, 0], 1.4, 0.24, 1, { frame: leg(s).lower, k: 0.06 }))),
   );
   const belt = new Layer(leather([58, 40, 28]), onHips).plate(
     coat,
     0.3,
-    (p) => Math.max(span(p[1], 21, 22.2), 0.9 - Math.abs(p[2])),
+    (p) => Math.max(span(p[1], 21, 22.2), 0.9 - Math.abs(p[2]), Math.abs(p[2]) - 4.4),
     0.1,
   );
   const buckle = new Layer(metal([112, 92, 52], [176, 152, 96]), onHips).add(ring([2.7, 21.6, 0], 0.62, 0.16, 0));
   const strap = new Layer(leather([74, 52, 34]), { weigh: () => [1, 2, 0.5] }).bend(() => 1e3);
   // a tarisznya szíja a bal válltól a jobb csípőig
-  strap.plate(coat, 0.24, (p) => Math.abs(p[1] - 26.6 + p[2] * 1.75) * 0.5 - 0.42, 0.08);
+  strap.plate(
+    coat,
+    0.24,
+    (p) => Math.max(Math.abs(p[1] - 26.6 + p[2] * 1.75) * 0.5 - 0.42, Math.abs(p[2]) - 4.4),
+    0.08,
+  );
   const bag = new Layer((p, n, light, layer, edge) => {
     const c = mix([112, 92, 62], [160, 136, 98], 0.6 * smooth(0.06, 0.3, edge));
     const weave = 0.92 + 0.08 * Math.sin(p[0] * 8) * Math.sin(p[1] * 8);
@@ -220,7 +226,7 @@ export function buildOldMiner() {
     .add(ball([0.3, 18.2, 6.15], 0.26), 0.02);
 
   /* ---------- sál, sapka, haj ---------- */
-  const scarf = new Layer(fabric([142, 46, 34], { worn: [196, 92, 70], low: -9 }), {
+  const scarf = new Layer(fabric([88, 32, 26], { worn: [138, 64, 50], low: -9 }), {
     weigh: (p) => weighBody(p, [2, 3]),
   })
     .add([
@@ -302,7 +308,7 @@ export function buildOldMiner() {
       return d + 0.05 * bump(q[2], 0, 0.07) * smooth(3.9, 4.4, q[1]) + 0.05 * bump(q[1], 3.95, 0.07);
     });
   const at = ([x, y, z]) => [HEAD[12] + x, HEAD[13] + y, z];
-  const lampBody = new Layer(metal([138, 104, 52], [206, 176, 110]), onHead)
+  const lampBody = new Layer(metal([88, 68, 40], [166, 138, 88]), onHead)
     .add([
       rod(at([1.95, 4.55, 0]), at([2.75, 4.65, 0]), 0.86, { hollow: 0.2, round: 0.08 }),
       rod(at([1.8, 4.5, 0]), at([2.2, 4.55, 0]), 0.7, { round: 0.1, k: 0.05 }),
@@ -351,7 +357,7 @@ export function buildWoman() {
   const eyes = new Layer(paintEyes([78, 98, 74])).add(head.eyes, 0);
 
   /* ---------- blúz, szoknya, kötény ---------- */
-  const blouse = new Layer(canvas([154, 142, 122], { worn: [200, 190, 168], low: 6 }))
+  const blouse = new Layer(canvas([118, 110, 98], { worn: [164, 154, 136], low: 6 }))
     .over(trunk)
     .add([
       ball([1.4, 28.9, 1.35], [1.45, 1.6, 1.4], { k: 0.5 }),
@@ -376,7 +382,7 @@ export function buildWoman() {
     ]),
   );
   const hem = (p) => 6.4 + (noise(p[0] * 1.2, 7, p[2] * 1.2) - 0.4) * 1.5;
-  const skirtPaint = patched(fabric([112, 58, 46], { worn: [164, 102, 80], dust: [92, 74, 56], low: 4 }), [
+  const skirtPaint = patched(fabric([74, 42, 38], { worn: [122, 78, 64], dust: [72, 58, 46], low: 4 }), [
     [11.5, -2.6, 1.1, [86, 92, 88]],
   ]);
   const dress = new Layer((p, n, light, layer, edge) => {
@@ -385,7 +391,7 @@ export function buildWoman() {
     // halvány szegélycsík
     return {
       ...out,
-      color: mix(out.color, [186, 160, 112], 0.55 * (bump(up, 1.1, 0.16) + bump(up, 1.7, 0.1)) * light),
+      color: mix(out.color, [134, 112, 78], 0.5 * (bump(up, 1.1, 0.16) + bump(up, 1.7, 0.1)) * light),
     };
   })
     .add([ball([0, 21, 0], [2.2, 2.2, 3.1]), ball([-0.3, 19.6, 0], [2.6, 2.4, 3.5], { k: 0.8 })])
@@ -393,25 +399,29 @@ export function buildWoman() {
     // a két láb között is összeér
     .add(limb([-0.2, 19, 0], [0, 5, 0], 2.6, 3.9), 1.6)
     .bend((d, p) => (d > 2 ? d : Math.max(d - 0.1 - puff(drape, p), hem(p) - p[1])))
-    .cut(limb([0, 11, 0], [0, 4, 0], 2.4, 3.4), 0.05)
+    .cut(limb([-0.3, 9.6, 0], [-0.3, 4, 0], 1.5, 2.7), 0.05)
     .cut(
-      both((s) => limb([0, 9, 0], [0, 15.4, 0], 2.4, 3.2, { frame: leg(s).upper })),
+      both((s) => limb([-0.2, 10, 0], [-0.2, 15.4, 0], 1.6, 2.7, { frame: leg(s).upper })),
       0.05,
     );
+  // a kötény sima alakra simul, nem a szoknya redőire: középen a két láb redői összeadódnának
+  const smoothSkirt = new Layer(null, { hidden: true })
+    .add([ball([0, 21, 0], [2.4, 2.3, 3.2]), ball([-0.3, 19.6, 0], [2.7, 2.5, 3.6], { k: 0.8 })])
+    .add(limb([0.1, 19, 0], [0.5, 5, 0], 2.9, 4.3), 1.6);
   const apron = new Layer(
-    patched(canvas([150, 140, 120], { worn: [198, 188, 164], dust: [98, 82, 62], low: 8 }), [
-      [13.4, 1.4, 0.9, [120, 96, 66]],
+    patched(canvas([104, 96, 82], { worn: [150, 140, 120], dust: [70, 56, 42], low: 8 }), [
+      [13.4, 1.4, 0.9, [84, 66, 48]],
     ]),
     {
       weigh: (p) => weighBody(p),
     },
   ).plate(
-    dress,
-    0.22,
+    smoothSkirt,
+    0.3,
     (p) => Math.max(Math.abs(p[2]) - 2.3 - (22 - p[1]) * 0.06, span(p[1], 8.8 + 0.12 * p[2] * p[2], 22.2), 0.5 - p[0]),
     0.1,
   );
-  const sash = new Layer(fabric([64, 88, 92], { worn: [120, 146, 146], low: -9 }), onHips)
+  const sash = new Layer(fabric([46, 40, 38], { worn: [96, 84, 76], low: -9 }), onHips)
     .add(
       both((s) => ball([0, 21.9, s * 0.4], [2.2, 0.8, 2.75])),
       0.3,
@@ -438,8 +448,9 @@ export function buildWoman() {
   /* ---------- bakancs, harisnya ---------- */
   const stockings = new Layer(canvas([82, 74, 66], { low: 0 })).add(
     both((s) => [
-      limb([0, 0, 0], [0, 9.5, 0], 1.6, 1.25, { frame: leg(s).upper, k: 0.4 }),
-      limb([0, 0, 0], [0, 7, 0], 1.25, 1.0, { frame: leg(s).lower, k: 0.4 }),
+      // a combja vékony: lépés közben sem bukik ki a szoknya alól
+      limb([-0.4, 0, 0], [-0.4, 9.5, 0], 0.7, 0.6, { frame: leg(s).upper, k: 0.4 }),
+      limb([0, 0, 0], [0, 7, 0], 0.7, 1.0, { frame: leg(s).lower, k: 0.4 }),
     ]),
   );
   const boots = new Layer(leather([66, 44, 34], [140, 102, 72], 0.9));
@@ -464,10 +475,10 @@ export function buildWoman() {
     28 + (p[0] > 0 ? 0 : -1.4) + 0.55 * Math.abs(p[2]) - (p[0] > 0 ? 1.5 * smooth(2, 0, Math.abs(p[2])) : 0);
   const shawl = new Layer(
     (p, n, light, layer, edge) => {
-      const out = fabric([52, 86, 94], { worn: [116, 152, 154], low: -9 })(p, n, light, layer, edge),
+      const out = fabric([38, 50, 55], { worn: [88, 104, 106], low: -9 })(p, n, light, layer, edge),
         up = p[1] - edgeOf(p);
       const stripe = bump(up, 0.8, 0.14) + bump(up, 1.35, 0.14);
-      return { ...out, color: mix(out.color, shade([196, 164, 98], 0.4 + 0.6 * light), Math.min(0.8, stripe)) };
+      return { ...out, color: mix(out.color, shade([124, 102, 70], 0.4 + 0.6 * light), Math.min(0.7, stripe)) };
     },
     { weigh: (p) => weighBody(p, [2, 3, 5, 7]) },
   )
@@ -570,14 +581,14 @@ export function buildWoman() {
     ball([2.3, -7.5, 2.5], [0.6, 0.3, 0.6], H),
   );
   const kerchief = new Layer((p, n, light, layer, edge) => {
-    const out = fabric([172, 154, 116], { worn: [222, 208, 172], low: -9 })(p, n, light, layer, edge),
+    const out = fabric([104, 90, 70], { worn: [156, 138, 110], low: -9 })(p, n, light, layer, edge),
       q = local(4, p);
     const dots = smooth(
       0.24,
       0.14,
       Math.hypot(((q[0] * 1.1 + 40) % 1.3) - 0.65, ((q[1] * 1.1 + q[2] * 0.6 + 40) % 1.3) - 0.65),
     );
-    return { ...out, color: mix(out.color, shade([132, 48, 38], 0.4 + 0.6 * light), 0.7 * dots) };
+    return { ...out, color: mix(out.color, shade([84, 34, 28], 0.4 + 0.6 * light), 0.6 * dots) };
   }, onHead)
     .add([ball([-0.5, 3.5, 0], [2.6, 2.3, 2.22], H), ball([-1.4, 2, 0], [1.9, 2.1, 1.9], { ...H, k: 0.6 })])
     .cut(
@@ -629,6 +640,7 @@ export function buildWoman() {
     blouse,
     rolls,
     dress,
+    smoothSkirt,
     apron,
     sash,
     stockings,

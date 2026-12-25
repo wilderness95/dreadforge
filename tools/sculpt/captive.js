@@ -1,4 +1,5 @@
-// A rab: lesoványodott, borostás ember csíkos rabruhában. Csuklóján széttört bilincs, bokáján vasperec.
+// A rab: lesoványodott, borostás ember rongyos zsákvászonban, amelyen már alig látszik a rabruha csíkja. A nyakán
+// vasgallér, a hátán a Vaskorona billoga, a mellén rovások: ennyi hete van itt. Csuklóján bilincs, bokáján vasperec.
 import { ball, block, chain, clouds, limb, noise, ring, tube } from './shapes.js';
 import { Layer, sculpt } from './sculpt.js';
 import {
@@ -32,6 +33,8 @@ import {
 import { creases, pulls, stack } from './folds.js';
 import { beard, hairCap, moustache, paintHair, strands } from './hair.js';
 import { BONES } from './human.js';
+import { links } from './gear.js';
+import { eyeSign } from './paint.js';
 import { transform } from '../../src/core/matrix.js';
 
 const FRAIL = 0.62;
@@ -123,12 +126,15 @@ export function buildCaptive() {
     const wobble = (noise(p[0] * 0.8, p[1] * 0.8, p[2] * 0.8) - 0.5) * 0.35,
       t = ((((along + wobble) / 2.5) % 1) + 1) % 1;
     const band = smooth(0, 0.12, t) * smooth(0.56, 0.44, t);
-    let c = mix([168, 158, 136], [54, 56, 64], band);
-    c = mix(c, shade(c, 1.25), smooth(0.06, 0.3, edge) * 0.7);
+    // a csík csak foltokban maradt meg
+    const faded = 0.25 + 0.5 * smooth(0.4, 0.7, clouds(p[0] * 0.5, p[1] * 0.4 + 3, p[2] * 0.5));
+    const weave = 0.94 + 0.06 * Math.sin(p[1] * 11) * Math.sin((p[0] + p[2]) * 11);
+    let c = mix([112, 100, 82], [58, 56, 56], band * faded);
+    c = shade(mix(c, shade(c, 1.3), smooth(0.06, 0.3, edge) * 0.8), weave);
     c = mix(
       c,
-      [84, 64, 46],
-      Math.min(0.75, smooth(0.4, 0.85, clouds(p[0] * 0.3, p[1] * 0.22, p[2] * 0.3)) * 0.55 + 0.4 * smooth(11, 4, p[1])),
+      [58, 42, 31],
+      Math.min(0.8, smooth(0.35, 0.8, clouds(p[0] * 0.3, p[1] * 0.22, p[2] * 0.3)) * 0.55 + 0.4 * smooth(11, 4, p[1])),
     );
     return shade(c, 0.3 + 0.74 * light);
   };
@@ -181,15 +187,28 @@ export function buildCaptive() {
     const s = p[2] > 0 ? 1 : -1,
       q = local(s > 0 ? 5 : 7, p);
     const sleeve = q[1] > 0.9 && Math.abs(p[2]) > 4;
-    return { color: stripes(sleeve ? q[1] + 0.4 : p[1], p, light, edge), material: CANVAS };
+    let color = stripes(sleeve ? q[1] + 0.4 : p[1], p, light, edge);
+    const lit = 0.35 + 0.7 * light;
+    if (p[0] < -0.6) {
+      const sign = eyeSign(p[2] / 1.6, (p[1] - 28) / 1.6, { ink: [104, 24, 16], iris: [104, 24, 16] });
+      if (sign) color = mix(color, shade(sign, lit), 0.55 + 0.35 * noise(p[1] * 2, p[2] * 2, 4));
+    } else if (Math.abs(p[1] - 28.4) < 1 && p[2] < -0.5 && p[2] > -2.7) {
+      // rovások: négy vonás, egy áthúzás
+      const x = (p[2] + 1.6) / 0.42,
+        stroke = Math.abs(x) < 2 ? Math.abs(((x + 2) % 1) - 0.5) : 1,
+        slash = Math.abs((p[2] + 1.6) * 0.8 + (p[1] - 28.4) * 0.6) - 0.05;
+      if (stroke < 0.26 && Math.abs(p[1] - 28.4) < 0.75) color = mix(color, shade([26, 20, 18], lit), 0.85);
+      if (slash < 0.1) color = mix(color, shade([26, 20, 18], lit), 0.85);
+    }
+    return { color, material: CANVAS };
   })
     .over(cut)
     .bend((d, p) => {
       if (d > 2) return d;
       const s = p[2] > 0 ? 1 : -1,
         q = local(s > 0 ? 5 : 7, p);
-      const hem = 17.9 + tatter(p, 2.4) - p[1],
-        sleeve = Math.abs(p[2]) > 3.6 ? q[1] - 3.9 - tatter([p[0] * 1.6, 0, q[2] * 1.6], 2) : -9;
+      const hem = 17.6 + tatter(p, 5.4) - p[1],
+        sleeve = Math.abs(p[2]) > 3.6 ? q[1] - 3.6 - tatter([p[0] * 1.6, 0, q[2] * 1.6], 4.4) : -9;
       return Math.max(d - 0.22 - total(shirtFolds, p), hem, sleeve);
     })
     .cut(
@@ -199,6 +218,9 @@ export function buildCaptive() {
         // hasadás a mellen: látszanak a bordák
         ball([2.3, 27.2, 1.25], [1.4, 1.75, 0.5], { tilt: 0.35, k: 0.12 }),
         ball([1.6, 24.8, 2.1], [1.4, 0.95, 0.45], { tilt: -0.5, k: 0.12 }),
+        ball([2, 24.4, -1.5], [1.2, 1.5, 0.42], { tilt: 0.3, k: 0.12 }),
+        limb([-2.4, 30, 1.9], [-2.2, 25.4, 2.4], 0.42, 0.2),
+        limb([-2.4, 26, -1.9], [-2, 23.6, -2.2], 0.36, 0.15),
       ],
       0.08,
     );
@@ -227,8 +249,19 @@ export function buildCaptive() {
     .bend((d, p) => {
       if (d > 2) return d;
       const length = p[2] > 0 ? 4.9 : 6.4;
-      return Math.max(d - 0.06 - total(legFolds, p), length + tatter(p, 2.8) - p[1]);
-    });
+      return Math.max(d - 0.06 - total(legFolds, p), length + tatter(p, 5) - p[1]);
+    })
+    // a térde kilyukadt
+    .cut(
+      SIDES.flatMap((s) => {
+        const u = { frame: leg(s).upper };
+        return [
+          ball([1.5, 9.3 + 0.4 * s, 0.1 * s], [0.9, 1.15, 0.75], { ...u, k: 0.12 }),
+          ball([0.9, 5.2 - s, 0.9 * s], [0.7, 1.1, 0.4], { ...u, k: 0.1, tilt: 0.3 }),
+        ];
+      }),
+      0.06,
+    );
   const rope = new Layer(
     (p, n, light) => ({
       color: shade([128, 104, 68], (0.4 + 0.7 * light) * (0.8 + 0.3 * Math.sin(p[1] * 7 + (p[0] + p[2]) * 6))),
@@ -278,6 +311,42 @@ export function buildCaptive() {
   const ankle = { frame: leg(1).lower };
   for (const y of [8, 8.45]) iron.add(ring([0, y, 0], 0.92, 0.24, 1, { ...ankle, k: 0.08 }));
   iron.add(ring([-1.25, 8.25, 0], 0.3, 0.11, 2, { ...ankle, k: 0 }));
+
+  // vasgallér rövid, elszakadt lánccal
+  const collar = new Layer(
+    (p, n, light) => {
+      const rust = smooth(0.4, 0.66, clouds(p[0] * 1.1, p[1] * 1.1, p[2] * 1.1));
+      return { color: shade(mix([72, 69, 67], [98, 54, 32], rust * 0.8), 0.4 + 0.75 * light), material: STEEL };
+    },
+    { weigh: (p) => (p[1] > 30.6 ? [3, 2, 0.35] : weighBody(p, [2])) },
+  )
+    .add([ring([0, 33.3, 0], 1.86, 0.4, 1), ring([0, 33.8, 0], 1.8, 0.3, 1, { k: 0.2 })])
+    .add([block([2.05, 33.4, 0], [0.32, 0.55, 0.5], 0.1), ring([2.6, 33.2, 0], 0.4, 0.14, 0, { k: 0 })], 0.03)
+    .add(
+      links(
+        [
+          [2.75, 32.8, 0.1],
+          [2.75, 31, 0.3],
+          [2.6, 29.4, 0.15],
+          [2.55, 27.9, 0.35],
+        ],
+        0.46,
+        0.13,
+      ),
+      0,
+    );
+  // szennyes kötés a bal alkarján és a jobb lábszárán
+  const bandage = new Layer((p, n, light) => {
+    const blood = smooth(0.52, 0.68, clouds(p[0] * 0.9, p[1] * 0.9 + 2, p[2] * 0.9));
+    return { color: shade(mix([132, 120, 98], [74, 20, 14], blood * 0.85), 0.4 + 0.66 * light), material: CANVAS };
+  }).add([
+    ...[1.6, 2.15, 2.7, 3.25, 3.8].map((y, i) =>
+      ring([0.08 * (i % 2), y, 0], 0.72, 0.34, 1, { frame: arm(-1).lower, k: 0.06 }),
+    ),
+    ...[1.6, 2.2, 2.8, 3.4].map((y, i) =>
+      ring([-0.3 + 0.08 * (i % 2), y, 0], 0.98, 0.36, 1, { frame: leg(-1).lower, k: 0.06 }),
+    ),
+  ]);
 
   // gyér, csapzott, őszülő haj és szakáll
   const solids = [...torso(FRAIL).flat(9), ...head.shapes.flat(9)];
@@ -358,7 +427,7 @@ export function buildCaptive() {
     return { box: [c.map((v) => v - 3.4), c.map((v) => v + 3.4)], cell: 0.1, owns: (p) => inHand(p) && p[2] * s > 0 };
   });
   return sculpt({
-    layers: [trunk, skin, eyes, cut, shirt, legCut, trousers, rope, iron, hair, whiskers, brows],
+    layers: [trunk, skin, eyes, cut, shirt, legCut, trousers, rope, iron, collar, bandage, hair, whiskers, brows],
     weigh: (p) => weighBody(p),
     parts: [
       {

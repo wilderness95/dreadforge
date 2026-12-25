@@ -32,10 +32,10 @@ export function buildHound() {
   const hide = new Layer((p, n, light, layer, edge) => {
     const veins = noise(p[0] * 1.1, p[1] * 1.1 + p[0] * 0.4, p[2] * 1.6),
       belly = smooth(16, 12.5, p[1]) * smooth(9, 5, Math.abs(p[0]));
-    let c = mix([92, 74, 68], [58, 46, 46], smooth(0.35, 0.75, clouds(p[0] * 0.35, p[1] * 0.4, p[2] * 0.4)));
-    c = mix(c, [150, 104, 90], 0.5 * belly);
-    c = mix(c, [128, 62, 52], 0.55 * smooth(0.62, 0.78, veins));
-    c = mix(c, [168, 128, 108], 0.5 * smooth(0.08, 0.3, edge));
+    let c = mix([66, 53, 50], [36, 30, 33], smooth(0.35, 0.75, clouds(p[0] * 0.35, p[1] * 0.4, p[2] * 0.4)));
+    c = mix(c, [112, 74, 66], 0.5 * belly);
+    c = mix(c, [110, 40, 32], 0.6 * smooth(0.62, 0.78, veins));
+    c = mix(c, [136, 104, 90], 0.5 * smooth(0.08, 0.3, edge));
     // a pofája és a mancsa sötétebb
     c = mix(c, [38, 30, 32], 0.7 * Math.max(smooth(16.5, 20, p[0]), smooth(3.4, 1, p[1])));
     return { color: shade(mix(shade(c, 0.4), c, smooth(0.2, 0.95, light)), 0.5 + 0.55 * light), material: FLESH };
@@ -184,7 +184,7 @@ export function buildHound() {
   );
 
   /* ---------- vasak ---------- */
-  const plates = new Layer(armour([104, 74, 58]), { weigh: (p) => bodyWeights(p, [B.chest, B.hip]) });
+  const plates = new Layer(armour([62, 54, 50]), { weigh: (p) => bodyWeights(p, [B.chest, B.hip]) });
   for (const [from, to, wide] of [
     [-3.6, -0.2, 3.2],
     [-0.6, 3, 3.6],
@@ -210,8 +210,8 @@ export function buildHound() {
       ]);
   const spikes = new Layer(metal([106, 100, 92], [206, 198, 182]), { weigh: () => [B.chest, B.chest, 1] }).add(
     [-1.7, 1.4, 4.6].map((x) => {
-      const [, y] = plates.snap([x, 25, 0]);
-      return limb([x, y - 0.4, 0], [x - 1.1, y + 3, 0], 0.75, 0.06, { k: 0 });
+      const [, y] = plates.snap([x, 23.9, 0]);
+      return limb([x, y - 0.5, 0], [x - 1.4, y + 3.2, 0], 0.8, 0.05, { k: 0 });
     }),
   );
   const onLeg = (p) => Math.min(Math.abs(p[2]) - 2.6, 14.5 - p[1]); // a mellső lábakon ne fusson végig
@@ -236,7 +236,7 @@ export function buildHound() {
     [0, 1, 2].map((i) => ring([10.6 - i * 0.2, 16.6 - i * 1.15, 1.2], 0.55, 0.17, i % 2 ? 0 : 2, { k: 0 })),
   );
   // vas homloklemez
-  const mask = new Layer(armour([98, 84, 74]), rigid(B.head)).plate(
+  const mask = new Layer(armour([66, 60, 56]), rigid(B.head)).plate(
     hide,
     0.36,
     (p) =>

@@ -1,5 +1,5 @@
-// A Hajcsár: csuklyás, csupasz karú felügyelő bőrkötényben. A korbácsa nyele külön modell, a szíját a játék rajzolja.
-import { ball, block, chain, clouds, inflate, limb, noise, ring, rod } from './shapes.js';
+// A Hajcsár: hóhércsuklyás, csupasz karú felügyelő bőrkötényben, a hátán régi korbácsnyomok, a vállán lánc. A korbácsa nyele külön modell, a szíját a játék rajzolja.
+import { ball, block, chain, clouds, inflate, limb, noise, ring } from './shapes.js';
 import { creases, stack } from './folds.js';
 import {
   addBoots,
@@ -7,6 +7,7 @@ import {
   armBones,
   both,
   legFolds,
+  links,
   onChest,
   onHead,
   onHips,
@@ -40,7 +41,6 @@ import { armour, bump, fabric, glow, leather, metal, rusty } from './paint.js';
 import { Layer, sculpt } from './sculpt.js';
 
 const H = { frame: HEAD };
-const at = ([x, y, z]) => [HEAD[12] + x, HEAD[13] + y, z];
 
 export function buildDriver() {
   const trunk = new Layer(null, { hidden: true }).add(torso(1.28)).add([
@@ -48,7 +48,7 @@ export function buildDriver() {
     ball([-0.4, 29.4, 0], [3, 3.7, 4.4], { k: 1 }),
     ball([0, 20.8, 0], [2.7, 2.2, 3.7], { k: 0.8 }),
   ]);
-  const tone = paintSkin({ base: [170, 114, 90], dark: [70, 36, 30], dirt: 0.75 });
+  const tone = paintSkin({ base: [138, 98, 80], dark: [50, 28, 25], dirt: 1 });
   // régi ostornyomok a karján
   const scars = (p) => {
     const s = p[2] > 0 ? 1 : -1,
@@ -60,7 +60,19 @@ export function buildDriver() {
   };
   const skin = new Layer((p, n, light, layer, edge) => {
     const out = tone(p, n, light, layer, edge);
-    return { ...out, color: mix(out.color, [206, 146, 126], 0.6 * scars(p)) };
+    // hosszú, egymást keresztező hegek a hátán
+    let welt = 0;
+    if (p[0] < 0.4 && p[1] > 21)
+      for (const [y, slope] of [
+        [31.4, 0.5],
+        [29.6, 0.72],
+        [27.4, 0.4],
+        [30.2, -0.62],
+        [26.6, -0.45],
+      ])
+        welt = Math.max(welt, smooth(0.3, 0.08, Math.abs(p[1] - y - p[2] * slope + 0.5 * noise(p[2], y, 1))));
+    const color = mix(out.color, [176, 122, 106], 0.6 * scars(p));
+    return { ...out, color: mix(color, shade([112, 40, 34], 0.5 + 0.6 * light), 0.7 * welt) };
   })
     .over(trunk)
     .add(armShapes(1.3), 0.35);
@@ -86,7 +98,7 @@ export function buildDriver() {
       span(p[1], hem(p), 31.4),
       0.4 - p[0],
     );
-  const apronPaint = leather([88, 50, 32], [168, 112, 70], 0.95);
+  const apronPaint = leather([54, 34, 26], [124, 84, 56], 0.95);
   const apron = new Layer((p, n, light, layer, edge) => {
     const out = apronPaint(p, n, light, layer, edge),
       rim = -apronShape(p);
@@ -116,13 +128,13 @@ export function buildDriver() {
         (p) => Math.max(Math.abs(p[2] - s * (30.6 - p[1]) * 0.55) * 0.88 - 0.55, p[0] + 0.2, span(p[1], 22, 35)),
         0.1,
       );
-  const studs = new Layer(metal([128, 104, 62], [196, 168, 110]), onChest);
+  const studs = new Layer(metal([84, 72, 54], [156, 136, 100]), onChest);
   for (const s of SIDES)
     for (const y of [30.6, 32, 33.2]) studs.add(ball(straps.snap([4, y, s * (1.6 + (34 - y) * 0.12)]), 0.22, { k: 0 }));
 
   /* ---------- öv: kulcskarika, lánc ---------- */
   const belt = new Layer(leather([44, 30, 24]), onHips).plate(hull, 0.62, (p) => span(p[1], 20.4, 22.2), 0.14);
-  const buckle = new Layer(metal([120, 98, 56], [190, 164, 104]), onHips)
+  const buckle = new Layer(metal([82, 68, 46], [156, 134, 92]), onHips)
     .add(block([4.3, 21.3, 0], [0.4, 1.15, 1.35], 0.2))
     .cut(block([4.8, 21.3, 0], [0.3, 0.6, 0.8], 0.1), 0.05)
     .add(ball([4.45, 21.3, 0], [0.24, 0.42, 0.42]), 0.03);
@@ -148,7 +160,7 @@ export function buildDriver() {
   );
 
   /* ---------- vállvas, karvédő, kesztyű, bakancs ---------- */
-  const iron = new Layer(armour([92, 66, 52]), onUpperArm);
+  const iron = new Layer(armour([60, 50, 46]), onUpperArm);
   const [near] = armBones(-1);
   for (const [i, [from, to]] of [
     [-2.2, 1.3],
@@ -183,12 +195,17 @@ export function buildDriver() {
 
   /* ---------- csuklya, vasszájkosár, szemüveg ---------- */
   const skull = headShapes({ jaw: 1.25, ears: false, brow: 1.3 });
-  const hood = new Layer(leather([58, 36, 28], [142, 98, 66], 0.85), { weigh: (p) => weighBody(p, [2, 3, 4]) })
+  const eyeSlits = (r) => both((s) => limb([2.9, 2.5, s * 0.4], [1.5, 2.78, s * 1.45], r, r * 0.7, H));
+  const hood = new Layer(leather([34, 25, 22], [98, 72, 54], 0.8), { weigh: (p) => weighBody(p, [2, 3, 4]) })
     .add(skull.shapes.map((shape) => inflate(shape, 0.24)))
     .add([
       ball([-0.5, 3.4, 0], [2.55, 2.35, 2.25], { ...H, k: 0.3 }),
       limb([-0.4, 33.2, 0], [-0.3, 36, 0], 3, 2.2, { k: 0.8 }),
-      ...both((s) => ball([-0.3, 32.3, s * 2.4], [2.3, 1, 2], { k: 0.8 })),
+      ...both((s) => ball([-0.3, 32.3, s * 2.4], [2.5, 1.1, 2.4], { k: 0.8 })),
+      ball([-1, 31.6, 0], [2.9, 1.6, 3.2], { k: 0.8 }),
+      // a csuklya hátrahajló csúcsa és a szeme fölé húzott szegélye
+      limb([-0.6, 5, 0], [-3.1, 6.3, 0], 1.3, 0.3, { ...H, k: 1 }),
+      ...both((s) => limb([2.3, 3.7, s * 0.2], [0.8, 3.9, s * 1.9], 0.36, 0.3, { ...H, k: 0.2 })),
     ])
     .bend((d, p) => {
       if (d > 1) return d;
@@ -196,8 +213,9 @@ export function buildDriver() {
       // középvarrás, ráncok a nyakon
       const seam = 0.1 * bump(q[2], 0, 0.09) * smooth(2.8, 3.6, q[1]);
       const wrinkles = 0.14 * Math.sin(p[1] * 4 + Math.sin(Math.atan2(p[2], p[0]) * 3) * 1.5) * smooth(36, 34, p[1]);
-      return Math.max(d - seam - wrinkles, 31.6 + 0.5 * noise(p[0], 1, p[2]) - p[1]);
-    });
+      return Math.max(d - seam - wrinkles, 30.2 + 2.6 * noise(p[0] * 1.3, 1, p[2] * 1.3) - p[1]);
+    })
+    .cut(eyeSlits(0.34), 0.08);
   const laces = new Layer(leather([32, 24, 20]), onHead).add(
     Array.from({ length: 5 }, (_, i) =>
       limb([-0.2 - i * 0.55, 5.72 - i * i * 0.075, -0.32], [-0.45 - i * 0.55, 5.72 - i * i * 0.075, 0.32], 0.09, 0.09, {
@@ -206,7 +224,7 @@ export function buildDriver() {
       }),
     ),
   );
-  const muzzle = new Layer(rusty([96, 88, 82], 0.7), onHead)
+  const muzzle = new Layer(rusty([56, 52, 50], 0.7), onHead)
     .add([ball([1.5, 0.9, 0], [1.75, 1.25, 1.75], H)])
     .cut([ball([1.1, 1.0, 0], [1.5, 1.05, 1.5], H), block([1.8, 2.45, 0], [3, 0.65, 3], 0.1, H)], 0.06)
     // függőleges rések
@@ -227,23 +245,27 @@ export function buildDriver() {
     },
     0.06,
   );
-  const frames = new Layer(metal([112, 90, 56], [182, 156, 104]), onHead);
-  const lenses = new Layer(glow([255, 62, 20]), onHead);
-  for (const s of SIDES) {
-    const a = [2.0, 2.55, s * 0.84],
-      go = (t) => at(a.map((v, i) => v + [0.86, 0, s * 0.46][i] * t));
-    frames.add(rod(go(0), go(0.62), 0.72, { hollow: 0.2, round: 0.07, k: 0 }));
-    lenses.add(rod(go(0), go(0.5), 0.55, { round: 0.2, k: 0 }));
-  }
-  frames.add(limb(at([2.4, 2.6, -0.3]), at([2.4, 2.6, 0.3]), 0.16));
-  const goggles = new Layer(leather([40, 30, 25]), onHead).plate(
-    hood,
-    0.18,
-    (p) => {
-      const q = local(4, p);
-      return Math.max(Math.abs(q[1] - 2.6) - 0.34, q[0] - 2.1);
-    },
-    0.06,
+  // a szeme csak két parázsló rés
+  const lenses = new Layer(glow([255, 62, 20]), onHead).add(
+    both((s) => limb([2.15, 2.52, s * 0.55], [1.55, 2.74, s * 1.3], 0.24, 0.17, H)),
+  );
+  // vállon átvetett lánc: ezzel hajtja a rabokat
+  const chains = new Layer(rusty([70, 66, 64]), { weigh: (p) => weighBody(p, [1, 2]) }).add(
+    links(
+      [
+        [-2.4, 33, 3],
+        [1.6, 32.4, 3],
+        [3.9, 29.6, 1.6],
+        [4.6, 26, -0.8],
+        [3.4, 23.6, -3.4],
+        [-0.4, 23.4, -4.6],
+        [-3.4, 26.4, -2.6],
+        [-3.8, 30, 0.6],
+        [-2.4, 33, 3],
+      ],
+      0.7,
+      0.2,
+    ),
   );
   const collar = new Layer(rusty([92, 84, 78], 0.65), { weigh: () => [3, 2, 0.5] })
     .add([ring([0, 33.9, 0], 2.7, 0.42, 1), ring([0, 33.2, 0], 2.85, 0.42, 1, { k: 0.2 })])
@@ -282,9 +304,8 @@ export function buildDriver() {
       laces,
       muzzle,
       muzzleStraps,
-      goggles,
-      frames,
       lenses,
+      chains,
       collar,
     ],
     weigh: (p) => weighBody(p),

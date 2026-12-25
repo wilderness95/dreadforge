@@ -35,10 +35,10 @@ export function buildLurker({ mother = false } = {}) {
     // sötét, olajzöld hát, sápadt has, elmosódó foltok
     const belly = smooth(0.1, 0.8, n[0] * 0.8 - n[1] * 0.35) * smooth(26, 20, p[1]);
     const spots = smooth(0.52, 0.62, clouds(p[0] * 0.45, p[1] * 0.4, p[2] * 0.45));
-    let c = mix(mother ? [52, 48, 40] : [44, 58, 42], mother ? [92, 74, 46] : [82, 98, 54], spots);
-    c = mix(c, mother ? [172, 146, 108] : [156, 150, 108], 0.75 * belly);
+    let c = mix(mother ? [52, 48, 40] : [30, 40, 34], mother ? [92, 74, 46] : [58, 70, 42], spots);
+    c = mix(c, mother ? [172, 146, 108] : [124, 116, 88], 0.75 * belly);
     c = mix(c, [20, 24, 22], 0.6 * smooth(6, -6, p[1]));
-    c = mix(c, [150, 160, 112], 0.4 * smooth(0.08, 0.3, edge));
+    c = mix(c, [112, 122, 88], 0.4 * smooth(0.08, 0.3, edge));
     return { color: shade(mix(shade(c, 0.36), c, smooth(0.2, 0.95, light)), 0.45 + 0.6 * light), material: SLIME };
   };
   const warts = range(mother ? 46 : 34, () => {
@@ -169,7 +169,7 @@ export function buildLurker({ mother = false } = {}) {
   const eyes = new Layer((p) => {
     // függőleges pupilla
     const slit = Math.abs(p[0] - 6.7 + (Math.abs(p[2]) - 4.6) * 0.5) < 0.24;
-    return slit ? { color: [16, 10, 6], material: SLIME } : { color: [226, 214, 70], material: GLOW };
+    return slit ? { color: [16, 10, 6], material: SLIME } : { color: [232, 150, 34], material: GLOW };
   }, rigid(B.head)).add(both((s) => ball([6.2, 30.1, s * 4.6], [1.35, 1.2, 1.1])));
 
   /* ---------- csali ---------- */

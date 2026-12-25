@@ -26,7 +26,7 @@ import {
   wrapped,
 } from './gear.js';
 import { BONES, CANVAS, HEAD, SIDES, arm, leg, mix, shade, side, smooth, torso, weighBody } from './human.js';
-import { around, range } from './kit.js';
+import { around } from './kit.js';
 import { armour, bump, fabric, leather, metal, rusty } from './paint.js';
 import { Layer, sculpt } from './sculpt.js';
 

@@ -242,7 +242,7 @@ function addLurker(e) {
   if (dead) return;
   const lure = transform(place, rig.at('lure', [15.7, 33, 0]));
   if (lure[1] > surface + 5) return;
-  sprite(lure[0], lure[1], lure[2] + 3, 9 * scale, 9 * scale, 0, 0, [150, 255, 110], 0.5);
+  sprite(lure[0], lure[1], lure[2] + 3, 7 * scale, 7 * scale, 0, 0, [150, 255, 110], 0.4);
   addLight(lure[0], lure[1], 66 * scale, [140, 255, 110], 2, 18);
   // a csalija tükröződik a vízen
   sprite(lure[0], surface + 3, 10, 13 * scale, 2, 0, 0, [120, 220, 90], 0.3);

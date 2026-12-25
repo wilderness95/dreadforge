@@ -27,7 +27,7 @@ import { BONES, CANVAS, HEAD, SIDES, arm, headShapes, leg, local, shade, smooth,
 import { armour, bump, fabric, glow, leather, metal } from './paint.js';
 import { Layer, sculpt } from './sculpt.js';
 
-const COAT = [100, 98, 71];
+const COAT = [66, 64, 54];
 
 export function buildGuard() {
   const trunk = new Layer(null, { hidden: true })
@@ -53,7 +53,7 @@ export function buildGuard() {
   ];
   const hem = (p) => 9.5 + (noise(p[0] * 1.3, 2, p[2] * 1.3) - 0.35) * 1.5 - 0.25 * Math.abs(p[0]);
   const coat = new Layer((p, n, light, layer, edge) => {
-    const out = fabric(COAT, { worn: [126, 128, 96], dust: [84, 70, 52], low: 8 })(p, n, light, layer, edge);
+    const out = fabric(COAT, { worn: [104, 100, 82], dust: [84, 66, 48], low: 8 })(p, n, light, layer, edge);
     const inside = p[1] < 18 && light < 0.5 ? 0.6 : 1;
     // dupla varrás a szegély fölött
     const stitch = bump(p[1] - hem(p), 0.75, 0.1) + bump(p[1] - hem(p), 1.05, 0.1);
@@ -69,20 +69,20 @@ export function buildGuard() {
       0.05,
     )
     .cut([block([0, 12, 0], [5, 7.6, 0.22], 0.1)], 0.12);
-  const lapels = new Layer(fabric(shade(COAT, 0.8), { worn: [118, 118, 90], low: -9 }), onChest).plate(coat, 0.3, (p) =>
+  const lapels = new Layer(fabric(shade(COAT, 0.8), { worn: [98, 94, 76], low: -9 }), onChest).plate(coat, 0.3, (p) =>
     Math.max(Math.abs(Math.abs(p[2]) - 1.5 - (31.6 - p[1]) * -0.25) - 0.8, span(p[1], 29.4, 33.4), 0.2 - p[0]),
   );
 
   /* ---------- nadrág, bakancs, lábszárvédő ---------- */
   const under = legFolds(5, 0.26);
-  const trousers = new Layer(fabric([72, 70, 58], { low: 0 }))
+  const trousers = new Layer(fabric([48, 46, 42], { low: 0 }))
     .add(trouserLegs(0.92, 6))
     .bend((d, p) => (d > 2 ? d : d - puff(under, p)));
   const boots = new Layer(leather([46, 38, 32], [122, 96, 72], 0.85));
   const soles = new Layer((p, n, light) => ({ color: shade([32, 28, 27], 0.5 + 0.6 * light), material: CANVAS }));
   const caps = new Layer(metal([58, 55, 51], [112, 106, 96]));
   addBoots({ boots, soles, caps }, 1.06, 5);
-  const shin = new Layer(armour([93, 96, 75]), onShin);
+  const shin = new Layer(armour([62, 64, 56]), onShin);
   const kneeStraps = new Layer(leather([50, 36, 28]), onShin);
   const base = new Layer(null, { hidden: true }).over(boots).add(trouserLegs(0.92, 6));
   for (const s of SIDES) {
@@ -109,7 +109,7 @@ export function buildGuard() {
     if (iris < 0.85) return [156, 138, 106];
     return lid < 1 ? [122, 24, 18] : undefined;
   };
-  const cuirass = new Layer(armour([102, 105, 85], { mark: eye }), onChest)
+  const cuirass = new Layer(armour([70, 71, 62], { mark: eye }), onChest)
     .plate(
       coat,
       0.5,
@@ -138,8 +138,8 @@ export function buildGuard() {
     [23.3, 1.9],
   ])
     for (const s of SIDES) rivets.add(ball(cuirass.snap([4, y, s * z]), 0.2, { k: 0 }));
-  const shoulders = new Layer(armour([93, 96, 75]), onUpperArm);
-  const vambraces = new Layer(armour([93, 96, 75]), onLowerArm);
+  const shoulders = new Layer(armour([64, 66, 57]), onUpperArm);
+  const vambraces = new Layer(armour([60, 61, 54]), onLowerArm);
   const cuffs = new Layer(leather([50, 38, 30], [128, 98, 70]), onLowerArm);
   for (const s of SIDES) {
     const [upper, lower] = armBones(s);
@@ -183,7 +183,7 @@ export function buildGuard() {
   );
 
   /* ---------- hátipalackok ---------- */
-  const tanks = new Layer(armour([105, 75, 45]), onChest).add(
+  const tanks = new Layer(armour([84, 52, 32]), onChest).add(
     both((s) => [
       limb([-3.7, 26, s * 1.25], [-3.7, 31.6, s * 1.25], 1.12, 1.12, { k: 0 }),
       ring([-3.7, 27, s * 1.25], 1.1, 0.13, 1, { k: 0.04 }),
@@ -239,7 +239,7 @@ export function buildGuard() {
       return d - ribs - 0.1 * smooth(0.3, 0.2, Math.abs(q[1] - 2.35 - q[0] * 0.1)) * smooth(0.6, 0.2, q[0]);
     });
   const at = ([x, y, z]) => [HEAD[12] + x, HEAD[13] + y, z];
-  const filter = new Layer(armour([100, 99, 85]), onHead)
+  const filter = new Layer(armour([70, 68, 62]), onHead)
     .add([
       rod(at([2.85, 0.92, 0]), at([4.15, 0.25, 0]), 0.86, { round: 0.14 }),
       rod(at([3.05, 0.82, 0]), at([3.3, 0.69, 0]), 0.98, { round: 0.08, k: 0 }),
@@ -272,7 +272,7 @@ export function buildGuard() {
   })
     .add(hose)
     .bend((d, p) => (d > 1 ? d : d - 0.07 * Math.sin((p[0] + p[1] * 1.2) * 8)));
-  const helmetPaint = armour([90, 96, 67], {
+  const helmetPaint = armour([60, 64, 52], {
     wear: 0.95,
     mark: (p) => {
       const q = local(4, p);
