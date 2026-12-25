@@ -1,5 +1,6 @@
 // Új játékos és ellenfelek létrehozása.
 import { CHARACTERS } from '../core/characters.js';
+import { maxHp } from '../core/health.js';
 import { rnd } from '../core/math.js';
 import { inHand } from '../core/weapons.js';
 
@@ -12,7 +13,7 @@ export const newPlayer = (x, y) => ({
   st: 'free',
   crouch: false,
   t: 0,
-  hp: CHARACTERS.hero.body.hp,
+  hp: maxHp(),
   g: true,
   ph: 0,
   cd: 0,

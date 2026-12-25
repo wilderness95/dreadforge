@@ -3,7 +3,8 @@ import { toggleMute } from '../audio/volume.js';
 import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { selectItem, selectSlot } from '../game/inventory.js';
-import { pause } from '../game/session.js';
+import { pause, toggleMap } from '../game/session.js';
+import { isMapOpen } from './map.js';
 import { menuKey } from './menu.js';
 import { storyKey } from './story.js';
 
@@ -58,6 +59,11 @@ export const take = (k) => {
 
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Tab' && (game.mode === 'play' || isMapOpen())) {
+    e.preventDefault();
+    if (!e.repeat) toggleMap();
+    return;
+  }
   if (storyKey(e) || menuKey(e)) return;
   if (e.code === 'KeyM') return toggleMute();
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();

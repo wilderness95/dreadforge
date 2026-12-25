@@ -4,17 +4,21 @@ import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
 import { GUNS } from '../../content/items/weapons.js';
 import { LOCKS } from '../../content/levels/locks.js';
-import { CHARACTERS } from '../core/characters.js';
+import { maxHp } from '../core/health.js';
 import { game } from '../core/state.js';
 import { topLevel } from '../core/weapons.js';
 
+let strength = 0; // a legnagyobb életerő, ahogy legutóbb kirajzoltuk
+
 export function hud() {
-  const max = CHARACTERS.hero.body.hp,
+  const max = maxHp(),
     { hp } = game.player;
   $('hp').innerHTML = Array.from(
     { length: max },
     (_, i) => `<i class="${i + 1 <= hp ? 'on' : i < hp ? 'half' : ''}"></i>`,
   ).join('');
+  if (max > strength && game.mode === 'play') reveal('hp', 'grown', 2);
+  strength = max;
   $('hp').setAttribute('aria-label', 'Életerő: ' + hp + ' / ' + max);
   drawGun();
   drawItems();

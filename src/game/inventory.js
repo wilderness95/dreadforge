@@ -2,6 +2,7 @@
 import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
+import { maxHp } from '../core/health.js';
 import { TILE } from '../core/constants.js';
 import { difficulty } from '../core/difficulty.js';
 import { game } from '../core/state.js';
@@ -84,7 +85,7 @@ const USE = {
   },
   potion() {
     const p = game.player,
-      max = CHARACTERS.hero.body.hp;
+      max = maxHp();
     if (p.hp >= max) return say('Nem vagy megsebesülve.', 1.5);
     busy('drink', ITEMS.potion.time, () => {
       p.hp = Math.min(max, p.hp + ITEMS.potion.heal + difficulty().heal);

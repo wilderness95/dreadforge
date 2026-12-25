@@ -1,0 +1,12 @@
+// Mennyi életereje lehet Koromnak: az alap (characters.json), és amennyit a kiszabadított emberek adnak hozzá.
+import { STRENGTH } from '../../content/rewards.js';
+import { CHARACTERS } from './characters.js';
+import { game } from './state.js';
+
+// a korábbi pályákon és ezen együtt
+export const rescued = () => game.stats.saved + (game.entities ?? []).filter((e) => e.k === 'M' && e.free).length;
+
+export const maxHp = () => CHARACTERS.hero.body.hp + STRENGTH.filter((n) => rescued() >= n).length;
+
+// hány ember után nő legközelebb; undefined, ha már nem nő tovább
+export const nextStrength = () => STRENGTH.find((n) => rescued() < n);

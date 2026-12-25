@@ -64,6 +64,16 @@ body.playing.pointer {
 #hp i.half {
   background: linear-gradient(#2c1512b0 50%, #c4301f 50%);
 }
+/* nőtt a legnagyobb életereje (hud.js) */
+#hp.grown i:last-child {
+  animation: grown 0.5s 4 alternate;
+}
+@keyframes grown {
+  from {
+    transform: scale(1.7);
+    background: #ffd98a;
+  }
+}
 #hud .r {
   display: flex;
   align-items: center;

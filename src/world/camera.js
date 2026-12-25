@@ -9,6 +9,7 @@ export function setCam() {
     ry = clamp(Math.floor((game.player.y - 20) / ROOM_H), 0, game.rows / 9 - 1);
   if (rx !== game.cam.rx || ry !== game.cam.ry) {
     game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H };
+    game.seen.add(`${rx},${ry}`);
     game.bullets = [];
     game.bombs = [];
     game.drone = null;

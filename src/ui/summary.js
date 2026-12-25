@@ -1,0 +1,86 @@
+// A pálya végi értékelés lapjának tartalma: érem és az eredmények.
+import { SFX } from '../../content/sounds/effects.js';
+import { nextStrength, rescued } from '../core/health.js';
+import { gradeOf } from '../game/grade.js';
+
+const pad = (n) => String(n).padStart(2, '0');
+export const clock = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
+
+// best: az eddigi legjobb eredmény ezen a pályán, ha volt már
+export function buildSummary(result, best) {
+  const box = document.createElement('section'),
+    list = document.createElement('dl'),
+    grade = gradeOf(result.score);
+  box.className = 'summary';
+  rowsOf(result, best).forEach(([name, value, note], i) => {
+    const row = document.createElement('div');
+    row.style.setProperty('--i', i);
+    for (const [tag, text] of [
+      ['dt', name],
+      ['dd', value],
+      ['small', note],
+    ])
+      if (text) row.append(Object.assign(document.createElement(tag), { textContent: text }));
+    list.append(row);
+  });
+  const medal = document.createElement('figure');
+  medal.innerHTML = drawMedal(grade);
+  medal.append(Object.assign(document.createElement('figcaption'), { textContent: grade.name }));
+  medal.addEventListener('animationstart', () => setTimeout(() => medal.isConnected && SFX.clang(), 180));
+  box.append(medal, list);
+  return box;
+}
+
+function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed }, best) {
+  const isRecord = best && t < best.t;
+  return [
+    [
+      'Kiszabadítva',
+      `${saved} / ${total}`,
+      total - saved ? `${total - saved} ember még lent van` : 'mindenki kijutott',
+    ],
+    secretsTotal && [
+      'Titkos hely',
+      `${secrets} / ${secretsTotal}`,
+      secretsTotal - secrets ? 'a vízesések mögött érdemes keresni' : 'mindet megtaláltad',
+    ],
+    ['Elesett', deaths ? `${deaths}×` : 'egyszer sem'],
+    killed && ['Általad halt meg', `${killed} ember`],
+    ['Idő', clock(t), isRecord ? 'új csúcs' : best ? `a legjobb: ${clock(best.t)}` : ''],
+  ].filter(Boolean);
+}
+
+// amivel a következő pályán számolhat
+export function strengthNote() {
+  const all = rescued(),
+    next = nextStrength();
+  return next
+    ? `Eddig ${all} embert hoztál ki. Még ${next - all}, és több sebet bírsz el.`
+    : `Eddig ${all} embert hoztál ki.`;
+}
+
+// Kovácsolt érem: fogazott perem, benne üllő és kalapács.
+function drawMedal({ name, metal: [light, middle, dark] }) {
+  const teeth = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2,
+      at = (r, d) => `${(100 + Math.cos(a + d) * r).toFixed(1)} ${(100 + Math.sin(a + d) * r).toFixed(1)}`;
+    return `${i ? 'L' : 'M'}${at(88, -0.13)}L${at(97, -0.07)}L${at(97, 0.07)}L${at(88, 0.13)}`;
+  }).join('');
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${name} fokozat">
+    <defs>
+      <linearGradient id="rim" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="${light}"/><stop offset=".45" stop-color="${middle}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="bed" x1=".8" y1="1" x2=".2" y2="0"><stop stop-color="${light}"/><stop offset=".4" stop-color="${middle}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <radialGradient id="face" cx=".36" cy=".28" r=".85"><stop stop-color="${middle}"/><stop offset=".6" stop-color="${dark}"/><stop offset="1" stop-color="#0c0806"/></radialGradient>
+    </defs>
+    <path d="${teeth}Z" fill="url(#rim)"/>
+    <circle cx="100" cy="100" r="79" fill="url(#bed)"/>
+    <circle cx="100" cy="100" r="72" fill="url(#face)"/>
+    <circle cx="100" cy="100" r="64" fill="none" stroke="${middle}" stroke-width="1.5" stroke-dasharray="1 6.6" stroke-linecap="round"/>
+    <g fill="url(#rim)" stroke="#0c0806" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M52 104h88c0 15-13 20-27 21v9l14 12v8H74v-8l13-12v-9c-18-1-31-8-35-21Z"/>
+      <path d="m112 91 7-5-42-48-8 7Z"/>
+      <path d="m53 57 28-27 14 4 3 11-28 26-12-2Z"/>
+    </g>
+    <path d="M56 107h80" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  </svg>`;
+}

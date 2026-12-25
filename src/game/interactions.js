@@ -2,11 +2,12 @@
 import { ITEMS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
+import { maxHp, rescued } from '../core/health.js';
 import { game } from '../core/state.js';
 import { flipSwitch } from './beams.js';
 import { addItem, busy, carryLimit } from './inventory.js';
 import { takeKeyFor } from './keys.js';
-import { spark } from './particles.js';
+import { light, spark } from './particles.js';
 import { finish } from './session.js';
 import { startTalk } from './talk.js';
 import { hud, say } from '../ui/hud.js';
@@ -26,12 +27,19 @@ export function use(e) {
   if (e.k === 'N') startTalk(e);
   else if (e.k === 'M')
     go(CHARACTERS.M.interaction.time, () => {
+      const before = maxHp();
       e.free = 1;
       e.t = 0;
       game.stats.debt = Math.max(0, game.stats.debt - 1);
       SFX.clang();
       spark(e.x, e.y - 24, 10, '#ffe2a0');
-      say('„' + e.say + '”', 5.5);
+      const isStronger = maxHp() > before;
+      if (isStronger) {
+        p.hp = Math.min(maxHp(), p.hp + 1);
+        SFX.drink();
+        light(p.x, p.y - 26, 80, 0.3);
+      }
+      say(isStronger ? `Már ${rescued()} ember jutott ki miattad. Több sebet bírsz el.` : `„${e.say}”`, 5.5);
       hud();
     });
   else if (e.k === '1')

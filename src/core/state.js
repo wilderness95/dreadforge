@@ -9,6 +9,7 @@ export const game = {
   blockers: null, // "oszlop,sor" -> zárt ajtó, rács, repedt fal, sugárhíd vagy sugárkapu
   placed: 0, // ennyi szereplő és tárgy állt a pályán a kezdetén
   beams: {}, // szín -> átváltotta-e a kapcsolója (content/levels/beams.js)
+  seen: new Set(), // a bejárt termek, "oszlop,sor" alakban; ezek vannak a térképen (src/ui/map.js)
   cam: null, // melyik termet látjuk: rx, ry, és a bal felső sarka: x, y
 
   // szereplők

@@ -5,14 +5,28 @@ import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
 import { game } from '../core/state.js';
 import { unpackGuns } from './guns.js';
+import { levelResult } from './grade.js';
 import { finishRun, resumeRun, saveRun, startRun } from './journal.js';
 import { applyProgress } from './progress.js';
-import { clearKit, closeRun, NEW_STATS, restore, savedLamp, savedLevel, setItems, store, unpackKit } from './save.js';
+import {
+  bestOf,
+  clearKit,
+  closeRun,
+  NEW_STATS,
+  restore,
+  savedLamp,
+  savedLevel,
+  setItems,
+  store,
+  storeBest,
+  unpackKit,
+} from './save.js';
 import { prepareLevel } from '../render/boot.js';
 import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
 import { closeMenu, openMenu } from '../ui/menu.js';
-import { cardPage, endPage, pausePage, titlePage, trialEndPage } from '../ui/pages.js';
+import { isMapOpen, mapPage } from '../ui/map.js';
+import { cardPage, endPage, pausePage, summaryPage, titlePage, trialEndPage } from '../ui/pages.js';
 import { tellStory } from '../ui/story.js';
 import { setCam } from '../world/camera.js';
 import { loadLevel } from '../world/level.js';
@@ -29,6 +43,14 @@ export function pause() {
   game.mode = 'pause';
   saveRun();
   openMenu(pausePage());
+}
+
+// A térkép; ugyanaz a gomb zárja is, ami nyitja.
+export function toggleMap() {
+  if (isMapOpen()) return play();
+  if (game.mode !== 'play') return;
+  game.mode = 'pause';
+  openMenu(mapPage());
 }
 
 export function toTitle() {
@@ -94,10 +116,9 @@ export function startFrom(i) {
 
 export function finish() {
   finishRun();
-  const m = game.entities.filter((e) => e.k === 'M');
-  game.stats.saved += m.filter((e) => e.free).length;
-  game.stats.total += m.length;
-  game.stats.secretsTotal += game.entities.filter((e) => e.secret).length;
+  const result = levelResult(),
+    best = bestOf(game.levelIndex);
+  storeBest(result);
   if ([VASER, PLACES].includes(sound.mood) && !own && !sound.muted && sound.ctx) {
     sound.winSteps = 16;
     sound.step = 0;
@@ -105,10 +126,18 @@ export function finish() {
   }
   if (trial) {
     game.mode = 'end';
-    return openMenu(trialEndPage());
+    return openMenu(trialEndPage(result));
   }
-  if (game.levelIndex < LEVELS.length - 1) return beginWithStory(game.levelIndex + 1);
   game.mode = 'end';
+  openMenu(summaryPage(result, best, () => goOn(result)));
+}
+
+// Az értékelés után: a következő pálya, az utolsó után a befejezés.
+function goOn({ saved, total, secretsTotal }) {
+  game.stats.saved += saved;
+  game.stats.total += total;
+  game.stats.secretsTotal += secretsTotal;
+  if (game.levelIndex < LEVELS.length - 1) return beginWithStory(game.levelIndex + 1);
   closeRun();
   openMenu(endPage());
   tellStory(game.stats.killed ? STORY.endWithBlood : STORY.end);

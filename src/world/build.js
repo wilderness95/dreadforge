@@ -96,6 +96,7 @@ export function buildWorld(level, report = console.error) {
   view.rooms = {};
   for (const lock in game.keys) game.keys[lock] = 0;
   game.player = null;
+  game.seen = new Set();
   const lines = level.captiveLines ?? [];
   let mi = 0,
     ni = 0;

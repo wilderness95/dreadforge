@@ -9,11 +9,14 @@ import { difficulty } from '../core/difficulty.js';
 import { setSetting, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { respawn } from '../game/player.js';
-import { canContinue, reachedLevel, savedLevel } from '../game/save.js';
+import { gradeOf } from '../game/grade.js';
+import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
 import { LEVELS, trial } from '../world/levels.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
+import { mapPage } from './map.js';
 import { enterPage } from './menu.js';
+import { buildSummary, clock, strengthNote } from './summary.js';
 
 const COMMON = [
   { label: 'Beállítások', run: () => enterPage(settingsPage()) },
@@ -58,7 +61,7 @@ const levelsPage = () => ({
     LEVELS.map(({ name }, i) => ({
       label: name,
       disabled: i > reachedLevel(),
-      note: i > reachedLevel() ? 'zárva' : '',
+      note: i > reachedLevel() ? 'zárva' : bestOf(i) ? gradeOf(bestOf(i).score).name : '',
       run: () => (i ? startFrom(i) : newGame()),
     })),
 });
@@ -120,6 +123,7 @@ const KEYS = [
   ['E', 'használat, beszéd'],
   ['G', 'guggolás be/ki'],
   ['Q', 'tárgy használata'],
+  ['Tab', 'térkép'],
   ['Esc, P', 'szünet'],
   ['R, 1–5', 'tárgyválasztás'],
   ['M', 'némítás'],
@@ -149,6 +153,7 @@ export const pausePage = () => ({
   leave: play,
   items: () => [
     { id: 'go', label: 'Folytatás', run: play },
+    { label: 'Térkép', note: 'Tab', run: () => enterPage(mapPage()) },
     {
       label: 'Vissza a lámpáshoz',
       run() {
@@ -168,7 +173,17 @@ export const cardPage = (start) => ({
   items: () => [{ id: 'go', label: 'Indulás', run: start }],
 });
 
-const clock = (t) => `${Math.floor(t / 60)} perc ${Math.round(t % 60)} mp`;
+// Egy pálya végén: result a mostani eredmény, best az eddigi legjobb.
+export const summaryPage = (result, best, goOn) => ({
+  title: game.level.name,
+  text: strengthNote(),
+  body: () => buildSummary(result, best),
+  leave: goOn,
+  items: () => [
+    { id: 'go', label: 'Tovább', run: goOn },
+    { label: 'Pálya elölről', run: () => startFrom(game.levelIndex) },
+  ],
+});
 
 function results() {
   const { saved, total, killed, secrets, secretsTotal, t, deaths } = game.stats;
@@ -200,8 +215,9 @@ export const endPage = () => ({
   ],
 });
 
-export const trialEndPage = () => ({
+export const trialEndPage = (result) => ({
   title: 'Kijutottál',
-  text: `${game.level.name}\n\n${results()}`,
+  text: game.level.name,
+  body: () => buildSummary(result),
   items: () => [{ id: 'go', label: 'Újra', run: beginTrial }],
 });

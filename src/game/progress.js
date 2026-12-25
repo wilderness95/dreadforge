@@ -28,6 +28,7 @@ export function takeProgress() {
     at: [x, y],
     beams: saveBeams(),
     keys: { ...game.keys },
+    seen: [...game.seen],
     list: game.entities.slice(0, game.placed).map(keptOf),
     // amit egy főnök elejtett, de Korom még nem vette fel
     drops: game.entities.filter((e) => e.dropped && !e.done).map(({ k, x, y }) => ({ k, x, y })),
@@ -48,6 +49,7 @@ export function applyProgress(progress) {
   });
   for (const { k, x, y } of progress.drops) game.entities.push({ k, x, y, t: 0, ph: 0, x0: 0, dropped: true });
   Object.assign(game.keys, progress.keys);
+  game.seen = new Set(progress.seen);
   restoreBeams(progress.beams);
   applyBeams();
   for (const e of game.entities) if (isBeam(e)) e.v = e.closed ? 1 : 0;

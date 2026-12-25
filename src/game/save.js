@@ -14,12 +14,16 @@ const VERSION = 2;
 
 // l: melyik pályán tart (0: nincs mit folytatni); kits[i]: ezzel érkezett az i. pályára
 // lamp: { kit, world }: a legutóbbi lámpásnál mi volt nála, és hogy állt a pálya (progress.js)
-let saved = { v: VERSION, l: 0, kits: [] };
+// best[i]: a legjobb eredménye az i. pályán (grade.js)
+let saved = { v: VERSION, l: 0, kits: [], best: [] };
 
 try {
   const old = JSON.parse(localStorage.getItem(KEY));
   // a régi mentésben csak az utolsó pálya állapota van
-  if (old) saved = { v: VERSION, l: old.l | 0, kits: old.kits ?? Object.assign([], { [old.l | 0]: old }) };
+  if (old) {
+    const l = old.l | 0;
+    saved = { v: VERSION, l, kits: old.kits ?? Object.assign([], { [l]: old }), best: old.best ?? [] };
+  }
   if (old?.v === VERSION && old.lamp) saved.lamp = old.lamp;
   if (old && old.v !== VERSION) saved.kits = saved.kits.map(renew);
 } catch {}
@@ -62,6 +66,19 @@ export function storeLamp() {
 }
 
 export const savedLamp = () => saved.lamp;
+
+// ezzel az összesítéssel érkezett a mostani pályára
+export const startStats = () => ({ ...NEW_STATS, ...(!trial && saved.kits[game.levelIndex]?.s) });
+
+export const bestOf = (level) => (trial ? undefined : saved.best[level]);
+
+// A jobb pontszám és a rövidebb idő külön-külön marad meg.
+export function storeBest({ score, t }) {
+  if (trial) return;
+  const old = bestOf(game.levelIndex);
+  saved.best[game.levelIndex] = old ? { score: Math.max(score, old.score), t: Math.min(t, old.t) } : { score, t };
+  write();
+}
 
 // A történet végén nincs mit folytatni, de az elért pályák nyitva maradnak.
 export function closeRun() {
