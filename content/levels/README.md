@@ -8,23 +8,42 @@ A legkényelmesebb a pályaszerkesztő (`npm run editor`, [leírás](../../edito
 
 Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett szóköz, egymás alatt üres sor választja el; ezek csak az olvashatóságot szolgálják. A termek száma szabad, de a pálya legyen téglalap alakú.
 
-| Jel | Jelentés                                      | Jel | Jelentés                              |
-| --- | --------------------------------------------- | --- | ------------------------------------- |
-| `#` | kő                                            | `P` | Korom kezdőhelye (pontosan egy)       |
-| `.` | üres                                          | `X` | kijárat                               |
-| `^` | tüske                                         | `S` | lámpás (mentés)                       |
-| `G` | őr                                            | `K` | kulcs                                 |
-| `H` | páncélos                                      | `D` | zárt ajtó, kulcs nyitja               |
-| `J` | hajcsár, a közeli rabokat veri                | `N` | szabad túlélő, lehet vele beszélni    |
-| `Y` | véreb, hosszú, sík padlóra való               | `F` | falrém, a hátsó falból tör ki         |
-| `C` | vakféreg                                      | `1` | kar                                   |
-| `O` | a Felvigyázó; amíg él, a kijárat zárva        | `6` | rács, bármelyik kar nyitja            |
-| `M` | rab                                           | `W` | repedt fal, bomba áttöri              |
-| `+` | gyógyital                                     | `B` | bombaláda                             |
-| `L` | lebegtető                                     | `R` | Vasdongó, a távirányítós bomba        |
-| `E` | felvonó, két csempe széles, a jel a bal széle | `I` | pisztoly; ha már van, nem jelenik meg |
-| `T` | gépfegyver, 40 lövéssel                       | `A` | lőszer a gépfegyverhez, 40 lövés      |
-| `V` | vízesés, amely mögé be lehet menni            | `v` | a párja, a titkos kamrában            |
+| Jel | Szerkezet, út                                 | Jel | Szereplő                           |
+| --- | --------------------------------------------- | --- | ---------------------------------- |
+| `#` | kő                                            | `P` | Korom kezdőhelye (pontosan egy)    |
+| `.` | üres                                          | `M` | rab                                |
+| `^` | tüske                                         | `N` | szabad túlélő, lehet vele beszélni |
+| `w` | mocsárvíz, a padló sorában; lassít            | `G` | őr                                 |
+| `X` | kijárat                                       | `H` | páncélos                           |
+| `S` | lámpás (mentés)                               | `J` | hajcsár, a közeli rabokat veri     |
+| `E` | felvonó, két csempe széles, a jel a bal széle | `Y` | véreb, hosszú, sík padlóra való    |
+| `1` | kar                                           | `C` | vakféreg                           |
+| `6` | rács, bármelyik kar nyitja                    | `F` | falrém, a hátsó falból tör ki      |
+| `W` | repedt fal, bomba áttöri                      | `b` | lápi rém, mocsárvíz fölé           |
+| `V` | vízesés, amely mögé be lehet menni            | `q` | skorpió                            |
+| `v` | a párja, a titkos kamrában                    | `h` | hórém                              |
+
+| Jel | Tárgy                                          | Jel | Főnök                                         |
+| --- | ---------------------------------------------- | --- | --------------------------------------------- |
+| `+` | gyógyital                                      | `5` | a Kohómester; ha elesett, a puskája ott marad |
+| `B` | bombaláda                                      | `7` | a Lápanya, mocsárvíz fölé                     |
+| `L` | lebegtető                                      | `8` | a Skorpiókirálynő                             |
+| `R` | Vasdongó, a távirányítós bomba                 | `9` | a Jégszarvú                                   |
+| `Z` | siklóbomba                                     | `O` | a Felvigyázó                                  |
+| `I` | lefűrészelt puska; ha már van, nem jelenik meg |     |                                               |
+| `T` | gépfegyver, 40 lövéssel                        |     |                                               |
+| `A` | lőszer a gépfegyverhez, 40 lövés               |     |                                               |
+| `*` | fegyveralkatrész: egy fokozattal jobb puska    |     |                                               |
+
+Amíg egy pályán főnök él, a kijárat zárva.
+
+Kulcsok és ajtók. Egy kulcs egyetlen, ugyanolyan színű ajtót nyit, és el is fogy:
+
+| Szín  | Kulcs | Ajtó |
+| ----- | ----- | ---- |
+| réz   | `K`   | `D`  |
+| jáde  | `k`   | `d`  |
+| rubin | `u`   | `U`  |
 
 Sugarak, színenként három jellel:
 
@@ -61,6 +80,7 @@ A `V` vízesés mögé a ↑ vagy az E gombbal lehet besétálni; a hozzá tarto
 
 - **Csak lebegtetővel elérhető:** a kamra pereme két szinttel a padló fölött legyen, és a köztes szinten legalább három csempe széles lyuk nyíljon, közepén a perem melletti oszloppal. Keskenyebb lyuknál Korom magától is felmászik. Minta: `01-akna.js`, a kulcsos tárna fölött.
 - **Csak Vasdongóval nyitható:** a repedt fal (`W`) közvetlenül a perem szélén álljon, egy szinttel a padló fölött. Ott a dobott bomba nem éri el, és Korom sem tud felkapaszkodni, amíg a fal áll. Minta: `02-olvaszto.js`, második terem.
+- **Siklóbombával is nyitható:** ugyanilyen fal, vele szemben, egy magasságban egy másik perem, ahonnan a bomba átsiklik a rés fölött. Minta: `03-mocsar.js`, a harmadik teremsor jobb széle.
 
 A tárgyak elfogyhatnak, ezért ami kell a továbbjutáshoz (kulcs, kar) vagy rab, ne kerüljön ilyen helyre.
 
@@ -82,11 +102,24 @@ survivors: [
 
 A külsők és az ajándékok neve a `content/characters/survivors.js` fájlban van. Kulcsot csak akkor adjon túlélő, ha a térképen is van másik: a túlélő meghalhat, és akkor Korom elakadna.
 
-## Hajcsár, véreb, falrém
+## Melyik ellenfélnek mekkora hely kell
 
 - **Hajcsár:** a rabig összefüggő padlón kell tudnia odamenni, különben csak fenyegetőzik.
 - **Véreb:** legalább öt-hat csempe sík padló kell neki, hogy nekifusson.
 - **Falrém:** legyen mögötte fal. Rab vagy túlélő ne álljon közvetlenül mellette, mert könnyű véletlenül meglőni.
+- **Lápi rém:** legalább öt csempe széles `w` alá; sosem hagyja el a tócsáját. Tegyél olyan tócsát is a pályára, amelyikben nem lakik senki.
+- **Skorpió:** hosszú, sík padló, ahol Korom a háta mögé tud gurulni.
+- **Hórém:** hosszú padló, a végén fallal: annak rohan neki, és elszédül.
+- **Lápanya:** legalább nyolc csempe széles tócsa, fölötte öt csempe magas csarnok. **Skorpiókirálynő, Jégszarvú:** három csempe magasak; a Jégszarvúnak fal kell a két végén.
+
+## Nagy pálya
+
+A láp (`03-mocsar.js`) jó minta. Ami bevált:
+
+- Legyen egy elágazó csarnok, ahová minden járat visszatalál, és egy túlélő, aki elmondja, merre mi van.
+- Egy kulcs vagy kapcsoló egy régebben látott ajtót nyisson, ne a mellette lévőt.
+- A kapcsoló nyisson rövidítést is visszafelé, hogy ne kelljen ugyanazon az úton visszamenni.
+- Lámpás négy-öt termenként legyen, és mindig a főnök előtt.
 
 ## Mezők
 
@@ -105,4 +138,4 @@ Elhagyható mezők:
 
 ## Új pálya
 
-Másolj le egy fájlt (például `04-uj.js`), írd át, és vedd fel az `index.js` listájába. Ha egy sor hossza nem stimmel, a böngésző konzolja megmondja, hányadik az.
+Másolj le egy fájlt (például `07-uj.js`), írd át, és vedd fel az `index.js` listájába. Ha egy sor hossza nem stimmel, a böngésző konzolja megmondja, hányadik az.

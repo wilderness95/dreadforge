@@ -3,6 +3,7 @@ import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { packGuns, unpackGuns } from './guns.js';
 import { carryLimit } from './inventory.js';
+import { takeProgress } from './progress.js';
 import { trial } from '../world/levels.js';
 
 const KEY = 'hamuakna';
@@ -12,12 +13,14 @@ export const NEW_STATS = { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secr
 const VERSION = 2;
 
 // l: melyik pályán tart (0: nincs mit folytatni); kits[i]: ezzel érkezett az i. pályára
+// lamp: { kit, world }: a legutóbbi lámpásnál mi volt nála, és hogy állt a pálya (progress.js)
 let saved = { v: VERSION, l: 0, kits: [] };
 
 try {
   const old = JSON.parse(localStorage.getItem(KEY));
   // a régi mentésben csak az utolsó pálya állapota van
   if (old) saved = { v: VERSION, l: old.l | 0, kits: old.kits ?? Object.assign([], { [old.l | 0]: old }) };
+  if (old?.v === VERSION && old.lamp) saved.lamp = old.lamp;
   if (old && old.v !== VERSION) saved.kits = saved.kits.map(renew);
 } catch {}
 
@@ -33,27 +36,38 @@ const write = () => {
   } catch {}
 };
 
+// amit folytatni lehet; az első pályát csak akkor, ha már lámpást is gyújtott rajta
+export const canContinue = () => !trial && (saved.l > 0 || !!saved.lamp);
 export const savedLevel = () => (trial ? 0 : saved.l);
 
 // ameddig már eljutott; a nulladik pálya mindig nyitva van
 export const reachedLevel = () => Math.max(0, saved.kits.length - 1);
 
+const packKit = () => ({ s: { ...game.stats }, i: { ...game.items }, h: game.selected, g: packGuns() });
+
+// A pálya elején: ezzel érkezett.
 export function store() {
   if (trial) return; // a próba nem írja felül a játékos mentését
   saved.l = game.levelIndex;
-  saved.kits[game.levelIndex] = {
-    s: { ...game.stats },
-    i: { ...game.items },
-    h: game.selected,
-    g: packGuns(),
-  };
+  saved.kits[game.levelIndex] = packKit();
+  delete saved.lamp;
   write();
 }
+
+// Egy lámpásnál.
+export function storeLamp() {
+  if (trial) return;
+  saved.lamp = { kit: packKit(), world: takeProgress() };
+  write();
+}
+
+export const savedLamp = () => saved.lamp;
 
 // A történet végén nincs mit folytatni, de az elért pályák nyitva maradnak.
 export function closeRun() {
   if (trial) return;
   saved.l = 0;
+  delete saved.lamp;
   write();
 }
 
@@ -63,8 +77,9 @@ export function setItems(items = {}, selected = 'bomb') {
 }
 
 // Visszaadja azt, amivel a pályára érkezett.
-export function restore(level) {
-  const kit = saved.kits[level] ?? {};
+export const restore = (level) => unpackKit(saved.kits[level]);
+
+export function unpackKit(kit = {}) {
   game.stats = { ...NEW_STATS, ...kit.s };
   setItems({ bomb: kit.b | 0, ...kit.i }, kit.h); // a régi mentésekben csak a bombák száma van (b)
   unpackGuns(kit.g);

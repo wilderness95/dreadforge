@@ -7,6 +7,7 @@ export const game = {
   cols: 0,
   rows: 0,
   blockers: null, // "oszlop,sor" -> zárt ajtó, rács, repedt fal, sugárhíd vagy sugárkapu
+  placed: 0, // ennyi szereplő és tárgy állt a pályán a kezdetén
   beams: {}, // szín -> átváltotta-e a kapcsolója (content/levels/beams.js)
   cam: null, // melyik termet látjuk: rx, ry, és a bal felső sarka: x, y
 

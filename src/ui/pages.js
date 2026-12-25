@@ -7,7 +7,7 @@ import { applyVolume } from '../audio/volume.js';
 import { setSetting, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { respawn } from '../game/player.js';
-import { reachedLevel, savedLevel } from '../game/save.js';
+import { canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
 import { LEVELS, trial } from '../world/levels.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
@@ -23,7 +23,7 @@ export const titlePage = () => ({
   title: 'Hamuakna',
   text: 'A Vaskorona láncra verte a bánya népét.\nEgy ember visszajött értük.',
   items: () => [
-    savedLevel() && { id: 'cont', label: 'Folytatás', note: LEVELS[savedLevel()]?.name, run: continueGame },
+    canContinue() && { id: 'cont', label: 'Folytatás', note: LEVELS[savedLevel()]?.name, run: continueGame },
     { id: 'go', label: 'Új játék', run: newGame },
     { label: 'Pályák', run: () => enterPage(levelsPage()) },
     ...COMMON,

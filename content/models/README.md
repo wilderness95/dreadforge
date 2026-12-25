@@ -26,9 +26,10 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `hero.js`: Korom és a kezei; `captive.js`: a rab
 - `guard.js`: az Őr; `heavy.js`: a Páncélos; `overseer.js`: a Felvigyázó
 - `driver.js`: a hajcsár; `survivor.js`: a két túlélő; `hound.js`: a véreb; `wraith.js`: a falrém
+- `forgemaster.js`: a Kohómester; `lurker.js`: a lápi rém és a Lápanya; `scorpion.js`: a skorpió és a Skorpiókirálynő; `yeti.js`: a hórém és a Jégszarvú
 - `worm.js`: a vakféreg feje, egy szelvénye, egy lába
 - `weapons.js`: az összes fegyver, a pajzs és a lőszeres doboz
-- `items.js`: bomba, gyógyital, lebegtető, Vasdongó, kulcs, kirepülő hüvely
+- `items.js`: bomba, gyógyital, lebegtető, Vasdongó, siklóbomba, fegyveralkatrész, kulcs, kirepülő hüvely
 - `props.js`: díszek: hordó, láda, ketrec, csontok, kemence, csövek, hangszóró, kamera, lámpák, kar, zászló, láncszem
 - `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, fellegvár), `swamp.js`, `canyon.js`, `snow.js`
 - `kit.js`: apró segédek, amelyek minden tárgyhoz kellenek

@@ -152,6 +152,7 @@ export function buildWorld(level, report = console.error) {
           say: ch === 'M' ? (lines[mi++ % lines.length] ?? '…') : 0,
         });
     }
+  game.placed = game.entities.length; // ami ezután kerül a pályára, azt a játék tette oda
   if (!game.player) {
     report(`${level.name}: nincs kezdőhely (P) a térképen`);
     game.player = newPlayer(TILE * 1.5, TILE * 5);

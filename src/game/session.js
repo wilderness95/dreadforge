@@ -5,9 +5,10 @@ import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
 import { game } from '../core/state.js';
 import { unpackGuns } from './guns.js';
-import { clearKit, closeRun, NEW_STATS, restore, savedLevel, setItems, store } from './save.js';
+import { applyProgress } from './progress.js';
+import { clearKit, closeRun, NEW_STATS, restore, savedLamp, savedLevel, setItems, store, unpackKit } from './save.js';
 import { prepareLevel } from '../render/boot.js';
-import { say } from '../ui/hud.js';
+import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
 import { closeMenu, openMenu } from '../ui/menu.js';
 import { cardPage, endPage, pausePage, titlePage, trialEndPage } from '../ui/pages.js';
@@ -39,6 +40,10 @@ export function toTitle() {
 export function begin(i) {
   loadLevel(i);
   store();
+  showCard(i);
+}
+
+function showCard(i) {
   openMenu(
     cardPage(() => {
       play();
@@ -60,8 +65,21 @@ export function newGame() {
   beginWithStory(0);
 }
 
+// Az utolsó lámpásnál; ha a pályán még egyet sem ért el, vagy a pálya azóta megváltozott, akkor az elejéről.
 export function continueGame() {
-  startFrom(savedLevel());
+  const i = savedLevel(),
+    lamp = savedLamp();
+  if (lamp) {
+    restore(i); // a pálya azzal épül fel, amivel először odaért
+    loadLevel(i);
+    if (applyProgress(lamp.world)) {
+      unpackKit(lamp.kit);
+      setCam();
+      hud();
+      return showCard(i);
+    }
+  }
+  startFrom(i);
 }
 
 // Azzal a felszereléssel, amivel először odaért.

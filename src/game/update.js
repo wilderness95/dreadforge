@@ -17,6 +17,7 @@ import { pickUp } from './inventory.js';
 import { pickUpKey } from './keys.js';
 import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
+import { storeLamp } from './save.js';
 import { updateSurvivor } from './survivors.js';
 import { say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
@@ -74,6 +75,7 @@ export function updateGame(dt) {
     }
     if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, dt);
     if (!inRoom(e)) continue;
+    if (e.k === 'S') e.near &&= Math.abs(e.x - game.player.x) < 26;
     if (e.k === 'bridge') noticeBridge(e);
     else if (e.k === 'switch') updateSwitch(e, dt);
     else if (e.k === 'fall') noticeFall(e, dt);
@@ -95,11 +97,7 @@ export function updateGame(dt) {
       if (e.k === 'K') pickUpKey(e);
       if (PICKUPS[e.k]) pickUp(e);
       if (isGunPickup(e.k)) pickUpGun(e);
-      if (e.k === 'S' && !(game.checkpoint.x === e.x && game.checkpoint.y === e.y)) {
-        game.checkpoint = { x: e.x, y: e.y, beams: saveBeams() };
-        SFX.pick();
-        say('A lámpás ég. Innen folytathatod.', 2.5);
-      }
+      if (e.k === 'S' && !e.near) reachLamp(e);
       if (e.k === 'B' && !e.seen) {
         e.seen = 1;
         say('Bombák vannak benne.', 2.5);
@@ -128,4 +126,15 @@ export function updateGame(dt) {
   game.particles = game.particles.filter((q) => q.l > 0);
   for (const f of game.flashes) f.l -= dt;
   game.flashes = game.flashes.filter((f) => f.l > 0);
+}
+
+// Minden odaéréskor ment, de csak akkor szól, ha nem ez volt az utolsó lámpás.
+function reachLamp(e) {
+  const isNew = game.checkpoint.x !== e.x || game.checkpoint.y !== e.y;
+  e.near = true;
+  game.checkpoint = { x: e.x, y: e.y, beams: saveBeams() };
+  storeLamp();
+  if (!isNew) return;
+  SFX.pick();
+  say('A lámpás ég. Innen folytathatod.', 2.5);
 }

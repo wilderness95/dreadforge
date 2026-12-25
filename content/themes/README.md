@@ -35,6 +35,8 @@ Amit nem adsz meg, arra az `index.js` elején lévő alapértékek érvényesek.
 | `moss`, `edges`, `plants`                   | moha; fű, gyökér, inda, jégcsap a kövek élén; a növények színe                                                                            |
 | `wires`, `snow`                             | belógó kábel vagy inda színe; hótakaró minden peremen                                                                                     |
 | `pit`, `spikes`                             | ami a tüskék alatt van (láva, láp); a tüskék színe                                                                                        |
+| `pool`                                      | a mocsárvíz (`w`) színe                                                                                                                   |
+| `varied`                                    | ha `true`, termenként máshová esnek az oszlopok, fák: nagy pályán nem lesz minden terem egyforma                                          |
 | `water`                                     | a vízesés színe, fénye, gőze; `scenic: false`: a gép nem tesz le díszvízesést                                                             |
 | `air`                                       | ami a levegőben száll: szín, erősség, `up` (felfelé vagy lefelé), `wind`, `count`, `size`, `stretch` (elnyúlt), `blink` (szentjánosbogár) |
 | `torch`                                     | melyik dísz a fényforrás, és hány csempénként kerül ki: `{ prop, every, at }`                                                             |
