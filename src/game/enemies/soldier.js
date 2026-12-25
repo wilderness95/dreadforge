@@ -5,13 +5,13 @@ import { WALK_GAIT } from '../../../content/animations/gaits.js';
 import { SFX } from '../../../content/sounds/effects.js';
 import { anim } from '../../animation/animator.js';
 import { hiss } from '../../audio/synth.js';
-import { CHARACTERS, isBoss } from '../../core/characters.js';
+import { CHARACTERS, isBoss, isSoldier } from '../../core/characters.js';
 import { difficulty } from '../../core/difficulty.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
-import { speak } from '../speech.js';
+import { shout, speak } from '../speech.js';
 import { inRoom, wallBetween } from '../../world/grid.js';
 import { burstOf, callForHelp, meet, pace, throwsOf } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
@@ -28,6 +28,7 @@ export function updateSoldier(e, dt) {
   const { ai, defense } = CHARACTERS[e.k];
   e.sh = defense.frontShield && !e.bare && (e.st === 'pat' || e.st === 'shd');
   if (e.k === 'H' && Math.random() < dt * 7) smoke(e.x - e.dir * 8, e.y - 47, 1, 0, [70, 64, 66]);
+  if (e.kv) slide(e, dt);
   const dx = game.player.x - e.x;
   if (e.hear > 0 && (e.hear -= dt) <= 0 && e.st === 'pat') {
     e.dir = Math.sign(dx) || 1;
@@ -45,7 +46,9 @@ export function updateSoldier(e, dt) {
     return;
   }
   duck(e, dt);
-  anim(e, (e.k === 'J' ? whipFight : gunFight)(e, dt, s, Math.abs(dx)), dt);
+  const clip = (e.k === 'J' ? whipFight : gunFight)(e, dt, s, Math.abs(dx));
+  e.flinch = (e.flinch || 0) - dt;
+  anim(e, e.flinch > 0 && e.st !== 'cov' ? 'hurt' : clip, dt); // a találat megrántja, de nem állítja meg
 }
 
 function alarm(e, time) {
@@ -93,6 +96,22 @@ function patrol(e, dt) {
     meet(e);
   }
   return clip;
+}
+
+/* ---------- a futó lépteinek zaja ---------- */
+
+const STEP_NOISE = 84; // ilyen messziről hallatszik
+
+// Korom fut (player.js): aki közel, háttal áll, az megfordul. Séta, guggolás közben nem hallani.
+export function hearSteps() {
+  const { player } = game;
+  for (const e of game.entities) {
+    if (!isSoldier(e.k) || isBoss(e.k) || e.st !== 'pat' || e.hear > 0 || !inRoom(e)) continue;
+    if (Math.abs(e.y - player.y) > 20 || Math.abs(e.x - player.x) > STEP_NOISE) continue;
+    if (wallBetween(player.x, e.x, player.y)) continue;
+    e.hear = 0.4;
+    if (CHARACTERS[e.k].voice) shout(e, '?', 0.7);
+  }
 }
 
 /* ---------- fedezékbe húzódás a lövés elől ---------- */

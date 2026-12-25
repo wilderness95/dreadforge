@@ -13,7 +13,7 @@ import { barrierAt, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
 import { recover } from './enemies/boss.js';
-import { warnOfShot } from './enemies/soldier.js';
+import { hearSteps, warnOfShot } from './enemies/soldier.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
@@ -32,6 +32,7 @@ import { newPlayer } from '../world/spawn.js';
 const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
 
 const LAST_GRAB = 150; // aki ennél többet zuhant, már nem tud megkapaszkodni
+const LATE_JUMP = 0.1; // a peremről leszaladva ennyi ideig még el tud rugaszkodni
 const WADING = 0.62; // vízben gázolva ennyiszeres a sebessége
 
 const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
@@ -60,7 +61,7 @@ export function updatePlayer(dt) {
     if (!isGround(p.x, p.y) && cell(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) !== '^')
       p.y += Math.min(p.vy * dt, 6);
     anim(p, 'die', dt);
-    if (p.t > 2.6) respawn();
+    if (p.t > 2.6 || (p.t > 0.7 && ['fire', 'use', 'up'].some((key) => taps[key] > 0))) respawn();
     return;
   }
   const wet = p.g && !!poolAt(p.x, p.y);
@@ -174,19 +175,7 @@ export function updatePlayer(dt) {
           startClimb(e);
           return;
         }
-        dustPuff(p.x, p.y, 4);
-        if (dx) {
-          p.dir = dx;
-          p.vx = dx * movement.jump.forward[0];
-          p.vy = -movement.jump.forward[1];
-          p.g = false;
-          p.fallY = p.y;
-          SFX.grab();
-        } else {
-          p.vy = -movement.jump.up;
-          p.g = false;
-          p.fallY = p.y;
-        }
+        jump(p, dx);
       }
     } else if (p.st === 'cover') {
       p.vx = 0;
@@ -241,7 +230,10 @@ export function updatePlayer(dt) {
           if (p.wet) wade(p);
           else {
             footstep(p, walk || p.crouch ? 0.5 : 1);
-            if (!walk && !p.crouch) dustPuff(p.x + p.dir * 7, p.y, 2);
+            if (!walk && !p.crouch) {
+              dustPuff(p.x + p.dir * 7, p.y, 2);
+              hearSteps();
+            }
           }
         }
       } else if (Math.abs(p.vx) > 12) cl = 'skid';
@@ -309,7 +301,7 @@ export function updatePlayer(dt) {
           p.an = cl;
           p.at = 0;
         }
-        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, null, weapon, b ? hold.behind : 0);
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, null, weapon, b ? hold.behind : 0, p.x);
         SFX[GUN_SOUND[game.gun]]();
         if (!hold.pump) ejectShell(p, 0.7);
         spendRound();
@@ -328,7 +320,11 @@ export function updatePlayer(dt) {
         });
       }
     }
-  } else cl = p.vy < 30 ? 'jump' : 'fall';
+  } else {
+    p.late -= dt;
+    if (p.late > 0 && take('up')) jump(p, dx);
+    cl = p.vy < 30 ? 'jump' : 'fall';
+  }
   if (p.thr > 0 && (p.thr -= dt) <= 0)
     game.bombs.push({ x: p.x + p.thd * 9, y: p.y - 32, vx: p.thd * 105, vy: -70, t: bomb.fuse, attack: bomb });
   if (p.vx) {
@@ -349,6 +345,7 @@ export function updatePlayer(dt) {
     p.g = false;
     p.fallY = p.y;
     p.vy = 20;
+    p.late = LATE_JUMP;
     if (p.st === 'cover') p.st = 'free';
   }
   if (!p.g) {
@@ -397,6 +394,21 @@ export function updatePlayer(dt) {
     }
   }
   anim(p, cl, dt);
+}
+
+function jump(p, dx) {
+  dustPuff(p.x, p.y, 4);
+  p.g = false;
+  p.late = 0;
+  p.fallY = p.y;
+  if (!dx) {
+    p.vy = -movement.jump.up;
+    return;
+  }
+  p.dir = dx;
+  p.vx = dx * movement.jump.forward[0];
+  p.vy = -movement.jump.forward[1];
+  SFX.grab();
 }
 
 const footstep = (p, v = 1) => SFX.step(groundAt(p.x, p.y), v);

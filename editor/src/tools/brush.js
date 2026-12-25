@@ -35,9 +35,13 @@ export function snapElement(level, sign, { c, r, alt }) {
     const row = FLOOR_ROWS.reduce((best, v) => (Math.abs(v - inRoom) < Math.abs(best - inRoom) ? v : best));
     return { c, r: r - inRoom + row };
   }
-  if (on !== 'floor') return { c, r };
-  let row = r;
   const rock = (y) => isRock(signAt(level, c, y));
+  let row = r;
+  if (on === 'ceiling') {
+    while (row > 0 && !rock(row) && !rock(row - 1)) row--;
+    return { c, r: row };
+  }
+  if (on !== 'floor') return { c, r };
   if (rock(row) && !rock(row - 1)) row--;
   if (rock(row)) return { c, r: row };
   while (row + 1 < level.cells.length && !rock(row + 1)) {

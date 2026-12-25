@@ -6,7 +6,9 @@ import { CHARACTERS, isBoss, isFoe } from '../core/characters.js';
 import { difficulty } from '../core/difficulty.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
-import { light, smoke, spark } from './particles.js';
+import { blastBreakables, strikeBreakables } from './breakables.js';
+import { bloodBehind, mark } from './marks.js';
+import { fireball, light, smoke, spark } from './particles.js';
 import { gloat } from './enemies/taunts.js';
 import { count, noteDeath } from './journal.js';
 import { isOut } from './enemies/senses.js';
@@ -14,13 +16,14 @@ import { speak } from './speech.js';
 import { endTalk } from './talk.js';
 import { hud, say } from '../ui/hud.js';
 import { textsOf } from '../world/bosses.js';
-import { wallBetween } from '../world/grid.js';
+import { solidP, wallBetween } from '../world/grid.js';
 
-// who: melyik ellenfél lőtt; Koromnál null
-export function shoot(x, y, d, who, weapon, barrel = 0) {
+// who: melyik ellenfél lőtt; Koromnál null. from: ahol a lövő áll; a cső és közötte lévő ládát, hordót is eltalálja
+export function shoot(x, y, d, who, weapon, barrel = 0, from = x) {
   // A hosszabb hátranyúlás ne ugorja át a közeli célpontokat.
   if (!who) count('shots', game.gun);
-  game.bullets.push({ x, y, vx: d * weapon.bulletSpeed, who, l: weapon.bulletLife, damage: weapon.damage });
+  const { bulletSpeed, bulletLife: l, damage, close } = weapon;
+  game.bullets.push({ x, y, vx: d * bulletSpeed, who, l, damage, close, from, start: from });
   x += d * barrel;
   game.flashes.push({ x, y, r: who ? 50 : 92, l: 0.085, d, big: !who });
   spark(x, y, 6, '#ffd98a', 70, 60);
@@ -58,8 +61,23 @@ export function hurt(n, why, by) {
   }
 }
 
-// how: 'bomb' vagy 'melee': ezek a fedezéken és a pajzson is átjutnak; 'friendly': a saját társa lőtte meg
-export function hitEnemy(e, n, d, how) {
+// Kizökkenti, amit épp csinált, és hátralöki. A katona és a véreb rögtön támad utána, a többi előbb összeszedi magát.
+function stagger(e, d, daze, push) {
+  const { ai } = CHARACTERS[e.k];
+  e.daze = daze;
+  e.kv = e.k === 'b' ? 0 : d * push;
+  e.st = ai?.reaim || e.k === 'Y' ? 'wind' : 'rec';
+  e.t = ai?.reaim ?? 0;
+  e.lost = 0;
+}
+
+// akit sem ütés, sem közeli lövés nem zökkent ki
+const isSteady = (e) => CHARACTERS[e.k].role === 'boss' || e.k === 'F';
+const STEADY_TIME = 1.6; // ennyi ideig nem szédül meg újra a közeli lövéstől
+
+// how: 'bomb', 'melee' vagy 'silent' (hátulról, csendben): ezek a fedezéken és a pajzson is átjutnak; 'friendly': a saját
+// társa lőtte meg. close: közelről lőtt sörétes, ez hátra is löki (characters.json, weapons.shotgun.close)
+export function hitEnemy(e, n, d, how, close) {
   const isShot = !how || how === 'friendly';
   if (e.st === 'dead') return false;
   if (isShot && e.st === 'cov') return false;
@@ -77,7 +95,7 @@ export function hitEnemy(e, n, d, how) {
     return true;
   }
   // hátulról kétszeres a sebzés, de aki még ép, az egy találatba sosem hal bele
-  if (how !== 'bomb' && defense.backstab && e.st === 'pat' && d === e.dir)
+  if (how !== 'bomb' && how !== 'silent' && defense.backstab && e.st === 'pat' && d === e.dir)
     n = e.hp === e.max ? Math.min(n * 2, e.hp - 0.5) : n * 2;
   if (!how) count('hits', game.gun);
   e.hp -= n;
@@ -85,13 +103,19 @@ export function hitEnemy(e, n, d, how) {
   e.w = 0.06;
   e.fl = 1;
   spark(e.x, e.y - 22, 7, '#a02a20');
+  if (!BLOOD[e.k]) bloodBehind(e, d, close ? 2 : 1);
   if (how === 'friendly') speak(e, 'friendly');
   if (e.hp <= 0) {
     if (how !== 'friendly') count('kills', e.k);
-    die(e, d);
+    die(e, d, how);
   } else {
     SFX.clang();
-    if (defense.cover && !'wind,fire'.includes(e.st)) {
+    e.flinch = 0.16;
+    if (!isSteady(e)) e.kv = d * 16;
+    if (close && !isSteady(e) && game.time > (e.steady ?? 0)) {
+      e.steady = game.time + STEADY_TIME;
+      stagger(e, d, close.daze, close.push);
+    } else if (defense.cover && !'wind,fire'.includes(e.st)) {
       e.dir = -d;
       e.st = 'cov';
       e.t = rnd(0.45, 0.8);
@@ -125,9 +149,15 @@ export function inReach(reach) {
 // Az ütés a fedezékből is kizökkent, és elszédíti az ellenfelet. A Felvigyázó nem szédül meg, de leengedi tőle a pajzsát.
 export function strike({ damage, reach, daze }) {
   const { dir } = game.player,
-    targets = inReach(reach);
+    targets = inReach(reach),
+    broke = strikeBreakables(reach);
   for (const e of targets) {
-    const { ai, role } = CHARACTERS[e.k];
+    const { ai } = CHARACTERS[e.k];
+    // aki háttal áll, és nem sejt semmit, azt hangtalanul leüti
+    if (e.st === 'pat' && dir === e.dir && CHARACTERS[e.k].defense.backstab && !isSteady(e)) {
+      hitEnemy(e, Infinity, dir, 'silent');
+      continue;
+    }
     spark(e.x - dir * 6, e.y - 26, 8, '#ffe2a0', 90);
     if (e.safe || (e.sh && dir === -e.dir)) {
       SFX.clang();
@@ -137,15 +167,9 @@ export function strike({ damage, reach, daze }) {
       continue;
     }
     hitEnemy(e, damage, dir, 'melee');
-    if (e.st === 'dead' || role === 'boss' || e.k === 'F') continue;
-    e.daze = daze;
-    e.kv = e.k === 'b' ? 0 : dir * 28;
-    // a katona és a véreb rögtön támad utána, a többi előbb összeszedi magát
-    e.st = ai?.reaim || e.k === 'Y' ? 'wind' : 'rec';
-    e.t = ai?.reaim ?? 0;
-    e.lost = 0;
+    if (e.st !== 'dead' && !isSteady(e)) stagger(e, dir, daze, 28);
   }
-  if (!targets.length) return;
+  if (!targets.length && !broke) return;
   SFX.thud();
   game.hitStop = Math.max(game.hitStop, 0.05);
   game.shake = Math.max(game.shake, 0.14);
@@ -166,7 +190,7 @@ const DEATH_CRY = {
 // aki a falban vagy a vízben él, azt nem löki el a találat
 const ROOTED = 'Fb7';
 
-function die(e, d) {
+function die(e, d, how) {
   e.st = 'dead';
   e.t = 0;
   e.fd = d * e.dir > 0 ? 1 : -1;
@@ -174,8 +198,9 @@ function die(e, d) {
   e.sh = false;
   e.beat = null;
   game.hitStop = 0.07;
-  spark(e.x, e.y - 20, 14, BLOOD[e.k] ?? '#7d1f1a');
-  (DEATH_CRY[e.k] ?? SFX.hurt)();
+  if (how !== 'silent') spark(e.x, e.y - 20, 14, BLOOD[e.k] ?? '#7d1f1a');
+  if (how === 'silent') SFX.knock();
+  else (DEATH_CRY[e.k] ?? SFX.hurt)();
   if (e.k === 'F') {
     // szétporlik: a hasadék kialszik
     spark(e.x, e.y - 26, 30, '#8a776c', 90);
@@ -282,31 +307,40 @@ function burst(b) {
   }
   SFX.boom();
   game.shake = 0.5;
-  light(b.x, b.y, 150, 0.25);
+  light(b.x, b.y, 120, 0.12);
+  fireball(b.x, b.y - 4, b.cause === 'drum' ? 40 : 30);
+  if (solidP(b.x, b.y + 14)) mark('scorch', b.x, b.y - 8, 20);
   smoke(b.x, b.y - 6, 16, 1, [92, 84, 82]);
   smoke(b.x, b.y - 6, 16, -1, [92, 84, 82]);
   spark(b.x, b.y, 34, '#ffb24a', 150);
   spark(b.x, b.y, 16, '#5a4a48', 90, -20);
 }
 
-const HURT_BY = { slag: 'Az izzó salak elégetett.', venom: 'A méreg végzett veled.', ice: 'A jég agyonütött.' };
+const HURT_BY = {
+  drum: 'A hordó robbanása elért.',
+  slag: 'Az izzó salak elégetett.',
+  venom: 'A méreg végzett veled.',
+  ice: 'A jég agyonütött.',
+};
 
+// b: x, y, attack, és from: aki dobta (őt nem éri el), vagy by: aki a hordót fellőtte
 export function boom(b) {
   burst(b);
   const { damage, radius } = b.attack;
   const onPlayer = b.foe ? b.attack : b.attack.self; // a saját bombája gyengébben sebzi
   if (onPlayer && Math.hypot(game.player.x - b.x, game.player.y - 18 - b.y) < onPlayer.radius)
-    hurt(onPlayer.damage, HURT_BY[b.attack.look] ?? 'A bomba téged is elért.', b.from ?? 'bomb');
+    hurt(onPlayer.damage, HURT_BY[b.cause ?? b.attack.look] ?? 'A bomba téged is elért.', b.from ?? b.cause ?? 'bomb');
   // az ellenfél bombája is mindenkit elér, csak azt nem, aki dobta
   for (const e of [...game.entities]) {
     if (e === b.from) continue;
     const d = Math.sign(e.x - b.x) || 1,
       isNear = Math.hypot(e.x - b.x, e.y - 16 - b.y) < radius;
     if (isNear && isFoe(e.k) && e.st !== 'dead') hitEnemy(e, damage, d, 'bomb');
-    if (isNear && isInnocent(e)) hitInnocent(e, damage, d, b.from);
+    if (isNear && isInnocent(e)) hitInnocent(e, damage, d, b.from ?? b.by);
     if (e.k === 'W' && e.closed && !b.foe && Math.hypot(e.x - b.x, e.y - 20 - b.y) < radius + 2) {
       e.closed = false;
       spark(e.x, e.y - 24, 40, '#8a776c', 110);
     }
   }
+  blastBreakables(b, radius);
 }

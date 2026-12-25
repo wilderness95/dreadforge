@@ -3,6 +3,7 @@ import { REST_CLIPS } from '../../content/animations/beast-clips.js';
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { BEAMS } from '../../content/levels/beams.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
+import { LOAD } from '../../content/levels/breakables.js';
 import { DOOR_SIGNS, KEY_SIGNS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
 import { animBeast } from '../animation/beasts.js';
@@ -14,6 +15,7 @@ import { freeRoom } from '../render/targets.js';
 import { view } from '../render/view.js';
 import { resetBeams, saveBeams } from './beam-state.js';
 import { solid } from './grid.js';
+import { hangLoad } from './loads.js';
 import { newPlayer, newSoldier, newSurvivor, newWorm } from './spawn.js';
 
 const SIGNS = new Set(ELEMENTS.map(({ sign }) => sign));
@@ -89,6 +91,7 @@ export function buildWorld(level, report = console.error) {
   game.entities = [];
   game.bullets = [];
   game.particles = [];
+  game.marks = [];
   game.bombs = [];
   game.drone = null;
   game.blockers = new Map();
@@ -174,5 +177,6 @@ export function buildWorld(level, report = console.error) {
     }
     if (e.k === 'N') anim(e, 'stand', 0);
   });
+  game.entities.filter((e) => e.k === LOAD).forEach(hangLoad);
   game.checkpoint = { x: game.player.x, y: game.player.y, beams: saveBeams() };
 }

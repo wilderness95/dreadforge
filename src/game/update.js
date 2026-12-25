@@ -9,6 +9,7 @@ import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
+import { eatRation, isBreakable, updateBreakable } from './breakables.js';
 import { updateBombs, updateBullets } from './bullets.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
@@ -95,6 +96,10 @@ export function updateGame(dt) {
     if (e.k === 'bridge') noticeBridge(e);
     else if (e.k === 'switch') updateSwitch(e, dt);
     else if (e.k === 'fall') noticeFall(e, dt);
+    if (isBreakable(e)) {
+      updateBreakable(e, dt);
+      continue;
+    }
     if (isFoe(e.k)) updateEnemy(e, dt);
     else if (e.k === 'N') updateSurvivor(e, dt);
     else if (e.k === 'M') {
@@ -110,6 +115,7 @@ export function updateGame(dt) {
       !e.done &&
       game.player.st !== 'dead'
     ) {
+      if (e.k === 'ration') eatRation(e);
       if (e.k === 'K') pickUpKey(e);
       if (PICKUPS[e.k]) pickUp(e);
       if (isGunPickup(e.k)) pickUpGun(e);

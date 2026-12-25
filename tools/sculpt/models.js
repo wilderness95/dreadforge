@@ -1,5 +1,6 @@
 // Melyik modellt melyik függvény faragja.
 import { buildBeamHead, buildCrystal, buildGateHead, buildSwitchArm, buildSwitchBase } from './beams.js';
+import { buildBox, buildDrum, buildLoad, buildRation, buildScrap, buildSplinter } from './breakables.js';
 import { buildCaptive } from './captive.js';
 import { buildDriver, buildWhip } from './driver.js';
 import { buildForgemaster } from './forgemaster.js';
@@ -177,6 +178,12 @@ export const MODELS = {
   'props/key': buildKey,
   'props/glider': buildGlider,
   'props/gun-part': buildPart,
+  'props/oil-drum': buildDrum,
+  'props/box': buildBox,
+  'props/hanging-load': buildLoad,
+  'props/ration': buildRation,
+  'props/splinter': buildSplinter,
+  'props/scrap': buildScrap,
   'props/bones': buildBones,
   'props/cage': buildCage,
   'props/barrel': buildBarrel,

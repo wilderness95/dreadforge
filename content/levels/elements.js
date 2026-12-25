@@ -3,13 +3,14 @@
 //   sign         a jel a térképen
 //   name, group  a neve és a csoportja az editorban; hint: egy mondat róla
 //   w, h         hány csempét foglal; a jel mindig a bal alsó csempén van (alapból 1×1)
-//   on           mi kell alá: floor = padló; gap = a padló sorában lévő rés
+//   on           mi kell hozzá: floor = padló alatta; gap = a padló sorában lévő rés; ceiling = mennyezet fölötte
 //   paint        true: húzva is festhető
 //   once         true: egy van belőle a pályán
 //   fields       mit lehet hozzá megadni: captiveLine = a rab mondata, survivor = a túlélő neve, külseje, mondatai, ajándéka
 //
 // Új elem: ide egy bejegyzés, a világba: src/world/build.js, a rajza: src/render/scene/objects.js
 import { BEAMS } from './beams.js';
+import { BOX, DRUM, LOAD } from './breakables.js';
 import { LOCKS } from './locks.js';
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
@@ -157,6 +158,23 @@ export const ELEMENTS = [
     'Sugarak',
     Object.values(BEAMS).flatMap((beam) => beamElements(beam)),
   ),
+  ...inGroup('Robban, törik, zuhan', [
+    {
+      sign: DRUM,
+      name: 'Olajoshordó',
+      h: 2,
+      on: 'floor',
+      hint: 'Lövésre kigyullad, és felrobban. Rabtól legalább 3 csempére álljon. A repedt falat is áttöri.',
+    },
+    { sign: BOX, name: 'Láda', on: 'floor', hint: 'Lövésre, ütésre széttörik. Megfogja a golyót; lehet benne valami.' },
+    {
+      sign: LOAD,
+      name: 'Függő teher',
+      w: 1,
+      on: 'ceiling',
+      hint: 'A mennyezet alá. Ha a láncát ellövik, lezuhan. Csarnokba vagy a padló rése fölé való.',
+    },
+  ]),
   ...inGroup('Tárgyak', [
     { sign: 'B', name: 'Bombaláda', on: 'floor', hint: 'Bombák.' },
     { sign: '+', name: 'Gyógyital', on: 'floor', hint: '3 életerő.' },

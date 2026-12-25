@@ -4,7 +4,14 @@ import { ITEMS } from '../../content/items/index.js';
 import { GUNS } from '../../content/items/weapons.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
 
-const HAZARDS = { fall: 'Zuhanás', spikes: 'Tüskék', bomb: 'Saját bomba', other: 'Egyéb' };
+const HAZARDS = {
+  fall: 'Zuhanás',
+  spikes: 'Tüskék',
+  bomb: 'Saját bomba',
+  drum: 'Olajoshordó',
+  load: 'Leszakadt teher',
+  other: 'Egyéb',
+};
 
 const FOES = ELEMENTS.filter(({ sign, group }) => group === 'Szereplők' && !'PMN'.includes(sign));
 

@@ -20,6 +20,7 @@ export const game = {
   drone: null, // a repülő Vasdongó, ha épp vezeti
   particles: null,
   flashes: [],
+  marks: [], // nyomok a falon (src/game/marks.js)
 
   talk: null, // folyó beszélgetés: who, lines, i (src/game/talk.js)
 

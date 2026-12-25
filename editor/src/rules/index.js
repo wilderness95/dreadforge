@@ -1,6 +1,7 @@
 // Ellenőrzések. Új szabály: egy függvény a RULES listában, ami a pályából hibalistát ad:
 //   { level: 'error' | 'warn' | 'note', text, c, r }   (c, r: hol; elhagyható)
 // error: így nem játszható; warn: valószínűleg nem így akartad; note: jó tudni
+import { DRUM } from '../../../content/levels/breakables.js';
 import { BEAMS } from '../../../content/levels/beams.js';
 import { elementOf, isRock } from '../../../content/levels/elements.js';
 import { LOCKS } from '../../../content/levels/locks.js';
@@ -120,6 +121,20 @@ const RULES = [
           if (r % 3 !== 2) found.push({ level: 'warn', text: `${name}: a terem 3., 6. vagy 9. sorába való.`, c, r });
           return;
         }
+        if (element.on === 'ceiling') {
+          let free = 0;
+          while (r + free < level.cells.length && !isRock(signAt(level, c, r + free))) free++;
+          if (!isRock(signAt(level, c, r - 1)))
+            found.push({ level: 'warn', text: `${name}: a mennyezet alatti csempére való.`, c, r });
+          else if (free < 5)
+            found.push({
+              level: 'warn',
+              text: `${name}: legalább öt csempe hely kell alatta, hogy legyen hova esnie.`,
+              c,
+              r,
+            });
+          return;
+        }
         for (let x = c0; x <= c1; x++) {
           const below = signAt(level, x, r + 1);
           if (!isRock(below) && elementOf(below)?.on !== 'gap' && signAt(level, x - 1, r + 1) !== 'E')
@@ -132,6 +147,14 @@ const RULES = [
       }),
     );
     return found;
+  },
+
+  // aki a hordó mellett van, azt a robbanás is eléri
+  function drums(level) {
+    const people = [...findSigns(level, 'M'), ...findSigns(level, 'N')];
+    return findSigns(level, DRUM)
+      .filter((at) => people.some(({ c, r }) => Math.abs(c - at.c) < 3 && Math.abs(r - at.r) < 3))
+      .map((at) => ({ level: 'warn', text: 'Olajoshordó: a robbanása eléri a mellette lévő embert.', ...at }));
   },
 
   function lifts(level) {

@@ -11,12 +11,27 @@ import { addDrone, addGlider } from './objects.js';
 const floatingDust = Array.from({ length: 90 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
 
 export function addEffects() {
+  addMarks();
   addBullets();
   addBombs();
   addFlyingDrone();
   addParticles();
   addFlashes();
   addFloatingDust();
+}
+
+const MARKS = {
+  hole: { color: [10, 8, 7], strength: 1, flat: 1 },
+  blood: { color: [58, 6, 4], strength: 0.85, flat: 1.25 },
+  scorch: { color: [9, 7, 6], strength: 0.72, flat: 0.8 },
+};
+
+function addMarks() {
+  for (const { kind, x, y, r, z, turn, sd } of game.marks) {
+    if (x < game.cam.x - 30 || x > game.cam.x + ROOM_W + 30 || y < game.cam.y || y > game.cam.y + ROOM_H + 20) continue;
+    const { color, strength, flat } = MARKS[kind];
+    sprite(x, y, z, r, r * flat, kind === 'blood' ? turn * 0.1 : turn, kind === 'hole' ? 12 : 11, color, strength, sd);
+  }
 }
 
 function addBullets() {
@@ -107,7 +122,33 @@ function addParticles() {
       const a = clamp(q.l / q.l0, 0, 1),
         R = q.r * (3.4 - a * 2);
       sprite(q.x, q.y, 7, R, R, 0, 1, [q.c[0] * 0.42, q.c[1] * 0.4, q.c[2] * 0.38], a * 0.5, q.r * 3);
-    } else if (q.k === 's') addModel('shell', placeModel(q.x, q.y, 6, { roll: -q.a, s: q.s ?? 1.2 }));
+    } else if (q.k === 'b') {
+      // sárgán izzik, aztán vörösödik, végül füst marad belőle
+      const age = 1 - q.l / q.l0,
+        R = q.r * (0.55 + 0.75 * Math.sqrt(age)),
+        heat = clamp(1.25 - age * 1.7, 0, 1);
+      sprite(
+        q.x,
+        q.y,
+        6,
+        R,
+        R,
+        q.sd,
+        1,
+        [28 + 227 * heat, 22 + 150 * heat ** 1.7, 20 + 70 * heat ** 3],
+        (1 - age) * (0.7 + 1.5 * heat),
+        q.sd,
+      );
+      if (heat > 0.2) sprite(q.x, q.y, 7, R * 0.7, R * 0.7, 0, 0, [255, 130, 40], heat * 0.5);
+    } else if (q.k === 'f') {
+      const a = Math.min(1, q.l / 0.4, (q.l0 - q.l) * 9);
+      sprite(q.x, q.y - q.r * 1.3 * a, 5, q.r * 0.8, q.r * 1.7 * a, 0, 3, [255, 255, 255], a, q.sd);
+      addLight(q.x, q.y - 8, 44, [255, 120, 44], 1.1 * a, 10);
+    } else if (q.k === 's')
+      addModel(
+        q.model ?? 'shell',
+        placeModel(q.x, q.y, 6, { roll: -q.a, yaw: q.model ? q.a * 0.7 : 0, s: q.s ?? 1.2 }),
+      );
     else {
       const a = clamp(q.l * 4, 0, 1),
         hot = q.c[1] !== 'a' && q.c[1] !== 'c' && q.c[1] !== '7' && q.c[1] !== '8' && q.c[1] !== '5' && q.c[1] !== '9',

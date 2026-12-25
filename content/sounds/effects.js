@@ -198,6 +198,33 @@ export const SFX = {
     tone('square', 1500, 500, 0.06, 0.12);
     setTimeout(() => hiss(0.12, 0.4, 2600), 70);
   },
+  // láda törik: roppanás, aztán széthulló deszkák
+  smash() {
+    hiss(0.12, 0.9, 1700);
+    tone('triangle', 260, 90, 0.12, 0.4);
+    for (const [after, pitch] of [
+      [60, 420],
+      [120, 330],
+      [190, 370],
+      [270, 290],
+    ])
+      setTimeout(() => {
+        tone('triangle', pitch * rnd(0.9, 1.1), pitch * 0.6, 0.05, 0.16);
+        hiss(0.04, 0.2, 1500);
+      }, after);
+  },
+  // elpattanó lánc, utána csörgés
+  chain() {
+    tone('square', 1900, 700, 0.07, 0.16);
+    hiss(0.06, 0.6, 6400, 'highpass');
+    for (const after of [70, 130, 200]) setTimeout(() => tone('triangle', rnd(1300, 2100), 900, 0.06, 0.07), after);
+  },
+  // tompa ütés és elfojtott nyögés: csendben leütött őr
+  knock() {
+    hiss(0.08, 0.9, 340);
+    tone('sine', 150, 40, 0.18, 0.8);
+    setTimeout(() => tone('sawtooth', 170, 92, 0.22, 0.09), 70);
+  },
   // kő morajlik a falban, aztán a csapás
   rumble() {
     hiss(0.65, 0.7, 300);

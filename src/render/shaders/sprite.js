@@ -40,7 +40,7 @@ void main(){float r=dot(q,q);
   float film=smoothstep(8.5,5.,abs(x))*(.07+.13*n3(vec3(x*.3,y*.12-uTm*3.,sd)));
   o=vec4((c.rgb*(halo*.42+film+arc*.7)+mix(c.rgb,vec3(1.),.66)*(core*1.25+arc*.4))*m*c.a,film*.5*m);}
  // tócsa: hullámzó felszín, rajta békalencse, lefelé egyre sűrűbb iszap; a partja és az alja egyenetlen
- else{float Y=(q.y+1.)*sz.y-4.,X=wp.x,wv=(n3(vec3(X*.09,uTm*.7,sd))-.5)*1.7+sin(X*.31+uTm*1.9)*.32+sin(X*.17-uTm*1.3)*.34,d=Y-wv;
+ else if(k<10.5){float Y=(q.y+1.)*sz.y-4.,X=wp.x,wv=(n3(vec3(X*.09,uTm*.7,sd))-.5)*1.7+sin(X*.31+uTm*1.9)*.32+sin(X*.17-uTm*1.3)*.34,d=Y-wv;
   float side=sz.x-abs(q.x)*sz.x,bank=side-max(Y,0.)*(.5+1.5*n3(vec3(Y*.16,q.x>0.?4.:8.,sd))),bed=2.*sz.y-4.-Y-13.*n3(vec3(X*.055,2.,sd))-4.*n3(vec3(X*.21,6.,sd));
   float mur=n3(vec3(X*.05+uTm*.05,Y*.12,uTm*.12+sd))*.6+n3(vec3(X*.16-uTm*.07,Y*.3,uTm*.2+5.))*.4,ray=smoothstep(.55,.85,n3(vec3(X*.12+Y*.05,uTm*.35,9.)))*smoothstep(13.,1.,d);
   float line=exp(-d*d/.5),under=exp(-max(d,0.)/2.6)*step(0.,d);
@@ -48,4 +48,7 @@ void main(){float r=dot(q,q);
   vec3 h=c.rgb*(.20+.55*mur+.45*ray)*mix(1.,.34,smoothstep(1.,14.,d))+c.rgb*1.5*under*.5+mix(c.rgb,vec3(.8,.9,.85),.45)*line*.55;
   vec3 g=mix(vec3(.05,.085,.02),vec3(.16,.23,.055),n3(vec3(X*1.4,Y*1.4,sd)));h=mix(h,g,pad);
   float al=smoothstep(-.35,.25,d)*mix(.70,.985,smoothstep(0.,8.,d));al=max(al,pad)*smoothstep(0.,4.,bank)*smoothstep(0.,6.,bed)*c.a;o=vec4(h*al,al);}
+ // 11: folt a falon (vér, korom), szakadozott széllel; 12: golyóütötte lyuk, világosabb, lepattogzott peremmel
+ else if(k<11.5){float n=fb(vec3(q*2.2,sd)),m=n3(vec3(q*7.,sd+4.)),a=smoothstep(1.,.35,r+(n-.5)*1.7+(m-.5)*.5)*smoothstep(1.,.75,r);o=vec4(c.rgb*a*c.a,a*c.a);}
+ else{float e=.42+.30*n3(vec3(q*2.4,sd)),d=sqrt(r),a=smoothstep(1.,.8,d/(e+.42)),pit=smoothstep(e+.06,e-.12,d);vec3 h=mix(vec3(.13,.115,.10)*(.7+.7*smoothstep(.6,-.6,q.x+q.y)),c.rgb,pit);a*=c.a*mix(.75,1.,pit);o=vec4(h*a,a);}
 }`;

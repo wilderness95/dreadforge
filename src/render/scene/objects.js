@@ -5,13 +5,14 @@ import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { GUN_PICKUPS } from '../../../content/items/weapons.js';
+import { BOX, DRUM, LOAD } from '../../../content/levels/breakables.js';
 import { LOCKS } from '../../../content/levels/locks.js';
 import { livingBoss } from '../../world/bosses.js';
 import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
 import { addBarrier, addBridge, addSwitch } from './beams.js';
-import { addLight, addModel } from './collector.js';
-import { addCaptive, addSurvivor } from './characters.js';
+import { addDraw, addLight, addModel } from './collector.js';
+import { addCaptive, addSurvivor, drawChain } from './characters.js';
 
 const DRAW = {
   D: addDoor,
@@ -31,6 +32,10 @@ const DRAW = {
   1: addLever,
   M: addCaptive,
   N: addSurvivor,
+  [DRUM]: addDrum,
+  [BOX]: addBox,
+  [LOAD]: addLoad,
+  ration: addRation,
   pool: addPool,
   bridge: addBridge,
   barrier: addBarrier,
@@ -114,6 +119,51 @@ function addKey(e) {
     { t: tint },
   );
   addLight(x, y - 14, 40, light, 1.5, 10);
+}
+
+// amit eltalálnak, az megbillen
+const shaken = (e) => Math.sin((e.hit || 0) * 9) * (e.hit || 0) * 0.07;
+
+function addDrum(e) {
+  if (e.done) return;
+  const { x, y } = e,
+    burn = e.burn > 0;
+  addModel('drum', placeModel(x, y, -9, { yaw: (hash(x, y) - 0.5) * 0.7, roll: shaken(e) }), {
+    sd: x % 50,
+    em: burn ? 1.8 : 0.75 + 0.2 * Math.sin(game.time * 3 + x),
+  });
+  if (!burn) return addLight(x + 5, y - 22, 34, [255, 120, 40], 0.9, 8);
+  // minél közelebb a robbanás, annál nagyobb a láng
+  const heat = 1.35 - Math.min(1, e.burn) * 0.6,
+    flicker = 0.85 + 0.15 * Math.sin(game.time * 31 + x);
+  sprite(x + 2, y - 26 - 11 * heat, -2, 7.5 * heat, 15 * heat, 0, 3, [255, 255, 255], 1, x * 0.13);
+  sprite(x + 4, y - 14, 2, 3.4 * heat, 9 * heat, 0, 3, [255, 255, 255], 0.8, x * 0.37);
+  sprite(x, y - 20, 4, 26 * heat, 26 * heat, 0, 0, [255, 110, 34], 0.25 * flicker);
+  addLight(x, y - 28, 110, [255, 130, 50], 4.2 * heat * flicker, 14);
+}
+
+function addBox(e) {
+  if (e.done) return;
+  addModel('box', placeModel(e.x, e.y, -9, { yaw: (hash(e.x, e.y, 2) - 0.5) * 0.42, roll: shaken(e) }), {
+    sd: e.x % 50,
+  });
+}
+
+function addRation(e) {
+  if (e.done) return;
+  addModel('ration', placeModel(e.x, e.y, 2, { s: 1.1, yaw: 0.35 }));
+  addLight(e.x, e.y - 10, 36, [255, 206, 140], 1.5, 14);
+}
+
+function addLoad(e) {
+  const { x, y, top, chain, floor } = e;
+  if (e.done) return addModel('load', placeModel(x, floor - 24, -7, { roll: 0.05 }), { sd: x % 50 });
+  const swing = e.falls ? 0 : Math.sin(game.time * 1.1 + x) * 0.012 + Math.sin(game.time * 7) * 0.05 * (e.sway || 0),
+    hook = e.falls ? y - 26 : top + chain;
+  addModel('load', placeModel(x + swing * chain, hook, -4, { roll: swing }), { sd: x % 50 });
+  // ha elszakadt, a lánc fölső csonkja lengve ott marad
+  const length = e.falls ? Math.min(chain, 12) : chain;
+  addDraw(() => drawChain(x, top, length, -4, e.falls ? Math.sin(game.time * 9) * 4 : swing * 40));
 }
 
 function addPotion(e) {

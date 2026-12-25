@@ -101,6 +101,7 @@
     "pistol":  { "name": "Pisztoly",          "mesh": "pistol",  "damage": 0.5, "bulletSpeed": 560, "bulletLife": 0.6, "interval": 0.27, "stand": 0, "muzzle": [20, -27] },
     "shotgun": {
       "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.56, "stand": 0.42, "muzzle": [20, -27],
+      "close": { "range": 62, "damage": 1.5, "push": 75, "daze": 0.3 },
       "upgrades": [
         { "mesh": "shotgun2", "damage": 1.5, "interval": 0.48, "stand": 0.36 },
         { "mesh": "shotgun3", "damage": 2, "interval": 0.4, "stand": 0.3 }

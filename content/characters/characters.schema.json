@@ -73,6 +73,18 @@
         "interval": { "description": "Két lövés között eltelő idő.", "$ref": "#/$defs/positive" },
         "stand": { "description": "Csak Koromnál: lövés után ennyi ideig áll egy helyben. 0: futás közben is lő.", "type": "number", "minimum": 0 },
         "auto": { "description": "Csak Koromnál: sorozatlövő.", "type": "boolean" },
+        "close": {
+          "description": "Csak Koromnál: közelről (range képpontig) ennyiszer nagyobbat sebez, hátralök (push) és elszédít (daze másodperc).",
+          "type": "object",
+          "required": ["range", "damage", "push", "daze"],
+          "additionalProperties": false,
+          "properties": {
+            "range": { "$ref": "#/$defs/positive" },
+            "damage": { "$ref": "#/$defs/positive" },
+            "push": { "$ref": "#/$defs/positive" },
+            "daze": { "$ref": "#/$defs/positive" }
+          }
+        },
         "magazine": { "description": "Csak Koromnál: ennyi lőszert ad a fegyver vagy egy doboz. Ha nincs megadva, nem fogy.", "type": "integer", "minimum": 1 },
         "carry": { "description": "Csak Koromnál: legfeljebb ennyi lőszert visz magával.", "type": "integer", "minimum": 1 },
         "upgrades": {

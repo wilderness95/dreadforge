@@ -81,6 +81,12 @@ export const MODEL_FILES = {
   crystal: 'props/crystal', // Világító kristály a titkos kamrákban
   link: 'props/chain-link', // Láncszem
   cage: 'props/cage', // Ketrec
+  drum: 'props/oil-drum', // Olajoshordó: robban
+  box: 'props/box', // Törhető láda
+  load: 'props/hanging-load', // Függő teher, a láncáról lelőhető
+  ration: 'props/ration', // Elemózsia: ládában lehet
+  splinter: 'props/splinter', // Ládából kirepülő szilánk
+  scrap: 'props/scrap', // … hordóból
   bones: 'props/bones', // Csontok
   barrel: 'props/barrel', // Hordó
   speaker: 'props/speaker', // Hangszóró

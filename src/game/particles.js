@@ -8,6 +8,53 @@ export function spark(x, y, n, col, sp = 70, g0 = 200) {
     game.particles.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp, sp * 0.4), l: rnd(0.2, 0.6), c: col, g: g0 });
 }
 
+// repülő darabok: szilánk, vasdarab. d: merre; 0 = mindenfelé
+export function pieces(model, x, y, n, d = 0, speed = 90) {
+  for (let i = 0; i < n; i++)
+    game.particles.push({
+      k: 's',
+      model,
+      x: x + rnd(-6, 6),
+      y: y + rnd(-7, 7),
+      vx: d * rnd(0.1, 0.8) * speed + rnd(-0.5, 0.5) * speed,
+      vy: -rnd(0.35, 1.1) * speed,
+      l: rnd(1.1, 2.1),
+      g: 330,
+      a: rnd(6),
+      va: rnd(-16, 16),
+      s: rnd(0.7, 1.25),
+    });
+}
+
+// tágulva kihűlő tűzgomolyok
+export function fireball(x, y, size) {
+  for (let i = 0; i < 9; i++) {
+    const l = rnd(0.35, 0.75),
+      a = rnd(6.3),
+      v = rnd(10, 62);
+    game.particles.push({
+      k: 'b',
+      x: x + Math.cos(a) * size * 0.25,
+      y: y + Math.sin(a) * size * 0.2,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v * 0.7 - 24,
+      l,
+      l0: l,
+      g: -30,
+      r: size * rnd(0.3, 0.6),
+      sd: rnd(9),
+    });
+  }
+}
+
+// a földön égő olaj; csak látvány
+export function flames(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const l = rnd(0.7, 1.9);
+    game.particles.push({ k: 'f', x: x + rnd(-30, 30), y, vx: 0, vy: 0, l, l0: l, g: 0, r: rnd(5, 10), sd: rnd(9) });
+  }
+}
+
 export const light = (x, y, r, l = 0.09) => game.flashes.push({ x, y, r, l });
 
 // vízcseppek; a színük a stílus tavainak színéhez igazodik

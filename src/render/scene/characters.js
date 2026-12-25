@@ -420,7 +420,7 @@ export function addCaptive(e) {
   if (e.dead) sprite(x, y - 0.3, 6, Math.min(18, e.t * 8), 1.5, 0, 1, [42, 5, 4], 1, x);
 }
 
-function drawChain(x, y, l, z, sw = 0) {
+export function drawChain(x, y, l, z, sw = 0) {
   for (let i = 0, n = 0; i < l; i += 2.9, n++)
     drawModel(
       'link',

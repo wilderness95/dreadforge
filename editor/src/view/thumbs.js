@@ -71,6 +71,10 @@ function drawElement(sign) {
     rows = withSign(back, COL - 3, r, sign.repeat(7));
     area = [-3 * TILE, 0, 4 * TILE, TILE];
   } else rows = withSign(back, COL, r, sign);
+  if (on === 'ceiling') {
+    rows = withSign(CORRIDOR, COL, (r = 3), sign);
+    area = [-6, 0, TILE + 6, 40];
+  }
   if (sign === 'w') {
     // a víz a padló sorában van, a szélesebb tócsa mutatja meg magát
     rows = withSign(CORRIDOR, COL - 2, (r = 6), 'wwwww');

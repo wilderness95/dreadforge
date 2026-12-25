@@ -4,11 +4,14 @@ import { ITEMS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
+import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
+import { shootBreakable } from './breakables.js';
 import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
 import { updateDisc } from './enemies/overseer.js';
 import { isOut } from './enemies/senses.js';
-import { spark } from './particles.js';
+import { mark } from './marks.js';
+import { dustPuff, spark } from './particles.js';
 import { inRoom, solidP } from '../world/grid.js';
 
 const { body, defense } = CHARACTERS.hero;
@@ -16,8 +19,10 @@ const { body, defense } = CHARACTERS.hero;
 export function updateBullets(dt) {
   for (const b of game.bullets) {
     for (let i = 0; i < 3 && b.l > 0; i++) {
+      const from = b.from ?? b.x;
+      b.from = undefined;
       b.x += (b.vx * dt) / 3;
-      if (hitsWall(b) || (b.who && hitsPlayer(b)) || hitsAnyone(b)) b.l = 0;
+      if (hitsWall(b) || shootBreakable(b, from) || (b.who && hitsPlayer(b)) || hitsAnyone(b)) b.l = 0;
     }
     b.l -= dt;
   }
@@ -27,7 +32,12 @@ export function updateBullets(dt) {
 function hitsWall(b) {
   const isInside = b.x >= game.cam.x && b.x <= game.cam.x + ROOM_W;
   if (isInside && !solidP(b.x, b.y)) return false;
-  if (isInside) spark(b.x - Math.sign(b.vx) * 3, b.y, 5, '#ffd98a');
+  if (isInside) {
+    const d = Math.sign(b.vx);
+    spark(b.x - d * 3, b.y, 5, '#ffd98a');
+    dustPuff(b.x - d * 3, b.y, 2);
+    mark('hole', b.x + d * rnd(1, 4), b.y + rnd(-2, 2), rnd(1.1, 1.8), 12);
+  }
   return true;
 }
 
@@ -55,7 +65,9 @@ function hitsAnyone(b) {
     const { hitHalfWidth, hitHeight } = CHARACTERS[e.k].body,
       foot = e.y - (e.lift || 0);
     if (Math.abs(b.x - e.x) >= hitHalfWidth || b.y >= foot || b.y <= foot - (e.cower ? 20 : hitHeight)) continue;
-    if (isFoe(e.k) && hitEnemy(e, b.damage, dir, b.who ? 'friendly' : undefined)) return true;
+    const close = !b.who && b.close && Math.abs(e.x - b.start) < b.close.range ? b.close : undefined,
+      damage = b.damage * (close?.damage ?? 1);
+    if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, close)) return true;
     if (isInnocent(e) && inRoom(e)) {
       hitInnocent(e, b.damage, dir, b.who);
       return true;
