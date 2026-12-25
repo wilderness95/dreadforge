@@ -1,9 +1,10 @@
 // A „használat” gomb: rab, kar, ajtó, láda, kijárat.
+import { ITEMS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
 import { flipSwitch } from './beams.js';
-import { addItem, busy, carryLimit, describe } from './inventory.js';
+import { addItem, busy, carryLimit } from './inventory.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
 import { startTalk } from './talk.js';
@@ -13,7 +14,7 @@ const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyol
 
 const crackedWallHint = () => {
   if (!game.items.bomb) return 'Repedt fal. Egy bomba áttörné.';
-  return game.selected === 'bomb' ? 'Repedt fal. Q: bomba!' : 'Repedt fal. Vedd elő a bombát!';
+  return game.selected === 'bomb' ? 'Repedt fal. Egy bomba áttöri.' : 'Repedt fal. Vedd elő a bombát!';
 };
 
 export function use(e) {
@@ -56,7 +57,7 @@ export function use(e) {
     const carry = carryLimit('bomb');
     if (game.items.bomb < carry) {
       addItem('bomb', carry);
-      say(`${NUMBERS[carry] ?? carry} bomba. ${describe('bomb')}`, 3);
+      say(`${NUMBERS[carry] ?? carry} bomba. ${ITEMS.bomb.hint}`, 3);
     } else say('Többet nem bírsz el.', 2);
   } else if (e.k === 'X') {
     if (game.entities.some((q) => q.k === 'O' && q.st !== 'dead')) say('A kapu kulcsa a Felvigyázónál van.', 3);

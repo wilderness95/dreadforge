@@ -107,7 +107,7 @@ tools/story/      ebből készülnek a történet képei
 | Hajcsár      | Korbáccsal messzebbre elér, mint gondolnád. Amíg nem vesz észre, a rabokat veri.               |
 | Véreb        | Nekifut és ráugrik Koromra. Gurulj el előle, vagy várd be egy lövéssel.                        |
 | Falrém       | A hátsó falban lakik. Ahol parázslik a kő, ott csap ki; csak akkor sebezhető, amikor kint van. |
-| Vakféreg     | Nem lát, csak hall.                                                                            |
+| Vakféreg     | Nem lát, de megérzi a lépéseidet, és rád ront.                                                 |
 | A Felvigyázó | Pajzsa megfogja a lövést; ütéssel lehet leengedtetni.                                          |
 
 Aki eltalálta Koromot, ki is neveti.
@@ -169,13 +169,14 @@ A `content/characters/characters.json` számait a játék induláskor olvassa be
 
 - `body`, `movement`: életerő, találati doboz, sebességek
 - `attacks` és `weapons`: sebzés, tűzgyorsaság, sorozat, bomba, ütés, harapás
-- `defense`, `ai`, `interaction`: védekezés, az ellenfelek időzítései, a rab kiszabadítása
+- `defense`, `ai`, `interaction`: védekezés, az ellenfelek időzítései, kitérése és kegyetlenkedése, a rab kiszabadítása
+- `voice`: amit az ellenfelek, a rabok és a túlélők bekiabálnak
 - `model`: `scale`, `yaw`, és a `cloth` pontjai, hossza, színe
 - `animations` (a fájl elején): `blend`
 
 **Csak leírás, átírva nem történik semmi:**
 
-- a nevek és szövegek, a `look` a színekkel együtt, a `faction`, `mapCode`, `onDeath`
+- a nevek és leírások, a `look` a színekkel együtt, a `faction`, `mapCode`, `onDeath`
 - a `mesh`, `skeleton`, `attachments`, a mozdulatok `loop` értéke, és a szereplőnkénti `animations` lista
 - ami az adott szereplőnél nem értelmezhető: az ellenfelek `roll` és `backwards` mezője, Korom `burst` értéke és pajzsa, a rab védekezése, a féreg fedezéke, pajzsa, `hearsShots`, `alert` és `forget` mezője
 

@@ -33,7 +33,7 @@ export function pickUpGun(e) {
   if (isNew) {
     game.guns[kind] = true;
     draw(kind);
-    say(`${name}. ${hint} T: fegyverváltás.`, 5);
+    say(`${name}. ${hint}`, 4);
   } else {
     hud();
     say(

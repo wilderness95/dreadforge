@@ -13,7 +13,7 @@ export const GUNS = {
   },
   machinegun: {
     name: 'Gépfegyver',
-    hint: 'Tartsd nyomva a tüzet! A lőszere fogy.',
+    hint: 'Sorozatot lő, de a lőszere fogy.',
     icon: '<path d="M1 9h9v2H1zM9 7h8v5H9zM17 8h6v7h-1.6V9.6H17z"/><path d="M10 12h3l-1 8H9zM15 12h2.4l1 5H16z" fill="#a0703c"/>',
   },
 };

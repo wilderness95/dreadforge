@@ -73,17 +73,7 @@ function drawGun() {
   $('gun').setAttribute('aria-label', 'Fegyver: ' + name + (ammo === undefined ? '' : `, ${ammo} lövés`));
 }
 
-const TOUCH = matchMedia('(pointer:coarse)').matches;
-
 export function say(t, d = 4) {
-  if (TOUCH)
-    t = t
-      .replace('Az E gombbal', 'A Használ gombbal')
-      .replace(/(^|\s)E:/, '$1Használ:')
-      .replace(/Kiválasztás: \d, használat: Q/, 'Koppints rá fent, aztán: Tárgy')
-      .replace('Nyilakkal repül, Q-ra robban', 'A nyilakkal repül, a Tárgy gombra robban')
-      .replace(/\bQ\b/g, 'Tárgy')
-      .replace('T: fegyverváltás', 'Fegyver: váltás');
   $('msg').textContent = t;
   $('msg').hidden = false;
   game.messageTime = d;

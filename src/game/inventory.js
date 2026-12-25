@@ -24,9 +24,6 @@ export function addItem(kind, amount = 1) {
   hud();
 }
 
-export const describe = (kind) =>
-  game.selected === kind ? ITEMS[kind].hint : `Kiválasztás: ${KINDS.indexOf(kind) + 1}, használat: Q.`;
-
 // rálépett egy földön heverő tárgyra
 export function pickUp(e) {
   const kind = PICKUPS[e.k];
@@ -37,7 +34,7 @@ export function pickUp(e) {
   }
   e.done = 1;
   addItem(kind);
-  say(`${ITEMS[kind].name}. ${describe(kind)}`, 4.5);
+  say(`${ITEMS[kind].name}. ${ITEMS[kind].hint}`, 4.5);
 }
 
 export function selectItem(kind) {

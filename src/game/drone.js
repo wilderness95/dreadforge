@@ -25,7 +25,7 @@ export function launchDrone() {
   p.vx = 0;
   p.crouch = false;
   game.drone = { x, y, vx: 0, vy: -30, dir: p.dir, fuel: ITEMS.drone.fuel, buzz: 0 };
-  say('Nyilak: repülés. Q: robbantás.', 3);
+  say('Vezesd az ellenfélhez!', 2);
 }
 
 export function updateDrone(dt) {

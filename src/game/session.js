@@ -42,7 +42,7 @@ export function begin(i) {
   openMenu(
     cardPage(() => {
       play();
-      if (!i && !trial) say('← → futás, ↑ mászás. Az E gombbal szabadítsd ki a rabot!', 7);
+      if (!i && !trial) say('Szabadítsd ki a rabokat!', 4);
     }),
   );
   game.mode = 'card';

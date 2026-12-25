@@ -109,7 +109,7 @@ export function updateGame(dt) {
       }
       if (e.k === 'B' && !e.seen) {
         e.seen = 1;
-        say('E: bombák a ládából', 2.5);
+        say('Bombák vannak benne.', 2.5);
       }
     }
   }

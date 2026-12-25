@@ -6,7 +6,7 @@ import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { game } from '../core/state.js';
 import { pickUpGun } from './guns.js';
-import { addItem, carryLimit, describe } from './inventory.js';
+import { addItem, carryLimit } from './inventory.js';
 import { hud, say } from '../ui/hud.js';
 import { keys, take } from '../ui/input.js';
 import { hideTalk, showTalk } from '../ui/talk.js';
@@ -38,7 +38,7 @@ function giveItem(kind) {
     return false;
   }
   addItem(kind);
-  say(`Ezt kaptad: ${ITEMS[kind].name.toLowerCase()}. ${describe(kind)}`, 4.5);
+  say(`Ezt kaptad: ${ITEMS[kind].name.toLowerCase()}. ${ITEMS[kind].hint}`, 4.5);
   return true;
 }
 
