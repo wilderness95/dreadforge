@@ -58,6 +58,15 @@ export function store() {
   write();
 }
 
+// A pálya végén, még az értékelés alatt: ha itt bezárja a böngészőt, a következő pályán folytathatja.
+export function storeArrival(level, stats) {
+  if (trial) return;
+  saved.l = level;
+  saved.kits[level] = { ...packKit(), s: { ...stats } };
+  delete saved.lamp;
+  write();
+}
+
 // Egy lámpásnál.
 export function storeLamp() {
   if (trial) return;

@@ -18,6 +18,7 @@ import {
   savedLevel,
   setItems,
   store,
+  storeArrival,
   storeBest,
   unpackKit,
 } from './save.js';
@@ -129,16 +130,20 @@ export function finish() {
     return openMenu(trialEndPage(result));
   }
   game.mode = 'end';
-  openMenu(summaryPage(result, best, () => goOn(result)));
+  // az összesítés, már ezzel a pályával együtt
+  const stats = { ...game.stats };
+  for (const what of ['saved', 'total', 'secretsTotal']) stats[what] += result[what];
+  if (isLast()) closeRun();
+  else storeArrival(game.levelIndex + 1, stats);
+  openMenu(summaryPage(result, best, () => goOn(stats)));
 }
 
+const isLast = () => game.levelIndex === LEVELS.length - 1;
+
 // Az értékelés után: a következő pálya, az utolsó után a befejezés.
-function goOn({ saved, total, secretsTotal }) {
-  game.stats.saved += saved;
-  game.stats.total += total;
-  game.stats.secretsTotal += secretsTotal;
-  if (game.levelIndex < LEVELS.length - 1) return beginWithStory(game.levelIndex + 1);
-  closeRun();
+function goOn(stats) {
+  game.stats = stats;
+  if (!isLast()) return beginWithStory(game.levelIndex + 1);
   openMenu(endPage());
   tellStory(game.stats.killed ? STORY.endWithBlood : STORY.end);
 }

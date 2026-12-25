@@ -74,7 +74,8 @@ const padOf = () => [...(navigator.getGamepads?.() ?? [])].find((pad) => pad?.co
 export const hasPad = () => !!padOf();
 
 addEventListener('keydown', (e) => (inUse &&= !e.isTrusted));
-addEventListener('gamepaddisconnected', () => game.mode === 'play' && pause());
+// ami nyomva volt rajta, azt elengedi, különben Korom magától futna tovább
+addEventListener('gamepaddisconnected', () => letGo(() => inUse && pause()));
 
 export function readPad(dt) {
   const pad = padOf();
