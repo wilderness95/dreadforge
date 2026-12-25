@@ -11,7 +11,9 @@ import { cell } from '../../world/grid.js';
 export const OPENINGS = 2; // ennyi nyílás fér egy terembe (shaders/rock.js, uHole)
 const LEAST = 0.62; // a nyílás ekkora része legyen szabad, különben nem érdemes
 
-const crosses = (opening) => opening[0] > ROOM_W / 2; // átvonul a termen
+// Aki átvonul a termen, annak a nyílása a terem teljes szélessége, akármekkora ő maga.
+const crosses = (w) => w > ROOM_W / 2;
+const sizeOf = ([w, h], s) => [crosses(w) ? w : w * s, h * s];
 
 export function addDepths(room, own) {
   const { depths } = THEMES[room.theme];
@@ -35,8 +37,8 @@ export const openingsOf = (props) =>
     .filter((p) => PROPS[p.prop]?.opening)
     .map(fullProp)
     .map(({ prop, x, y, s }) => {
-      const [w, h] = PROPS[prop].opening;
-      return { x, y, w: w * s, h: h * s };
+      const [w, h] = sizeOf(PROPS[prop].opening, s);
+      return { x, y, w, h };
     })
     .slice(0, OPENINGS);
 
@@ -45,7 +47,7 @@ export const openingsOf = (props) =>
 export function bridgesOver(room) {
   const cells = new Set();
   for (const { x, y, w, h } of room.openings) {
-    if (w > ROOM_W / 2) continue;
+    if (crosses(w)) continue;
     for (let row = 1; row < 8; row++)
       for (let k = 0; k < 16; k++) {
         const c = room.rx * 16 + k,
@@ -71,7 +73,7 @@ function isSlab(c, r) {
 
 // a falra való dísz (ablak, falragasz) nem lóghat a nyílásban
 export const spoils = (p, { x, y, w, h }) =>
-  w < ROOM_W / 2 && PROPS[p.prop]?.on === 'wall' && Math.abs(p.x - x) < w + 14 && Math.abs(p.y - y) < h + 10;
+  !crosses(w) && PROPS[p.prop]?.on === 'wall' && Math.abs(p.x - x) < w + 14 && Math.abs(p.y - y) < h + 10;
 
 const isOpen = (c, r) => cell(c, r) !== '#';
 
@@ -90,8 +92,8 @@ function closedShare({ rx, ry }) {
 
 // Hol látszik belőle a legtöbb? Csempénként végigpróbálja; a szabad csempéket számolja, a kézzel tett díszeket kerüli.
 function bestSpot(room, own, { opening, feet }, s, random) {
-  const size = opening.map((v) => v * s),
-    wide = crosses(size),
+  const size = sizeOf(opening, s),
+    wide = crosses(size[0]),
     [w, h] = [Math.min(size[0], ROOM_W / 2), Math.min(size[1], ROOM_H / 2)],
     tall = size[1] > ROOM_H / 2,
     closed = closedCells(),
