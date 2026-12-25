@@ -14,7 +14,7 @@ export function addEnvironment(room) {
   addCrystals(room);
   addCameras(room);
   addTubes(room);
-  addSpikes();
+  addLava();
 }
 
 function addTorches(room) {
@@ -154,16 +154,15 @@ function addTubes(room) {
   }
 }
 
-function addSpikes() {
+// A tüskék az állóképen vannak (render/room/fixtures.js); itt csak az olvasztóban alattuk izzó láva él.
+function addLava() {
+  if (game.level.theme !== 1) return;
   for (let r = game.cam.ry * 9; r < game.cam.ry * 9 + 9; r++)
     for (let c = game.cam.rx * 16; c < game.cam.rx * 16 + 16; c++)
       if (cell(c, r) === '^') {
         const x = c * TILE,
           y = r * TILE;
-        addModel('spikes', placeModel(x + 12, y + TILE + 1, -12, { s: 1.0 }), { sd: c });
-        if (game.level.theme === 1) {
-          sprite(x + 12, y + 20, -13, 12, 6, 0, 6, [255, 255, 255], 1);
-          addLight(x + 12, y + 12, 84, [255, 96, 30], 2.4, 2);
-        }
+        sprite(x + 12, y + 20, -13, 12, 6, 0, 6, [255, 255, 255], 1);
+        addLight(x + 12, y + 12, 84, [255, 96, 30], 2.4, 2);
       }
 }

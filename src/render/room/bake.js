@@ -14,6 +14,7 @@ export function bakeRoom(room) {
   view.shakeX = view.shakeY = 0;
 
   gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true); // az előző képkocka fénykörei kikapcsolva hagyják
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, g.f);
   gl.viewport(0, 0, view.width, view.height);

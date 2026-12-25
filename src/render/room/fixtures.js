@@ -71,12 +71,13 @@ export function addFloors(room) {
     for (let k = 0; k < 16; k++) {
       const c = room.rx * 16 + k,
         r = room.ry * 9 + row;
+      if (cell(c, r) === '^') addToRoom(room, 'spikes', k * TILE + 12, (row + 1) * TILE + 1, -12);
       if (!rock(c, r) || rock(c, r - 1)) continue;
       const x = k * TILE + 12,
         y = row * TILE + 0.2;
-      if (room.theme === 1) addToRoom(room, 'sdeck', x, y, -15.6, { t: [0.75, 0.72, 0.7] });
+      if (room.theme === 1) addToRoom(room, 'sdeck', x, y, -13, { t: [0.75, 0.72, 0.7] });
       else if (room.theme === 0 && hash(c >> 2, r, room.seed + 41) > 0.62)
-        addToRoom(room, 'deck', x, y, -15.6, { roll: (hash(c, r, 4) - 0.5) * 0.02 });
+        addToRoom(room, 'deck', x, y, -14, { roll: (hash(c, r, 4) - 0.5) * 0.02 });
     }
 }
 

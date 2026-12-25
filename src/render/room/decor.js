@@ -41,7 +41,7 @@ const PROPS = {
   city(room, { x, y, h }) {
     addToRoom(room, 'window', x + 24, y - 26, -18, { t: [0.42, 0.42, 0.44] });
     const texture = city(room.theme, (h * 3) | 0);
-    room.decals.push([texture, room.ox + x + 24, room.oy + y - 26, 52, 35, -34, 0, 1.15, 0]);
+    room.decals.push([texture, room.ox + x + 24, room.oy + y - 26, 52, 35, -19.6, 0, 1.15, 0]);
     room.decor.push([x + 24, y - 24, 46, room.theme === 1 ? [190, 92, 40] : [150, 70, 52], 0.45, -8]);
   },
   speaker: (room, { x, y }) => addToRoom(room, 'speaker', x + 12, y - 47, -13, { yaw: 0.12 }),
@@ -156,9 +156,14 @@ export function addDecor(room) {
         secretDecor(room, spot);
         continue;
       }
-      // az átjáró sötét nyílása elé ne kerüljön gerenda, oszlop
-      const byDoor = room.falls.some((fall) => fall.door && Math.abs(x + 12 - fall.x) < 44 && y === fall.y1);
-      if (!byDoor) THEME_DECOR[room.theme](room, spot);
+      // a víz mögé és az átjáró sötét nyílása elé ne kerüljön gerenda, oszlop
+      const byFall = room.falls.some(
+        (fall) => Math.abs(x + 12 - fall.x) < (fall.door ? 44 : 32) && y > fall.y0 && y <= fall.y1,
+      );
+      const byExit = game.entities.some(
+        (e) => e.k === 'X' && Math.abs(room.ox + x + 12 - e.x) < 40 && e.y === room.oy + y,
+      );
+      if (!byFall && !byExit) THEME_DECOR[room.theme](room, spot);
       addTorch(room, spot);
       addRock(room, spot);
     }

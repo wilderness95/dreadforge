@@ -51,6 +51,10 @@ export const MODEL_FILES = {
   lglass: 'props/lantern-glass', // A lámpás üvege
   crate: 'props/bomb-crate', // Bombaláda
   ammo: 'props/ammo', // Lőszeres doboz
+  potion: 'props/potion', // Gyógyital
+  levitator: 'props/levitator', // Lebegtető
+  drone: 'props/drone', // Vasdongó
+  rotor: 'props/drone-rotor', // … egyik légcsavarja
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele

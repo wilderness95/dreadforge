@@ -53,4 +53,16 @@ export const armour =
     return { color: shade(c, 0.34 + 0.7 * light), material: ARMOUR };
   };
 
+// Festetlen, rozsdás vas; ugyanaz a 17-es anyag, de rozsdafoltokkal és fakóbb élekkel.
+export const rusty =
+  (base = [84, 78, 74], amount = 0.75) =>
+  (p, n, light, layer, edge) => {
+    const spots = clouds(p[0] * 0.55 + 9, p[1] * 0.45, p[2] * 0.55),
+      fine = noise(p[0] * 2.6, p[1] * 2.6, p[2] * 2.6);
+    let c = mix(base, [128, 72, 38], amount * smooth(0.42, 0.62, spots + (fine - 0.5) * 0.12));
+    c = mix(c, [72, 38, 24], amount * smooth(0.6, 0.75, spots) * 0.7);
+    c = mix(c, [168, 156, 140], 0.6 * smooth(0.1, 0.36, edge));
+    return { color: shade(c, 0.34 + 0.72 * light), material: ARMOUR };
+  };
+
 export const glow = (color) => () => ({ color, material: 4 });
