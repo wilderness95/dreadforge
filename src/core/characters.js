@@ -11,6 +11,8 @@ export const CHARACTERS = Object.fromEntries(Object.entries(IDS).map(([code, id]
 
 export const ANIMATIONS = data.animations;
 
+export const WEAPONS = data.weapons;
+
 // az adatlapon használt név -> jel (például a megidézett szereplőhöz)
 export const codeOf = (id) => Object.keys(IDS).find((code) => IDS[code] === id);
 
@@ -22,7 +24,12 @@ function describe(id) {
   const weapon = shoot && data.weapons[shoot.weapon];
   if (shoot && !weapon) fail(`${id}: nincs ilyen fegyver: ${shoot.weapon}`);
   // e nélkül a szereplő viselkedése nem működik
-  const needed = { player: ['shoot', 'bomb'], enemy: [id === 'worm' ? 'bite' : 'shoot'], boss: ['shoot'], captive: [] };
+  const needed = {
+    player: ['shoot', 'bomb', 'melee'],
+    enemy: [id === 'worm' ? 'bite' : 'shoot'],
+    boss: ['shoot'],
+    captive: [],
+  };
   for (const type of needed[character.role] ?? []) if (!attack(type)) fail(`${id}: hiányzik a(z) ${type} támadása`);
   return { ...character, shoot, weapon, bomb: attack('bomb'), melee: attack('melee'), bite: attack('bite') };
 }

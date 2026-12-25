@@ -50,17 +50,21 @@ function summon(k, x, y) {
   }
 }
 
+// a lövés, az ütés hátralöki
+function slide(e, dt) {
+  if (!e.kv) return;
+  const n = e.x + e.kv * dt;
+  if (canGo(e, Math.sign(e.kv), 8)) e.x = n;
+  e.kv *= Math.pow(0.02, dt);
+}
+
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
   e.t -= dt;
   if (e.st === 'dead') {
     e.t += 2 * dt;
     if (e.k !== 'C') {
-      if (e.kv) {
-        const n = e.x + e.kv * dt;
-        if (canGo(e, Math.sign(e.kv), 8)) e.x = n;
-        e.kv *= Math.pow(0.02, dt);
-      }
+      slide(e, dt);
       const a = e.at;
       anim(e, 'die', dt);
       const h = e.fd < 0 ? 0.47 : 1.18;
@@ -92,6 +96,14 @@ export function updateEnemy(e, dt) {
       hurt(bite.damage, 'A vakférgek elkaptak.');
       e.t = bite.recover;
     }
+    return;
+  }
+  if (e.daze > 0) {
+    // Korom puskatussal eltalálta
+    e.daze -= dt;
+    e.sh = false;
+    slide(e, dt);
+    anim(e, 'hurt', dt);
     return;
   }
   let cl = 'idle';

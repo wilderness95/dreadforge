@@ -1,6 +1,5 @@
 // A content/models mappa .mesh fájljainak betöltése. A formátum leírása: content/models/README.md
 import { MODEL_FILES } from '../../content/models/index.js';
-import { buildHero } from '../../content/models/characters/hero.js';
 import { buildItems } from '../../content/models/props/items.js';
 import { gl } from './gl.js';
 import { createVao, MODELS, STRIDE } from './mesh.js';
@@ -8,7 +7,6 @@ import { createVao, MODELS, STRIDE } from './mesh.js';
 const FOLDER = new URL('../../content/models/', import.meta.url);
 
 export async function loadModels() {
-  MODELS.hero = buildHero();
   Object.assign(MODELS, buildItems());
   await Promise.all(
     Object.entries(MODEL_FILES).map(async ([name, file]) => {

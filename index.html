@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
 <title>Hamuakna</title>
-<meta name="claude:search" content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, green moss and waterfalls, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers with a sawn-off shotgun, can free or shoot chained miners, finds keys, levers and bombs across three levels and fights a final boss. Keyboard and touch controls.">
+<meta name="claude:search" content="Hamuakna: Hungarian-language browser game, a dark dystopian 1990s-style cinematic platformer starring a muscular runaway soldier in a gray tank top and blue trousers in dark, gritty, realistically lit 3D-modelled graphics with brown cave rock, violet depths, green moss and waterfalls, and a dark, driving action soundtrack. The player runs, climbs ledges, hides in wall shadows, duels gas-masked troopers with a sawn-off shotgun, a pistol and a machine gun, can free or shoot chained miners, finds keys, levers and bombs across three levels and fights a final boss. Keyboard and touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;700&family=Saira+Stencil+One&display=swap">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/game.css"></head><body>
 <main id="wrap">
-<div id="hud"><div id="hp" role="img" aria-label="Életerő"></div><div id="items" role="group" aria-label="Táska"></div><span>Kulcs <b id="hk">0</b></span><span>Kiszabadítva <b id="hm">0/0</b></span><span id="hdw" hidden>Lelőve <b id="hd">0</b></span>
+<div id="hud"><div id="hp" role="img" aria-label="Életerő"></div><button id="gun" tabindex="-1"></button><div id="items" role="group" aria-label="Táska"></div><span>Kulcs <b id="hk">0</b></span><span>Kiszabadítva <b id="hm">0/0</b></span><span id="hdw" hidden>Lelőve <b id="hd">0</b></span>
 <div class="r"><button id="snd">Hang: be</button><button id="ps">Szünet</button></div></div>
 <div id="stage"><canvas id="c" width="384" height="216" aria-label="Játéktér"></canvas><canvas id="u" aria-hidden="true"></canvas><div id="msg" hidden role="status"></div>
 <section id="ov"><h1 id="ot">Hamuakna</h1><p id="op">A Vaskorona láncra verte a bánya népét. Egy ember megtagadta a parancsot, és visszajött értük: Korom, a szökött katona, egy lefűrészelt puskával.
 
 Lapulj a falhoz, amikor lőnek. Lépj ki, amikor töltenek.</p><div><button id="go">Leszállás az aknába</button><button id="cont" hidden>Folytatás</button><button id="ms">Zene: Vasér</button><button id="listen">Vasér meghallgatása</button><button id="mb">Saját zene betöltése</button><button id="mx" hidden>Beépített zene</button></div><input type="file" id="mf" accept="audio/*" multiple hidden><small id="mn" role="status"></small></section></div>
-<div id="keys"><span><b>← →</b> futás</span><span><b>F + ← →</b> séta</span><span><b>G</b> guggolás be/ki</span><span><b>↑</b> ugrás, mászás</span><span><b>↓</b> fedezék, leereszkedés</span><span><b>↓ + ← →</b> gurulás</span><span><b>Szóköz</b> lövés</span><span><b>C</b> lövés hátra</span><span><b>E</b> használat</span><span><b>Q</b> tárgy</span><span><b>R</b>, <b>1–4</b> tárgyváltás</span><span><b>P</b> szünet</span></div>
+<div id="keys"><span><b>← →</b> futás</span><span><b>F + ← →</b> séta</span><span><b>G</b> guggolás be/ki</span><span><b>↑</b> ugrás, mászás</span><span><b>↓</b> fedezék, leereszkedés</span><span><b>↓ + ← →</b> gurulás</span><span><b>Szóköz</b> lövés</span><span><b>C</b> lövés hátra</span><span><b>V</b> ütés</span><span><b>T</b> fegyverváltás</span><span><b>E</b> használat</span><span><b>Q</b> tárgy</span><span><b>R</b>, <b>1–4</b> tárgyváltás</span><span><b>P</b> szünet</span></div>
 <div id="pad"><div><button data-k="crouch">Guggol</button><button data-k="up">↑</button><button data-k="walk">Séta</button><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div>
-<div><button data-k="back">Hátra</button><button data-k="item">Tárgy</button><button data-k="up">Ugrás</button><button data-k="use">Használ</button><button data-k="cover">Lapul</button><button data-k="fire" class="f">Tűz</button></div></div>
+<div><button data-k="back">Hátra</button><button data-k="item">Tárgy</button><button data-k="gun">Fegyver</button><button data-k="up">Ugrás</button><button data-k="use">Használ</button><button data-k="melee">Üt</button><button data-k="cover">Lapul</button><button data-k="fire" class="f">Tűz</button></div></div>
 </main>
 <script type="module" src="src/main.js"></script></body></html>

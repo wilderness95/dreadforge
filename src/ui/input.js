@@ -1,4 +1,5 @@
 // Billentyűzet és érintőgombok.
+import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { selectItem, selectSlot } from '../game/inventory.js';
 import { pause, toggleMute } from './panel.js';
@@ -30,6 +31,9 @@ const KEYMAP = {
   KeyQ: 'item',
   KeyL: 'item',
   KeyR: 'next',
+  KeyT: 'gun',
+  KeyV: 'melee',
+  KeyH: 'melee',
 };
 
 export const press = (k) => {
@@ -79,6 +83,13 @@ document.querySelectorAll('#pad button').forEach((b) => {
   });
   for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => release(b.dataset.k));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+
+$('gun').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (game.mode !== 'play') return;
+  press('gun');
+  release('gun');
 });
 
 document.querySelectorAll('#items button').forEach((b) => {

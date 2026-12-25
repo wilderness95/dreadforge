@@ -1,7 +1,11 @@
 // Modelljegyzék: a kódban használt név -> fájl (kiterjesztés nélkül).
 // Modell cseréje: írd felül a .mesh fájlt. Új modell: új fájl, és egy sor ide.
 export const MODEL_FILES = {
-  // Szereplők. Korom (hero) modellje kódból épül: hero.js
+  // Szereplők
+  hero: 'characters/hero', // Korom, kezek nélkül
+  handGrip: 'characters/hero-hand-grip', // Korom keze markolva
+  handTrigger: 'characters/hero-hand-trigger', // … ujja a ravaszon
+  handRelaxed: 'characters/hero-hand-relaxed', // … lazán
   G: 'characters/guard', // Őr
   H: 'characters/heavy', // Páncélos
   O: 'characters/overseer', // A Felvigyázó
@@ -12,6 +16,8 @@ export const MODEL_FILES = {
 
   // Fegyverek
   shotgun: 'weapons/shotgun', // Lefűrészelt puska
+  pistol: 'weapons/pistol', // Pisztoly
+  machinegun: 'weapons/machinegun', // Gépfegyver
   rifle: 'weapons/rifle', // Őrpuska
   cannon: 'weapons/cannon', // Forgócsöves ágyú
   magnum: 'weapons/magnum', // Nehéz pisztoly
@@ -42,6 +48,7 @@ export const MODEL_FILES = {
   lantern: 'props/lantern', // Mentőlámpás
   lglass: 'props/lantern-glass', // A lámpás üvege
   crate: 'props/bomb-crate', // Bombaláda
+  ammo: 'props/ammo', // Lőszeres doboz
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele

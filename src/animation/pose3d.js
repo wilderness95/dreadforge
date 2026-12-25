@@ -1,9 +1,22 @@
 // A 2D pózból 3D csontváz: karok és lábak inverz kinematikával.
 import { BASE_POSE } from '../../content/animations/base-pose.js';
+import { holdOf } from '../../content/models/weapons/holds.js';
 import { REST_INVERSE } from './skeleton.js';
 import { CHARACTERS } from '../core/characters.js';
 import { TAU, clamp, lerp, lerp3 } from '../core/math.js';
-import { IDENTITY, basis, basisAlongY, mulMat, vAdd, vCross, vDot, vNorm, vScale, vSub } from '../core/matrix.js';
+import {
+  IDENTITY,
+  basis,
+  basisAlongY,
+  mulMat,
+  transform,
+  vAdd,
+  vCross,
+  vDot,
+  vNorm,
+  vScale,
+  vSub,
+} from '../core/matrix.js';
 import { game } from '../core/state.js';
 
 const solveIk = (A, B, a, b, pole) => {
@@ -23,6 +36,20 @@ const solveIk = (A, B, a, b, pole) => {
 };
 
 const rotateZ = (v, a) => [v[0] * Math.cos(a) + v[1] * Math.sin(a), -v[0] * Math.sin(a) + v[1] * Math.cos(a), v[2]];
+
+// Korom keze külön modell. A kéz terében x a hüvelykujj, y az ujjak, z a kézhát felé néz; a marok közepe itt van:
+const PALM = [0, 1.5, -1.06];
+
+const handBasis = (o, x, y, back) => {
+  y = vNorm(y);
+  x = vNorm(vSub(x, vScale(y, vDot(x, y))));
+  return basis(o, x, y, vScale(vCross(x, y), back));
+};
+// hova kerüljön a csukló, hogy a marok a megadott pontra essen
+const wristFor = (grip, x, y, back) => {
+  const m = handBasis([0, 0, 0], x, y, back);
+  return vSub(grip, transform(m, PALM));
+};
 
 export function pose3d(e, k) {
   const p = e.out || BASE_POSE,
@@ -75,9 +102,15 @@ export function pose3d(e, k) {
     bk = p.ga > 2.9 ? -1 : 1,
     gu = [-Math.sin(p.ga) * bk, Math.cos(p.ga) * bk, 0],
     gz = vCross(gd, gu);
+  if (k === 'hero') {
+    const [forward, up] = holdOf(e).reach,
+      level = clamp(1 - Math.abs(p.ga) / 0.4, 0, 1) * (1 - p.cv) * (p.gh > -6 ? 1 : 0);
+    G[0] += forward * level;
+    G[1] += up * level;
+  }
   // A két karcsont, az ököl és a markolat távolsága a válltól.
   if (p.rear) {
-    const grip = vAdd(S1, [-(7 + 6.8 + 0.62 + 1), 0.7, 0]);
+    const grip = vAdd(S1, [-(7 + 6.8 + 1.3 + 1), 0.7, 0]);
     for (let i = 0; i < 3; i++) G[i] = lerp(G[i], grip[i], p.rear);
   }
   const fz = (x) => (x > 4 ? 2.4 : k === 'hero' && e.an === 'idle' ? 5.55 : 4.4);
@@ -98,16 +131,12 @@ export function pose3d(e, k) {
     h1 = [e.grab[0] - 0.4, e.grab[1], 5.4];
     h2 = [e.grab[0] + 0.4, e.grab[1] + 0.5, -5.4];
   }
-  // markoláskor az ujjak hajlata kerül a fegyverre, nem a csukló
-  const rch = (S, h, pl, gr) => {
-      let r = solveIk(S, h, 7, 6.8, pl);
-      if (gr > 0.05) r = solveIk(S, vSub(h, vScale(vNorm(vSub(r[1], r[0])), 0.62 * gr)), 7, 6.8, pl);
-      return r;
-    },
-    gH = k === 'hero' ? 1 : 0;
+  // Korom keze a fegyverhez igazodik: a jobb a markolatot fogja, a bal alulról tartja, vagy a jobbra kulcsolódik
+  const hands = k === 'hero' && heroHands(e, p, { G, gd, gu, gz, ch, fz });
+  if (hands) [h1, h2] = [hands.near.wrist, hands.far.wrist];
   // Fedezékben az egyik könyök lent marad, a másik alkar keresztezi a mellkast.
-  const [E1, W1, x1] = rch(S1, h1, [-0.35, -1, 0.62], p.nw * gH),
-    [E2, W2, x2] = rch(S2, h2, lerp3([-0.35, -1, -0.62], [1, -0.1, -0.45], p.cv), p.ow * gH);
+  const [E1, W1, x1] = solveIk(S1, h1, 7, 6.8, [-0.35, -1, 0.62]),
+    [E2, W2, x2] = solveIk(S2, h2, 7, 6.8, lerp3([-0.35, -1, -0.62], [1, -0.1, -0.45], p.cv));
   F.push(
     basisAlongY(S1, vSub(E1, S1), vScale(x1, -1)),
     basisAlongY(E1, vSub(W1, E1), vScale(x1, -1)),
@@ -147,7 +176,12 @@ export function pose3d(e, k) {
   const gun = k !== 'hero' || p.nw > 0.5 ? basis(G, gd, gunUp, vCross(gd, gunUp)) : null;
   const sling =
     k === 'hero' && !gun && ['climb', 'act', 'pilot'].includes(e.an)
-      ? mulMat(F[2], basis([-4.0, -1.5, 1.2], vNorm([-0.05, 0.86, -0.5]), vNorm([-1, -0.05, 0]), vNorm([0, 0.5, 0.86])))
+      ? holdOf(e).holster
+        ? mulMat(F[9], basis([0.3, 1.6, -2.6], vNorm([-0.12, 1, 0]), [1, 0.12, 0], [0, 0, -1]))
+        : mulMat(
+            F[2],
+            basis([-4.0, -1.5, 1.2], vNorm([-0.05, 0.86, -0.5]), vNorm([-1, -0.05, 0]), vNorm([0, 0.5, 0.86])),
+          )
       : null;
   return {
     B,
@@ -159,6 +193,10 @@ export function pose3d(e, k) {
     hipb: vAdd(hip, vScale(X0, -2.6)),
     hand: W1,
     hand2: W2,
+    hands: hands && [
+      { ...hands.near, frame: placeHand(hands.near, F[6], W1, -1) },
+      { ...hands.far, frame: placeHand(hands.far, F[8], W2, 1) },
+    ],
     sh: basis(
       vAdd(W2, [1.6, 0, 0]),
       vNorm([Math.cos(0.15), 0, Math.sin(0.15)]),
@@ -168,6 +206,44 @@ export function pose3d(e, k) {
     hd,
     ch,
   };
+}
+
+const FREE_GRIP = { climb: 'grip', drink: 'grip', pilot: 'grip', act: 'grip' };
+
+function heroHands(e, p, { G, gd, gu, gz, ch, fz }) {
+  const hold = holdOf(e),
+    onGun = ([x, y]) => vAdd(G, vAdd(vScale(gd, x), vScale(gu, y)));
+  const nearAxes = [vAdd(gu, vScale(gd, -0.25)), vAdd(gd, vScale(gu, -0.12))],
+    farAxes = hold.cup
+      ? [vAdd(gu, vScale(gd, 0.35)), vAdd(gd, vAdd(vScale(gz, 0.35), vScale(gu, -0.2)))]
+      : [gd, vAdd(vScale(gu, 0.5), vAdd(vScale(gz, 0.8), vScale(gd, 0.12)))];
+  const pump = hold.cup ? 0 : p.pu;
+  const free = FREE_GRIP[e.an] || 'relaxed';
+  return {
+    near: {
+      model: p.nw > 0.5 ? 'trigger' : free,
+      axes: nearAxes,
+      held: p.nw,
+      wrist: lerp3([ch[0] + p.nx, ch[1] + p.nh, fz(p.nx)], wristFor(onGun(hold.near), ...nearAxes, -1), p.nw),
+    },
+    far: {
+      model: p.ow > 0.5 ? 'grip' : free,
+      axes: farAxes,
+      held: p.ow,
+      wrist: lerp3(
+        [ch[0] + p.ox, ch[1] + p.oh, -fz(p.ox)],
+        wristFor(onGun([hold.far[0] + pump, hold.far[1]]), ...farAxes, 1),
+        p.ow,
+      ),
+    },
+  };
+}
+
+// A szabad kéz az alkar folytatása, a fegyvert fogó kéz a fegyverhez áll; a kettő között átfordul.
+function placeHand({ axes: [x, y], held }, forearm, wrist, back) {
+  const X = [forearm[0], forearm[1], forearm[2]],
+    Y = [forearm[4], forearm[5], forearm[6]];
+  return handBasis(wrist, lerp3(X, vNorm(x), held), lerp3(Y, vNorm(y), held), back);
 }
 
 // ferde testhelyzet guruláskor: előbb a váll ér földet

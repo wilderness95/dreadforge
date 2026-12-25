@@ -1,14 +1,16 @@
 // Korom irányítása és mozgása.
 import { RUN_GAIT, WALK_GAIT } from '../../content/animations/gaits.js';
+import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS } from '../core/characters.js';
+import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
-import { hurt, shoot } from './combat.js';
+import { hurt, inReach, shoot, strike } from './combat.js';
+import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { dustPuff } from './particles.js';
@@ -18,7 +20,9 @@ import { setCam } from '../world/camera.js';
 import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
 import { newPlayer } from '../world/spawn.js';
 
-const { movement, weapon, shoot: shooting, bomb, defense } = CHARACTERS.hero;
+const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
+
+const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
 
 export function updatePlayer(dt) {
   const p = game.player;
@@ -29,22 +33,14 @@ export function updatePlayer(dt) {
   p.hurtT = (p.hurtT || 0) - dt;
   p.tos = (p.tos || 0) - dt;
   let cl = 'idle';
+  if ((p.st === 'free' || p.st === 'cover') && take('gun')) nextGun();
+  const weapon = WEAPONS[game.gun],
+    hold = holdOf(p);
   const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (take('crouch')) p.crouch = !p.crouch;
   if (take('next')) selectNext();
-  if (p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') {
-    game.particles.push({
-      k: 's',
-      x: p.x + p.dir * 2,
-      y: p.y - (p.an === 'crouch' ? 15 : 27),
-      vx: -p.dir * rnd(28, 55),
-      vy: -rnd(70, 105),
-      l: 1.6,
-      g: 330,
-      a: 0,
-      va: rnd(-22, 22),
-    });
-  }
+  // a puskából pumpáláskor repül ki a hüvely, a többiből rögtön lövéskor
+  if (hold.pump && p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') ejectShell(p);
   if (p.st === 'dead') {
     p.t += dt;
     p.fd = 1;
@@ -134,6 +130,13 @@ export function updatePlayer(dt) {
     p.vx = 0;
     anim(p, 'pilot', dt);
     return;
+  } else if (p.st === 'mel') {
+    const o = p.t;
+    p.t += dt;
+    p.vx = 0;
+    cl = 'butt';
+    if (o < melee.windup && p.t >= melee.windup) strike(melee);
+    if (p.t >= melee.windup + melee.recover) p.st = 'free';
   } else if (p.g) {
     const cov = keys.down || keys.cover;
     if (take('up')) {
@@ -199,7 +202,7 @@ export function updatePlayer(dt) {
         p.vx = 0;
       }
     } else {
-      const fr = p.cd > weapon.interval - 0.4; // lövés után ennyi ideig áll egy helyben
+      const fr = p.cd > weapon.interval - weapon.stand; // lövés után ennyi ideig áll egy helyben
       const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? movement.walk : movement.run);
       p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
@@ -250,25 +253,38 @@ export function updatePlayer(dt) {
         if (p.st !== 'free') return;
       }
     }
-    if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
+    if ((p.st === 'free' || p.st === 'cover') && p.tos <= 0 && take('melee')) {
+      startStrike(p);
+      cl = 'butt';
+    } else if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
       const b = shooting.backwards && taps.back > 0;
-      if (b || taps.fire > 0 || keys.fire) {
+      // a sorozatlövő fegyver nyomva tartott tűznél is engedi, hogy fedezékbe húzódjon
+      if (!b && (taps.fire > 0 || keys.fire) && inReach(melee.trigger).length) {
+        take('fire');
+        startStrike(p);
+        cl = 'butt';
+      } else if (b || taps.fire > 0 || (keys.fire && !(weapon.auto && cov))) {
         take('fire');
         take('back');
         p.st = 'free';
         p.cd = weapon.interval;
-        p.vx = 0;
+        const moving = !b && weapon.stand === 0 && Math.abs(p.vx) > 20;
         b ? (p.back = 0.45) : (p.aim = 0.9);
         const d = b ? -p.dir : p.dir,
           mx = p.x + d * weapon.muzzle[0];
-        p.rc = 1;
+        p.rc = hold.kick;
         p.sg = 0;
-        cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
-        p.bt = 9;
-        p.an = cl;
-        p.at = 0;
-        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? 13 : 0);
-        SFX.shot();
+        if (!moving) {
+          p.vx = 0;
+          cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
+          p.bt = 9;
+          p.an = cl;
+          p.at = 0;
+        }
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? hold.behind : 0);
+        SFX[GUN_SOUND[game.gun]]();
+        if (!hold.pump) ejectShell(p, 0.7);
+        spendRound();
         game.shake = Math.max(game.shake, 0.12);
         game.entities.forEach((e) => {
           if (
@@ -349,6 +365,31 @@ export function updatePlayer(dt) {
     }
   }
   anim(p, cl, dt);
+}
+
+function startStrike(p) {
+  p.st = 'mel';
+  p.t = 0;
+  p.vx = 0;
+  p.aim = 0;
+  p.back = 0;
+  p.an = ''; // két egymás utáni ütésnél is elölről induljon a mozdulat
+  SFX.swing();
+}
+
+function ejectShell(p, s) {
+  game.particles.push({
+    k: 's',
+    x: p.x + p.dir * 2,
+    y: p.y - (p.an === 'crouch' ? 15 : 27),
+    vx: -p.dir * rnd(28, 55),
+    vy: -rnd(70, 105),
+    l: 1.6,
+    g: 330,
+    a: 0,
+    va: rnd(-22, 22),
+    s,
+  });
 }
 
 function respawn() {

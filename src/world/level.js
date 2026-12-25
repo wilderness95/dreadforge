@@ -1,7 +1,8 @@
 // Pálya betöltése: a szöveges térképből szereplők és tárgyak lesznek.
+import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { LEVELS } from '../../content/levels/index.js';
 import { anim } from '../animation/animator.js';
-import { CHARACTERS } from '../core/characters.js';
+import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -48,6 +49,9 @@ export function loadLevel(i) {
       const ch = game.map[r][c];
       if ('#.^'.includes(ch)) continue;
       game.map[r][c] = '.';
+      // ami már nála van, és lőszer sem kell bele, azt nem teszi le még egyszer
+      const gun = GUN_PICKUPS[ch];
+      if (gun && game.guns[gun] && !WEAPONS[gun].magazine) continue;
       const x = c * TILE + 12,
         y = (r + 1) * TILE;
       if (ch === 'P') game.player = newPlayer(x, y);

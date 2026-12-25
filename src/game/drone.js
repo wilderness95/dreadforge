@@ -33,7 +33,7 @@ export function updateDrone(dt) {
     steered = game.player.st === 'pilot';
   // A vezérlés minden lenyomást elhasznál, hogy robbantás után Korom ne ugorjon vagy lőjön tőle.
   const trigger = ['item', 'fire', 'use'].map(take).some(Boolean);
-  for (const k of ['up', 'down', 'back', 'crouch', 'next']) take(k);
+  for (const k of ['up', 'down', 'back', 'crouch', 'next', 'gun', 'melee']) take(k);
 
   const wantX = steered ? ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * speed : 0,
     wantY = steered ? ((keys.down ? 1 : 0) - (keys.up ? 1 : 0)) * speed : 0;

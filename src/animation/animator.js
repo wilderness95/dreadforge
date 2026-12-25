@@ -1,8 +1,9 @@
 // Kiválasztja és átvezeti az animációt, majd ráadja a visszarúgást, találatot, földet érést.
 import { CLIPS } from '../../content/animations/clips.js';
+import { holdOf } from '../../content/models/weapons/holds.js';
 import { mixPose } from './pose.js';
 import { bodyTilt, pose3d } from './pose3d.js';
-import { ANIMATIONS, CHARACTERS } from '../core/characters.js';
+import { ANIMATIONS, CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../core/math.js';
 import { transform } from '../core/matrix.js';
 import { game } from '../core/state.js';
@@ -59,7 +60,16 @@ export function anim(e, n, dt) {
   const T0 = CLIPS[n](e),
     q = smooth(e.bt / ANIMATIONS[n].blend);
   e.pose = q >= 1 ? T0 : mixPose(e.fr, T0, q);
-  if (e === game.player && (n === 'run' || n === 'walk' || n === 'skid')) e.pose.nw = e.pose.ow = 1;
+  const armed = e === game.player && WEAPONS[e.weapon];
+  if (armed && (n === 'run' || n === 'walk' || n === 'skid')) {
+    e.pose.nw = e.pose.ow = 1;
+    // futás közben is előretartja azt a fegyvert, amivel közben lőni tud
+    if (armed.stand === 0)
+      Object.assign(
+        e.pose,
+        mixPose(e.pose, { ...e.pose, gx: 3.6, gh: -2.4, ga: 0.02, tl: 0.16 }, clamp(e.aim / 0.15, 0, 1)),
+      );
+  }
   // ráadás: visszarúgás, pumpálás, találat, földet érés
   e.rc = Math.max(0, (e.rc || 0) - dt * 5.2);
   e.fl = Math.max(0, (e.fl || 0) - dt * 4.5);
@@ -68,7 +78,7 @@ export function anim(e, n, dt) {
   const o = (e.out = { ...e.pose }),
     r = e.rc * e.rc,
     f = Math.sin((e.fl * Math.PI) / 2),
-    pm = e === game.player && e.sg < 0.46 ? Math.sin(clamp((e.sg - 0.17) / 0.27, 0, 1) * Math.PI) : 0,
+    pm = armed && holdOf(e).pump && e.sg < 0.46 ? Math.sin(clamp((e.sg - 0.17) / 0.27, 0, 1) * Math.PI) : 0,
     bk = Math.cos(o.ga) < 0 ? -1 : 1;
   o.gx -= 3.1 * r * bk;
   o.ga += lerp(0.34, 0.06, o.rear) * r * bk + pm * 0.13 * (1 - o.rear);
@@ -79,6 +89,10 @@ export function anim(e, n, dt) {
   o.hh -= 5.2 * smooth(e.ld) + f * 1.4;
   o.tl += 0.3 * smooth(e.ld);
   o.hx -= r * 0.9 * bk;
+  // fegyverváltás: leengedi, és a másikat emeli fel
+  e.swap = Math.max(0, (e.swap || 0) - dt * 4);
+  o.gh -= 7 * Math.sin(e.swap * Math.PI) * (1 - o.rear);
+  o.ga -= 0.8 * Math.sin(e.swap * Math.PI) * (1 - o.rear);
   if (e.k === 'hero') {
     const follow = 1 - Math.exp(-8 * dt);
     e.hairSpeed = lerp(e.hairSpeed || 0, Math.min(1, Math.abs(e.vx || 0) / CHARACTERS.hero.movement.run), follow);

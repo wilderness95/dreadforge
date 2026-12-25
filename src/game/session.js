@@ -7,6 +7,7 @@ import { sound } from '../audio/state.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
+import { packGuns, unpackGuns } from './guns.js';
 import { carryLimit } from './inventory.js';
 import { say } from '../ui/hud.js';
 import { menu } from '../ui/menu-state.js';
@@ -20,7 +21,7 @@ try {
 } catch {}
 
 const store = () => {
-  saved = { l: game.levelIndex, s: game.stats, i: { ...game.items }, h: game.selected };
+  saved = { l: game.levelIndex, s: game.stats, i: { ...game.items }, h: game.selected, g: packGuns() };
   try {
     localStorage.setItem('hamuakna', JSON.stringify(saved));
   } catch {}
@@ -46,6 +47,7 @@ $('cont').onclick = () => {
   game.stats = { t: 0, saved: 0, total: 0, deaths: 0, ...saved.s };
   // a régi mentésekben csak a bombák száma van (b)
   setItems({ bomb: saved.b | 0, ...saved.i }, saved.h);
+  unpackGuns(saved.g);
   begin(clamp(saved.l | 0, 0, LEVELS.length - 1));
 };
 
@@ -81,6 +83,7 @@ export function finish() {
 const fresh = () => {
   game.stats = { t: 0, saved: 0, total: 0, deaths: 0 };
   setItems();
+  unpackGuns();
   begin(0);
 };
 

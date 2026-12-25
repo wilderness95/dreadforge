@@ -50,7 +50,7 @@ function addParticles() {
       const a = clamp(q.l / q.l0, 0, 1),
         R = q.r * (3.4 - a * 2);
       sprite(q.x, q.y, 7, R, R, 0, 1, [q.c[0] * 0.42, q.c[1] * 0.4, q.c[2] * 0.38], a * 0.5, q.r * 3);
-    } else if (q.k === 's') addModel('shell', placeModel(q.x, q.y, 6, { roll: -q.a, s: 1.2 }));
+    } else if (q.k === 's') addModel('shell', placeModel(q.x, q.y, 6, { roll: -q.a, s: q.s ?? 1.2 }));
     else {
       const a = clamp(q.l * 4, 0, 1),
         hot = q.c[1] !== 'a' && q.c[1] !== 'c' && q.c[1] !== '7' && q.c[1] !== '8' && q.c[1] !== '5' && q.c[1] !== '9',

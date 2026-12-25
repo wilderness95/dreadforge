@@ -1,6 +1,7 @@
 // Életerő, bomba, kulcs, rabok és az üzenetsáv.
 import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
+import { GUNS } from '../../content/items/weapons.js';
 import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
 
@@ -10,6 +11,7 @@ export function hud() {
     '',
   );
   $('hp').setAttribute('aria-label', 'Életerő: ' + game.player.hp + ' / ' + max);
+  drawGun();
   drawItems();
   $('hk').textContent = game.keyCount;
   const m = game.entities.filter((e) => e.k === 'M');
@@ -41,6 +43,16 @@ function drawItems() {
   }
 }
 
+// A kezében lévő fegyver és a lőszere. Kattintásra, koppintásra a következőt veszi elő (input.js).
+function drawGun() {
+  const { name, icon } = GUNS[game.gun],
+    ammo = game.ammo[game.gun];
+  $('gun').innerHTML =
+    `<svg viewBox="0 0 24 24" fill="#a9b4c2" aria-hidden="true">${icon}</svg><small>T</small><b>${ammo ?? ''}</b>`;
+  $('gun').title = name;
+  $('gun').setAttribute('aria-label', 'Fegyver: ' + name + (ammo === undefined ? '' : `, ${ammo} lövés`));
+}
+
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 
 export function say(t, d = 4) {
@@ -50,7 +62,8 @@ export function say(t, d = 4) {
       .replace(/(^|\s)E:/, '$1Használ:')
       .replace(/Kiválasztás: \d, használat: Q/, 'Koppints rá fent, aztán: Tárgy')
       .replace('Nyilakkal repül, Q-ra robban', 'A nyilakkal repül, a Tárgy gombra robban')
-      .replace(/\bQ\b/g, 'Tárgy');
+      .replace(/\bQ\b/g, 'Tárgy')
+      .replace('T: fegyverváltás', 'Fegyver: váltás');
   $('msg').textContent = t;
   $('msg').hidden = false;
   game.messageTime = d;

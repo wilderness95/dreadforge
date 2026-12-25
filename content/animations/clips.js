@@ -3,6 +3,7 @@ import { RUN_GAIT, WALK_GAIT } from './gaits.js';
 import { ROLL_KEYS } from './roll.js';
 import { footCycle } from '../../src/animation/gait.js';
 import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
+import { holdOf } from '../models/weapons/holds.js';
 import { CHARACTERS } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
 import { game } from '../../src/core/state.js';
@@ -32,7 +33,13 @@ export const CLIPS = {
       oh: -14.53,
       look: glance * 1.22 - up * 0.34,
       hr: 0.05 + 0.08 * glance - 0.24 * up + b * 0.025,
+      ...holdOf(e).rest,
     });
+    if (holdOf(e).rest)
+      return keyframes(e.at, [
+        [0.2, q],
+        [0.6, rest],
+      ]);
     return keyframes(e.at, [
       [0.32, q],
       [0.64, pose({ gx: 6, gh: -6, gz: 3.8, ga: 1.28, ow: 0.25, ox: 4, oh: -10 })],
@@ -226,6 +233,23 @@ export const CLIPS = {
       [0.2, pose({ hh: 17.4, tl: -0.26, fx: 6, bx: -6, gx: -4, gh: 0, ga: 1.5, tw: 1.6 })],
       [0.31, pose({ hh: 16, tl: 0.46, fx: 10, bx: -7, br: -0.5, gx: 7.4, gh: -1.5, ga: 1.15, tw: -1.8 })],
       [0.6, pose({ hh: 16.6, tl: 0.3, fx: 9, bx: -6, gx: 5, gh: -5, ga: 0.7 })],
+    ]);
+  },
+  // Korom ütése: a tus előrelendül; a pisztollyal fentről sújt le
+  butt(e) {
+    if (e.weapon === 'pistol')
+      return keyframes(e.at, [
+        [0, pose({ hh: 17.6, tl: 0, gx: 1, gh: -2, ga: 1.1, ow: 0, ox: 6, oh: -5 })],
+        [0.1, pose({ hh: 18, tl: -0.16, fx: 5, bx: -6, gx: -1.6, gh: 5, ga: 1.9, tw: 1.8, ow: 0, ox: 8, oh: -4 })],
+        [0.18, pose({ hh: 16, tl: 0.44, fx: 10, bx: -7, br: -0.5, gx: 9.5, gh: -2, ga: 0.2, tw: -2, ow: 0, ox: -4, oh: -7 })],
+        [0.45, pose({ hh: 16.8, tl: 0.26, fx: 8, bx: -6, gx: 6, gh: -7, ga: -0.4, ow: 0, ox: 0, oh: -10 })],
+      ]);
+    return keyframes(e.at, [
+      [0, pose({ hh: 17.6, tl: 0, gx: 1.5, gh: -5, ga: 0.9 })],
+      [0.1, pose({ hh: 17.8, tl: -0.18, fx: 5, bx: -6, gx: -0.6, gh: -4, ga: 1.5, tw: 1.8 })],
+      [0.18, pose({ hh: 16, tl: 0.42, fx: 10, bx: -7, br: -0.5, gx: 6.4, gh: -1.2, ga: 2.7, tw: -2.2 })],
+      [0.28, pose({ hh: 16, tl: 0.42, fx: 10, bx: -7, br: -0.5, gx: 6.2, gh: -1.8, ga: 2.6, tw: -2 })],
+      [0.47, pose({ hh: 17, tl: 0.2, fx: 7, bx: -6, gx: 3, gh: -6, ga: 1.2 })],
     ]);
   },
   shield() {

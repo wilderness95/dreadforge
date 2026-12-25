@@ -7,6 +7,27 @@ export const SFX = {
     tone('square', 150, 38, 0.2, 0.35);
     setTimeout(() => hiss(0.05, 0.25, 4200, 'highpass'), 260);
   },
+  pistol() {
+    hiss(0.16, 0.75, 4400);
+    tone('square', 260, 60, 0.1, 0.26);
+  },
+  burst() {
+    hiss(0.12, 0.62, 2700);
+    tone('square', 190, 52, 0.08, 0.26);
+    tone('triangle', 1300, 700, 0.03, 0.08);
+  },
+  draw() {
+    hiss(0.04, 0.3, 3800, 'highpass');
+    setTimeout(() => tone('square', 700, 420, 0.04, 0.08), 90);
+  },
+  swing() {
+    hiss(0.16, 0.3, 1500);
+  },
+  thud() {
+    hiss(0.1, 0.8, 420);
+    tone('sine', 130, 45, 0.16, 0.7);
+    tone('square', 420, 180, 0.05, 0.1);
+  },
   eshot() {
     hiss(0.2, 0.45, 2000);
     tone('square', 240, 70, 0.13, 0.16);

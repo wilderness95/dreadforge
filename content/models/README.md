@@ -2,8 +2,8 @@
 
 Egy fájl egy modell. Az `index.js` köti össze a kódban használt rövid nevet a fájllal.
 
-- `characters/`: szereplők. Korom kivétel: az ő modelljét a `hero.js` építi fel kódból.
-- `weapons/`: fegyverek, bomba, pajzs
+- `characters/`: szereplők. Korom keze külön modell, három tartással (`hero-hand-…`), mert a fegyver markolatához igazodik.
+- `weapons/`: fegyverek, bomba, pajzs. A `holds.js` mondja meg, hol fogja Korom a sajátjait.
 - `structures/`: oszlopok, ajtók, rácsok, felvonó
 - `props/`: tárgyak és díszek
 - `unused/`: Korom régi, faragott modellje és a gyógyital elődje, a kötszer. A játék nem tölti be őket.
@@ -11,6 +11,22 @@ Egy fájl egy modell. Az `index.js` köti össze a kódban használt rövid neve
 - `grain.js`: a fa és a fém rajzolatának iránya
 
 A szereplők mérete és fordulata a `content/characters/characters.json` fájlban van (`model.scale`, `model.yaw`).
+
+## Korom, a rabok és az új fegyverek: `tools/sculpt/`
+
+Ezeket a modelleket program faragja: gömbökből, rudakból, dobozokból álló rétegeket olvaszt össze, és kiírja a `.mesh` fájlt. Módosítás után futtasd:
+
+```bash
+npm run models
+```
+
+Csak egy részét is lehet, például `npm run models captive` vagy `npm run models weapons`.
+
+- `hero.js`: Korom és a kezei; `captive.js`: a rab; `weapons.js`: pisztoly, gépfegyver, lőszeres doboz
+- `human.js`: közös izomzat, fej, kéz, bőrszín, csontozás; `hair.js`: haj és szakáll
+- `shapes.js`: alapformák; `sculpt.js`: a felület kiszámítása és a fájl írása
+
+A kész `.mesh` fájlok a repóban vannak, a játékhoz nem kell újra faragni őket.
 
 ## A .mesh formátum
 

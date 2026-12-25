@@ -24,6 +24,9 @@ export const game = {
   checkpoint: null,
   items: { bomb: 0, potion: 0, levitator: 0, drone: 0 }, // a táska (content/items)
   selected: 'bomb', // ezt használja a Q gomb
+  guns: { shotgun: true, pistol: false, machinegun: false }, // melyik van nála (content/items/weapons.js)
+  gun: 'shotgun', // ezt tartja
+  ammo: { machinegun: 0 },
   keyCount: 0,
   stats: { t: 0, saved: 0, total: 0, deaths: 0 },
 

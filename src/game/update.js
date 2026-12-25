@@ -11,6 +11,7 @@ import { game } from '../core/state.js';
 import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies.js';
+import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
 import { spark } from './particles.js';
 import { updatePlayer } from './player.js';
@@ -91,6 +92,7 @@ export function updateGame(dt) {
         hud();
       }
       if (PICKUPS[e.k]) pickUp(e);
+      if (isGunPickup(e.k)) pickUpGun(e);
       if (e.k === 'S' && !(game.checkpoint.x === e.x && game.checkpoint.y === e.y)) {
         game.checkpoint = { x: e.x, y: e.y };
         SFX.pick();

@@ -24,7 +24,10 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js` |
 | Egy tárgy működését | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js` |
 | Modellt cserélni vagy hozzáadni | `content/models/` ([leírás](content/models/README.md)) |
-| Korom külsejét módosítani | `content/models/characters/hero.js` |
+| Korom, a rabok vagy az új fegyverek külsejét módosítani | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
+| Hogyan tartsa Korom a fegyvert | `content/models/weapons/holds.js` |
+| Fegyverek nevét, leírását, ikonját, térképjelét | `content/items/weapons.js` |
+| Fegyverek felvételét, váltását, lőszerét | `src/game/guns.js` |
 | Mozdulatot javítani | `content/animations/clips.js`, a gurulás: `roll.js` |
 | Hangeffektet módosítani | `content/sounds/effects.js` |
 | Zenét módosítani | `content/sounds/songs/` |
@@ -46,7 +49,7 @@ index.html        az oldal váza
 styles/           kinézet
 content/          TARTALOM
   levels/           pályák, szöveges térképként
-  items/            Korom táskájának tárgyai
+  items/            Korom táskájának tárgyai, fegyverei
   models/           modellek, egy fájl egy modell
   animations/       mozdulatok
   sounds/           hangeffektek, zenék
@@ -64,6 +67,7 @@ src/              KÓD
     shaders/          a videokártya programjai
   audio/            hangmotor
   ui/               menü, állapotsáv, bemenet
+tools/sculpt/     ebből készül Korom, a rabok és az új fegyverek modellje
 ```
 
 ## Tárgyak
@@ -79,6 +83,20 @@ A **Q** a kiválasztott tárgyat használja; váltani az **R**, az **1–4** gom
 
 A táska tartalma pályáról pályára megmarad, a letett lebegtető viszont ott marad a pályán.
 
+## Fegyverek
+
+Korom a puskával indul, a többit a pályán találja meg. Váltás: **T**, vagy kattintás a fegyver képére.
+
+| Fegyver | Mit tud | Lőszer |
+| --- | --- | --- |
+| Lefűrészelt puska | Lassú, de nagyot üt. | nem fogy |
+| Pisztoly | Fele akkorát sebez, kétszer olyan gyors, és futás közben is lő. | nem fogy |
+| Gépfegyver | Nyomva tartva sorozatot lő. | 40 lövés egy fegyver vagy doboz, legfeljebb 120 |
+
+A **V** (vagy H) puskatussal üt. Az ütés a fedezékbe húzódott ellenfelet is eléri, hátralöki és elszédíti; ha hátulról éri az őrt, egy ütés elég. A Felvigyázó nem szédül el, de leengedi tőle a pajzsát. Ha az ellenfél már testközelben van, a tűz gomb is ütést ad. A rabokat az ütés nem bántja.
+
+A számok (sebzés, tűzgyorsaság, tár, az ütés ereje) az adatlapon vannak. A fegyverek és a lőszer pályáról pályára megmaradnak.
+
 ## A szereplők adatlapja
 
 A `content/characters/characters.json` számait a játék induláskor olvassa be: írd át, mentsd el, és töltsd újra az oldalt. A mezők magyarázata a mellette lévő `characters.schema.json` fájlban van; a VS Code ez alapján alá is húzza a hibás értéket. Ha elgépelés miatt nem olvasható, vagy hiányzik belőle egy szereplő vagy fegyver, a játék nem indul el, és a címlapon kiírja, mi a baj. Egy-egy hiányzó mezőnél a böngésző konzolja segít.
@@ -93,7 +111,7 @@ A `content/characters/characters.json` számait a játék induláskor olvassa be
 
 **Csak leírás, átírva nem történik semmi:**
 
-- a nevek és szövegek, a `look` a színekkel együtt, a `role`, `faction`, `mapCode`, `onDeath`
+- a nevek és szövegek, a `look` a színekkel együtt, a `faction`, `mapCode`, `onDeath`
 - a `mesh`, `skeleton`, `attachments`, a mozdulatok `loop` értéke, és a szereplőnkénti `animations` lista
 - ami az adott szereplőnél nem értelmezhető: az ellenfelek `roll` és `backwards` mezője, Korom `burst` értéke és pajzsa, a rab védekezése, a féreg fedezéke, pajzsa, `hearsShots`, `alert` és `forget` mezője
 

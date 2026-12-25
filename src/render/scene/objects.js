@@ -3,6 +3,7 @@ import { ROOM_W } from '../../core/constants.js';
 import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
+import { GUN_PICKUPS } from '../../../content/items/weapons.js';
 import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
@@ -18,6 +19,9 @@ const DRAW = {
   '+': addPotion,
   L: addLevitatorItem,
   R: addDroneItem,
+  I: addGun,
+  T: addGun,
+  A: addAmmo,
   1: addLever,
   M: addCaptive,
 };
@@ -94,6 +98,19 @@ function addPotion(e) {
 
 function addLevitatorItem(e) {
   if (!e.done) addLevitator(e.x, e.y - 3, false);
+}
+
+function addGun(e) {
+  if (e.done) return;
+  const y = e.y - 13 + Math.sin(game.time * 2.4 + e.x) * 1.4;
+  addModel(GUN_PICKUPS[e.k], placeModel(e.x - 2, y, 2, { yaw: 0.35 * Math.sin(game.time * 1.1), roll: 0.2, s: 1.15 }));
+  addLight(e.x, y - 2, 46, [255, 206, 130], 1.9, 14);
+}
+
+function addAmmo(e) {
+  if (e.done) return;
+  addModel('ammo', placeModel(e.x, e.y, 1, { yaw: 0.4, s: 1.1 }));
+  addLight(e.x, e.y - 12, 32, [255, 196, 104], 1.3, 14);
 }
 
 // y: a korong teteje
