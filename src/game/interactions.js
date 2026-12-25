@@ -2,20 +2,23 @@
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
+import { flipSwitch } from './beams.js';
+import { addItem, busy, carryLimit, describe } from './inventory.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
 import { hud, say } from '../ui/hud.js';
 
 const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz'];
 
+const crackedWallHint = () => {
+  if (!game.items.bomb) return 'Repedt fal. Egy bomba áttörné.';
+  return game.selected === 'bomb' ? 'Repedt fal. Q: bomba!' : 'Repedt fal. Vedd elő a bombát!';
+};
+
 export function use(e) {
   const p = game.player;
   if (e.x !== p.x) p.dir = Math.sign(e.x - p.x);
-  const go = (t, f) => {
-    p.st = 'act';
-    p.t = t;
-    p.fn = f;
-  };
+  const go = (time, effect) => busy('act', time, effect);
   if (e.k === 'M')
     go(CHARACTERS.M.interaction.time, () => {
       e.free = 1;
@@ -34,6 +37,7 @@ export function use(e) {
       });
       say('Valahol messze felcsikordul egy rács.', 4);
     });
+  else if (e.k === 'switch') go(0.35, () => flipSwitch(e));
   else if (e.k === 'D') {
     if (game.keyCount) {
       game.keyCount--;
@@ -44,14 +48,12 @@ export function use(e) {
       });
     } else say('Zárva. Kulcs kell hozzá.', 2.5);
   } else if (e.k === '6') say('A rácsot egy kar mozgatja, valahol máshol.', 3);
-  else if (e.k === 'W') say(game.bombCount ? 'Repedt fal. Q: bomba!' : 'Repedt fal. Egy bomba áttörné.', 3);
+  else if (e.k === 'W') say(crackedWallHint(), 3);
   else if (e.k === 'B') {
-    const { carry } = CHARACTERS.hero.bomb;
-    if (game.bombCount < carry) {
-      game.bombCount = carry;
-      SFX.pick();
-      say(`${NUMBERS[carry] ?? carry} bomba. Dobás: Q`, 2.5);
-      hud();
+    const carry = carryLimit('bomb');
+    if (game.items.bomb < carry) {
+      addItem('bomb', carry);
+      say(`${NUMBERS[carry] ?? carry} bomba. ${describe('bomb')}`, 3);
     } else say('Többet nem bírsz el.', 2);
   } else if (e.k === 'X') {
     if (game.entities.some((q) => q.k === 'O' && q.st !== 'dead')) say('A kapu kulcsa a Felvigyázónál van.', 3);

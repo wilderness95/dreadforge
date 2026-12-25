@@ -41,6 +41,7 @@ export function drawModel(name, W0, o = {}) {
   if (!view.shadowPass) {
     gl.uniform4f(u.uT, ...(o.t || [1, 1, 1]), o.em ?? 1);
     gl.uniform3f(u.uE, ...(o.e || [0, 0, 0]));
+    gl.uniform3f(u.uL, ...(o.lamp || [1, 1, 1])); // a világító részek színe
     gl.uniform1f(u.uF, o.f || 0);
     gl.uniform1f(u.uSd, o.sd || 0);
     gl.uniform1f(u.uFade, o.fade ?? 1);

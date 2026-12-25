@@ -3,6 +3,7 @@ import { RUN_GAIT, WALK_GAIT } from './gaits.js';
 import { ROLL_KEYS } from './roll.js';
 import { footCycle } from '../../src/animation/gait.js';
 import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
+import { holdOf } from '../models/weapons/holds.js';
 import { CHARACTERS } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
 import { game } from '../../src/core/state.js';
@@ -32,7 +33,13 @@ export const CLIPS = {
       oh: -14.53,
       look: glance * 1.22 - up * 0.34,
       hr: 0.05 + 0.08 * glance - 0.24 * up + b * 0.025,
+      ...holdOf(e).rest,
     });
+    if (holdOf(e).rest)
+      return keyframes(e.at, [
+        [0.2, q],
+        [0.6, rest],
+      ]);
     return keyframes(e.at, [
       [0.32, q],
       [0.64, pose({ gx: 6, gh: -6, gz: 3.8, ga: 1.28, ow: 0.25, ox: 4, oh: -10 })],
@@ -180,6 +187,35 @@ export const CLIPS = {
       [0.55, pose({ nw: 0, ow: 0, hh: 16.4, tl: -0.12, fx: 7, bx: -6.4, nx: 4, nh: -3, ox: 5, oh: -1.6, hr: 0 })],
     ]);
   },
+  drink(e) {
+    const gulp = Math.sin(e.at * 20) * 0.03;
+    return keyframes(e.at, [
+      [0, pose({ hh: 19, tl: 0.06, ow: 0, ox: 2, oh: -12, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.22, pose({ hh: 19, tl: 0, hr: -0.1, ow: 0, ox: 4.6, oh: 2.6, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.34, pose({ hh: 19.2, tl: -0.1, hr: -0.42 + gulp, ow: 0, ox: 4.2, oh: 4.6, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.76, pose({ hh: 19.2, tl: -0.12, hr: -0.46 + gulp, ow: 0, ox: 4.2, oh: 4.8, gx: 1.4, gh: -9, ga: -0.5 })],
+      [0.9, pose({ hh: 19, tl: 0.06, hr: 0, ow: 0, ox: 4, oh: -9, gx: 1.4, gh: -9, ga: -0.5 })],
+    ]);
+  },
+  pilot() {
+    const b = Math.sin(game.time * 2.4),
+      { drone, player } = game;
+    const up = drone ? clamp((player.y - 34 - drone.y) / 160, -0.3, 0.5) : 0;
+    return pose({
+      hh: 18.6 + b * 0.1,
+      tl: 0.1,
+      tb: 0.12,
+      hr: 0.1 - up,
+      fx: 4.8,
+      bx: -4.6,
+      nw: 0,
+      ow: 0,
+      nx: 6.6,
+      nh: -5.4 + b * 0.15,
+      ox: 7,
+      oh: -5.2 - b * 0.15,
+    });
+  },
   toss(e) {
     return keyframes(e.at, [
       [0, pose({ hh: 17, tl: -0.16, fx: 6, bx: -6, ow: 0, ox: -9, oh: 5, tw: 1.6, gh: -10 })],
@@ -197,6 +233,26 @@ export const CLIPS = {
       [0.2, pose({ hh: 17.4, tl: -0.26, fx: 6, bx: -6, gx: -4, gh: 0, ga: 1.5, tw: 1.6 })],
       [0.31, pose({ hh: 16, tl: 0.46, fx: 10, bx: -7, br: -0.5, gx: 7.4, gh: -1.5, ga: 1.15, tw: -1.8 })],
       [0.6, pose({ hh: 16.6, tl: 0.3, fx: 9, bx: -6, gx: 5, gh: -5, ga: 0.7 })],
+    ]);
+  },
+  // Korom ütése: a tus alulról, előre lendül, a cső közben a túlsó válla fölé fordul. A pisztollyal fentről sújt le.
+  butt(e) {
+    if (e.weapon === 'pistol')
+      return keyframes(e.at, [
+        [0, pose({ hh: 17.6, tl: 0, gx: 3, gh: -3, gz: 4.6, ga: 0.9, ow: 0, ox: 6, oh: -6 })],
+        [0.1, pose({ hh: 18, tl: -0.12, fx: 5, bx: -6, gx: 3.2, gh: 0.2, gz: 7, ga: 1.2, tw: 1.6, ow: 0, ox: 8, oh: -5 })],
+        [0.18, pose({ hh: 16.2, hx: 1.5, tl: 0.36, fx: 10, bx: -7, br: -0.5, gx: 10, gh: -3, gz: 3.6, ga: 0.35, tw: -2, ow: 0, ox: 1, oh: -8 })],
+        [0.27, pose({ hh: 16.2, hx: 1.5, tl: 0.36, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -4.4, gz: 3.6, ga: 0.1, tw: -2, ow: 0, ox: 1, oh: -8 })],
+        [0.47, pose({ hh: 17.2, tl: 0.16, fx: 7, bx: -6, gx: 5, gh: -6, gz: 3.6, ga: 0, ow: 0, ox: 2, oh: -10 })],
+      ]);
+    return keyframes(e.at, [
+      [0, pose({ hh: 17.8, tl: 0.04, gx: 2.4, gh: -7, gz: 4.6, ga: 0.75 })],
+      [0.09, pose({ hh: 17.4, tl: -0.1, fx: 5, bx: -6, gx: 0.6, gh: -8.2, gz: 5.4, ga: 0.95, gy: -0.1, tw: 1.8 })],
+      [0.135, pose({ hh: 16.9, hx: 1, tl: 0.08, fx: 8, bx: -6.6, br: -0.3, gx: 7.4, gh: -7.4, gz: 4.6, ga: 1.55, gy: -0.32, tw: -0.6 })],
+      [0.18, pose({ hh: 16.2, hx: 2, tl: 0.26, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -4, gz: 3.4, ga: 2.05, gy: -0.42, tw: -2.4 })],
+      [0.27, pose({ hh: 16.2, hx: 2, tl: 0.28, fx: 10, bx: -7, br: -0.5, gx: 9.8, gh: -3.4, gz: 3.2, ga: 2.15, gy: -0.44, tw: -2.4 })],
+      [0.37, pose({ hh: 16.8, hx: 1, tl: 0.16, fx: 8, bx: -6.4, gx: 7, gh: -6.6, gz: 4.2, ga: 1.5, gy: -0.3, tw: -1 })],
+      [0.47, pose({ hh: 17.4, tl: 0.1, fx: 6.4, bx: -6, gx: 3.4, gh: -7.6, gz: 3.6, ga: 0.6 })],
     ]);
   },
   shield() {

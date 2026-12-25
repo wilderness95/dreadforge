@@ -1,22 +1,23 @@
 // A terem állóképének kiszámolása: szikla, falragaszok, modellek, és a hozzájuk tartozó árnyéktérkép.
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
-import { bindTexture, canvas, createTexture, gl, useProgram } from '../gl.js';
+import { bindTexture, createTexture, gl, useProgram } from '../gl.js';
 import { drawModel } from '../mesh.js';
 import { meshPass } from '../shadow.js';
 import { SHADOW_SIZE, createGBuffer, createShadowMap } from '../targets.js';
 import { view } from '../view.js';
 
 export function bakeRoom(room) {
-  const g = createGBuffer(canvas.width, canvas.height),
+  const g = createGBuffer(view.width, view.height),
     sh = createShadowMap(),
     shake = [view.shakeX, view.shakeY];
   view.shakeX = view.shakeY = 0;
 
   gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true); // az előző képkocka fénykörei kikapcsolva hagyják
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, g.f);
-  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.viewport(0, 0, view.width, view.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   drawRock(room);

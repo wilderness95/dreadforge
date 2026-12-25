@@ -71,6 +71,10 @@
         "bulletSpeed": { "$ref": "#/$defs/positive" },
         "bulletLife": { "$ref": "#/$defs/positive" },
         "interval": { "description": "Két lövés között eltelő idő.", "$ref": "#/$defs/positive" },
+        "stand": { "description": "Csak Koromnál: lövés után ennyi ideig áll egy helyben. 0: futás közben is lő.", "type": "number", "minimum": 0 },
+        "auto": { "description": "Csak Koromnál: sorozatlövő.", "type": "boolean" },
+        "magazine": { "description": "Csak Koromnál: ennyi lőszert ad a fegyver vagy egy doboz. Ha nincs megadva, nem fogy.", "type": "integer", "minimum": 1 },
+        "carry": { "description": "Csak Koromnál: legfeljebb ennyi lőszert visz magával.", "type": "integer", "minimum": 1 },
         "muzzle": { "description": "Csőtorkolat a talphoz képest: előre, függőlegesen (felfelé negatív).", "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
       }
     },
@@ -263,10 +267,11 @@
           "properties": {
             "type": { "const": "melee" },
             "damage": { "$ref": "#/$defs/positive" },
-            "trigger": { "description": "Ennél közelebb kezd ütni.", "$ref": "#/$defs/positive" },
+            "trigger": { "description": "Ennél közelebb kezd ütni. Koromnál: ennyire közelre lövés helyett üt.", "$ref": "#/$defs/positive" },
             "reach": { "$ref": "#/$defs/positive" },
             "windup": { "$ref": "#/$defs/positive" },
-            "recover": { "$ref": "#/$defs/positive" }
+            "recover": { "$ref": "#/$defs/positive" },
+            "daze": { "description": "Csak Koromnál: ennyi időre megszédíti az ellenfelet.", "$ref": "#/$defs/positive" }
           }
         },
         {

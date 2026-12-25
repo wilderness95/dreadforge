@@ -1,23 +1,30 @@
 // Korom irányítása és mozgása.
 import { RUN_GAIT, WALK_GAIT } from '../../content/animations/gaits.js';
+import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS } from '../core/characters.js';
+import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
+import { barrierAt, restoreBeams, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
-import { hurt, shoot } from './combat.js';
+import { hurt, inReach, shoot, strike } from './combat.js';
+import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
+import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { dustPuff } from './particles.js';
-import { hud, say } from '../ui/hud.js';
+import { enterFall, fallAt, updatePassage } from './passage.js';
+import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
-import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
+import { cell, inRoom, isBridge, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
 import { newPlayer } from '../world/spawn.js';
 
-const { movement, weapon, shoot: shooting, bomb, defense } = CHARACTERS.hero;
+const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
+
+const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
 
 export function updatePlayer(dt) {
   const p = game.player;
@@ -28,21 +35,14 @@ export function updatePlayer(dt) {
   p.hurtT = (p.hurtT || 0) - dt;
   p.tos = (p.tos || 0) - dt;
   let cl = 'idle';
+  if ((p.st === 'free' || p.st === 'cover') && take('gun')) nextGun();
+  const weapon = WEAPONS[game.gun],
+    hold = holdOf(p);
   const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (take('crouch')) p.crouch = !p.crouch;
-  if (p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') {
-    game.particles.push({
-      k: 's',
-      x: p.x + p.dir * 2,
-      y: p.y - (p.an === 'crouch' ? 15 : 27),
-      vx: -p.dir * rnd(28, 55),
-      vy: -rnd(70, 105),
-      l: 1.6,
-      g: 330,
-      a: 0,
-      va: rnd(-22, 22),
-    });
-  }
+  if (take('next')) selectNext();
+  // a puskából pumpáláskor repül ki a hüvely, a többiből rögtön lövéskor
+  if (hold.pump && p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') ejectShell(p);
   if (p.st === 'dead') {
     p.t += dt;
     p.fd = 1;
@@ -53,6 +53,7 @@ export function updatePlayer(dt) {
     if (p.t > 2.6) respawn();
     return;
   }
+  if (p.st === 'pass') return updatePassage(dt);
   if (p.st === 'climb') {
     const c = p.cl;
     p.t += dt / movement.climb.time;
@@ -120,12 +121,25 @@ export function updatePlayer(dt) {
   } else if (p.st === 'act') {
     p.t -= dt;
     p.vx = 0;
-    anim(p, 'act', dt);
+    anim(p, p.clip || 'act', dt);
     if (p.t <= 0) {
       p.st = 'free';
       p.fn?.();
     }
     return;
+  } else if (p.st === 'pilot') {
+    // a Vasdongót a drone.js mozgatja
+    if (!game.drone) p.st = 'free';
+    p.vx = 0;
+    anim(p, 'pilot', dt);
+    return;
+  } else if (p.st === 'mel') {
+    const o = p.t;
+    p.t += dt;
+    p.vx = 0;
+    cl = 'butt';
+    if (o < melee.windup && p.t >= melee.windup) strike(melee);
+    if (p.t >= melee.windup + melee.recover) p.st = 'free';
   } else if (p.g) {
     const cov = keys.down || keys.cover;
     if (take('up')) {
@@ -135,8 +149,10 @@ export function updatePlayer(dt) {
         SFX.gate();
       } else {
         const x = game.entities.find((e) => e.k === 'X' && Math.abs(e.x - p.x) < 16 && Math.abs(e.y - p.y) < 4);
-        const e = edgeUp();
+        const water = fallAt(p);
         if (x && !dx) return use(x);
+        if (water && !dx) return enterFall(water);
+        const e = edgeUp();
         if (e && (!dx || dx === e.d || Math.abs(p.vx) < 40)) {
           startClimb(e);
           return;
@@ -191,7 +207,7 @@ export function updatePlayer(dt) {
         p.vx = 0;
       }
     } else {
-      const fr = p.cd > weapon.interval - 0.4; // lövés után ennyi ideig áll egy helyben
+      const fr = p.cd > weapon.interval - weapon.stand; // lövés után ennyi ideig áll egy helyben
       const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? movement.walk : movement.run);
       p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
@@ -217,7 +233,7 @@ export function updatePlayer(dt) {
         const e = game.entities
           .filter(
             (e) =>
-              'MX1D6WB'.includes(e.k) &&
+              ('MX1D6WB'.includes(e.k) || e.k === 'switch') &&
               !e.free &&
               Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range : 30) &&
               Math.abs(e.y - p.y) < 4 &&
@@ -229,37 +245,53 @@ export function updatePlayer(dt) {
           use(e);
           return;
         }
+        const water = fallAt(p);
+        if (water) return enterFall(water);
+        const own = game.entities.find(
+          (e) => e.own && !e.mv && Math.abs(e.x + e.w / 2 - p.x) < 30 && Math.abs(e.y - p.y) < 4,
+        );
+        if (own) {
+          takeLevitator(own);
+          return;
+        }
       }
-      if (take('bomb')) {
-        if (game.bombCount) {
-          game.bombCount--;
-          hud();
-          p.tos = 0.36;
-          const d = p.dir;
-          p.thr = 0.15;
-          p.thd = d;
-        } else say('Nincs bombád. Keress bombaládát!', 2);
+      if (take('item')) {
+        useItem();
+        if (p.st !== 'free') return;
       }
     }
-    if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
+    if ((p.st === 'free' || p.st === 'cover') && p.tos <= 0 && take('melee')) {
+      startStrike(p);
+      cl = 'butt';
+    } else if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
       const b = shooting.backwards && taps.back > 0;
-      if (b || taps.fire > 0 || keys.fire) {
+      // a sorozatlövő fegyver nyomva tartott tűznél is engedi, hogy fedezékbe húzódjon
+      if (!b && (taps.fire > 0 || keys.fire) && inReach(melee.trigger).length) {
+        take('fire');
+        startStrike(p);
+        cl = 'butt';
+      } else if (b || taps.fire > 0 || (keys.fire && !(weapon.auto && cov))) {
         take('fire');
         take('back');
         p.st = 'free';
         p.cd = weapon.interval;
-        p.vx = 0;
+        const moving = !b && weapon.stand === 0 && Math.abs(p.vx) > 20;
         b ? (p.back = 0.45) : (p.aim = 0.9);
         const d = b ? -p.dir : p.dir,
           mx = p.x + d * weapon.muzzle[0];
-        p.rc = 1;
+        p.rc = hold.kick;
         p.sg = 0;
-        cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
-        p.bt = 9;
-        p.an = cl;
-        p.at = 0;
-        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? 13 : 0);
-        SFX.shot();
+        if (!moving) {
+          p.vx = 0;
+          cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
+          p.bt = 9;
+          p.an = cl;
+          p.at = 0;
+        }
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? hold.behind : 0);
+        SFX[GUN_SOUND[game.gun]]();
+        if (!hold.pump) ejectShell(p, 0.7);
+        spendRound();
         game.shake = Math.max(game.shake, 0.12);
         game.entities.forEach((e) => {
           if (
@@ -282,6 +314,8 @@ export function updatePlayer(dt) {
       s = Math.sign(p.vx);
     if (!isWall(nx + s * 6, p.y, 28)) p.x = nx;
     else {
+      const gate = barrierAt(nx + s * 6, p.y);
+      if (gate) touchBarrier(gate);
       p.vx = 0;
       p.x = s > 0 ? Math.floor((nx + 6) / TILE) * TILE - 6.01 : Math.floor((nx - 6) / TILE) * TILE + TILE + 6.01;
     }
@@ -304,7 +338,7 @@ export function updatePlayer(dt) {
       p.y = oy;
     }
     if (p.vy > 0) {
-      const l = game.entities.find((e) => e.k === 'E' && p.x > e.x && p.x < e.x + 48 && oy <= e.y + 2 && p.y >= e.y);
+      const l = game.entities.find((e) => e.k === 'E' && p.x > e.x && p.x < e.x + e.w && oy <= e.y + 2 && p.y >= e.y);
       if (l || isGround(p.x, p.y - 1)) {
         p.y = l ? l.y : Math.floor(p.y / TILE) * TILE;
         p.g = true;
@@ -325,6 +359,7 @@ export function updatePlayer(dt) {
           !solid(c, r - 1) &&
           !solid(c, r - 2) &&
           !solid(c - dx, r) &&
+          !isBridge(c - dx, r) && // a híd feje eltakarja a peremet, nincs mibe kapaszkodni
           !solid(c - dx, r - 1) &&
           r % 3 === 2
         ) {
@@ -342,10 +377,36 @@ export function updatePlayer(dt) {
   anim(p, cl, dt);
 }
 
+function startStrike(p) {
+  p.st = 'mel';
+  p.t = 0;
+  p.vx = 0;
+  p.aim = 0;
+  p.back = 0;
+  p.an = ''; // két egymás utáni ütésnél is elölről induljon a mozdulat
+  SFX.swing();
+}
+
+function ejectShell(p, s) {
+  game.particles.push({
+    k: 's',
+    x: p.x + p.dir * 2,
+    y: p.y - (p.an === 'crouch' ? 15 : 27),
+    vx: -p.dir * rnd(28, 55),
+    vy: -rnd(70, 105),
+    l: 1.6,
+    g: 330,
+    a: 0,
+    va: rnd(-22, 22),
+    s,
+  });
+}
+
 function respawn() {
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
   anim(game.player, 'idle', 0);
   game.player.inv = 1.5;
+  restoreBeams(game.checkpoint.beams);
   game.fade = 1;
   game.cam.rx = -1;
   setCam();

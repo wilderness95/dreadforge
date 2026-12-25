@@ -1,7 +1,11 @@
 // A rajzoló közös állapota.
 export const view = {
   ready: false,
-  scale: 2, // hányszoros felbontásban rajzolunk a 384×216-os képhez képest
+  // Belső kép: hányszoros felbontásban rajzolunk a 384×216-os teremhez képest. A képernyőnél nagyobb is lehet,
+  // az utómunka kicsinyíti le; ettől simák az élek (render/quality.js választja ki).
+  scale: 2,
+  width: 768,
+  height: 432,
   shakeX: 0,
   shakeY: 0,
   shadowPass: 0,

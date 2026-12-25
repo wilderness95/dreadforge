@@ -42,8 +42,11 @@
     "reload": { "loop": true,  "blend": 0.13, "about": "Újratöltés" },
     "toss":   { "loop": false, "blend": 0.04, "about": "Bombadobás" },
     "melee":  { "loop": false, "blend": 0.06, "about": "Ütés a fegyverrel" },
+    "butt":   { "loop": false, "blend": 0.05, "about": "Korom puskatussal, pisztollyal üt" },
     "shield": { "loop": true,  "blend": 0.14, "about": "Állás felemelt pajzzsal" },
     "act":    { "loop": false, "blend": 0.10, "about": "Kar, ajtó, lánc használata" },
+    "drink":  { "loop": false, "blend": 0.12, "about": "Megissza a gyógyitalt" },
+    "pilot":  { "loop": true,  "blend": 0.14, "about": "Két kézzel vezeti a Vasdongót" },
     "hurt":   { "loop": true,  "blend": 0.05, "about": "Találat éri" },
     "die":    { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
     "bound":  { "loop": true,  "blend": 0.01, "about": "Láncon térdel" },
@@ -52,7 +55,9 @@
   },
 
   "weapons": {
-    "shotgun": { "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.52, "muzzle": [20, -27] },
+    "shotgun": { "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.52, "stand": 0.4, "muzzle": [20, -27] },
+    "pistol":  { "name": "Pisztoly",          "mesh": "pistol",  "damage": 0.5, "bulletSpeed": 560, "bulletLife": 0.6, "interval": 0.24, "stand": 0, "muzzle": [20, -27] },
+    "machinegun": { "name": "Gépfegyver",     "mesh": "machinegun", "damage": 0.5, "bulletSpeed": 600, "bulletLife": 0.7, "interval": 0.095, "stand": 0.16, "auto": true, "magazine": 40, "carry": 120, "muzzle": [20, -27] },
     "rifle":   { "name": "Őrpuska",           "mesh": "rifle",   "damage": 1, "bulletSpeed": 250, "bulletLife": 1.8, "interval": 0.27, "muzzle": [21, -27] },
     "cannon":  { "name": "Forgócsöves ágyú",  "mesh": "cannon",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] },
     "magnum":  { "name": "Nehéz pisztoly",    "mesh": "magnum",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] }
@@ -69,7 +74,7 @@
       "look": {
         "build": "magas, izmos, széles vállú",
         "head": "széles, szögletes állkapocs, markáns arccsont, sötét szakáll, összehúzott szemöldök",
-        "hair": "fekete, oldalra és hátrasöpört, vállig érő, mozgásra meglendülő tincsek",
+        "hair": "fekete, hátrasöpört, vállig érő, mozgásra meglendülő tincsek",
         "outfit": "szürke trikó, kék oldalzsebes nadrág, fémcsatos bőrcsizma",
         "gear": ["fémcsatos öv", "bőr csuklópántok"],
         "colors": { "skin": "#c47456", "hair": "#181217", "cloth": "#9ea4b4", "pants": "#1353a8", "accent": "#979fad", "glow": null }
@@ -79,7 +84,7 @@
         "skeleton": "humanoid",
         "scale": 1.0,
         "yaw": 0.18,
-        "attachments": ["shotgun"],
+        "attachments": ["shotgun", "pistol", "machinegun"],
         "cloth": []
       },
       "body": { "hp": 6, "hitHalfWidth": 7, "hitHeight": 38, "invulnerable": 0.9 },
@@ -93,16 +98,17 @@
       },
       "attacks": [
         { "type": "shoot", "weapon": "shotgun", "burst": [1, 1], "backwards": true },
-        { "type": "bomb", "damage": 3, "radius": 48, "fuse": 1.1, "every": null, "carry": 3, "self": { "damage": 2, "radius": 42 } }
+        { "type": "bomb", "damage": 3, "radius": 48, "fuse": 1.1, "every": null, "carry": 3, "self": { "damage": 2, "radius": 42 } },
+        { "type": "melee", "damage": 1.5, "trigger": 13, "reach": 27, "windup": 0.17, "recover": 0.3, "daze": 0.55 }
       ],
       "defense": { "cover": true, "roll": true, "frontShield": false, "backstab": false },
       "ai": null,
       "interaction": null,
       "onDeath": "respawn",
       "animations": {
-        "idle": "idle", "move": "run", "walk": "walk", "crouch": "crouch", "aim": "aim", "melee": null, "die": "die",
+        "idle": "idle", "move": "run", "walk": "walk", "crouch": "crouch", "aim": "aim", "melee": "butt", "die": "die",
         "stop": "skid", "jump": "jump", "fall": "fall", "roll": "roll", "climb": "climb",
-        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "hurt": "hurt"
+        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "drink": "drink", "pilot": "pilot", "hurt": "hurt"
       }
     },
 

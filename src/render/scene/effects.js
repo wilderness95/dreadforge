@@ -5,12 +5,14 @@ import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
+import { addDrone } from './objects.js';
 
 const floatingDust = Array.from({ length: 34 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
 
 export function addEffects() {
   addBullets();
   addBombs();
+  addFlyingDrone();
   addParticles();
   addFlashes();
   addFloatingDust();
@@ -35,13 +37,20 @@ function addBombs() {
   }
 }
 
+function addFlyingDrone() {
+  const d = game.drone;
+  if (!d) return;
+  addDrone(d.x, d.y + Math.sin(game.time * 9) * 0.6, d.dir, game.time * 47, -d.vx * 0.0028);
+  sprite(d.x + d.dir * 6, d.y, 9, 4, 4, 0, 0, [255, 110, 50], 0.9);
+}
+
 function addParticles() {
   for (const q of game.particles) {
     if (q.k === 'd') {
       const a = clamp(q.l / q.l0, 0, 1),
         R = q.r * (3.4 - a * 2);
       sprite(q.x, q.y, 7, R, R, 0, 1, [q.c[0] * 0.42, q.c[1] * 0.4, q.c[2] * 0.38], a * 0.5, q.r * 3);
-    } else if (q.k === 's') addModel('shell', placeModel(q.x, q.y, 6, { roll: -q.a, s: 1.2 }));
+    } else if (q.k === 's') addModel('shell', placeModel(q.x, q.y, 6, { roll: -q.a, s: q.s ?? 1.2 }));
     else {
       const a = clamp(q.l * 4, 0, 1),
         hot = q.c[1] !== 'a' && q.c[1] !== 'c' && q.c[1] !== '7' && q.c[1] !== '8' && q.c[1] !== '5' && q.c[1] !== '9',

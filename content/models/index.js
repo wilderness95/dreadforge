@@ -1,7 +1,11 @@
 // Modelljegyzék: a kódban használt név -> fájl (kiterjesztés nélkül).
 // Modell cseréje: írd felül a .mesh fájlt. Új modell: új fájl, és egy sor ide.
 export const MODEL_FILES = {
-  // Szereplők. Korom (hero) modellje kódból épül: hero.js
+  // Szereplők
+  hero: 'characters/hero', // Korom, kezek nélkül
+  handGrip: 'characters/hero-hand-grip', // Korom keze markolva
+  handTrigger: 'characters/hero-hand-trigger', // … ujja a ravaszon
+  handRelaxed: 'characters/hero-hand-relaxed', // … lazán
   G: 'characters/guard', // Őr
   H: 'characters/heavy', // Páncélos
   O: 'characters/overseer', // A Felvigyázó
@@ -12,6 +16,8 @@ export const MODEL_FILES = {
 
   // Fegyverek
   shotgun: 'weapons/shotgun', // Lefűrészelt puska
+  pistol: 'weapons/pistol', // Pisztoly
+  machinegun: 'weapons/machinegun', // Gépfegyver
   rifle: 'weapons/rifle', // Őrpuska
   cannon: 'weapons/cannon', // Forgócsöves ágyú
   magnum: 'weapons/magnum', // Nehéz pisztoly
@@ -36,16 +42,25 @@ export const MODEL_FILES = {
   brk0: 'structures/cracked-wall-a', // Repedt fal köve
   brk1: 'structures/cracked-wall-b', // Repedt fal köve
   spikes: 'structures/spikes', // Tüskék
+  bridgeHead: 'structures/beam-head', // A sugárhíd egyik feje
+  gateHead: 'structures/gate-head', // A sugárkapu egyik feje
 
   // Tárgyak és díszek
   torch: 'props/torch', // Fáklya
   lantern: 'props/lantern', // Mentőlámpás
   lglass: 'props/lantern-glass', // A lámpás üvege
   crate: 'props/bomb-crate', // Bombaláda
-  medkit: 'props/medkit', // Kötszer
+  ammo: 'props/ammo', // Lőszeres doboz
+  potion: 'props/potion', // Gyógyital
+  levitator: 'props/levitator', // Lebegtető
+  drone: 'props/drone', // Vasdongó
+  rotor: 'props/drone-rotor', // … egyik légcsavarja
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele
+  switchb: 'props/switch-base', // Sugárkapcsoló táblája
+  switcha: 'props/switch-arm', // Sugárkapcsoló kései, fogantyúja
+  crystal: 'props/crystal', // Világító kristály a titkos kamrákban
   link: 'props/chain-link', // Láncszem
   cage: 'props/cage', // Ketrec
   bones: 'props/bones', // Csontok

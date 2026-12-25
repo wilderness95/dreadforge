@@ -3,6 +3,7 @@ import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { drawOverlay } from './overlay.js';
 import { renderPasses } from './passes.js';
+import { fitCanvas } from './quality.js';
 import { getRoom } from './room/index.js';
 import { addCharacters } from './scene/characters.js';
 import { resetScene } from './scene/collector.js';
@@ -13,6 +14,7 @@ import { view } from './view.js';
 
 export function draw() {
   if (!view.ready) return;
+  fitCanvas();
   const room = getRoom(game.cam.rx, game.cam.ry);
   shakeCamera();
 

@@ -38,6 +38,68 @@
 #hud span b {
   color: var(--brass);
 }
+#hud #gun {
+  position: relative;
+  width: 58px;
+  min-height: 40px;
+  padding: 0;
+  background: #33261b;
+  box-shadow: inset 0 0 0 1px #6b5233;
+}
+#hud #gun svg {
+  width: 34px;
+  height: 34px;
+}
+#items {
+  display: flex;
+  gap: 4px;
+}
+#hud #items button {
+  position: relative;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: #1d1713;
+  box-shadow: inset 0 0 0 1px #3a2d23;
+}
+#hud #items button.on {
+  background: #33261b;
+  box-shadow: inset 0 0 0 2px var(--brass);
+}
+#items svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin: auto;
+}
+#items .empty svg {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+#gun small,
+#gun b,
+#items small,
+#items b {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+}
+#gun small,
+#items small {
+  top: 3px;
+  left: 4px;
+  color: var(--dim);
+}
+#gun b,
+#items b {
+  right: 4px;
+  bottom: 3px;
+  font-size: 15px;
+  color: var(--ink);
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
 #hud .r {
   margin-left: auto;
   display: flex;
@@ -144,13 +206,16 @@ canvas {
   }
   #pad div {
     display: grid;
-    grid-template-columns: repeat(3, min(56px, 14vw));
+    grid-template-columns: repeat(3, min(56px, 11.6vw));
     gap: 6px;
+  }
+  #pad div:last-child {
+    grid-template-columns: repeat(4, min(56px, 11.6vw));
   }
   #pad button {
     height: 54px;
     padding: 0;
-    font-size: 14px;
+    font-size: clamp(10px, 2.8vw, 14px);
     touch-action: none;
   }
   #pad .f {
@@ -162,11 +227,22 @@ canvas {
   @media (orientation: landscape) {
     #hud {
       flex-wrap: nowrap;
-      font-size: 14px;
+      gap: 4px 10px;
+      padding: 0 6px;
+      font-size: 13px;
       white-space: nowrap;
+      /* a kép keskenyebb a képernyőnél, a sáv viszont kiérhet a széléig */
+      margin-inline: calc((100% - 100vw) / 2);
     }
     #hud button {
-      font-size: 14px;
+      padding: 0 8px;
+      font-size: 13px;
+    }
+    #hud #gun {
+      width: 48px;
+    }
+    #hud #items button {
+      width: 34px;
     }
     #pad {
       position: fixed;

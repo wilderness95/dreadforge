@@ -9,6 +9,8 @@ import { NO_BONES, drawModel } from './mesh.js';
 import { cloth } from './soft-geometry.js';
 import { view } from './view.js';
 
+const HANDS = { grip: 'handGrip', trigger: 'handTrigger', relaxed: 'handRelaxed' };
+
 /* mátrixok és szövet; a tényleges rajzolás az árnyék- és a színmenetben is ugyanez */
 export function prepareFigure(k, e, x, y, o = {}) {
   const { model } = CHARACTERS[k];
@@ -18,6 +20,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     dir = (e.fs ?? e.dir) < 0 ? -1 : 1,
     wp = (q) => transform(W0, q),
     l = [{ m: k, W: W0, b: P3.B }];
+  W0[14] += o.z || 0;
   if (e.show) W0[14] += 24; // A nagyított figura hátsó karja is a díszlet elé kerüljön.
   const G = P3.gun && mulMat(W0, P3.gun);
   if (k === 'hero' && (G || P3.sling)) {
@@ -25,7 +28,10 @@ export function prepareFigure(k, e, x, y, o = {}) {
     const q = new Float32Array(IDENTITY);
     q[12] = e.out?.pu || 0;
     b.set(q, 16);
-    l.push({ m: 'shotgun', W: G || mulMat(W0, P3.sling), b });
+    l.push({ m: e.weapon ?? 'shotgun', W: G || mulMat(W0, P3.sling), b, held: true });
+  }
+  if (P3.hands) {
+    for (const { model, frame } of P3.hands) l.push({ m: HANDS[model], W: mulMat(W0, frame) });
   } else if (k === 'G') l.push({ m: 'rifle', W: G });
   else if (k === 'H') {
     const b = new Float32Array(NO_BONES),
@@ -69,8 +75,8 @@ export function drawFigure(f) {
   for (const q of f.l)
     drawModel(q.m, q.W, {
       b: q.b || NO_BONES,
-      t: q.m === 'shotgun' ? null : f.o.tint,
-      e: q.m === 'shotgun' && f.o.cover ? [0.035, 0.042, 0.065] : f.o.glow,
+      t: q.held ? null : f.o.tint,
+      e: q.held && f.o.cover ? [0.035, 0.042, 0.065] : f.o.glow,
       f: f.o.rim ?? 1,
       fade: f.o.alpha ?? 1,
       sd: f.o.sd || 0,

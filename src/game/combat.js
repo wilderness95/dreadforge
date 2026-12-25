@@ -5,6 +5,7 @@ import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { light, smoke, spark } from './particles.js';
 import { hud, say } from '../ui/hud.js';
+import { wallBetween } from '../world/grid.js';
 
 export function shoot(x, y, d, who, weapon, barrel = 0) {
   // A hosszabb hátranyúlás ne ugorja át a közeli célpontokat.
@@ -12,7 +13,7 @@ export function shoot(x, y, d, who, weapon, barrel = 0) {
   x += d * barrel;
   game.flashes.push({ x, y, r: who ? 50 : 92, l: 0.085, d, big: !who });
   spark(x, y, 6, '#ffd98a', 70, 60);
-  smoke(x + d * 3, y, who ? 3 : 7, d);
+  smoke(x + d * 3, y, who || weapon.auto ? 3 : 7, d);
 }
 
 // gurulás közben nem sebezhető
@@ -39,16 +40,17 @@ export function hurt(n, why) {
   }
 }
 
-export function hitEnemy(e, n, d, boom) {
+// how: 'bomb' vagy 'melee'; ezek a fedezéken és a pajzson is átjutnak
+export function hitEnemy(e, n, d, how) {
   if (e.st === 'dead') return false;
-  if (!boom && e.st === 'cov') return false;
+  if (!how && e.st === 'cov') return false;
   const { defense } = CHARACTERS[e.k];
-  if (!boom && e.sh && d === -e.dir) {
+  if (!how && e.sh && d === -e.dir) {
     spark(e.x + e.dir * 16, e.y - 24, 6, '#ffe2a0');
     SFX.clang();
     return true;
   }
-  if (!boom && defense.backstab && e.st === 'pat' && d === e.dir) n = Math.max(9, e.hp);
+  if (how !== 'bomb' && defense.backstab && e.st === 'pat' && d === e.dir) n = Math.max(9, e.hp);
   e.hp -= n;
   e.w = 0.06;
   e.fl = 1;
@@ -67,6 +69,49 @@ export function hitEnemy(e, n, d, boom) {
     }
   }
   return true;
+}
+
+// Akit Korom puskatussal elérhet: előtte áll, egy szinten vele, és nincs köztük fal.
+export function inReach(reach) {
+  const p = game.player;
+  return game.entities.filter((e) => {
+    const ahead = (e.x - p.x) * p.dir;
+    return (
+      'GHOC'.includes(e.k) &&
+      e.st !== 'dead' &&
+      Math.abs(e.y - p.y) < 20 &&
+      ahead > -4 &&
+      ahead < reach &&
+      !wallBetween(p.x, e.x, p.y)
+    );
+  });
+}
+
+// Az ütés a fedezékből is kizökkent, és elszédíti az ellenfelet. A Felvigyázó nem szédül meg, de leengedi tőle a pajzsát.
+export function strike({ damage, reach, daze }) {
+  const { dir } = game.player,
+    targets = inReach(reach);
+  for (const e of targets) {
+    const { ai, role } = CHARACTERS[e.k];
+    spark(e.x - dir * 6, e.y - 26, 8, '#ffe2a0', 90);
+    if (e.sh && dir === -e.dir) {
+      SFX.clang();
+      e.st = 'wind';
+      e.t = ai.reaim;
+      continue;
+    }
+    hitEnemy(e, damage, dir, 'melee');
+    if (e.st === 'dead' || role === 'boss') continue;
+    e.daze = daze;
+    e.kv = dir * 28;
+    e.st = 'wind';
+    e.t = ai?.reaim ?? 0;
+    e.lost = 0;
+  }
+  if (!targets.length) return;
+  SFX.thud();
+  game.hitStop = Math.max(game.hitStop, 0.05);
+  game.shake = Math.max(game.shake, 0.14);
 }
 
 function die(e, d) {
@@ -126,7 +171,7 @@ export function boom(b) {
   if (!b.foe)
     game.entities.forEach((e) => {
       if ('GHCO'.includes(e.k) && e.st !== 'dead' && Math.hypot(e.x - b.x, e.y - 16 - b.y) < radius)
-        hitEnemy(e, damage, Math.sign(e.x - b.x) || 1, 1);
+        hitEnemy(e, damage, Math.sign(e.x - b.x) || 1, 'bomb');
       if (e.k === 'W' && e.closed && Math.hypot(e.x - b.x, e.y - 20 - b.y) < radius + 2) {
         e.closed = false;
         spark(e.x, e.y - 24, 40, '#8a776c', 110);

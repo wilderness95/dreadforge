@@ -1,5 +1,6 @@
 // A világ egy lépése (1/60 másodperc).
 import { RUN_GAIT } from '../../content/animations/gaits.js';
+import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { CHARACTERS } from '../core/characters.js';
@@ -7,9 +8,14 @@ import { ROOM_W, TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
+import { noticeBridge, saveBeams, updateBeam, updateSwitch } from './beams.js';
 import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
+import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies.js';
+import { isGunPickup, pickUpGun } from './guns.js';
+import { pickUp } from './inventory.js';
 import { spark } from './particles.js';
+import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
@@ -30,14 +36,18 @@ export function updateGame(dt) {
   updatePlayer(dt);
   if (game.mode !== 'play' || id !== game.levelIndex) return;
   setCam();
+  updateDrone(dt);
   for (const e of game.entities) {
     if (e.k === 'E') {
       const ty = e.stops[e.i] * TILE;
       if (Math.abs(ty - e.y) > 0.5) {
-        const m = clamp(ty - e.y, -52 * dt, 52 * dt),
+        const speed = e.own ? ITEMS.levitator.speed : 52;
+        const m = clamp(ty - e.y, -speed * dt, speed * dt),
           on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y);
         e.y += m;
         if (on) game.player.y = e.y;
+        // a keskeny lebegtetőn középre húzza, hogy ne súrolja a falat
+        if (on === e && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * dt, 40 * dt);
       } else {
         e.y = ty;
         e.mv = 0;
@@ -45,7 +55,7 @@ export function updateGame(dt) {
           game.player.g &&
           !liftAt(game.player.x, game.player.y) &&
           game.player.x > e.x - 44 &&
-          game.player.x < e.x + 92
+          game.player.x < e.x + e.w + 44
         ) {
           const i = e.stops.indexOf(Math.round(game.player.y / TILE));
           if (i >= 0 && i !== e.i) {
@@ -61,7 +71,11 @@ export function updateGame(dt) {
       if (!e.closed) e.open = Math.min(1, e.open + dt * 1.6);
       continue;
     }
+    if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, dt);
     if (!inRoom(e)) continue;
+    if (e.k === 'bridge') noticeBridge(e);
+    else if (e.k === 'switch') updateSwitch(e, dt);
+    else if (e.k === 'fall') noticeFall(e, dt);
     if ('GHOC'.includes(e.k)) updateEnemy(e, dt);
     else if (e.k === 'M') {
       if (e.free || e.dead) e.t += dt;
@@ -83,14 +97,10 @@ export function updateGame(dt) {
         say('Megvan a kulcs.', 3);
         hud();
       }
-      if (e.k === '+' && game.player.hp < body.hp) {
-        e.done = 1;
-        game.player.hp = Math.min(body.hp, game.player.hp + 3);
-        SFX.pick();
-        hud();
-      }
+      if (PICKUPS[e.k]) pickUp(e);
+      if (isGunPickup(e.k)) pickUpGun(e);
       if (e.k === 'S' && !(game.checkpoint.x === e.x && game.checkpoint.y === e.y)) {
-        game.checkpoint = { x: e.x, y: e.y };
+        game.checkpoint = { x: e.x, y: e.y, beams: saveBeams() };
         SFX.pick();
         say('A lámpás ég. Innen folytathatod.', 2.5);
       }

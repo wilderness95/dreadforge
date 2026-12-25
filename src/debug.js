@@ -80,7 +80,16 @@ window.hamu = {
     return game.cam;
   },
   set bombN(v) {
-    game.bombCount = v;
+    game.items.bomb = v;
+  },
+  get items() {
+    return game.items;
+  },
+  get drone() {
+    return game.drone;
+  },
+  get beams() {
+    return game.beams;
   },
   cell,
   solid,
