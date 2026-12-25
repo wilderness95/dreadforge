@@ -697,8 +697,8 @@ export function buildStained() {
   const glass = new Layer((p) => {
     const { id, color, gap } = pane(p[0], p[1]),
       v = 0.55 + 0.5 * noise(p[0] * 0.35 + id * 3, p[1] * 0.35, id) + 0.15 * noise(p[0] * 2, p[1] * 2, id);
-    if (gap < 0.2) return { color: [20, 19, 20], material: 13 };
-    return { color: shade(color, v * 0.8), material: GLOW };
+    // az ólomkeret széle fokozatosan sötétedik, különben nagyban recés lenne
+    return { color: mix([13, 12, 14], shade(color, v * 0.8), smooth(0.06, 0.46, gap)), material: GLOW };
   }).add({
     box: [
       [-W - 0.4, -H - 0.4, -0.6],

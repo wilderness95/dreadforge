@@ -40,7 +40,16 @@ export const PROPS = {
   speaker: { name: 'Hangszóró', group: 'Tárgyak', model: 'speaker', on: 'ceiling', dy: 1, z: -13 },
   camera: { adjust: [], name: 'Kamera', group: 'Tárgyak', model: 'camera', on: 'ceiling', dy: 9, z: -10 },
 
-  torch: { name: 'Fáklya', group: 'Fények', model: 'torch', on: 'floor', z: -11, clear: 34, flames: [{ up: 27 }] },
+  torch: {
+    name: 'Fáklya',
+    group: 'Fények',
+    model: 'torch',
+    on: 'floor',
+    z: -11,
+    half: 9,
+    clear: 34,
+    flames: [{ up: 27 }],
+  },
   furnace: {
     name: 'Kemence',
     group: 'Fények',
