@@ -66,3 +66,18 @@ export const rusty =
   };
 
 export const glow = (color) => () => ({ color, material: 4 });
+
+// A Vaskorona jele: koronás szem. u, v: hely a jel közepétől, 1 = a szem fél szélessége. Színt ad, vagy semmit.
+export function eyeSign(u, v, { ink = [168, 154, 132], iris = [132, 26, 18] } = {}) {
+  const w = Math.abs(u),
+    lid = 0.52 * (1 - w * w),
+    r = Math.hypot(u, v);
+  if (r < 0.15) return [16, 12, 12];
+  if (r < 0.34) return iris;
+  if (w < 1 && Math.abs(v) < lid && Math.abs(v) > lid - 0.15) return ink;
+  // három ág a szem fölött
+  if (w < 0.86 && v > 0.62 && v < 0.78) return ink;
+  if (v >= 0.78 && v < 1.35 && [0, -0.72, 0.72].some((x) => Math.abs(u - x) < 0.17 * (1 - (v - 0.78) / 0.62)))
+    return ink;
+  return undefined;
+}

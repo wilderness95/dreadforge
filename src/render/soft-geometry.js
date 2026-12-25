@@ -60,7 +60,7 @@ export function cloth(bat, p, z, w0, w1, c, o = {}) {
           -nx * sl,
           -ny * sl,
           1,
-          [c[0] * (0.6 + 0.4 * sh), c[1] * (0.6 + 0.4 * sh), c[2] * (0.6 + 0.4 * sh)],
+          c.map((v) => v * (0.6 + 0.4 * sh) * (1 - 0.45 * t)), // az alja porosabb, sötétebb
           o.mat ?? 1,
           0.35 + 0.65 * sh,
         ),

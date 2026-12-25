@@ -1,4 +1,5 @@
-// A Felvigyázó: lila-arany díszpáncél, koponyamaszk izzó szemekkel, vaskorona, prémgallér, tüskés vállak.
+// A Felvigyázó: feketére lakkozott, lilásan derengő díszpáncél kopott bronzszegéllyel, koponyamaszk izzó szemekkel,
+// vaskorona, prémgallér, tüskés vállak, elöl vörös lebernyeg a koronás szemmel.
 import { ball, block, limb, noise, ring, rod, tube } from './shapes.js';
 import { creases, stack } from './folds.js';
 import {
@@ -32,6 +33,7 @@ import {
   SIDES,
   WOOL,
   arm,
+  leg,
   local,
   mix,
   shade,
@@ -40,10 +42,10 @@ import {
   torso,
   weighBody,
 } from './human.js';
-import { armour, fabric, glow, leather, metal } from './paint.js';
+import { armour, eyeSign, fabric, glow, leather, metal } from './paint.js';
 import { Layer, sculpt } from './sculpt.js';
 
-const PURPLE = [65, 42, 96];
+const LACQUER = [37, 29, 47];
 const H = { frame: HEAD };
 
 const skullShapes = () => ({
@@ -90,14 +92,14 @@ export function buildOverseer() {
     ...legFolds(3, 0.32),
     creases(BONES[1], 1, stack({ from: 1, to: 4.6, count: 7, height: 0.26, width: 0.4, seed: 14, spread: 1.1 }), 9),
   ];
-  const suit = new Layer(fabric([65, 60, 72], { worn: [92, 84, 98], dust: [84, 70, 62], low: 2 }))
+  const suit = new Layer(fabric([38, 34, 42], { worn: [70, 62, 74], dust: [74, 60, 52], low: 2 }))
     .over(trunk)
     .add(sleeves(1.16, 5.4))
     .add(trouserLegs(1.22, 6.4), 0.6)
     .bend((d, p) => (d > 2 ? d : d - 0.1 - puff(folds, p)));
 
-  const violet = armour(PURPLE, { rust: [66, 34, 44] });
-  const gold = metal([121, 85, 36], [170, 136, 74], 0.7);
+  const violet = armour(LACQUER, { rust: [70, 34, 34] });
+  const gold = metal([54, 42, 32], [138, 110, 74], 0.7);
   const layers = { plates: {}, trims: {} };
   for (const [name, on] of Object.entries({
     thigh: onThigh,
@@ -117,7 +119,7 @@ export function buildOverseer() {
   const caps = new Layer(gold);
   addBoots({ boots, soles, caps }, 1.26, 5);
   const shinBase = new Layer(null, { hidden: true }).over(boots).add(trouserLegs(1.2, 6.4));
-  const shins = new Layer(armour([94, 90, 91], { rust: [104, 62, 42] }), onShin),
+  const shins = new Layer(armour([50, 46, 52], { rust: [92, 50, 34] }), onShin),
     shinTrim = new Layer(gold, onShin),
     shinStraps = new Layer(leather([46, 34, 34]), onShin);
   greaves(shins, shinTrim, shinStraps, shinBase, { size: 1.22, thick: 0.42, spread: 1.25 });
@@ -208,29 +210,34 @@ export function buildOverseer() {
     const [upper, lower] = armBones(s),
       [thigh] = legBones(s),
       u = { frame: arm(s).upper };
-    // gömbölyű vállvas, alatta három lemez
+    // széles, tetőként előreugró vállvas, alatta három lemez
+    const hollow = [
+      limb(side(s, [0, 0.5, -0.4]), side(s, [0, 5, -0.2]), 1.9, 1.95, u),
+      block(side(s, [0, 0.4, -3.3]), [5, 5, 1.7], 0.2, u),
+    ];
     plates.upper
-      .add(ball(side(s, [0, 0.2, 0.55]), [2.75, 2.35, 2.35], u))
-      .cut(
-        [
-          limb(side(s, [0, 0.4, -0.2]), side(s, [0, 5, -0.2]), 1.75, 1.75, u),
-          block(side(s, [0, 3.35, 0]), [4, 2, 4], 0.1, u),
-          block(side(s, [0, 0.4, -3.2]), [4, 4, 1.7], 0.2, u),
-        ],
-        0.12,
-      );
+      .add([
+        ball(side(s, [0, 0.35, 0.7]), [3.35, 2.75, 2.9], u),
+        limb(side(s, [0, -1.9, 0.2]), side(s, [0, 0.2, 3.5]), 0.5, 0.35, { ...u, k: 0.5 }), // gerinc a vállon
+      ])
+      .cut([block(side(s, [0, 3.55, 0]), [5, 2, 5], 0.1, u), ...hollow], 0.12);
     trims.upper
-      .add(ring(side(s, [0, 1.4, 0.55]), 2.42, 0.26, 1, u))
-      .cut(block(side(s, [0, 0.4, -3.2]), [4, 4, 1.8], 0.2, u), 0.08);
-    lame(plates.upper, trims.upper, suit, upper, s, 0.62, { from: 1.4, to: 3.1, spread: 1.8 }, 0.28);
-    lame(plates.upper, trims.upper, suit, upper, s, 0.48, { from: 2.8, to: 4.5, spread: 1.6 }, 0.28);
-    for (const [i, x] of [-1.9, -1, 0, 1, 1.9].entries()) {
-      const tall = [1.5, 2.1, 2.6, 2.1, 1.5][i];
+      .add([
+        ball(side(s, [0, 1.62, 0.7]), [3.5, 0.34, 3.05], { ...u, k: 0 }),
+        limb(side(s, [0, -2.1, 0.1]), side(s, [0, 1.6, 3.7]), 0.2, 0.2, { ...u, k: 0.1 }),
+      ])
+      .cut(hollow, 0.08);
+    lame(plates.upper, trims.upper, suit, upper, s, 1.0, { from: 1.4, to: 3.1, spread: 1.9, reach: 3.6 }, 0.24);
+    lame(plates.upper, trims.upper, suit, upper, s, 0.74, { from: 2.8, to: 4.4, spread: 1.75, reach: 3.4 }, 0.24);
+    lame(plates.upper, trims.upper, suit, upper, s, 0.5, { from: 4, to: 5.7, spread: 1.6 }, 0.24);
+    // a vállról kifelé álló vaspengék
+    for (const [i, x] of [-2.2, -1.1, 0, 1.1, 2.2].entries()) {
+      const tall = [1.9, 2.9, 3.7, 2.9, 1.9][i];
       spikes.add(
         limb(
-          side(s, [x, -1.7 + Math.abs(x) * 0.45, 0.9]),
-          side(s, [x * 1.45, -1.9 - tall + Math.abs(x) * 0.4, 1.5]),
-          0.46,
+          side(s, [x, -1.9 + Math.abs(x) * 0.42, 1.1]),
+          side(s, [x * 1.5, -2 - tall + Math.abs(x) * 0.3, 2.1]),
+          0.52,
           0.05,
           u,
         ),
@@ -240,14 +247,14 @@ export function buildOverseer() {
     spikes.add(
       tube(
         [
-          [-2.3, -0.5, 1],
-          [-1.2, -1.45, 1],
-          [0, -1.8, 1],
-          [1.2, -1.45, 1],
-          [2.3, -0.5, 1],
+          [-2.8, -0.6, 1.1],
+          [-1.4, -1.8, 1.1],
+          [0, -2.25, 1.1],
+          [1.4, -1.8, 1.1],
+          [2.8, -0.6, 1.1],
         ].map((q) => side(s, q)),
-        0.3,
-        0.3,
+        0.36,
+        0.36,
         u,
         4,
       ),
@@ -261,6 +268,23 @@ export function buildOverseer() {
   }
   const gloves = addFists(new Layer(leather([40, 32, 38], [110, 88, 88])), 1.3);
 
+  /* ---------- lebernyeg elöl, a hátsó éle rongyos ---------- */
+  const hull = new Layer(null, { hidden: true })
+    .over(suit)
+    .add(both((s) => limb([0.4, 0, 0], [0.8, 9.6, 0], 2.5, 2.1, { frame: leg(s).upper, k: 1.4 })));
+  const edgeOf = (p) => 8.6 + 1.6 * noise(p[2] * 2.3, 4, 0) + 0.25 * Math.abs(p[2]);
+  const inTabard = (p) => Math.max(Math.abs(p[2]) - 2.15, span(p[1], edgeOf(p), 21.4), 0.6 - p[0]);
+  const tabard = new Layer((p, n, light, layer, edge) => {
+    const out = fabric([74, 15, 17], { worn: [112, 34, 28], dust: [60, 44, 36], low: 6 })(p, n, light, layer, edge),
+      hem = -inTabard(p);
+    if (hem > 0.12 && hem < 0.42 && p[1] < 20.6 && p[1] > edgeOf(p) + 0.6)
+      return { ...out, color: mix(out.color, [150, 116, 66], 0.8) };
+    const sign = eyeSign(p[2] / 1.45, (p[1] - 15.6) / 1.45, { ink: [168, 134, 82], iris: [20, 10, 10] });
+    return sign ? { ...out, color: mix(shade(sign, 0.4 + 0.6 * light), out.color, 0.18) } : out;
+  })
+    .plate(hull, 0.5, inTabard, 0.12)
+    .bend((d, p) => (d > 1 ? d : d - 0.16 * Math.sin(p[2] * 2.6 + p[1] * 0.12) * smooth(20, 13, p[1])));
+
   /* ---------- prémgallér ---------- */
   const fur = new Layer((p, n, light, layer, edge) => {
     const lock = noise(p[0] * 2.6, p[1] * 1.1, p[2] * 2.6);
@@ -268,9 +292,9 @@ export function buildOverseer() {
     return { color: shade(c, 0.35 + 0.7 * light), material: WOOL };
   }, onChest)
     .add([
-      ring([-0.5, 33.6, 0], 2.7, 1.05, 1),
-      ...both((s) => limb([-0.6, 33.7, s * 2.4], [0.4, 32.8, s * 4.1], 1.05, 0.7, { k: 0.5 })),
-      ball([-2.4, 33.3, 0], [1.3, 1.5, 2.8], { k: 0.6 }),
+      ring([-0.5, 33.6, 0], 2.9, 1.25, 1),
+      ...both((s) => limb([-0.6, 33.7, s * 2.4], [0.4, 32.8, s * 4.1], 1.25, 0.8, { k: 0.5 })),
+      ball([-2.5, 33.2, 0], [1.5, 1.8, 3.2], { k: 0.6 }),
     ])
     .bend((d, p) => {
       if (d > 1.4) return d;
@@ -301,7 +325,7 @@ export function buildOverseer() {
     limb([0, 32, 0], [0, 35.4, 0], 1.7, 1.35),
   );
   const at = ([x, y, z]) => [HEAD[12] + x, HEAD[13] + y, z];
-  const crown = new Layer(metal([70, 54, 34], [138, 110, 64], 0.8), onHead)
+  const crown = new Layer(metal([40, 36, 36], [122, 108, 92], 0.5), onHead)
     .add([
       rod(at([-0.2, 4.1, 0]), at([-0.15, 5.35, 0]), 2.42, { hollow: 0.34, round: 0.08 }),
       ring([-0.2, 4.2, 0], 2.42, 0.24, 1, { ...H, k: 0.05 }),
@@ -333,7 +357,7 @@ export function buildOverseer() {
     0,
   );
 
-  const inHead = (p, m = 0) => p[1] > 34.3 + m;
+  const inHead = (p, m = 0) => p[1] > 34.3 + m && Math.abs(p[2]) < 4.7 - m && Math.abs(p[0]) < 4.1 - m;
   return sculpt({
     layers: [
       trunk,
@@ -351,6 +375,8 @@ export function buildOverseer() {
       layers.bellyTrim,
       crest,
       pupil,
+      hull,
+      tabard,
       belt,
       buckle,
       spikes,
@@ -367,8 +393,8 @@ export function buildOverseer() {
     parts: [
       {
         box: [
-          [-5.6, -0.4, -13],
-          [5.6, 36, 13],
+          [-6, -0.4, -14.5],
+          [6, 38.6, 14.5],
         ],
         cell: 0.17,
         owns: (p) => !inHead(p, 0.14),

@@ -2,7 +2,7 @@
 import { rigidInverse, transform } from '../../src/core/matrix.js';
 import { creases, pulls, stack } from './folds.js';
 import { HAND_POSES, SIDES, arm, handShapes, leg, local, side, smooth, weighBody } from './human.js';
-import { ball, block, inflate, limb, ring } from './shapes.js';
+import { ball, block, curve, inflate, limb, ring } from './shapes.js';
 
 export const both = (make) => SIDES.map(make).flat(9);
 // a két határ között negatív
@@ -205,4 +205,54 @@ export function drapes(frame, s, from, to, list) {
     }
     return sum;
   };
+}
+
+// szegecsek egy lemez felszínén; at: [előre, fel, oldalra] pontok, a legközelebbi felületre ülnek
+export const studs = (base, at, radius = 0.17, o = {}) =>
+  at.map((point) => ball(base.snap(point), radius, { k: 0, ...o }));
+
+// Egymásra boruló lemezek a from és a to magasság között: a lemez alja kiáll, alatta mély árok. at(p): a magasság
+export const lames = (from, to, count, height, at = (p) => p[1]) => {
+  const size = (to - from) / count;
+  return (p) => {
+    const y = (at(p) - from) / size;
+    if (y < 0 || y > count) return 0;
+    const t = y - Math.floor(y); // 0 = a lemez alja
+    return height * (1 - t) - height * 0.9 * smooth(0.12, 0, t);
+  };
+};
+
+// Láncszemek egy görbe mentén, felváltva elforgatva. size: egy szem fél hossza, wire: a vastagsága
+export function links(points, size = 0.62, wire = 0.17, o = {}) {
+  const path = curve(points, 14),
+    out = [];
+  let walked = size * 0.75;
+  for (let i = 1, n = 0; i < path.length; i++) {
+    const a = path[i - 1],
+      d = path[i].map((v, k) => v - a[k]),
+      length = Math.hypot(...d) || 1e-6,
+      t = d.map((v) => v / length);
+    for (; walked <= length; walked += size * 1.45, n++) {
+      const centre = a.map((v, k) => v + t[k] * walked),
+        up = Math.abs(t[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0],
+        cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+        side = cross(t, up),
+        l = Math.hypot(...side),
+        across =
+          n % 2
+            ? side.map((v) => v / l)
+            : cross(
+                t,
+                side.map((v) => v / l),
+              );
+      const at = (k) => {
+        const c = Math.cos((k / 8) * Math.PI * 2),
+          s = Math.sin((k / 8) * Math.PI * 2);
+        return centre.map((v, j) => v + t[j] * c * size + across[j] * s * size * 0.6);
+      };
+      for (let k = 0; k < 8; k++) out.push(limb(at(k), at(k + 1), wire, wire, { k: k ? 0.04 : 0, ...o }));
+    }
+    walked -= length;
+  }
+  return out;
 }

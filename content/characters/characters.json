@@ -409,7 +409,7 @@
         "yaw": 0.40,
         "attachments": ["magnum", "shield"],
         "cloth": [
-          { "id": "cape", "anchor": "chest", "points": 11, "segment": 3.50, "color": "#3a0e12" }
+          { "id": "cape", "anchor": "chest", "points": 11, "segment": 3.50, "color": "#260709" }
         ]
       },
       "body": { "hp": 27, "hitHalfWidth": 14, "hitHeight": 44, "invulnerable": null },

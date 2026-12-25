@@ -59,7 +59,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
       3.6 * s,
       8 * s,
       hex(color),
-      { sd: 5, fold: 8, tear: 2.4, floor: y },
+      { sd: 5, fold: 11, amp: 1.25, tear: 4.2, floor: y },
     );
   }
   if (k === 'G' && points) {
