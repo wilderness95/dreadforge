@@ -7,6 +7,7 @@ import { loadWanted } from './level-models.js';
 import { fitCanvas } from './quality.js';
 import { getRoom } from './room/index.js';
 import { renderScene } from './scene/index.js';
+import { isCalm } from './slide.js';
 import { view } from './view.js';
 
 export function draw() {
@@ -21,7 +22,7 @@ export function draw() {
 }
 
 function shakeCamera() {
-  const calm = !settings.shake || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const calm = isCalm();
   view.shakeX = game.shake > 0 && !calm ? rnd(-1, 1) * game.shake * 7 : 0;
   view.shakeY = game.shake > 0 && !calm ? rnd(-1, 1) * game.shake * 5 : 0;
 }

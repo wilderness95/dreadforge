@@ -55,6 +55,10 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Hogy hol milyen díszletet szórjon szét a gép                          | a stílus `decorate` része: `content/themes/`, a közös rész: `src/render/room/decor.js`                                             |
 | **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret     | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))                                                         |
 | **Nehézségi fokozatokat**: mennyit bírnak, sebeznek, milyen gyorsak   | `content/difficulty.js` ([lásd lent](#nehézség))                                                                                   |
+| Mit ér a hordó, a láda, a függő teher; mi van a ládában               | `content/levels/breakables.js`, a működésük: `src/game/breakables.js`                                                              |
+| Mikor bújnak, menekülnek az őrök a hordó elől                         | `src/game/enemies/caution.js`                                                                                                      |
+| Pontozást, fokozatokat, a kiszabadítottakért járó életerőt            | `content/rewards.js` ([lásd lent](#értékelés-életerő))                                                                             |
+| A térkép kinézetét, jeleit                                            | `src/ui/map.js`, `src/ui/map-marks.js`                                                                                             |
 | Mit jegyezzen meg a mentés, és mikor                                  | `src/game/save.js`, a pályán belüli állást: `src/game/progress.js`                                                                 |
 | Mit mérjen a játéknapló                                               | `src/game/journal.js`, a tárolója: `src/game/journal-store.js`                                                                     |
 | A játéknapló lapját, javaslatait                                      | `journal/` ([leírás](journal/README.md))                                                                                           |
@@ -65,12 +69,14 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | A találat és a robbanás szabályait                                    | `src/game/combat.js`                                                                                                               |
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                                                                         |
 | Billentyűket                                                          | `src/ui/input.js`                                                                                                                  |
+| A kontroller gombjait                                                 | `src/ui/gamepad.js`                                                                                                                |
 | Betöltőcsíkot                                                         | `src/ui/loading.js`, a menete: `src/render/boot.js`                                                                                |
 | Melyik pályához mely modellek töltődjenek le                          | `src/render/level-models.js`                                                                                                       |
 | Menüpontokat, a menü oldalait                                         | `src/ui/pages.js`                                                                                                                  |
 | Feliratokat, állapotsávot, kinézetet                                  | `index.html`, `styles/`, `src/ui/`                                                                                                 |
 | A retró mód színeit, képpontjainak méretét                            | `src/render/shaders/retro.js`                                                                                                      |
 | Fényt, árnyékot, képhatásokat                                         | `src/render/passes.js`, `src/render/shaders/`                                                                                      |
+| A teremváltás csúszását                                               | `src/render/slide.js`                                                                                                              |
 | Felületek mintáját (bőr, farmer, acél…)                               | `src/render/shaders/mesh.js`                                                                                                       |
 | Képélességet, a géphez igazodó felbontást                             | `src/render/quality.js`                                                                                                            |
 
@@ -122,6 +128,27 @@ tools/story/      ebből készülnek a történet képei
 A játék a pályák elején és minden lámpásnál ment, a **Folytatás** az utolsó lámpáshoz visz vissza.
 
 A nagy pályákon az utak visszatérnek: egy kulcs vagy kapcsoló sokszor egy régebbi ajtót, rövidítést nyit.
+
+## Irányítás
+
+A billentyűk a menüben, az **Irányítás** lapon vannak. Ha kontroller van csatlakoztatva, ugyanott annak a gombjai látszanak; a menü is kezelhető vele.
+
+A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van rajta, ahol Korom már járt; ahová még vezet út, azt nyíl jelzi. Rajta maradnak a leláncolt rabok, a zárt ajtók, a kapcsolók, a lámpások és az otthagyott tárgyak.
+
+## Harc
+
+- **Lopakodás:** a futó lépteket a közeli őrök meghallják. Aki sétálva (F) vagy guggolva kerül egy gyanútlan ellenfél mögé, puskatussal (V) egyetlen ütéssel, csendben leszámolhat vele.
+- **Közelről** a puska nagyobbat üt, hátralöki és elszédíti az ellenfelet.
+- **Olajoshordó:** az első golyótól kigyullad, és bő egy másodperc múlva robban; a másodiktól azonnal. Elviszi, aki mellette áll, áttöri a repedt falat, és a közeli hordót is begyújtja. Az őrök az égő hordó elől elszaladnak, és abba, amelyik mellettük áll, nem lőnek bele.
+- **Láda:** lövésre, ütésre széttörik. Addig megfogja a golyót, tehát fedezék. Néha elemózsia van benne: egy életerőt ad.
+- **Függő teher:** ha ellövöd a láncát, lezuhan arra, aki alatta áll. A Kohómester, a Jégszarvú és a Felvigyázó csarnokában is lóg kettő.
+- **Ha Korom elesik,** lövésre, használatra vagy ugrásra azonnal folytatódik a játék a lámpástól.
+
+## Értékelés, életerő
+
+Minden pálya végén kiderül, hány rabot szabadítottál ki, hány titkos helyet találtál meg, hányszor estél el, és mennyi ideig tartott. Az időért nem jár pont, a többiből áll össze a fokozat: Salak, Vas, Acél vagy Arany. Aki rabot vagy túlélőt lő le, pontot veszít. A legjobb eredmény a **Pályák** lapon látszik.
+
+Az összesen 15., 35., 60. és 90. kiszabadított ember után Korom egy-egy életerővel többet bír.
 
 ## Ellenfelek
 
@@ -210,7 +237,7 @@ Korom egy pisztollyal indul. A puskát a második pálya végén a Kohómestert�
 | Lefűrészelt puska | Lassú, de nagyot üt. Alkatrésszel kétszer fejleszthető.                     | nem fogy                                        |
 | Gépfegyver        | Nyomva tartva sorozatot lő.                                                 | 40 lövés egy fegyver vagy doboz, legfeljebb 120 |
 
-A **V** (vagy H) puskatussal üt. Az ütés a fedezékbe húzódott ellenfelet is eléri, hátralöki és elszédíti; hátulról kétszeres a sebzése, akárcsak a golyónak, de aki még ép, az egy találatba sosem hal bele. A Felvigyázó nem szédül el, de leengedi tőle a pajzsát. Ha az ellenfél már testközelben van, a tűz gomb is ütést ad. A rabokat az ütés nem bántja.
+A **V** (vagy H) puskatussal üt. Az ütés a fedezékbe húzódott ellenfelet is eléri, hátralöki és elszédíti; hátulról kétszeres a sebzése, akárcsak a golyónak. Aki még ép, az egy golyóba sosem hal bele; ütésbe csak akkor, ha hátulról éri, és nem vette észre Koromot. A Felvigyázó nem szédül el, de leengedi tőle a pajzsát. Ha az ellenfél már testközelben van, a tűz gomb is ütést ad. A rabokat az ütés nem bántja.
 
 A számok (sebzés, tűzgyorsaság, tár, az ütés ereje) az adatlapon vannak. A fegyverek és a lőszer pályáról pályára megmaradnak.
 

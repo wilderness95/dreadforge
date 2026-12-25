@@ -10,6 +10,7 @@ import { isShouting } from '../game/speech.js';
 import { isPadInUse } from '../ui/gamepad.js';
 import { fightingBoss, textsOf } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
+import { slideNow } from './slide.js';
 
 // a vászonra írt betűket a böngésző csak az első használatkor töltené le: addig más betűvel villanna fel a szöveg
 for (const font of ['500 8px "Saira Condensed"', '700 8px "Saira Condensed"', '11px "Saira Stencil One"'])
@@ -28,7 +29,8 @@ export function drawOverlay() {
   const z = cw / ROOM_W;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cw, ch2);
-  ctx.setTransform(z, 0, 0, z, -game.cam.x * z, -game.cam.y * z);
+  const { x: slideX, y: slideY } = slideNow() ?? { x: 0, y: 0 };
+  ctx.setTransform(z, 0, 0, z, slideX * cw - game.cam.x * z, slideY * ch2 - game.cam.y * z);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   drawAlerts();

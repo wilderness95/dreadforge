@@ -37,6 +37,12 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 
 Amíg egy pályán főnök él, a kijárat zárva. Az `o` nem számít főnöknek: ő csak megfutamodik, ezért legyen a pályán `O` is, ahol újra lehet vele találkozni.
 
+| Jel | Robban, törik, zuhan                                          |
+| --- | ------------------------------------------------------------- |
+| `0` | olajoshordó                                                   |
+| `l` | láda (kis L)                                                  |
+| `t` | függő teher; a mennyezet alatti csempére, nem a padlóra kerül |
+
 Kulcsok és ajtók. Egy kulcs egyetlen, ugyanolyan színű ajtót nyit, és el is fogy:
 
 | Szín  | Kulcs | Ajtó |
@@ -101,6 +107,14 @@ survivors: [
 ```
 
 A külsők és az ajándékok neve a `content/characters/survivors.js` fájlban van. Kulcsot csak akkor adjon túlélő, ha a térképen is van másik: a túlélő meghalhat, és akkor Korom elakadna.
+
+## Hordó, láda, függő teher
+
+A számaik a `breakables.js` fájlban vannak.
+
+- **Olajoshordó:** oda való, ahol ellenfél jár el mellette. Rabtól, túlélőtől legalább három csempére álljon, különben a robbanás őt is megöli. A repedt falat is áttöri, ha mellette áll: így bomba nélkül is nyílik.
+- **Láda:** megfogja a golyót, ezért fedezék is. Az utat nem zárja el. Hogy mi van benne, az a helyétől függ, ezért újrakezdés után is ugyanaz.
+- **Függő teher:** csarnokba vagy a padló rése fölé való, ahol a lánca egy magasságban van egy peremmel: Korom onnan tudja ellőni. Alatta legyen, akire rászakad.
 
 ## Melyik ellenfélnek mekkora hely kell
 

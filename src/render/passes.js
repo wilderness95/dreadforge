@@ -10,6 +10,7 @@ import { draws, figures, lights } from './scene/collector.js';
 import { KEY_LIGHT, meshPass, shadowMatrix } from './shadow.js';
 import { drawSprites } from './sprites.js';
 import { RETRO_BACK } from './shaders/retro.js';
+import { slideNow, startSlide } from './slide.js';
 import { SHADOW_SIZE } from './targets.js';
 import { view } from './view.js';
 
@@ -41,6 +42,7 @@ export function passes(room) {
 }
 
 export function renderPasses(room) {
+  startSlide();
   for (const pass of passes(room)) pass();
 }
 
@@ -157,10 +159,7 @@ function postPass([shakeX, shakeY]) {
     w = canvas.width,
     h = canvas.height;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.viewport(Math.round((shakeX * w) / ROOM_W), -Math.round((shakeY * h) / ROOM_H), w, h);
   const u = useProgram('post');
-  bindTexture(u.uX, view.targets.h, 0);
-  bindTexture(u.uY, view.targets.b[1].t, 1);
   gl.uniform2f(u.uPx, 1 / w, 1 / h);
   gl.uniform1f(u.uSS, view.width / w);
   gl.uniform1f(u.uTm, game.time % 500);
@@ -174,5 +173,14 @@ function postPass([shakeX, shakeY]) {
   gl.uniform1f(u.uVig, view.vignette);
   gl.uniform1f(u.uRetro, view.retro ? 1 : 0);
   gl.bindVertexArray(view.emptyVao);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // x, y: hol van a kép a képernyőhöz mérve
+  const paint = (lit, glow, x = 0, y = 0) => {
+    gl.viewport(Math.round((x + shakeX / ROOM_W) * w), -Math.round((y + shakeY / ROOM_H) * h), w, h);
+    bindTexture(u.uX, lit, 0);
+    bindTexture(u.uY, glow, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const slide = slideNow();
+  if (slide) paint(slide.old.lit.t, slide.old.glow.t, slide.old.x, slide.old.y);
+  paint(view.targets.h, view.targets.b[1].t, slide?.x, slide?.y);
 }
