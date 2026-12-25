@@ -38,6 +38,7 @@ export default {
   crystal: [130, 205, 255],
   torch: { prop: 'campfire', every: 7, at: 5 },
 
+  varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     const r = spot.more(1);

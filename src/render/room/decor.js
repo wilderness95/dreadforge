@@ -122,6 +122,8 @@ function addWires(room, put) {
 }
 
 export function autoDecor(room) {
+  // ahol varied: true, ott termenként máshová esnek az oszlopok, fák
+  const shift = THEMES[room.theme].varied ? Math.floor(hash(room.rx, room.ry, room.seed + 77) * 7) : 0;
   const list = [],
     put = (prop, x, y, o = {}) => list.push({ prop, x, y, ...o });
   for (const row of [2, 5, 8])
@@ -135,7 +137,7 @@ export function autoDecor(room) {
         put,
         x,
         y,
-        k,
+        k: k + shift,
         h: hash(c, r, room.seed + 9),
         busy: isBusy(c, r),
         wet: room.falls.some((fall) => x + 26 > fall.x - fall.w && x < fall.x + fall.w && y > fall.y0 && y <= fall.y1),

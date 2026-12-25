@@ -81,7 +81,7 @@ export function sequence() {
       if (sec === 0 || am)
         osc('triangle', noteHz(R - 12 + (R < 38 ? 12 : 0)), t, t + L, envelope(t, 0.24, 0.6, L - 0.9, 0.4));
     }
-    if ((i === 0 && (sec === 3 || sec === 4 || (am && sec % 2))) || (i === 0 && game.levelIndex === 2 && sec))
+    if ((i === 0 && (sec === 3 || sec === 4 || (am && sec % 2))) || (i === 0 && q === TRACKS.at(-1) && sec))
       choir(t, [vc[0], vc[2], vc[1] + 12], st * 15.5, 0.085);
     const bp = (b8 % 4 === 3 ? q.b2 : q.b1)[i];
     if (bp !== '.' && (sec !== 0 || hot) && (sec !== 3 || hot || hv) && (!am || hot || i % 8 === 0)) {

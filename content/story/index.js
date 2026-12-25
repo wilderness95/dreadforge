@@ -54,16 +54,73 @@ export const STORY = {
     },
   ],
 
-  vaskorona: [
+  mocsar: [
     {
-      image: 'vaskorona-1.webp',
+      image: 'mocsar-1.webp',
       text: 'A kohó kihűlt. Ma már senki nem önt új láncot.',
       from: [2, 0, 1.14],
       to: [0, 0, 1.04],
     },
     {
+      image: 'mocsar-2.webp',
+      text: 'De a fellegvárig három vidéken át vezet az út. Az első a láp, ahová az olvasztó a mérgét eresztette.',
+      from: [-3, 0, 1.1],
+      to: [3, 0, 1.1],
+    },
+    {
+      image: 'mocsar-3.webp',
+      text: 'Az őrök etetnek odalent valamit. Azokkal, akik már nem bírnak dolgozni.',
+      from: [0, 0, 1.02],
+      to: [0, 1, 1.16],
+    },
+  ],
+
+  kanyon: [
+    {
+      image: 'kanyon-1.webp',
+      text: 'A láp elcsendesedett. Akiket Korom kihozott, hazafelé indultak.',
+      from: [3, 0, 1.1],
+      to: [-3, 0, 1.1],
+    },
+    {
+      image: 'kanyon-2.webp',
+      text: 'A kanyonban éjjel-nappal ásnak. A korona ércet akar, sokat, és gyorsan.',
+      from: [-2, 0, 1.12],
+      to: [2, 0, 1.06],
+    },
+    {
+      image: 'kanyon-3.webp',
+      text: 'Túl mélyre ástak. A falban fölébredt valami.',
+      from: [0, 0, 1.02],
+      to: [0, 1, 1.18],
+    },
+  ],
+
+  havas: [
+    {
+      image: 'havas-1.webp',
+      text: 'A kanyonon túl már csak a hegy van. Aki átkelt a hágón, az nem jött vissza.',
+      from: [0, 0, 1.04],
+      to: [0, 0, 1.14],
+    },
+    {
+      image: 'havas-2.webp',
+      text: 'A hágót nem katonák őrzik. A korona azt engedte rá, amit a jégben talált.',
+      from: [2, 0, 1.14],
+      to: [-1, 0, 1.04],
+    },
+  ],
+
+  vaskorona: [
+    {
+      image: 'vaskorona-1.webp',
+      text: 'Száz ember jött le Korom mögött a hegyről. Már nem menekülnek.',
+      from: [3, 0, 1.1],
+      to: [-3, 0, 1.1],
+    },
+    {
       image: 'vaskorona-2.webp',
-      text: 'A hegy tetején áll a fellegvár, a Vaskorona. Onnan jött a parancs, amelyet Korom megtagadott.',
+      text: 'Előttük áll a fellegvár, a Vaskorona. Onnan jött a parancs, amelyet Korom megtagadott.',
       from: [-3, 0, 1.1],
       to: [3, 0, 1.1],
     },
@@ -90,7 +147,7 @@ export const STORY = {
     },
     {
       image: 'end-3.webp',
-      text: 'A Vaskorona több egyetlen embernél, és ez a bánya csak az első volt. Korom megtölti a puskáját.',
+      text: 'A Vaskorona több egyetlen embernél. Van még bánya, és van még lánc. Korom megtölti a puskáját.',
       from: [0, 0, 1.16],
       to: [0, 0, 1.03],
     },
@@ -111,7 +168,7 @@ export const STORY = {
     },
     {
       image: 'blood-3.webp',
-      text: 'Nem kérdezték, miért. Nem is szóltak hozzá. Ez a bánya csak az első volt, és Korom egyedül indult a következő felé.',
+      text: 'Nem kérdezték, miért. Nem is szóltak hozzá. Van még bánya, és van még lánc. Korom egyedül indult tovább.',
       from: [3, 0, 1.1],
       to: [-3, 0, 1.1],
     },

@@ -28,6 +28,7 @@ import { newPlayer } from '../world/spawn.js';
 
 const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
 
+const LAST_GRAB = 150; // aki ennél többet zuhant, már nem tud megkapaszkodni
 const WADING = 0.62; // vízben gázolva ennyiszeres a sebessége
 
 const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
@@ -368,7 +369,7 @@ export function updatePlayer(dt) {
         p.ld = clamp(v / 230, 0.3, 1);
         dustPuff(p.x, p.y, 3 + v / 40, 1 + v / 250);
         if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.');
-      } else if (dx) {
+      } else if (dx && p.y - p.fallY < LAST_GRAB) {
         const c = Math.floor((p.x + dx * 13) / TILE),
           r = Math.round((p.y - 34) / TILE);
         if (

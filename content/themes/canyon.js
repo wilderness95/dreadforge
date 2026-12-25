@@ -41,6 +41,7 @@ export default {
   windowLight: [190, 100, 50],
   torch: { prop: 'brazier', every: 7, at: 0 },
 
+  varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     const r = spot.more(1);

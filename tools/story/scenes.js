@@ -16,6 +16,10 @@ const FLOOR = 192, // a padló; a render.js egy csempével följebb emeli az eg�
 const TUNNEL = [...Array(5).fill('#'.repeat(16)), ...Array(3).fill('.'.repeat(16)), '#'.repeat(16)];
 const OPEN = [...Array(7).fill('.'.repeat(16)), '#'.repeat(16), '#'.repeat(16)];
 
+const SHORE = [...Array(7).fill('.'.repeat(16)), '########wwwwwwww', '#'.repeat(16)],
+  LAKE = [...Array(7).fill('.'.repeat(16)), '######wwwwwwwwww', '#'.repeat(16)],
+  TUNNEL_TALL = [...Array(2).fill('#'.repeat(16)), ...Array(5).fill('.'.repeat(16)), '#'.repeat(16), '#'.repeat(16)];
+
 const at = (k, x, dir, clip, more = {}) => ({ k, x, y: FLOOR, dir, clip, at: 0.3, ...more });
 const prop = (name, x, y = FLOOR, more = {}) => ({ prop: name, x, y, ...more });
 
@@ -174,9 +178,9 @@ export const SCENES = [
     frame: [176, 156],
   },
 
-  /* ---------- a harmadik pálya előtt ---------- */
+  /* ---------- a mocsár előtt ---------- */
   {
-    id: 'vaskorona-1', // a kihűlt kohó
+    id: 'mocsar-1', // a kihűlt kohó
     theme: 1,
     props: [
       prop('scol', 124),
@@ -194,6 +198,203 @@ export const SCENES = [
       [190, 140, 60, [225, 230, 255], 1.6, 44],
     ],
     frame: [196, 156],
+  },
+  {
+    id: 'mocsar-2', // a láp széle
+    theme: 3,
+    map: SHORE,
+    props: [
+      prop('trunk', 84),
+      prop('trunk', 306, FLOOR, { s: 1.15 }),
+      prop('reeds', 142),
+      prop('shrooms', 116, FLOOR, { s: 0.8 }),
+      prop('fern', 166),
+      prop('stump', 288),
+      prop('lampion', 128, 96),
+      prop('vine', 214, 24, { len: 70 }),
+      prop('vine', 246, 24, { len: 52 }),
+      prop('vine', 268, 24, { len: 84 }),
+      prop('roots', 90, 24, { w: 120, len: 40 }),
+    ],
+    actors: [at('hero', 150, 1, 'walk', { ph: 0.1, yaw: 0.5 }), at('b', 252, -1, 'peek', { at: 0.6, out: 0.2 })],
+    lights: [
+      [160, 126, 76, [190, 230, 200], 2.4, 42],
+      [128, 124, 60, [240, 220, 120], 1.6, 34],
+      [230, 130, 90, [90, 190, 150], 1.6, 20],
+    ],
+    frame: [198, 206],
+  },
+  {
+    id: 'mocsar-3', // a Lápanya
+    theme: 3,
+    map: LAKE,
+    props: [
+      prop('trunk', 74),
+      prop('trunk', 318),
+      prop('reeds', 92),
+      prop('vine', 150, 24, { len: 66 }),
+      prop('vine', 262, 24, { len: 58 }),
+    ],
+    actors: [at('7', 206, -1, 'rear', { at: 0.5, out: 1 }), at('M', 118, 1, 'bound', { at: 1.2 })],
+    lights: [
+      [196, 110, 90, [150, 255, 130], 2, 40],
+      [240, 120, 80, [255, 170, 80], 1.4, 30],
+      [120, 140, 60, [170, 200, 220], 2, 42],
+    ],
+    frame: [184, 190],
+  },
+
+  /* ---------- a kanyon előtt ---------- */
+  {
+    id: 'kanyon-1', // hazafelé a lápból
+    theme: 3,
+    map: OPEN,
+    props: [
+      prop('trunk', 82),
+      prop('trunk', 300, FLOOR, { s: 0.9 }),
+      prop('ropeRail', 220),
+      prop('grass', 120, FLOOR, { w: 160, len: 8 }),
+      prop('shrooms', 286, FLOOR, { s: 0.7 }),
+      prop('totem', 108),
+    ],
+    actors: [
+      at('M', 268, 1, 'run', { ph: 0.3, free: 2 }),
+      at('N', 242, 1, 'walk', { look: 'woman', ph: 0.5 }),
+      at('N', 216, 1, 'walk', { look: 'miner', ph: 0.05 }),
+      at('M', 190, 1, 'run', { ph: 0.8, free: 2 }),
+      at('hero', 142, 1, 'idle', { yaw: 0.7 }),
+    ],
+    lights: [
+      [256, 126, 100, [230, 240, 190], 2.4, 42],
+      [150, 128, 70, [170, 220, 200], 2.2, 42],
+    ],
+    frame: [198, 200],
+  },
+  {
+    id: 'kanyon-2', // ásnak
+    theme: 4,
+    map: OPEN,
+    props: [
+      prop('ribs', 90),
+      prop('minecart', 262),
+      prop('rail', 262),
+      prop('tools', 164),
+      prop('brazier', 226),
+      prop('rock2', 300),
+      prop('pots', 118),
+      prop('skullPost', 204),
+    ],
+    actors: [
+      at('M', 146, 1, 'bound', { at: 0.4 }),
+      at('M', 176, 1, 'bound', { at: 1.6, fl: 0.6 }),
+      at('J', 236, -1, 'lash', { at: 0.44 }),
+      at('G', 288, -1, 'walk', { ph: 0.2 }),
+    ],
+    lights: [
+      [226, 146, 80, [255, 150, 70], 2.6, 40],
+      [156, 130, 70, [255, 200, 150], 2, 42],
+      [286, 130, 60, [255, 120, 80], 1.6, 40],
+    ],
+    frame: [212, 200],
+  },
+  {
+    id: 'kanyon-3', // a Skorpiókirálynő
+    theme: 4,
+    map: TUNNEL_TALL,
+    props: [prop('brazier', 104), prop('ribs', 292), prop('bones', 142), prop('minecart', 122), prop('rock2', 310)],
+    actors: [
+      at('8', 226, -1, 'coil', { at: 0.5, sh: true }),
+      at('G', 128, 1, 'die', { at: 3, st: 'dead', t: 0.6, fd: -1 }),
+    ],
+    lights: [
+      [214, 104, 80, [255, 190, 120], 2.4, 42],
+      [250, 130, 70, [255, 90, 50], 1.8, 30],
+      [130, 150, 60, WARM, 1.8, 36],
+    ],
+    frame: [200, 200],
+  },
+
+  /* ---------- a hágó előtt ---------- */
+  {
+    id: 'havas-1', // tábortűz a hágó alatt
+    theme: 5,
+    map: OPEN,
+    props: [
+      prop('fir', 78, FLOOR, { s: 1.2 }),
+      prop('fir', 306, FLOOR, { s: 1.1 }),
+      prop('fir', 284, FLOOR, { s: 0.75, z: -22 }),
+      prop('campfire', 190),
+      prop('logs', 244),
+      prop('sled', 118),
+      prop('drift', 150),
+      prop('drift', 270),
+    ],
+    actors: [
+      at('hero', 160, 1, 'crouch', { yaw: 0.6 }),
+      at('N', 220, -1, 'talk', { look: 'miner' }),
+      at('N', 134, 1, 'stand', { look: 'woman', at: 1.4 }),
+      at('M', 262, -1, 'stand', { free: 2 }),
+    ],
+    lights: [
+      [190, 160, 90, [255, 150, 70], 3, 38],
+      [150, 124, 60, [170, 195, 255], 1.6, 42],
+      [240, 124, 60, [170, 195, 255], 1.4, 42],
+    ],
+    ambient: 1.35,
+    frame: [192, 190],
+  },
+  {
+    id: 'havas-2', // a Jégszarvú
+    theme: 5,
+    map: OPEN,
+    props: [
+      prop('icePillar', 108),
+      prop('icePillar', 296),
+      prop('iceShards', 268),
+      prop('iceShards', 136, FLOOR, { s: 0.8 }),
+      prop('spears', 284),
+      prop('drift', 170),
+    ],
+    actors: [at('9', 212, -1, 'roar', { at: 0.6 }), at('H', 140, 1, 'die', { at: 3, st: 'dead', t: 0.6, fd: -1 })],
+    lights: [
+      [186, 110, 90, [190, 215, 255], 1.5, 46],
+      [240, 140, 70, [90, 150, 255], 1.6, 30],
+      [150, 150, 60, [255, 180, 130], 1, 40],
+    ],
+    ambient: 1.35,
+    frame: [196, 196],
+  },
+
+  /* ---------- a fellegvár előtt ---------- */
+  {
+    id: 'vaskorona-1', // száz ember a hegyről lefelé
+    theme: 5,
+    map: OPEN,
+    props: [
+      prop('fir', 70, FLOOR, { s: 1.1 }),
+      prop('fir', 320, FLOOR, { s: 1.2 }),
+      prop('torch', 126),
+      prop('torch', 206),
+      prop('drift', 250),
+      prop('drift', 104),
+      prop('spears', 292),
+    ],
+    actors: [
+      at('hero', 252, 1, 'walk', { ph: 0.1, yaw: 0.55 }),
+      at('N', 222, 1, 'walk', { look: 'miner', ph: 0.4 }),
+      at('M', 198, 1, 'run', { ph: 0.15, free: 2 }),
+      at('N', 176, 1, 'walk', { look: 'woman', ph: 0.75 }),
+      at('M', 154, 1, 'run', { ph: 0.6, free: 2 }),
+      at('N', 132, 1, 'walk', { look: 'miner', ph: 0.95 }),
+      at('M', 110, 1, 'run', { ph: 0.9, free: 2 }),
+    ],
+    lights: [
+      [250, 128, 70, [200, 215, 255], 2.4, 42],
+      [206, 150, 80, [255, 160, 80], 2, 38],
+      [130, 150, 80, [255, 160, 80], 2, 38],
+    ],
+    ambient: 1.35,
+    frame: [192, 210],
   },
   {
     id: 'vaskorona-2', // úton a fellegvár felé

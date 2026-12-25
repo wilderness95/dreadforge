@@ -1,5 +1,5 @@
-// A zenék neve és a három pálya hangjegyei. A Vasér külön fájl: vaser.js
-/* Saját szerzemény, három tétel. Hangszerek: morgó basszus, vonósok, kórus, üst- és ipari dobok, harang, torzított gitár.
+// A zenék neve és a pályák hangjegyei, a pályák sorrendjében. A Vasér külön fájl: vaser.js
+/* Saját szerzemény, pályánként egy tétel. Hangszerek: morgó basszus, vonósok, kórus, üst- és ipari dobok, harang, torzított gitár.
    Hangulat: 1 feszült, 2 lopakodó (alig dob), 3 zúzós (gitár, teljes dob); a 0 a kapott felvétel */
 export const VASER = 4;
 
@@ -10,6 +10,7 @@ export const CHORDS = { m: [0, 3, 7], M: [0, 4, 7], d: [0, 3, 6], s: [0, 5, 7] }
 export const NOTE_CODES = { z: -1, y: -2, x: -5, a: 10, b: 11, c: 12 };
 
 export const TRACKS = [
+  // akna
   {
     bpm: 118,
     root: 40,
@@ -41,6 +42,7 @@ export const TRACKS = [
     ],
     ar: [0, 7, 12, 15, 12, 7, 3, 7],
   },
+  // olvasztó
   {
     bpm: 124,
     root: 38,
@@ -68,6 +70,92 @@ export const TRACKS = [
     ],
     ar: [0, 3, 7, 8, 7, 3, 12, 7],
   },
+  // mocsár: lassú, üresen kongó
+  {
+    bpm: 98,
+    root: 41,
+    A: ['0m', '0m', '-2M', '0m', '-4M', '-4M', '-7m', '-5M'],
+    B: ['-4M', '-7m', '0m', '-2M', '-4M', '1M', '0m', '-5M'],
+    b1: '0.....0...0..y..',
+    b2: '0...0..3..0..7..',
+    k: 'x.........x.....',
+    s: '........x.......',
+    t: '0..1......2..1..',
+    m: '......x.........',
+    le: [
+      [0, 7, 10],
+      [12, 8, 4],
+      [16, 7, 12],
+      [32, 3, 10],
+      [44, 5, 4],
+      [48, 3, 14],
+      [64, 12, 10],
+      [76, 10, 4],
+      [80, 8, 14],
+      [96, 7, 6],
+      [104, 5, 6],
+      [112, 3, 15],
+    ],
+    ar: [0, 3, 12, 8, 7, 3, 10, 7],
+  },
+  // kanyon: vágtázó dobok
+  {
+    bpm: 128,
+    root: 40,
+    A: ['0m', '-2M', '0m', '-2M', '-4M', '-2M', '0m', '0m'],
+    B: ['3M', '-2M', '0m', '0m', '-4M', '-2M', '-5M', '-5M'],
+    b1: '0.00.000.00.0.y.',
+    b2: '0.00.0a0.70.5.3.',
+    k: 'x..x..x...x.x...',
+    s: '....x.....x...x.',
+    t: '0.11.022.0.11.02',
+    m: '..............x.',
+    le: [
+      [0, 12, 3],
+      [4, 10, 3],
+      [8, 12, 7],
+      [16, 15, 3],
+      [20, 14, 3],
+      [24, 12, 7],
+      [36, 10, 11],
+      [64, 19, 6],
+      [72, 17, 3],
+      [76, 15, 3],
+      [80, 17, 14],
+      [96, 15, 6],
+      [104, 10, 6],
+      [112, 12, 15],
+    ],
+    ar: [0, 7, 10, 12, 10, 7, 5, 7],
+  },
+  // hágó: ritka dobok, magas, fagyos harangok
+  {
+    bpm: 104,
+    root: 43,
+    A: ['0m', '0m', '-4M', '3M', '-7m', '-4M', '-2M', '-5M'],
+    B: ['-4M', '3M', '-2M', '0m', '-4M', '-2M', '-7m', '-5M'],
+    b1: '0...0...0..0....',
+    b2: '0..0...7..0.3...',
+    k: 'x.......x..x....',
+    s: '....x.......x...',
+    t: '0.....1...0..2..',
+    m: '..........x.....',
+    le: [
+      [0, 19, 14],
+      [16, 15, 14],
+      [32, 17, 7],
+      [40, 15, 7],
+      [48, 14, 14],
+      [64, 12, 7],
+      [72, 14, 7],
+      [80, 15, 14],
+      [96, 20, 7],
+      [104, 19, 7],
+      [112, 14, 15],
+    ],
+    ar: [0, 12, 19, 15, 24, 19, 12, 15],
+  },
+  // fellegvár; a kórus csak itt szól végig
   {
     bpm: 108,
     root: 37,

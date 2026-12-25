@@ -41,6 +41,7 @@ export default {
   crystal: [110, 255, 170],
   torch: null,
 
+  varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     if (k % 6 === 1 && h > 0.2) put('trunk', x + 12, y, { yaw: (h - 0.5) * 0.7 });

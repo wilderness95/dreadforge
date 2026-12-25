@@ -1,7 +1,9 @@
 // Kirajzolja a történet képeit (scenes.js) a játék motorjával. Megnyitás: npm start, majd http://localhost:8080/tools/story/
 // A kész képekre kattintva letölthetők; a helyük: content/story/. Egyetlen jelenet: ?csak=akna-1
+import { BEAST_CLIPS } from '../../content/animations/beast-clips.js';
 import { MODEL_FILES } from '../../content/models/index.js';
 import { anim } from '../../src/animation/animator.js';
+import { animBeast } from '../../src/animation/beasts.js';
 import { CHARACTERS } from '../../src/core/characters.js';
 import { ROOM_H, ROOM_W, TILE } from '../../src/core/constants.js';
 import { game } from '../../src/core/state.js';
@@ -43,9 +45,11 @@ function makeActor({ k, x, y, dir, clip, at, ...more }) {
           ? { k, x, y }
           : newSoldier(k, x, y, dir);
   const e = { ...base, x0: x % 9, w: 0, ...more, dir, fs: dir };
-  anim(e, clip, 0);
+  const pose = BEAST_CLIPS[k] ? animBeast : anim;
+  pose(e, clip, 0);
   e.at = at;
-  anim(e, clip, 0);
+  e.rig = null; // rögtön a kívánt mozdulatban, átmenet nélkül
+  pose(e, clip, 0);
   return e;
 }
 
@@ -66,7 +70,7 @@ function stage(scene) {
   Object.assign(game, { mode: 'card', fade: 0, shake: 0, time: TIME - SETTLE / 60, cam: { rx: 0, ry: 0, x: 0, y: 0 } });
   game.player.hidden = true;
   const actors = scene.actors.map((a) => makeActor({ ...a, y: a.y - liftOf(scene) }));
-  game.entities = actors.filter((e) => !isLoose(e));
+  game.entities = [...game.entities.filter((e) => e.k === 'pool'), ...actors.filter((e) => !isLoose(e))];
   game.particles = [];
   return actors;
 }

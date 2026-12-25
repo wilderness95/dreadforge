@@ -1,6 +1,6 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'III. A Vaskorona',
+  name: 'VI. A Vaskorona',
   theme: 2, // fellegvár
   story: 'vaskorona', // képes történet előtte: content/story/index.js
   intro:
