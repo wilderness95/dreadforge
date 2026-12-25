@@ -18,6 +18,7 @@ import {
 } from './items.js';
 import { buildHeavy } from './heavy.js';
 import { buildHound } from './hound.js';
+import { buildLurker } from './lurker.js';
 import { buildOverseer } from './overseer.js';
 import {
   buildBanner,
@@ -116,6 +117,9 @@ import { buildOldMiner, buildWoman } from './survivor.js';
 import { buildLair, buildWraith } from './wraith.js';
 import { buildWormHead, buildWormLeg, buildWormSegment } from './worm.js';
 
+import { buildScorpion } from './scorpion.js';
+import { buildYeti } from './yeti.js';
+
 export const MODELS = {
   'characters/captive': buildCaptive,
   'characters/guard': buildGuard,
@@ -126,6 +130,12 @@ export const MODELS = {
   'characters/wraith': buildWraith,
   'characters/wraith-lair': buildLair,
   'characters/heavy': buildHeavy,
+  'characters/lurker': buildLurker,
+  'characters/lurker-mother': () => buildLurker({ mother: true }),
+  'characters/scorpion': buildScorpion,
+  'characters/scorpion-queen': () => buildScorpion({ queen: true }),
+  'characters/yeti': buildYeti,
+  'characters/yeti-king': () => buildYeti({ king: true }),
   'characters/overseer': buildOverseer,
   'characters/forgemaster': buildForgemaster,
   'characters/hero': buildHero,

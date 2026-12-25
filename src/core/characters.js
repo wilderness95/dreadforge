@@ -9,9 +9,15 @@ const IDS = {
   J: 'driver',
   O: 'overseer',
   5: 'forgemaster',
+  7: 'lurkermother',
+  8: 'scorpionqueen',
+  9: 'yetiking',
   C: 'worm',
   Y: 'hound',
   F: 'wraith',
+  b: 'lurker',
+  q: 'scorpion',
+  h: 'yeti',
   M: 'captive',
   N: 'survivor',
 };
@@ -23,6 +29,12 @@ const ATTACKS = {
   worm: ['bite'],
   hound: ['leap'],
   wraith: ['slam'],
+  lurker: ['lunge'],
+  lurkermother: ['lunge', 'bomb'],
+  scorpion: ['sting'],
+  scorpionqueen: ['sting', 'bomb'],
+  yeti: ['charge', 'smash', 'bomb'],
+  yetiking: ['charge', 'smash', 'bomb'],
 };
 
 const data = await loadSheet();

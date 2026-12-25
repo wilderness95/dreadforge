@@ -1,7 +1,7 @@
 // Végigjárható-e a pálya? Bejárja, hová juthat el Korom gyalog, ugorva, mászva, felvonóval, vízesésen és hídon át,
 // a kapcsolók minden állásában. Becslés: a lebegtetőt, a Vasdongót és az ellenfeleket nem számítja bele.
 import { BEAMS } from '../../../content/levels/beams.js';
-import { elementOf } from '../../../content/levels/elements.js';
+import { elementOf, isRock } from '../../../content/levels/elements.js';
 import { DOOR_SIGNS, KEY_GIFTS, KEY_SIGNS } from '../../../content/levels/locks.js';
 import { findSigns, signAt } from '../level/edit.js';
 
@@ -84,7 +84,7 @@ function explore(level, start) {
 }
 
 function liftStops(level, c, r) {
-  const wall = (y) => signAt(level, c, y) === '#',
+  const wall = (y) => isRock(signAt(level, c, y)),
     stops = [r];
   for (let y = r; y + 3 < level.cells.length && !wall(y) && !wall(y + 1) && !wall(y + 2);) stops.push((y += 3));
   for (let y = r; y - 3 > 0 && !wall(y - 3) && !wall(y - 1) && !wall(y - 2);) stops.push((y -= 3));
@@ -108,7 +108,7 @@ function walk(level, start, { has, lifts, outside, inside }) {
   const isSolid = (c, r, bits) => {
     const sign = signAt(level, c, r),
       below = signAt(level, c, r + 1);
-    if (sign === '#') return true;
+    if (isRock(sign)) return true;
     const isEither = (code) => sign === code || below === code; // két csempe magas dolgok
     for (let i = 0; i < COLORS.length; i++) {
       const isOn = (bits >> i) & 1;

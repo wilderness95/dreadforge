@@ -4,7 +4,7 @@ import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS, isFoe, isSoldier } from '../core/characters.js';
+import { CHARACTERS, isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -16,17 +16,19 @@ import { warnOfShot } from './enemies/soldier.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
-import { dustPuff } from './particles.js';
+import { dustPuff, splash } from './particles.js';
 import { enterFall, fallAt, updatePassage } from './passage.js';
 import { updateTalk } from './talk.js';
 import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
 import { restoreBeams } from '../world/beam-state.js';
-import { cell, inRoom, isBridge, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
+import { cell, inRoom, isBridge, isGround, isWall, liftAt, poolAt, solid, solidP } from '../world/grid.js';
 import { newPlayer } from '../world/spawn.js';
 
 const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
+
+const WADING = 0.62; // vízben gázolva ennyiszeres a sebessége
 
 const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
 
@@ -57,6 +59,12 @@ export function updatePlayer(dt) {
     if (p.t > 2.6) respawn();
     return;
   }
+  const wet = p.g && !!poolAt(p.x, p.y);
+  if (wet && !p.wet) {
+    SFX.splash();
+    splash(p.x, p.y - 5, 10);
+  }
+  p.wet = wet;
   if (p.st === 'pass') return updatePassage(dt);
   if (p.st === 'talk') return updateTalk(dt);
   if (p.st === 'climb') {
@@ -213,7 +221,8 @@ export function updatePlayer(dt) {
       }
     } else {
       const fr = p.cd > weapon.interval - weapon.stand; // lövés után ennyi ideig áll egy helyben
-      const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? movement.walk : movement.run);
+      const speed = p.crouch ? 24 : keys.walk ? movement.walk : movement.run * (p.wet ? WADING : 1);
+      const want = fr || p.tos > 0 ? 0 : dx * speed;
       p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
         if (dx !== p.dir && Math.abs(p.vx) > 30) dustPuff(p.x, p.y, 4);
@@ -225,8 +234,11 @@ export function updatePlayer(dt) {
         p.ph += (p.vx * p.dir * dt) / (p.crouch ? WALK_GAIT.c * 0.8 : walk ? WALK_GAIT.c : RUN_GAIT.c);
         cl = walk ? 'walk' : 'run';
         if (Math.floor(o * 2) !== Math.floor(p.ph * 2)) {
-          SFX.step();
-          if (!walk && !p.crouch) dustPuff(p.x + p.dir * 7, p.y, 2);
+          if (p.wet) wade(p);
+          else {
+            SFX.step();
+            if (!walk && !p.crouch) dustPuff(p.x + p.dir * 7, p.y, 2);
+          }
         }
       } else if (Math.abs(p.vx) > 12) cl = 'skid';
       if (p.tos > 0) cl = 'toss';
@@ -383,6 +395,11 @@ export function updatePlayer(dt) {
   anim(p, cl, dt);
 }
 
+function wade(p) {
+  hiss(0.12, 0.16, 1300);
+  splash(p.x + p.dir * 5, p.y - 5, 4, 0.6);
+}
+
 function startStrike(p) {
   p.st = 'mel';
   p.t = 0;
@@ -418,7 +435,7 @@ export function respawn() {
   game.cam.rx = -1;
   setCam();
   game.entities.forEach((e) => {
-    if (isSoldier(e.k) && e.st !== 'dead') e.hp = e.max;
+    if (isFoe(e.k) && e.max && e.st !== 'dead') e.hp = e.max;
   });
   hud();
 }

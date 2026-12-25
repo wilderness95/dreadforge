@@ -1,5 +1,5 @@
 // A bestiák csontváza: melyik csont melyiken lóg, és hol a forgáspontja a modell saját terében.
-// Ebből dolgozik a szobrász (tools/sculpt/hound.js, wraith.js) és a mozgatásuk is (src/animation/rig.js).
+// Ebből dolgozik a szobrász (tools/sculpt/hound.js, wraith.js, lurker.js, scorpion.js) és a mozgatásuk is (src/animation/rig.js).
 export const RIGS = {
   // Véreb: x előre, y fel, z a néző felé
   hound: {
@@ -32,6 +32,40 @@ export const RIGS = {
     armLeft: { on: 'chest', at: [-7.4, 4, 5.5] },
     foreLeft: { on: 'armLeft', at: [-14.4, -3.6, 8] },
     handLeft: { on: 'foreLeft', at: [-13.6, -17, 11] },
+  },
+  // Lápi rém: x előre; az origó a víz színe, ami alatta van, azt a víz eltakarja
+  lurker: {
+    coil: { at: [-3, -4, 0] },
+    waist: { on: 'coil', at: [-2.6, 6, 0] },
+    chest: { on: 'waist', at: [-0.4, 14, 0] },
+    head: { on: 'chest', at: [3, 23.4, 0] },
+    jaw: { on: 'head', at: [3.4, 23.6, 0] },
+    lure: { on: 'head', at: [5.4, 30.6, 0] },
+    armNear: { on: 'chest', at: [1.4, 17.6, 5.6] },
+    foreNear: { on: 'armNear', at: [7.4, 11.4, 8.4] },
+    handNear: { on: 'foreNear', at: [14.6, 13.6, 8.2] },
+    armFar: { on: 'chest', at: [1.4, 17.6, -5.6] },
+    foreFar: { on: 'armFar', at: [7.4, 11.4, -8.4] },
+    handFar: { on: 'foreFar', at: [14.6, 13.6, -8.2] },
+  },
+  // Skorpió: a lábak kettesével járnak (az első a harmadikkal, a második a negyedikkel)
+  scorpion: {
+    body: { at: [0, 9, 0] },
+    tail1: { on: 'body', at: [-13, 10.6, 0] },
+    tail2: { on: 'tail1', at: [-18.5, 14.6, 0] },
+    tail3: { on: 'tail2', at: [-20.4, 20.8, 0] },
+    tail4: { on: 'tail3', at: [-17.8, 26.8, 0] },
+    sting: { on: 'tail4', at: [-11.8, 30.6, 0] },
+    armNear: { on: 'body', at: [8.6, 9.4, 4.4] },
+    clawNear: { on: 'armNear', at: [18.6, 9.8, 8.8] },
+    thumbNear: { on: 'clawNear', at: [23.4, 11.2, 8.4] },
+    armFar: { on: 'body', at: [8.6, 9.4, -4.4] },
+    clawFar: { on: 'armFar', at: [18.6, 9.8, -8.8] },
+    thumbFar: { on: 'clawFar', at: [23.4, 11.2, -8.4] },
+    oddNear: { on: 'body', at: [2, 9, 4.6] },
+    evenNear: { on: 'body', at: [2, 9, 4.6] },
+    oddFar: { on: 'body', at: [2, 9, -4.6] },
+    evenFar: { on: 'body', at: [2, 9, -4.6] },
   },
 };
 export const boneIndex = (rig) => Object.fromEntries(Object.keys(RIGS[rig]).map((name, i) => [name, i]));

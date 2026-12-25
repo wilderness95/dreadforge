@@ -38,6 +38,21 @@
         "waist", "chest", "head", "jaw", "armRight", "foreRight",
         "handRight", "armLeft", "foreLeft", "handLeft"
       ]
+    },
+    "lurker": {
+      "type": "bones",
+      "bones": [
+        "coil", "waist", "chest", "head", "jaw", "lure",
+        "armNear", "foreNear", "handNear", "armFar", "foreFar", "handFar"
+      ]
+    },
+    "scorpion": {
+      "type": "bones",
+      "bones": [
+        "body", "tail1", "tail2", "tail3", "tail4", "sting",
+        "armNear", "clawNear", "thumbNear", "armFar", "clawFar", "thumbFar",
+        "oddNear", "evenNear", "oddFar", "evenFar"
+      ]
     }
   },
 
@@ -66,6 +81,13 @@
     "die":    { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
     "laugh":  { "loop": true,  "blend": 0.10, "about": "Kineveti Koromot, miután eltalálta" },
     "lash":   { "loop": false, "blend": 0.07, "about": "A Hajcsár lendít és lecsap a korbáccsal" },
+    "loom":    { "loop": true,  "blend": 0.25, "about": "Hórém: görnyedten áll" },
+    "lumber":  { "loop": true,  "blend": 0.18, "about": "Hórém: cammog" },
+    "roar":    { "loop": false, "blend": 0.12, "about": "Hórém: bömböl, a mellét döngeti" },
+    "charge":  { "loop": true,  "blend": 0.12, "about": "Hórém: rohamoz" },
+    "smash":   { "loop": false, "blend": 0.08, "about": "Hórém: két ököllel lesújt" },
+    "heave":   { "loop": false, "blend": 0.12, "about": "Hórém: jégtömböt hajít" },
+    "stagger": { "loop": true,  "blend": 0.08, "about": "Hórém: falnak rohant, szédeleg" },
     "stand":  { "loop": true,  "blend": 0.22, "about": "Túlélő: áll, nézelődik" },
     "talk":   { "loop": true,  "blend": 0.25, "about": "Túlélő: magyaráz, a kezével is" },
     "offer":  { "loop": true,  "blend": 0.18, "about": "Túlélő: ajándékot nyújt át" },
@@ -421,6 +443,198 @@
         "drops": null
       },
       "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "shield": "shield", "throw": "toss" }
+    },
+
+    "lurker": {
+      "name": "Lápi rém",
+      "title": "ami a víz alatt vár",
+      "role": "enemy",
+      "faction": "wild",
+      "mapCode": "b",
+      "about": "A mocsár vizében lapul; a víz alatt lövés nem éri. Ha Korom a vízbe lép vagy a partjára áll, kiemelkedik, és ráveti magát. Csapás után egy ideig kint marad.",
+      "look": {
+        "build": "ángolnatestű, varangyfejű",
+        "head": "széles pofa tűfogakkal, világító csalival",
+        "hair": null,
+        "outfit": "nyálkás, olajzöld bőr, hínár",
+        "gear": ["úszóhártyás karmok", "hátitaraj"],
+        "colors": {"skin": "#3a4a34", "hair": null, "cloth": null, "pants": null, "accent": "#9c966c", "glow": "#b4ff78"}
+      },
+      "model": {"mesh": "lurker", "skeleton": "lurker", "scale": 1.0, "yaw": 0.34, "attachments": [], "cloth": []},
+      "body": {"hp": 3, "hitHalfWidth": 12, "hitHeight": 36, "invulnerable": null},
+      "movement": {"walk": 46, "run": null, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "lunge", "damage": 2, "trigger": 46, "reach": 52, "windup": 0.55, "recover": 1.5}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": false, "backstab": false},
+      "ai": {"sight": {"range": 150, "bothWays": true}, "hearsShots": true, "alert": 0.3, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 2.5, "dodge": null, "cruelty": null, "enrage": null},
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "lurkermother": {
+      "name": "A Lápanya",
+      "title": "a láp szülője",
+      "role": "boss",
+      "faction": "wild",
+      "mapCode": "7",
+      "about": "Az egész láp az ő fészke. A partra vágódik, messziről mérget köp, és ha fogy az ereje, férgeket küld. Csak kiemelkedve sebezhető.",
+      "look": {
+        "build": "háznyi ángolnatest, a hátán petékkel",
+        "head": "széles pofa, három csalival, az orrában aranykarikával",
+        "hair": null,
+        "outfit": "sötétbarna, foltos bőr",
+        "gear": ["izzó peték", "vöröses hátitaraj"],
+        "colors": {"skin": "#34302a", "hair": null, "cloth": null, "pants": null, "accent": "#ac926c", "glow": "#ffac36"}
+      },
+      "model": {"mesh": "lurkerMother", "skeleton": "lurker", "scale": 1.42, "yaw": 0.36, "attachments": [], "cloth": []},
+      "body": {"hp": 16, "hitHalfWidth": 17, "hitHeight": 50, "invulnerable": null},
+      "movement": {"walk": 64, "run": null, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "lunge", "damage": 2, "trigger": 62, "reach": 72, "windup": 0.6, "recover": 1.35},
+        {"type": "bomb", "damage": 1, "radius": 24, "fuse": 4, "every": null, "look": "venom", "contact": true, "carry": null, "self": null}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": false, "backstab": false},
+      "ai": {"sight": {"range": null, "bothWays": true}, "hearsShots": true, "alert": 0.6, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 9, "dodge": null, "cruelty": null, "enrage": {"belowHp": 8, "timeScale": 0.75, "summon": "worm"}},
+      "interaction": null,
+      "onDeath": "openExit",
+      "boss": {
+        "greet": "A víz felforr. Valami hatalmas mozdul odalent.",
+        "locked": "A Lápanya fészke elzárja az utat. Amíg él, nincs tovább.",
+        "fallen": "A Lápanya elmerült. A víz elcsendesedett.",
+        "drops": null
+      },
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "scorpion": {
+      "name": "Skorpió",
+      "title": "a kanyon páncélosa",
+      "role": "enemy",
+      "faction": "wild",
+      "mapCode": "q",
+      "about": "Az ollóit maga elé tartja, elölről lepattan róla a golyó. Ha a farkával csap, széttárja őket: akkor kell lőni. Hátulról és bombával bármikor sebezhető.",
+      "look": {
+        "build": "lapos, széles, nyolclábú",
+        "head": "csáprágók, borostyánszemek",
+        "hair": null,
+        "outfit": "rozsdabarna kitinpáncél",
+        "gear": ["súlyos ollók", "izzó méregmirigy"],
+        "colors": {"skin": "#7c3a20", "hair": null, "cloth": null, "pants": null, "accent": "#c4783e", "glow": "#ffce50"}
+      },
+      "model": {"mesh": "scorpion", "skeleton": "scorpion", "scale": 0.92, "yaw": 0.3, "attachments": [], "cloth": []},
+      "body": {"hp": 4, "hitHalfWidth": 17, "hitHeight": 31, "invulnerable": null},
+      "movement": {"walk": 30, "run": 58, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "sting", "damage": 2, "trigger": 38, "reach": 46, "windup": 0.5, "recover": 1.0}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": true, "backstab": true},
+      "ai": {"sight": {"range": 190, "bothWays": false}, "hearsShots": true, "alert": 0.35, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 3, "dodge": null, "cruelty": null, "enrage": null},
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "scorpionqueen": {
+      "name": "A Skorpiókirálynő",
+      "title": "a kanyon úrnője",
+      "role": "boss",
+      "faction": "wild",
+      "mapCode": "8",
+      "about": "A kicsinyeit a hátán hordja. Ollói mögül közelít, farkával csap, messziről méregcseppet hajít.",
+      "look": {
+        "build": "kocsinyi, fekete-arany páncélú",
+        "head": "tüskés aranykorona, vörös szemek",
+        "hair": null,
+        "outfit": "fekete kitin, arany rajzolattal",
+        "gear": ["óriásollók", "kicsinyei a hátán"],
+        "colors": {"skin": "#2e1a22", "hair": null, "cloth": null, "pants": null, "accent": "#cc8c34", "glow": "#ff603c"}
+      },
+      "model": {"mesh": "scorpionQueen", "skeleton": "scorpion", "scale": 1.42, "yaw": 0.32, "attachments": [], "cloth": []},
+      "body": {"hp": 17, "hitHalfWidth": 26, "hitHeight": 46, "invulnerable": null},
+      "movement": {"walk": 34, "run": 66, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "sting", "damage": 2, "trigger": 56, "reach": 68, "windup": 0.55, "recover": 1.15},
+        {"type": "bomb", "damage": 1, "radius": 24, "fuse": 4, "every": null, "look": "venom", "contact": true, "carry": null, "self": null}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": true, "backstab": false},
+      "ai": {"sight": {"range": null, "bothWays": true}, "hearsShots": true, "alert": 0.6, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 9, "dodge": null, "cruelty": null, "enrage": {"belowHp": 8.5, "timeScale": 0.75, "summon": "scorpion"}},
+      "interaction": null,
+      "onDeath": "openExit",
+      "boss": {
+        "greet": "A homok megmozdul. A Skorpiókirálynő fölemeli a farkát.",
+        "locked": "A Skorpiókirálynő állja az utat a kapuhoz.",
+        "fallen": "A Skorpiókirálynő a hátára fordult. Szabad az út.",
+        "drops": null
+      },
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    },
+
+    "yeti": {
+      "name": "Hórém",
+      "title": "a hegy vadja",
+      "role": "enemy",
+      "faction": "wild",
+      "mapCode": "h",
+      "about": "A Vaskorona láncra verte, de elszakította. Messziről jégtömböt hajít, közelebbről rohamoz. Ha gurulva kitérsz előle, és falnak rohan, megszédül.",
+      "look": {
+        "build": "két méternél magasabb, széles vállú",
+        "head": "csavart szarv, agyar, kék szemek",
+        "hair": null,
+        "outfit": "piszkosfehér bunda, jégcsapokkal",
+        "gear": ["elszakadt lánc a csuklóján"],
+        "colors": {"skin": "#4a5668", "hair": "#d6d4ca", "cloth": null, "pants": null, "accent": "#94aabe", "glow": "#68c4ff"}
+      },
+      "model": {"mesh": "h", "skeleton": "humanoid", "scale": 1.12, "yaw": 0.34, "attachments": [], "cloth": []},
+      "body": {"hp": 7, "hitHalfWidth": 13, "hitHeight": 46, "invulnerable": null},
+      "movement": {"walk": 24, "run": 128, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "charge", "damage": 1, "trigger": 150, "reach": 22, "windup": 0.75, "recover": 0.5},
+        {"type": "smash", "damage": 2, "trigger": 32, "reach": 44, "windup": 0.5, "recover": 0.85},
+        {"type": "bomb", "damage": 1, "radius": 24, "fuse": 4, "every": null, "look": "ice", "contact": true, "carry": null, "self": null}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": false, "backstab": true},
+      "ai": {"sight": {"range": null, "bothWays": false}, "hearsShots": true, "alert": 0.75, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 3, "dodge": null, "cruelty": null, "enrage": null},
+      "interaction": null,
+      "onDeath": null,
+      "animations": {"idle": "loom", "move": "lumber", "aim": null, "melee": "smash", "die": "die"}
+    },
+
+    "yetiking": {
+      "name": "A Jégszarvú",
+      "title": "a hó ura",
+      "role": "boss",
+      "faction": "wild",
+      "mapCode": "9",
+      "about": "A csúcs ura. Rohama nyomán jégcsapok hullanak a mennyezetről, dühében egymás után dobálja a jeget.",
+      "look": {
+        "build": "óriás, jégpáncélos",
+        "head": "jégagancs, jegesedő szakáll",
+        "hair": null,
+        "outfit": "kékesfehér bunda",
+        "gear": ["jéglemez a mellén, benne hideg fény"],
+        "colors": {"skin": "#4a5668", "hair": "#beccdc", "cloth": null, "pants": null, "accent": "#e8f8ff", "glow": "#96e8ff"}
+      },
+      "model": {"mesh": "9", "skeleton": "humanoid", "scale": 1.36, "yaw": 0.36, "attachments": [], "cloth": []},
+      "body": {"hp": 19, "hitHalfWidth": 17, "hitHeight": 56, "invulnerable": null},
+      "movement": {"walk": 28, "run": 150, "accel": null, "jump": null, "roll": null, "climb": null},
+      "attacks": [
+        {"type": "charge", "damage": 2, "trigger": 230, "reach": 26, "windup": 0.7, "recover": 0.5},
+        {"type": "smash", "damage": 2, "trigger": 40, "reach": 60, "windup": 0.5, "recover": 0.9},
+        {"type": "bomb", "damage": 1, "radius": 26, "fuse": 4, "every": null, "look": "ice", "contact": true, "carry": null, "self": null}
+      ],
+      "defense": {"cover": false, "roll": false, "frontShield": false, "backstab": false},
+      "ai": {"sight": {"range": null, "bothWays": true}, "hearsShots": true, "alert": 0.9, "aim": null, "recover": null, "reaim": null, "cover": null, "shield": null, "forget": 9, "dodge": null, "cruelty": null, "enrage": {"belowHp": 9.5, "timeScale": 0.75, "summon": null}},
+      "interaction": null,
+      "onDeath": "openExit",
+      "boss": {
+        "greet": "A hegy fölüvölt. A Jégszarvú leszakítja magáról a havat.",
+        "locked": "A Jégszarvú a csúcs ura. Amíg él, senki nem kel át.",
+        "fallen": "A Jégszarvú összeroskadt. A szél is elállt.",
+        "drops": null
+      },
+      "animations": {"idle": "loom", "move": "lumber", "aim": null, "melee": "smash", "die": "die"}
     },
 
     "captive": {

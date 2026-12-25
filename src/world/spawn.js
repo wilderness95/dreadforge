@@ -36,7 +36,7 @@ export const newWorm = (x, y, ph = rnd(6)) => ({
   ph,
 });
 
-// őr, páncélos, Felvigyázó, Hajcsár, véreb, falrém
+// minden ellenfél a vakférgen kívül
 export const newSoldier = (k, x, y, dir) => ({
   k,
   x,

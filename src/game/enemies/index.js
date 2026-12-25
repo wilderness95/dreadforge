@@ -8,12 +8,25 @@ import { hitEnemy } from '../combat.js';
 import { dustPuff } from '../particles.js';
 import { isGround } from '../../world/grid.js';
 import { updateHound } from './hound.js';
+import { updateLurker } from './lurker.js';
+import { updateScorpion } from './scorpion.js';
 import { fall, slide } from './senses.js';
 import { updateSoldier } from './soldier.js';
 import { updateWorm } from './worm.js';
 import { updateWraith } from './wraith.js';
+import { updateYeti } from './yeti.js';
 
-const UPDATE = { C: updateWorm, Y: updateHound, F: updateWraith };
+const UPDATE = {
+  C: updateWorm,
+  Y: updateHound,
+  F: updateWraith,
+  b: updateLurker,
+  7: updateLurker,
+  q: updateScorpion,
+  8: updateScorpion,
+  h: updateYeti,
+  9: updateYeti,
+};
 
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;

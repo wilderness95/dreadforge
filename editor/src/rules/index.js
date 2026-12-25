@@ -2,13 +2,14 @@
 //   { level: 'error' | 'warn' | 'note', text, c, r }   (c, r: hol; elhagyható)
 // error: így nem játszható; warn: valószínűleg nem így akartad; note: jó tudni
 import { BEAMS } from '../../../content/levels/beams.js';
-import { elementOf } from '../../../content/levels/elements.js';
+import { elementOf, isRock } from '../../../content/levels/elements.js';
 import { LOCKS } from '../../../content/levels/locks.js';
 import { PROPS } from '../../../content/levels/props.js';
 import { findSigns, footprint, SIGNS, signAt } from '../level/edit.js';
 import { checkReach } from './reach.js';
 
 const LEAST_BRIDGE = 6; // ennél keskenyebb rést Korom híd nélkül is átugrik
+const LEAST_POOL = { b: 5, 7: 8 }; // ekkora tócsában fér el
 const at = ({ c, r }) => ({ c, r });
 const giftOf = (level, { c, r }) => level.lines[c + ',' + r]?.gift;
 
@@ -121,7 +122,7 @@ const RULES = [
         }
         for (let x = c0; x <= c1; x++) {
           const below = signAt(level, x, r + 1);
-          if (below !== '#' && elementOf(below)?.on !== 'gap' && signAt(level, x - 1, r + 1) !== 'E')
+          if (!isRock(below) && elementOf(below)?.on !== 'gap' && signAt(level, x - 1, r + 1) !== 'E')
             return found.push({ level: 'warn', text: `${name}: nincs alatta padló.`, c, r });
           if (r0 < r && signAt(level, x, r0) === '#')
             return found.push({ level: 'warn', text: `${name}: két csempe magas, nincs fölötte hely.`, c, r });
@@ -136,7 +137,7 @@ const RULES = [
   function lifts(level) {
     return findSigns(level, 'E')
       .filter(({ c, r }) => {
-        const free = (y) => [0, 1].every((d) => signAt(level, c + d, y) !== '#');
+        const free = (y) => [0, 1].every((d) => !isRock(signAt(level, c + d, y)));
         const down = free(r) && free(r + 1) && free(r + 2) && r + 3 < level.cells.length,
           up = r > 3 && free(r - 1) && free(r - 2) && free(r - 3);
         return !(down || up) || signAt(level, c + 1, r) === '#';
@@ -147,6 +148,29 @@ const RULES = [
         c,
         r,
       }));
+  },
+
+  // a lápi rém csak a saját tócsájában él
+  function lurkers(level) {
+    return Object.entries(LEAST_POOL).flatMap(([sign, least]) =>
+      findSigns(level, sign).flatMap(({ c, r }) => {
+        let from = c,
+          to = c;
+        while (signAt(level, from - 1, r + 1) === 'w') from--;
+        while (signAt(level, to + 1, r + 1) === 'w') to++;
+        const width = signAt(level, c, r + 1) === 'w' ? to - from + 1 : 0;
+        return width < least
+          ? [
+              {
+                level: 'warn',
+                text: `${elementOf(sign).name}: legalább ${least} csempe széles mocsárvíz kell alá.`,
+                c,
+                r,
+              },
+            ]
+          : [];
+      }),
+    );
   },
 
   function captives(level) {

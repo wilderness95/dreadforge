@@ -2,6 +2,7 @@
 import { meshOf } from '../../content/characters/survivors.js';
 import { PROPS } from '../../content/levels/props.js';
 import { MODEL_FILES } from '../../content/models/index.js';
+import { CHARACTERS, codeOf } from '../core/characters.js';
 import { game } from '../core/state.js';
 import { MODELS } from './mesh.js';
 import { loadModels } from './model-loader.js';
@@ -22,8 +23,20 @@ const OWNERS = {
   N: 'N',
   N2: 'N',
   hound: 'Y',
+  lurker: 'b',
+  lurkerMother: '7',
+  scorpion: 'q',
+  scorpionQueen: '8',
+  h: 'h',
+  9: '9',
   wraith: 'F',
   lair: 'F',
+};
+
+// ő maga az, vagy a főnök, aki segítségül hívja
+const bringsAlong = (e, owner) => {
+  const helper = CHARACTERS[e.k]?.ai?.enrage?.summon;
+  return e.k === owner || (helper && codeOf(helper) === owner);
 };
 
 export function missingModels() {
@@ -36,7 +49,8 @@ export function missingModels() {
     const folder = MODEL_FILES[name].split('/')[0];
     if (folder === 'props' || folder === 'scenery') return used.has(name) || !optional.has(name);
     // egy szereplő modelljei csak akkor kellenek, ha a szereplő a pályán van
-    if (OWNERS[name]) return game.entities.some((e) => e.k === OWNERS[name] && (e.k !== 'N' || meshOf(e) === name));
+    const owner = OWNERS[name];
+    if (owner) return game.entities.some((e) => bringsAlong(e, owner) && (e.k !== 'N' || meshOf(e) === name));
     return true;
   };
   return Object.keys(MODEL_FILES).filter((name) => !MODELS[name] && isNeeded(name));

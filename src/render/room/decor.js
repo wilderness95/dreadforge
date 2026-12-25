@@ -8,7 +8,7 @@ import { ROOM_W, TILE } from '../../core/constants.js';
 import { hash, noise } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { closedCells } from '../../world/caves.js';
-import { cell } from '../../world/grid.js';
+import { cell, poolAt } from '../../world/grid.js';
 
 const rock = (c, r) => cell(c, r) === '#';
 
@@ -31,7 +31,7 @@ const isBusy = (c, r) =>
       (e.k === 'E'
         ? c * TILE >= e.x - 2 && c * TILE < e.x + 50
         : Math.abs(e.x - (c * TILE + 12)) < TILE && Math.abs(e.y - r * TILE) < 4),
-  );
+  ) || !!poolAt(c * TILE + 12, r * TILE);
 
 // titkos kamra: kristályok, csontok, omladék
 function secretDecor(spot) {

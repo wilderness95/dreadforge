@@ -1,5 +1,5 @@
 // Pályaműveletek. Egyik sem módosítja a kapott pályát: újat ad vissza, ezért működik egyszerűen a visszavonás.
-import { ELEMENTS, elementOf } from '../../../content/levels/elements.js';
+import { ELEMENTS, elementOf, isRock } from '../../../content/levels/elements.js';
 import { PROPS } from '../../../content/levels/props.js';
 import { newId, NEW_SURVIVOR, ROOM_COLS, ROOM_ROWS } from './file.js';
 
@@ -111,8 +111,8 @@ export function snapProp(level, prop, x, y) {
   const spot = { x: Math.round(x), y: Math.round(y) };
   if (on === 'wall' || !isInside(level, c, r)) return spot;
   const step = on === 'floor' ? 1 : -1;
-  if (signAt(level, c, r) === '#') r -= step; // a kőre mutatva a kő szélére kerül
-  while (isInside(level, c, r) && signAt(level, c, r) !== '#') r += step;
+  if (isRock(signAt(level, c, r))) r -= step; // a kőre mutatva a kő szélére kerül
+  while (isInside(level, c, r) && !isRock(signAt(level, c, r))) r += step;
   return { ...spot, y: (on === 'floor' ? r : r + 1) * TILE + dy };
 }
 

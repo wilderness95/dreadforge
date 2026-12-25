@@ -11,6 +11,9 @@ import { game } from '../../src/core/state.js';
 // A Hajcsár egy kézzel tartja a korbácsot, a másik ökle a csípője mellett van.
 const whipHand = (e, q, sway = 0) => (e.k === 'J' ? Object.assign(q, { gx: 2.4 + sway, gh: -10.6, ga: -0.7, gz: 6, ow: 0, ox: 2.2 - sway, oh: -11.4 }) : q);
 
+// szabad kéz: nincs benne fegyver
+const BARE = { nw: 0, ow: 0 };
+
 export const CLIPS = {
   idle(e) {
     const b = Math.sin(game.time * 2.2 + (e.x0 || 0)),
@@ -282,6 +285,130 @@ export const CLIPS = {
       [0.6, pose({ ...free, hh: 16.3, hx: 1.6, tl: 0.38, fx: 10, bx: -7, br: -0.5, gx: 9.4, gh: -3.4, ga: -0.35, gz: 4.6, tw: -2.2, ox: -3, oh: -9 })],
       [1, pose({ ...free, hh: 18.6, tl: 0.1, fx: 6, bx: -5.4, gx: 3.4, gh: -9.6, ga: -0.6, gz: 6, ox: 2, oh: -11 })],
     ]);
+  },
+  /* ---------- Hórém: görnyedten, lógó karokkal ---------- */
+  loom(e) {
+    const b = Math.sin(game.time * 1.7 + (e.x0 || 0));
+    return pose({
+      ...BARE,
+      hh: 18.4 + b * 0.2,
+      tl: 0.3 + b * 0.02,
+      tb: 0.16,
+      hr: -0.24 + 0.08 * Math.sin(game.time * 0.6),
+      fx: 4,
+      bx: -4,
+      nx: 5,
+      nh: -13 + b * 0.3,
+      ox: 5.6,
+      oh: -12.8 + b * 0.3,
+    });
+  },
+  lumber(e) {
+    const f = e.ph,
+      A = footCycle(WALK_GAIT, f),
+      B = footCycle(WALK_GAIT, f + 0.5),
+      s = Math.cos(TAU * f),
+      c = Math.cos(2 * TAU * (f - 0.05));
+    return pose({
+      ...BARE,
+      hh: 18 - c * 0.9,
+      tl: 0.36 + Math.sin(TAU * f) * 0.06,
+      tb: 0.16,
+      hr: -0.3,
+      tw: -s * 1.6,
+      fx: A[0],
+      fh: A[1] * 1.3,
+      fr: A[2],
+      bx: B[0],
+      bh: B[1] * 1.3,
+      br: B[2],
+      nx: 5 - s * 5.4,
+      nh: -12.6 + Math.abs(s),
+      ox: 5 + s * 5.4,
+      oh: -12.6 + Math.abs(s),
+    });
+  },
+  // bömböl: a karját széttárja, aztán a mellét döngeti
+  roar(e) {
+    const s = Math.sin(e.at * 30),
+      pound = Math.sin(e.at * 22),
+      open = { ...BARE, fx: 5.6, bx: -5.6, wide: 7 };
+    return keyframes(e.at, [
+      [0, pose({ ...BARE, hh: 18, tl: 0.3, nx: 5, nh: -12, ox: 5, oh: -12, wide: 2 })],
+      [0.2, pose({ ...open, hh: 18.8, tl: 0.16, hr: -0.62 + s * 0.05, nx: 3, nh: -3, ox: 3, oh: -3 })],
+      [0.52, pose({ ...open, hh: 19.2, tl: 0.1, hr: -0.7 + s * 0.06, nx: 2.4, nh: -1.6, ox: 2.4, oh: -1.6 })],
+      [
+        0.7,
+        pose({ ...BARE, hh: 18.6, tl: 0.14, hr: -0.5 + s * 0.04, fx: 5.6, bx: -5.6, nx: 6.6 + pound * 2, nh: -6.4, ox: 6.6 - pound * 2, oh: -6.4, wide: 0.6 }),
+      ],
+    ]);
+  },
+  // rohamoz: négykézláb-szerűen, a karjával is tolja magát
+  charge(e) {
+    const f = e.ph,
+      A = footCycle(RUN_GAIT, f),
+      B = footCycle(RUN_GAIT, f + 0.42),
+      s = Math.sin(TAU * f),
+      c = Math.cos(TAU * f);
+    return pose({
+      ...BARE,
+      hh: 15.4 + c * 1.6,
+      hx: 1,
+      tl: 0.86 + s * 0.08,
+      tb: 0.2,
+      hr: -0.72 - s * 0.05,
+      fx: A[0],
+      fh: A[1],
+      fr: A[2],
+      bx: B[0],
+      bh: B[1],
+      br: B[2],
+      nx: 7 + s * 7.4,
+      nh: -10.6 - c * 2.4,
+      ox: 7 + s * 7.4,
+      oh: -10.6 - c * 2.4,
+    });
+  },
+  // két ököllel lesújt
+  smash(e) {
+    return keyframes(e.at, [
+      [0, pose({ ...BARE, hh: 18.4, tl: 0.1, nx: 6, nh: -6, ox: 6, oh: -6 })],
+      [0.3, pose({ ...BARE, hh: 19.4, tl: -0.12, hr: -0.3, fx: 5, bx: -6, nx: 7, nh: 7.4, ox: 7, oh: 7.4, wide: 1.6 })],
+      [0.42, pose({ ...BARE, hh: 19.4, tl: -0.14, hr: -0.3, fx: 5, bx: -6, nx: 6, nh: 8.6, ox: 6, oh: 8.6, wide: 1.6 })],
+      [0.52, pose({ ...BARE, hh: 13.6, hx: 2, tl: 0.92, tb: 0.2, hr: -0.5, fx: 9, bx: -7, br: -0.5, nx: 11, nh: -11.4, ox: 11, oh: -11.4 })],
+      [0.9, pose({ ...BARE, hh: 13.8, hx: 2, tl: 0.9, tb: 0.2, hr: -0.45, fx: 9, bx: -7, br: -0.5, nx: 10.6, nh: -11.8, ox: 10.6, oh: -11.8 })],
+      [1.3, pose({ ...BARE, hh: 17.6, tl: 0.4, tb: 0.16, hr: -0.28, fx: 6, bx: -5, nx: 6, nh: -12, ox: 6, oh: -12 })],
+    ]);
+  },
+  // jégtömböt szakít ki, és elhajítja
+  heave(e) {
+    return keyframes(e.at, [
+      [0, pose({ ...BARE, hh: 15, tl: 0.8, tb: 0.2, hr: -0.4, fx: 6, bx: -6, nx: 8, nh: -12.6, ox: 8, oh: -12.6 })],
+      [0.24, pose({ ...BARE, hh: 15, tl: 0.84, tb: 0.2, hr: -0.4, fx: 6, bx: -6, nx: 8, nh: -13, ox: 8, oh: -13 })],
+      [0.5, pose({ ...BARE, hh: 19, tl: -0.1, hr: -0.3, fx: 6, bx: -6.6, nx: 6.4, nh: 8.2, ox: 6.4, oh: 8.2, wide: 1.4 })],
+      [0.62, pose({ ...BARE, hh: 17.6, hx: 1.4, tl: 0.44, hr: -0.3, fx: 9, bx: -7, br: -0.4, nx: 13, nh: 3, ox: 13, oh: 3 })],
+      [0.95, pose({ ...BARE, hh: 17.6, tl: 0.46, tb: 0.14, hr: -0.3, fx: 8, bx: -6, nx: 8, nh: -9, ox: 8, oh: -9 })],
+    ]);
+  },
+  // nekirohant a falnak: megszédült
+  stagger(e) {
+    const s = Math.sin(e.at * 5.4);
+    return pose({
+      ...BARE,
+      hh: 16.8,
+      hx: -1.4,
+      tl: 0.12 + s * 0.12,
+      tb: 0.1,
+      hr: 0.3 + s * 0.16,
+      look: s * 0.4,
+      fx: 6,
+      fr: 0.1,
+      bx: -5.4,
+      nx: 3 + s,
+      nh: -12,
+      ox: 7,
+      oh: -1 + s,
+    });
   },
   /* ---------- túlélők ---------- */
   stand(e) {

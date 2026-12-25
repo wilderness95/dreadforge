@@ -1,5 +1,5 @@
 // Ecset: leteszi, ami a palettán ki van választva: csempét, elemet, díszt, termet vagy a vágólapot.
-import { elementOf } from '../../../content/levels/elements.js';
+import { elementOf, isRock } from '../../../content/levels/elements.js';
 import { PROPS } from '../../../content/levels/props.js';
 import {
   addProp,
@@ -37,9 +37,10 @@ export function snapElement(level, sign, { c, r, alt }) {
   }
   if (on !== 'floor') return { c, r };
   let row = r;
-  if (signAt(level, c, row) === '#' && signAt(level, c, row - 1) !== '#') row--;
-  if (signAt(level, c, row) === '#') return { c, r: row };
-  while (row + 1 < level.cells.length && signAt(level, c, row + 1) !== '#') {
+  const rock = (y) => isRock(signAt(level, c, y));
+  if (rock(row) && !rock(row - 1)) row--;
+  if (rock(row)) return { c, r: row };
+  while (row + 1 < level.cells.length && !rock(row + 1)) {
     if (elementOf(signAt(level, c, row + 1))?.on === 'gap') break; // hídra, felvonóra is tehető
     row++;
   }

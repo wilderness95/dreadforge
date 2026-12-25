@@ -130,7 +130,7 @@ export function pose3d(e, k) {
     const grip = vAdd(S1, [-(7 + 6.8 + 1.3 + 1), 0.7, 0]);
     for (let i = 0; i < 3; i++) G[i] = lerp(G[i], grip[i], p.rear);
   }
-  const fz = (x) => (x > 4 ? 2.4 : k === 'hero' && e.an === 'idle' ? 5.55 : 4.4);
+  const fz = (x) => (x > 4 ? 2.4 : k === 'hero' && e.an === 'idle' ? 5.55 : 4.4) + p.wide;
   let h1 = lerp3([ch[0] + p.nx, ch[1] + p.nh, fz(p.nx)], vAdd(G, vAdd(vScale(gd, -1), vScale(gu, -0.7))), p.nw),
     h2 = lerp3(
       [ch[0] + p.ox, ch[1] + p.oh, -fz(p.ox)],

@@ -1,4 +1,4 @@
-// Láng, füst, víz, fényfolt, torkolattűz. A k szám választ közülük.
+// Láng, füst, vízesés, tócsa, fényfolt, torkolattűz. A k szám választ közülük.
 import { HEADER, NOISE } from './common.js';
 
 export const vertex = `${HEADER}
@@ -33,9 +33,18 @@ void main(){float r=dot(q,q);
   float top=exp(-t*t/.32),low=exp(-(t-4.2)*(t-4.2)/.16),up=exp(-max(-t,0.)/1.5)*step(t,0.),dn=exp(-max(t-4.2,0.)/2.6)*step(4.2,t);
   float tip=v<.93?exp(-abs(abs(q.x)-1.+v)*sz.x*.5)*exp(-(t-2.)*(t-2.)/9.):0.;
   vec3 h=c.rgb*(slab*(.30+.34*fl+.55*run+.35*cell)+low*.75+up*.34+dn*.30*(.6+.8*fl))+mix(c.rgb,vec3(1.),.62)*(top*1.35+slab*run*.22);h=h*m+mix(c.rgb,vec3(1.),.7)*tip*2.2;o=vec4(h*fk*min(c.a*1.3,1.),slab*m*.35);}
- else{float x=q.x*sz.x,y=q.y*sz.y,v=min(c.a,1.),m=v>=.93?1.:smoothstep(0.,.05,abs(q.y)-1.+v);float core=0.,halo=0.;
+ else if(k<9.5){float x=q.x*sz.x,y=q.y*sz.y,v=min(c.a,1.),m=v>=.93?1.:smoothstep(0.,.05,abs(q.y)-1.+v);float core=0.,halo=0.;
   for(int i=0;i<3;i++){float w=(n3(vec3(y*.30,uTm*8.,float(i)*3.+sd))-.5)*2.1+(n3(vec3(y*.9,uTm*15.,float(i)*5.+sd))-.5)*.9,d=abs(x-(float(i)-1.)*5.6-w);core+=exp(-d*d/.22);halo+=exp(-d/1.7);}
   float g=fract(y/13.+uTm*.55+n3(vec3(x*.22,uTm*3.,sd))*.32)-.5,arc=exp(-g*g*169./.10)*smoothstep(6.4,5.,abs(x))*smoothstep(.45,.75,n3(vec3(floor(y/13.+uTm*.55)*3.,uTm*5.,sd+4.)));
   float film=smoothstep(8.5,5.,abs(x))*(.07+.13*n3(vec3(x*.3,y*.12-uTm*3.,sd)));
   o=vec4((c.rgb*(halo*.42+film+arc*.7)+mix(c.rgb,vec3(1.),.66)*(core*1.25+arc*.4))*m*c.a,film*.5*m);}
+ // tócsa: hullámzó felszín, rajta békalencse, lefelé egyre sűrűbb iszap; a partja és az alja egyenetlen
+ else{float Y=(q.y+1.)*sz.y-4.,X=wp.x,wv=(n3(vec3(X*.09,uTm*.7,sd))-.5)*1.7+sin(X*.31+uTm*1.9)*.32+sin(X*.17-uTm*1.3)*.34,d=Y-wv;
+  float side=sz.x-abs(q.x)*sz.x,bank=side-max(Y,0.)*(.5+1.5*n3(vec3(Y*.16,q.x>0.?4.:8.,sd))),bed=2.*sz.y-4.-Y-13.*n3(vec3(X*.055,2.,sd))-4.*n3(vec3(X*.21,6.,sd));
+  float mur=n3(vec3(X*.05+uTm*.05,Y*.12,uTm*.12+sd))*.6+n3(vec3(X*.16-uTm*.07,Y*.3,uTm*.2+5.))*.4,ray=smoothstep(.55,.85,n3(vec3(X*.12+Y*.05,uTm*.35,9.)))*smoothstep(13.,1.,d);
+  float line=exp(-d*d/.5),under=exp(-max(d,0.)/2.6)*step(0.,d);
+  float weed=smoothstep(.50,.62,n3(vec3(X*.11+sin(uTm*.2)*.4,1.,sd+3.))),bump=n3(vec3(X*.9,3.,sd))*1.5,pad=weed*smoothstep(-1.1-bump*.5,-.5-bump*.4,d)*smoothstep(1.7,.9,d);
+  vec3 h=c.rgb*(.20+.55*mur+.45*ray)*mix(1.,.34,smoothstep(1.,14.,d))+c.rgb*1.5*under*.5+mix(c.rgb,vec3(.8,.9,.85),.45)*line*.55;
+  vec3 g=mix(vec3(.05,.085,.02),vec3(.16,.23,.055),n3(vec3(X*1.4,Y*1.4,sd)));h=mix(h,g,pad);
+  float al=smoothstep(-.35,.25,d)*mix(.70,.985,smoothstep(0.,8.,d));al=max(al,pad)*smoothstep(0.,4.,bank)*smoothstep(0.,6.,bed)*c.a;o=vec4(h*al,al);}
 }`;

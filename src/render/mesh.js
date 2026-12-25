@@ -27,6 +27,8 @@ export function createVao(vb, ib) {
 
 export const MODELS = {};
 
+const NO_CUT = 1e9;
+
 export const NO_BONES = new Float32Array(16 * 16);
 
 for (let i = 0; i < 16; i++) NO_BONES.set(IDENTITY, i * 16);
@@ -38,6 +40,7 @@ export function drawModel(name, W0, o = {}) {
   gl.uniformMatrix4fv(u.uW, false, W0);
   gl.uniformMatrix4fv(u.uB, false, o.b || NO_BONES);
   gl.uniform1f(u.uPS, 1 / 512);
+  gl.uniform1f(u.uCut, o.cut ?? NO_CUT);
   if (!view.shadowPass) {
     gl.uniform4f(u.uT, ...(o.t || [1, 1, 1]), o.em ?? 1);
     gl.uniform3f(u.uE, ...(o.e || [0, 0, 0]));
@@ -118,6 +121,7 @@ export class MeshBatch {
     );
     gl.uniformMatrix4fv(u.uB, false, NO_BONES);
     gl.uniform1f(u.uPS, 1 / 64);
+    gl.uniform1f(u.uCut, NO_CUT);
     if (!view.shadowPass) {
       gl.uniform4f(u.uT, 1, 1, 1, 1);
       gl.uniform3f(u.uE, 0, 0, 0);

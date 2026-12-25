@@ -10,6 +10,20 @@ export function spark(x, y, n, col, sp = 70, g0 = 200) {
 
 export const light = (x, y, r, l = 0.09) => game.flashes.push({ x, y, r, l });
 
+// vízcseppek; a színük a stílus tavainak színéhez igazodik
+export function splash(x, y, n = 8, v = 1) {
+  for (let i = 0; i < n; i++)
+    game.particles.push({
+      x: x + rnd(-6, 6),
+      y,
+      vx: rnd(-34, 34) * v,
+      vy: rnd(-95, -30) * v,
+      l: rnd(0.3, 0.65),
+      c: '#c7d8bc',
+      g: 330,
+    });
+}
+
 export const dustPuff = (x, y, n = 3, v = 1) => {
   for (let i = 0; i < n; i++)
     game.particles.push({

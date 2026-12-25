@@ -44,6 +44,13 @@ export const ELEMENTS = [
   ...inGroup('Alap', [
     { sign: '#', name: 'Kő', paint: true, hint: 'Fal, padló, mennyezet. A padló a terem 3., 6. és 9. sorában legyen.' },
     { sign: '.', name: 'Üres', paint: true, hint: 'Barlang, folyosó.' },
+    {
+      sign: 'w',
+      name: 'Mocsárvíz',
+      on: 'gap',
+      paint: true,
+      hint: 'A padló sorába kerül. Lábalni lehet benne, de lassít. A lápi rém ebben él.',
+    },
     { sign: '^', name: 'Tüske', paint: true, hint: 'Aki beleesik, meghal. Az akna aljára való.' },
   ]),
   ...inGroup('Szereplők', [
@@ -76,6 +83,30 @@ export const ELEMENTS = [
       on: 'floor',
       hint: 'A hátsó falból tör ki. Szabadtéri stílusban csak barlangba való.',
     },
+    {
+      sign: 'b',
+      name: 'Lápi rém',
+      h: 2,
+      on: 'floor',
+      hint: 'Mocsárvíz fölé kell tenni, legalább 5 csempe szélesen. Onnan támad, és csak ott mozog.',
+    },
+    { sign: 'q', name: 'Skorpió', h: 2, on: 'floor', hint: 'Elölről páncélos. Hosszú, sík padlóra való.' },
+    {
+      sign: 'h',
+      name: 'Hórém',
+      h: 2,
+      on: 'floor',
+      hint: 'Rohamoz, és jeget hajít. Hosszú, fallal végződő padlóra való.',
+    },
+    {
+      sign: '7',
+      name: 'A Lápanya',
+      h: 3,
+      on: 'floor',
+      hint: 'Főnök. Legalább 8 csempe széles mocsárvíz fölé, magas csarnokba.',
+    },
+    { sign: '8', name: 'A Skorpiókirálynő', h: 3, on: 'floor', hint: 'Főnök. Hosszú, magas csarnokba való.' },
+    { sign: '9', name: 'A Jégszarvú', h: 3, on: 'floor', hint: 'Főnök. Hosszú, magas csarnokba, fallal a két végén.' },
     { sign: '5', name: 'A Kohómester', h: 2, on: 'floor', hint: 'Főnök. A puskáját Korom felveheti, ha elesett.' },
     { sign: 'O', name: 'A Felvigyázó', h: 2, on: 'floor', hint: 'Főnök. Amíg él, a kijárat zárva.' },
   ]),
@@ -127,3 +158,6 @@ export const ELEMENTS = [
 ];
 
 export const elementOf = (sign) => ELEMENTS.find((element) => element.sign === sign);
+
+// amin állni lehet, és amin nem lehet átmenni: a kő és a mocsárvíz medre
+export const isRock = (sign) => sign === '#' || sign === 'w';

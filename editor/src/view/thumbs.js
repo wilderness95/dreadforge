@@ -71,6 +71,11 @@ function drawElement(sign) {
     rows = withSign(back, COL - 3, r, sign.repeat(7));
     area = [-3 * TILE, 0, 4 * TILE, TILE];
   } else rows = withSign(back, COL, r, sign);
+  if (sign === 'w') {
+    // a víz a padló sorában van, a szélesebb tócsa mutatja meg magát
+    rows = withSign(CORRIDOR, COL - 2, (r = 6), 'wwwww');
+    area = [-2 * TILE, -6, 3 * TILE, TILE];
+  }
   // a vízesés csak a párjával együtt teljes
   if ('Vv'.includes(sign)) rows = withSign(rows, 13, r, sign === 'V' ? 'v' : 'V');
   const [x0, y0, x1, y1] = area,

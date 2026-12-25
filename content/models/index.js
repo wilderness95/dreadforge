@@ -10,6 +10,12 @@ export const MODEL_FILES = {
   H: 'characters/heavy', // Páncélos
   O: 'characters/overseer', // A Felvigyázó
   5: 'characters/forgemaster', // A Kohómester
+  lurker: 'characters/lurker', // Lápi rém
+  lurkerMother: 'characters/lurker-mother', // A Lápanya
+  scorpion: 'characters/scorpion', // Skorpió
+  scorpionQueen: 'characters/scorpion-queen', // A Skorpiókirálynő
+  h: 'characters/yeti', // Hórém
+  9: 'characters/yeti-king', // A Jégszarvú
   M: 'characters/captive', // Rab
   N: 'characters/survivor-miner', // Túlélő: öreg bányász
   N2: 'characters/survivor-woman', // Túlélő: asszony

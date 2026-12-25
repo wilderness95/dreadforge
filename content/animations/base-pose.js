@@ -8,6 +8,7 @@
 //               gy oldalra fordulása (negatív: a cső a túlsó váll felé), pu a pumpálás
 //   nw, ow      közeli / távoli kéz a fegyveren (1) vagy szabadon (0)
 //   nx, nh      a szabad közeli kéz helye     ox, oh     a szabad távoli kéz helye
+//   wide    ennyivel kerül oldalra mindkét szabad kéz (széttárt kar)
 //   rt, ly, pv  az egész test fordulása, emelése, forgáspontja; yw, sd a ferdítése
 export const BASE_POSE = {
   hx: 0,
@@ -37,6 +38,7 @@ export const BASE_POSE = {
   nh: -12,
   ox: 2,
   oh: -12,
+  wide: 0,
   eb: 1,
   eo: 1,
   rt: 0,

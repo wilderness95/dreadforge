@@ -5,15 +5,14 @@ import { WALK_GAIT } from '../../../content/animations/gaits.js';
 import { SFX } from '../../../content/sounds/effects.js';
 import { anim } from '../../animation/animator.js';
 import { hiss } from '../../audio/synth.js';
-import { CHARACTERS, codeOf, isBoss } from '../../core/characters.js';
+import { CHARACTERS, isBoss } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
 import { speak } from '../speech.js';
-import { say } from '../../ui/hud.js';
 import { inRoom, wallBetween } from '../../world/grid.js';
-import { newSoldier, newWorm } from '../../world/spawn.js';
+import { callForHelp, meet, pace } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
 import { beatCaptive } from './taunts.js';
 
@@ -89,10 +88,7 @@ function patrol(e, dt) {
     alarm(e, ai.alert);
     SFX.alert();
     speak(e, 'spot', 0.7);
-    if (isBoss(e.k) && !e.met) {
-      e.met = 1;
-      say(CHARACTERS[e.k].boss.greet, 3);
-    }
+    meet(e);
   }
   return clip;
 }
@@ -134,15 +130,7 @@ function burstLength([least, most]) {
   return n;
 }
 
-function summon(k, x, y) {
-  if (k === 'C') {
-    game.entities.push({ ...newWorm(x, y, 0), st: 'go' });
-    say('„Férgek! Egyétek meg!”', 2.5);
-  } else if ('GH'.includes(k)) {
-    game.entities.push({ ...newSoldier(k, x, y, 1), st: 'alert', t: CHARACTERS[k].ai.alert });
-    say('„Őrség! Hozzám!”', 2.5);
-  }
-}
+const CALLS = { O: '„Férgek! Egyétek meg!”', 5: '„Őrség! Hozzám!”' };
 
 function gunFight(e, dt, s, distance) {
   const { ai, movement, defense, weapon, shoot: shooting, bomb, melee } = CHARACTERS[e.k],
@@ -152,7 +140,7 @@ function gunFight(e, dt, s, distance) {
     e.st = 'mel';
     e.t = melee.windup;
   }
-  const fast = ai.enrage && e.hp < ai.enrage.belowHp ? ai.enrage.timeScale : 1;
+  const fast = pace(e);
   const aim = (time) => {
     e.st = 'wind';
     e.t = time;
@@ -223,10 +211,7 @@ function gunFight(e, dt, s, distance) {
         e.st = 'cov';
         e.t = rnd(...ai.cover);
       } else aim(ai.reaim * fast);
-      if (ai.enrage?.summon && e.hp < ai.enrage.belowHp && !e.sum) {
-        e.sum = 1;
-        summon(codeOf(ai.enrage.summon), game.cam.x + 30, e.y);
-      }
+      callForHelp(e, CALLS[e.k]);
       return clip;
     }
 

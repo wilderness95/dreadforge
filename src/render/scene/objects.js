@@ -31,6 +31,7 @@ const DRAW = {
   1: addLever,
   M: addCaptive,
   N: addSurvivor,
+  pool: addPool,
   bridge: addBridge,
   barrier: addBarrier,
   switch: addSwitch,
@@ -44,6 +45,11 @@ export function addObjects() {
       if (e.x + 48 >= game.cam.x && e.x <= game.cam.x + ROOM_W) addModel('lift', placeModel(e.x, e.y + 0.2, -13));
     } else if (inRoom(e)) DRAW[e.k]?.(e);
   }
+}
+
+// A felszíne 5 képponttal a meder pereme fölött van: aki belelép, bokáig merül.
+function addPool({ x, y, w }) {
+  sprite(x, y + 7, 9, w / 2 + 2, 16, 0, 10, THEMES[game.level.theme].pool, 1, x % 37);
 }
 
 function addDoor(e) {

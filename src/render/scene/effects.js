@@ -54,12 +54,36 @@ const GOBS = {
   venom: { color: [190, 255, 110], light: [110, 220, 50] },
   ice: { color: [225, 244, 255], light: [110, 190, 255] },
 };
-function addGob({ x, y, vx, vy }, color, light) {
+function addGob({ x, y, vx, vy, attack, icicle }, color, light) {
   const turn = Math.atan2(vy, vx),
     tail = Math.min(12, Math.hypot(vx, vy) * 0.05);
-  sprite(x - Math.cos(turn) * tail, y - Math.sin(turn) * tail, 5, tail + 5, 3.6, turn, 2, light, 1.4);
-  sprite(x, y, 6, 6.2, 6.2, 0, 1, light, 1, 3);
-  sprite(x, y, 7, 4.4, 4.4, 0, 0, color, 1.8);
+  sprite(
+    x - Math.cos(turn) * tail,
+    y - Math.sin(turn) * tail,
+    5,
+    tail + 5,
+    3.6,
+    turn,
+    2,
+    light,
+    attack.look === 'ice' ? 0.35 : 1.4,
+  );
+  if (attack.look === 'ice') {
+    // jégtömb: forogva repül; a jégcsap hegyével lefelé zuhan
+    const roll = icicle ? Math.PI : game.time * 7 * Math.sign(vx || 1);
+    addModel(
+      'crystal',
+      placeModel(x, y - (icicle ? 9 : 0), 4, { s: icicle ? 0.85 : 0.72, sx: icicle ? 0.4 : 0.62, roll }),
+      {
+        t: [0.8, 0.95, 1.1],
+        lamp: [0.5, 0.8, 1],
+        f: 1,
+      },
+    );
+  } else {
+    sprite(x, y, 6, 6.2, 6.2, 0, 1, light, 1, 3);
+    sprite(x, y, 7, 4.4, 4.4, 0, 0, color, 1.8);
+  }
   addLight(x, y, 52, light, 2, 14);
 }
 

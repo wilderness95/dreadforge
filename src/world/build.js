@@ -1,4 +1,5 @@
 // A pálya felépítése: a szöveges térképből szereplők és tárgyak lesznek. Nem nyúl a felülethez, az editor is ezt használja.
+import { REST_CLIPS } from '../../content/animations/beast-clips.js';
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { BEAMS } from '../../content/levels/beams.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
@@ -6,7 +7,7 @@ import { DOOR_SIGNS, KEY_SIGNS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
 import { animBeast } from '../animation/beasts.js';
 import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
-import { TILE } from '../core/constants.js';
+import { ROOM_W, TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { freeRoom } from '../render/targets.js';
@@ -57,6 +58,14 @@ function addBeam(sign, c, r) {
   game.entities.push(e);
 }
 
+// Mocsárvíz: a medre kő, járni lehet rajta. Ahány w egymás mellett áll egy teremben, annyi csempe széles egy tócsa.
+function addPool(c, r) {
+  let n = 0;
+  do game.map[r][c + n++] = '#';
+  while ((c + n) % (ROOM_W / TILE) && game.map[r][c + n] === 'w');
+  game.entities.push({ k: 'pool', x: (c + n / 2) * TILE, y: r * TILE, w: n * TILE });
+}
+
 // Az első V az első v-hez vezet, a második a másodikhoz, és így tovább.
 function pairFalls(report) {
   const falls = game.entities.filter((e) => e.k === 'fall'),
@@ -94,6 +103,10 @@ export function buildWorld(level, report = console.error) {
     for (let c = 0; c < game.cols; c++) {
       const ch = game.map[r][c];
       if ('#.^'.includes(ch)) continue;
+      if (ch === 'w') {
+        addPool(c, r);
+        continue;
+      }
       game.map[r][c] = '.';
       // ami már nála van, és lőszer sem kell bele, azt nem teszi le még egyszer
       const gun = GUN_PICKUPS[ch];
@@ -149,10 +162,8 @@ export function buildWorld(level, report = console.error) {
   game.entities.forEach((e) => {
     if (isSoldier(e.k)) {
       e.sh = CHARACTERS[e.k].defense.frontShield;
-      anim(e, 'idle', 0);
-    }
-    if (e.k === 'Y') animBeast(e, 'idle', 0);
-    if (e.k === 'F') animBeast(e, 'lurk', 0);
+      anim(e, CHARACTERS[e.k].animations.idle, 0);
+    } else if (REST_CLIPS[e.k]) animBeast(e, REST_CLIPS[e.k], 0);
     if (e.k === 'M') {
       e.dir = 1;
       anim(e, 'bound', 0);

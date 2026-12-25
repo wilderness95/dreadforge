@@ -125,6 +125,36 @@ export const SFX = {
     tone('triangle', 880, 330, 0.24, 0.26);
     hiss(0.1, 0.2, 900);
   },
+  // a lápi rém: bugyborgó üvöltés
+  gurgle() {
+    for (let i = 0; i < 7; i++) setTimeout(() => tone('sawtooth', 96 + (i % 3) * 26, 60 - i * 2, 0.09, 0.2), i * 62);
+    hiss(0.5, 0.35, 620);
+    tone('sine', 150, 48, 0.5, 0.4);
+  },
+  // a skorpió ollói összecsattannak; a halála rekedt sivítás
+  snap() {
+    hiss(0.05, 0.5, 5200, 'highpass');
+    tone('square', 620, 300, 0.05, 0.12);
+    setTimeout(() => tone('square', 700, 330, 0.05, 0.1), 90);
+  },
+  screech() {
+    tone('sawtooth', 1500, 420, 0.4, 0.13);
+    hiss(0.4, 0.3, 4200, 'highpass');
+    tone('sawtooth', 760, 180, 0.45, 0.12);
+  },
+  // Hórém: mély, elnyújtott bömbölés
+  roar() {
+    tone('sawtooth', 82, 128, 0.22, 0.3);
+    setTimeout(() => tone('sawtooth', 128, 52, 0.75, 0.36), 200);
+    setTimeout(() => tone('square', 64, 38, 0.7, 0.14), 200);
+    hiss(0.95, 0.5, 760);
+  },
+  // jég reccsen
+  crack() {
+    hiss(0.08, 0.7, 5200, 'highpass');
+    tone('square', 1500, 500, 0.06, 0.12);
+    setTimeout(() => hiss(0.12, 0.4, 2600), 70);
+  },
   // kő morajlik a falban, aztán a csapás
   rumble() {
     hiss(0.65, 0.7, 300);

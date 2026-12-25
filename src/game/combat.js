@@ -80,7 +80,8 @@ export function hitEnemy(e, n, d, how) {
       e.t = rnd(0.45, 0.8);
     } else if (e.st === 'pat') {
       e.dir = -d;
-      e.st = 'wind';
+      // akinek nincs mit céloznia, az egyszerűen fölriad
+      e.st = CHARACTERS[e.k].ai.reaim || e.k === 'Y' ? 'wind' : 'go';
       e.t = 0.35;
     }
   }
@@ -120,8 +121,9 @@ export function strike({ damage, reach, daze }) {
     hitEnemy(e, damage, dir, 'melee');
     if (e.st === 'dead' || role === 'boss' || e.k === 'F') continue;
     e.daze = daze;
-    e.kv = dir * 28;
-    e.st = 'wind';
+    e.kv = e.k === 'b' ? 0 : dir * 28;
+    // a katona és a véreb rögtön támad utána, a többi előbb összeszedi magát
+    e.st = ai?.reaim || e.k === 'Y' ? 'wind' : 'rec';
     e.t = ai?.reaim ?? 0;
     e.lost = 0;
   }
@@ -131,14 +133,26 @@ export function strike({ damage, reach, daze }) {
   game.shake = Math.max(game.shake, 0.14);
 }
 
-const BLOOD = { C: '#9fd06a', F: '#ff9a3c' };
-const DEATH_CRY = { C: SFX.squeal, Y: SFX.yelp, F: SFX.slam };
+const BLOOD = { C: '#9fd06a', F: '#ff9a3c', b: '#9fd06a', 7: '#9fd06a', q: '#ffb24a', 8: '#ffb24a' };
+const DEATH_CRY = {
+  C: SFX.squeal,
+  Y: SFX.yelp,
+  F: SFX.slam,
+  b: SFX.gurgle,
+  7: SFX.gurgle,
+  q: SFX.screech,
+  8: SFX.screech,
+  h: SFX.roar,
+  9: SFX.roar,
+};
+// aki a falban vagy a vízben él, azt nem löki el a találat
+const ROOTED = 'Fb7';
 
 function die(e, d) {
   e.st = 'dead';
   e.t = 0;
   e.fd = d * e.dir > 0 ? 1 : -1;
-  e.kv = d * (e.k === 'G' ? 95 : e.k === 'F' ? 0 : 45);
+  e.kv = d * (e.k === 'G' ? 95 : ROOTED.includes(e.k) ? 0 : 45);
   e.sh = false;
   e.beat = null;
   game.hitStop = 0.07;

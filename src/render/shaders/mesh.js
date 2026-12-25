@@ -3,15 +3,15 @@ import { HEADER, NOISE } from './common.js';
 
 export const vertex = `${HEADER}
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aB;
-uniform mat4 uW,uB[16];uniform vec2 uC;uniform float uPS;
+uniform mat4 uW,uB[16];uniform vec2 uC;uniform float uPS,uCut; // uCut: ami ennél mélyebben van, a víz alá simul
 out vec3 vR,vN,vC;out float vA;flat out int vM;
-void main(){vec3 p=aP*uPS;int b0=int(aB.x*255.+.5),b1=int(aB.y*255.+.5);mat4 B=uB[b0]*aB.z+uB[b1]*(1.-aB.z);vec4 w=uW*(B*vec4(p,1));vN=mat3(uW)*(mat3(B)*aN);vR=p;vC=aC.rgb;vM=int(aC.a*255.+.5);vA=aB.w;
+void main(){vec3 p=aP*uPS;int b0=int(aB.x*255.+.5),b1=int(aB.y*255.+.5);mat4 B=uB[b0]*aB.z+uB[b1]*(1.-aB.z);vec4 w=uW*(B*vec4(p,1));w.y=min(w.y,uCut);vN=mat3(uW)*(mat3(B)*aN);vR=p;vC=aC.rgb;vM=int(aC.a*255.+.5);vA=aB.w;
 gl_Position=vec4((w.x-uC.x)/192.-1.,1.-(w.y-uC.y)/108.,-w.z/64.,1);}`;
 
 // Az árnyéktérképhez csak a mélység kell. Külön program, mert a modelleké nagy, és minden célfelületre újra lefordulna.
 export const shadowVertex = `${HEADER}
-layout(location=0) in vec3 aP;layout(location=3) in vec4 aB;uniform mat4 uW,uB[16],uSh;uniform float uPS;
-void main(){mat4 B=uB[int(aB.x*255.+.5)]*aB.z+uB[int(aB.y*255.+.5)]*(1.-aB.z);gl_Position=uSh*vec4((uW*(B*vec4(aP*uPS,1))).xyz,1);}`;
+layout(location=0) in vec3 aP;layout(location=3) in vec4 aB;uniform mat4 uW,uB[16],uSh;uniform float uPS,uCut;
+void main(){mat4 B=uB[int(aB.x*255.+.5)]*aB.z+uB[int(aB.y*255.+.5)]*(1.-aB.z);vec4 w=uW*(B*vec4(aP*uPS,1));w.y=min(w.y,uCut);gl_Position=uSh*vec4(w.xyz,1);}`;
 
 export const shadowFragment = `${HEADER}
 void main(){}`;

@@ -35,6 +35,7 @@ export default {
   pit: { color: [18, 470, 620], light: [96, 220, 60] },
   spikes: [0.8, 0.86, 0.66],
   water: { color: [200, 255, 190], light: [70, 150, 90], fringe: [48, 74, 22] },
+  pool: [30, 46, 18],
   air: { color: [190, 255, 110], strength: 1.5, up: 0.25, count: 30, size: 1.05, blink: true }, // szentjánosbogarak
   dust: [92, 96, 62],
   crystal: [110, 255, 170],

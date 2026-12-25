@@ -16,6 +16,7 @@ const DEFAULTS = {
   snow: false,
   pit: null,
   spikes: [1, 1, 1],
+  pool: [16, 30, 34],
   torch: { prop: 'torch', every: 5, at: 4 },
   stone: [1, 1, 1],
   wallTint: [1, 1, 1],

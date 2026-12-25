@@ -335,7 +335,10 @@
           "required": ["type", "damage", "trigger", "reach", "windup", "recover"],
           "additionalProperties": false,
           "properties": {
-            "type": { "description": "whip: korbács, slam: a Falrém csapása.", "enum": ["whip", "slam"] },
+            "type": {
+              "description": "whip: korbács, slam: a Falrém csapása, lunge: a Lápi rém harapása, sting: a Skorpió farka, charge és smash: a Hórém rohama és ökle.",
+              "enum": ["whip", "slam", "lunge", "sting", "charge", "smash"]
+            },
             "damage": { "$ref": "#/$defs/positive" },
             "trigger": { "description": "Ennél közelebb támad.", "$ref": "#/$defs/positive" },
             "reach": { "$ref": "#/$defs/positive" },
