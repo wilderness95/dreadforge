@@ -14,17 +14,27 @@ import { view } from './view.js';
 
 let hurtFlash = 0;
 
-export function renderPasses(room) {
+export function passes(room) {
   const shake = [view.shakeX, view.shakeY];
-  shadowPass();
-  copyRoom(room);
-  view.shakeX = view.shakeY = 0; // innen a kész kép egészét toljuk el, a végén
-  modelPass();
-  lightPass(room);
-  spritePass();
-  bloomPass();
-  postPass(shake);
-  [view.shakeX, view.shakeY] = shake;
+  return [
+    shadowPass,
+    () => copyRoom(room),
+    () => {
+      view.shakeX = view.shakeY = 0; // innen a kész kép egészét toljuk el, a végén
+      modelPass();
+    },
+    () => lightPass(room),
+    spritePass,
+    bloomPass,
+    () => {
+      postPass(shake);
+      [view.shakeX, view.shakeY] = shake;
+    },
+  ];
+}
+
+export function renderPasses(room) {
+  for (const pass of passes(room)) pass();
 }
 
 function drawAll() {

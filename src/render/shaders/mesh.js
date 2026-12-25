@@ -3,13 +3,21 @@ import { HEADER, NOISE } from './common.js';
 
 export const vertex = `${HEADER}
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aB;
-uniform mat4 uW,uB[16];uniform vec2 uC;uniform float uPS;uniform mat4 uSh;uniform int uShadow;
+uniform mat4 uW,uB[16];uniform vec2 uC;uniform float uPS;
 out vec3 vR,vN,vC;out float vA;flat out int vM;
 void main(){vec3 p=aP*uPS;int b0=int(aB.x*255.+.5),b1=int(aB.y*255.+.5);mat4 B=uB[b0]*aB.z+uB[b1]*(1.-aB.z);vec4 w=uW*(B*vec4(p,1));vN=mat3(uW)*(mat3(B)*aN);vR=p;vC=aC.rgb;vM=int(aC.a*255.+.5);vA=aB.w;
-if(uShadow==1){gl_Position=uSh*vec4(w.xyz,1);return;}gl_Position=vec4((w.x-uC.x)/192.-1.,1.-(w.y-uC.y)/108.,-w.z/64.,1);}`;
+gl_Position=vec4((w.x-uC.x)/192.-1.,1.-(w.y-uC.y)/108.,-w.z/64.,1);}`;
+
+// Az árnyéktérképhez csak a mélység kell. Külön program, mert a modelleké nagy, és minden célfelületre újra lefordulna.
+export const shadowVertex = `${HEADER}
+layout(location=0) in vec3 aP;layout(location=3) in vec4 aB;uniform mat4 uW,uB[16],uSh;uniform float uPS;
+void main(){mat4 B=uB[int(aB.x*255.+.5)]*aB.z+uB[int(aB.y*255.+.5)]*(1.-aB.z);gl_Position=uSh*vec4((uW*(B*vec4(aP*uPS,1))).xyz,1);}`;
+
+export const shadowFragment = `${HEADER}
+void main(){}`;
 
 export const fragment = `${HEADER}
-in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE,uL;uniform float uF,uSd,uFade;uniform int uShadow;uniform vec3 uAx;
+in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE,uL;uniform float uF,uSd,uFade;uniform vec3 uAx;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 ${NOISE}
 // Minden mintát csak addig rajzolunk, amíg a képpontoknál durvább; ami finomabb lenne, az zajként vibrálna.
@@ -39,10 +47,11 @@ float hd(vec3 p){vec3 s=p+uSd;
  if(vM==19)return f2(s,.55)*.5+nn(s,2.6)*.05;
  if(vM==18)return f2(s,.8)*.35+f2(s,4.5)*.05;
  return f2(s,3.)*.16;}
-void main(){if(uShadow==1){o0=vec4(gl_FragCoord.z);return;}
- if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
+void main(){if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
  px=length(fwidth(vR));
- vec3 n=normalize(vN);float e=max(.05,px*.6);float h=hd(vR);vec3 g=vec3(hd(vR+vec3(e,0,0))-h,hd(vR+vec3(0,e,0))-h,hd(vR+vec3(0,0,e))-h)/e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
+ vec3 n=normalize(vN);float e=max(.05,px*.6);float h=0.;vec3 g=vec3(0);
+ // ciklusban, hogy a hosszú hd csak egyszer kerüljön a lefordított programba: négyszer annyi ideig fordulna
+ for(int i=0;i<4;i++){vec3 o=vec3(i==1,i==2,i==3);float v=hd(vR+o*e);if(i==0)h=v;else g+=o*(v-h);}g/=e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
  vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.20+.14*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==13)sp=.62;else if(vM==14||vM==17)sp=.36;else if(vM==15)sp=.27;else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1||vM==11||vM==12||vM==16)sp=.02;else if(vM==19)sp=.8;else if(vM==18)sp=.16+.5*smoothstep(.80,.88,nn(vR+uSd,7.));
  float t=f2(vR+uSd,2.2);
  if(vM==0)c*=.93+.14*f2(vR,1.3);

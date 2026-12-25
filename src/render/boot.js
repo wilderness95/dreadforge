@@ -2,14 +2,16 @@
 import { MODEL_FILES } from '../../content/models/index.js';
 import { game } from '../core/state.js';
 import { failLoading, hideLoading, setLoading, showLoading } from '../ui/loading.js';
-import { canvas, gl } from './gl.js';
+import { canvas, gl, isReady } from './gl.js';
 import { missingModels } from './level-models.js';
-import { loadModels } from './model-loader.js';
-import { measureQuality } from './quality.js';
-import { nextPaint, setupRenderer } from './setup.js';
+import { firstImage, firstRoom } from './quality.js';
+import { rockOf } from './room/bake.js';
+import { compileRest, loadAll, setupRenderer } from './setup.js';
 import { view } from './view.js';
 
-const SETUP = 0.85; // a csík ekkora része a letöltésé, a többi az első képé
+// a csík ekkora része a letöltésé, a többi a videokártya munkája: az első kép, illetve az új pálya első terme
+const BOOT = 0.45,
+  LEVEL = 0.8;
 
 const FAILED = 'Nem sikerült betölteni a játékot. Frissítsd az oldalt!';
 
@@ -20,20 +22,22 @@ export async function boot() {
     await setupRenderer({
       models: window.__test ? Object.keys(MODEL_FILES) : missingModels(),
       theme: game.level.theme,
-      onProgress: (share) => setLoading(share * SETUP),
+      onProgress: (share) => setLoading(share * BOOT),
     });
-    await measureQuality((share) => {
-      setLoading(SETUP + share * (1 - SETUP));
-      return nextPaint();
-    });
+    await firstImage((share) => setLoading(BOOT + share * (1 - BOOT)));
   });
+  if (!window.__test) compileRest();
 }
 
 // Pályaváltás után: ami az új pályához még hiányzik.
 export async function prepareLevel() {
-  const names = missingModels();
-  if (!names.length) return;
-  await whileLoading(() => loadModels(names, { onProgress: setLoading }));
+  const names = missingModels(),
+    rock = rockOf(game.level.theme);
+  if (!names.length && isReady(rock)) return;
+  await whileLoading(async () => {
+    await loadAll(names, [rock], { onProgress: (share) => setLoading(share * LEVEL) });
+    await firstRoom((share) => setLoading(LEVEL + share * (1 - LEVEL)));
+  });
 }
 
 async function whileLoading(work) {

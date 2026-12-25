@@ -3,19 +3,33 @@ import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { game } from '../../core/state.js';
 import { freeRoom } from '../targets.js';
 import { view } from '../view.js';
-import { bakeRoom } from './bake.js';
+import { bakeSteps } from './bake.js';
 import { autoDecor } from './decor.js';
 import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
 import { ownProps, placeProp } from './props.js';
 
 export function getRoom(rx, ry) {
   const id = rx + '_' + ry;
-  if (!view.rooms[id]) {
-    dropOldest();
-    view.rooms[id] = buildRoom(rx, ry);
-  }
+  if (!view.rooms[id]) for (const step of roomSteps(rx, ry)) step();
   view.rooms[id].used = game.time;
   return view.rooms[id];
+}
+
+// Egy terem elkészítése lépésekben. Betöltéskor a quality.js hajtja végre őket egyenként. A félkész terem is a
+// view.rooms része, így ha félbemarad, a setScale vagy a pályaváltás ugyanúgy eldobja.
+export function roomSteps(rx, ry) {
+  dropOldest();
+  const id = rx + '_' + ry,
+    room = planRoom(rx, ry);
+  freeRoom(view.rooms[id]);
+  view.rooms[id] = Object.assign(room, { used: game.time });
+  for (const p of room.props) placeProp(room, p);
+  addFloors(room);
+  addFixtures(room);
+  view.staticBatch.reset();
+  addSoft(room);
+  view.staticBatch.up();
+  return bakeSteps(room);
 }
 
 function dropOldest() {
@@ -57,15 +71,4 @@ export function planRoom(rx, ry) {
   room.scattered = isBare ? [] : autoDecor(room);
   room.props = [...room.scattered, ...own];
   return room;
-}
-
-function buildRoom(rx, ry) {
-  const room = planRoom(rx, ry);
-  for (const p of room.props) placeProp(room, p);
-  addFloors(room);
-  addFixtures(room);
-  view.staticBatch.reset();
-  addSoft(room);
-  view.staticBatch.up();
-  return { ...room, ...bakeRoom(room) };
 }

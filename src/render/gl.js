@@ -25,6 +25,10 @@ export function startProgram(n) {
   pending[n] = { p, shaders };
 }
 
+export const canAskCompiled = Boolean(parallel);
+
+export const isReady = (n) => Boolean(programs[n]);
+
 // Kész-e már. Ahol a böngésző ezt nem tudja megmondani, ott igaz, és a finishProgram várja meg.
 export const isCompiled = (n) =>
   !pending[n] || !parallel || gl.getProgramParameter(pending[n].p, parallel.COMPLETION_STATUS_KHR);

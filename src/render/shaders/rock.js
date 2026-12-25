@@ -56,7 +56,8 @@ void main(){vec2 u=vec2(uv.x*384.,(1.-uv.y)*216.),p=u+uC,c=floor(p/24.),f=p-c*24
   vec2 w=p+vec2(fb(vec3(p*.16,1.))-.5,fb(vec3(p*.16,7.))-.5)*5.+vec2(n3(vec3(p*.9,3.))-.5,n3(vec3(p*.9,9.))-.5)*1.1;
   vec2 s=vec2(fract(w.x/768.),clamp((w.y-uC.y)/216.,.002,.998));float t=fb(vec3(p*vec2(.10,.055),5.))-.5,g=fb(vec3(p*vec2(.34,.42),8.))-.5;
   o0=vec4(clamp(textureLod(uX,s,0.).rgb*(1.+t*.34+g*.36),0.,1.),0);o1=vec4(.5,.5,1,1);o2=vec4(0,0,0,1);gl_FragDepth=(46./64.)*.5+.5;return;}
- vec2 q=L==0?p:L==1?p+vec2(190.,77.):p*.9+vec2(40.,300.);float h=H(q),hx=H(q+vec2(E,0)),hy=H(q+vec2(0,E));n=normalize(vec3(-(hx-h)/E,-(hy-h)/E,L==0?.95:1.05));
+ vec2 q=L==0?p:L==1?p+vec2(190.,77.):p*.9+vec2(40.,300.);float h=0.,hx=0.,hy=0.;
+ for(int i=0;i<3;i++){float v=H(q+vec2(i==1,i==2)*E);if(i==0)h=v;else if(i==1)hx=v;else hy=v;}n=normalize(vec3(-(hx-h)/E,-(hy-h)/E,L==0?.95:1.05));
  if(L==0){z=-9.+h*.35;col=mix(A,B,smoothstep(1.,BR==1?8.:11.,h));col*=mix(1.,.55,dirt)*(1.-.35*st);col=mix(col,uGrow.rgb,smoothstep(.56,.75,fb(vec3(p*.06,uSd+77.)))*uGrow.a);
   float deep=smoothstep(8.,40.,-d);ao=mix(1.,.10+.45*smoothstep(.42,.66,n3(vec3(p*.03,uSd+3.))),deep)*(.35+.65*smoothstep(1.,BR==1?6.:9.,h));if(top>0.){float l=smoothstep(.55,1.,top);col=mix(col,B*1.05,l*.5);n=normalize(mix(n,vec3(n.x*.6,-1.,.35),l*.75));ao=max(ao,.75*l);}
   if(sol(c+vec2(0,1))<.5)ao*=1.-.75*smoothstep(8.,24.,f.y);sp=.20*smoothstep(.45,.75,n3(vec3(p*.09,4.)));

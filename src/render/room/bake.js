@@ -1,4 +1,5 @@
 // A terem állóképének kiszámolása: szikla, falragaszok, modellek, és a hozzájuk tartozó árnyéktérkép.
+// Lépésekben, hogy betöltéskor közben is haladhasson a csík; játék közben egyben fut le (index.js).
 import { game } from '../../core/state.js';
 import { backdrop } from '../../../content/textures/backdrops.js';
 import { THEMES } from '../../../content/themes/index.js';
@@ -10,34 +11,69 @@ import { meshPass } from '../shadow.js';
 import { SHADOW_SIZE, createGBuffer, createShadowMap } from '../targets.js';
 import { view } from '../view.js';
 
-export function bakeRoom(room) {
-  const g = createGBuffer(view.width, view.height),
-    sh = createShadowMap(),
-    shake = [view.shakeX, view.shakeY];
-  view.shakeX = view.shakeY = 0;
+const BANDS = 6, // a szikla ennyi vízszintes sávban készül
+  MODELS_AT_ONCE = 24;
 
+export function bakeSteps(room) {
+  const bands = view.height < 200 ? 1 : BANDS,
+    groups = [];
+  for (let i = 0; i < room.models.length; i += MODELS_AT_ONCE) groups.push(room.models.slice(i, i + MODELS_AT_ONCE));
+  const drawModels = (list) => () => {
+    for (const s of list) drawModel(s.m, s.W, { sd: s.o.sd || 0, t: s.o.t });
+  };
+  return [
+    () => {
+      room.g = createGBuffer(view.width, view.height);
+      room.sh = createShadowMap();
+      openImage(room);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    },
+    ...Array.from({ length: bands }, (_, i) => () => {
+      openImage(room);
+      const from = Math.round((view.height * i) / bands),
+        to = Math.round((view.height * (i + 1)) / bands);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, from, view.width, to - from);
+      drawRock(room);
+      gl.disable(gl.SCISSOR_TEST);
+    }),
+    () => {
+      openImage(room);
+      drawDecals(room);
+    },
+    ...[...groups.map(drawModels), () => view.staticBatch.draw()].map((draw) => () => {
+      openImage(room);
+      withoutShake(() => meshPass(0, draw));
+    }),
+    () => {
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, room.sh.f);
+      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      meshPass(1, () => {
+        drawModels(room.models)();
+        view.staticBatch.draw();
+      });
+    },
+  ];
+}
+
+function openImage(room) {
   gl.enable(gl.DEPTH_TEST);
   gl.depthMask(true); // az előző képkocka fénykörei kikapcsolva hagyják
   gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, g.f);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, room.g.f);
   gl.viewport(0, 0, view.width, view.height);
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawRock(room);
-  drawDecals(room);
+}
 
-  const drawAll = () => {
-    for (const s of room.models) drawModel(s.m, s.W, { sd: s.o.sd || 0, t: s.o.t });
-    view.staticBatch.draw();
-  };
-  meshPass(0, drawAll);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, sh.f);
-  gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
-  gl.clear(gl.DEPTH_BUFFER_BIT);
-  meshPass(1, drawAll);
-
+function withoutShake(draw) {
+  const shake = [view.shakeX, view.shakeY];
+  view.shakeX = view.shakeY = 0;
+  draw();
   [view.shakeX, view.shakeY] = shake;
-  return { g, sh };
 }
 
 const PATTERNS = ['rock', 'brick', 'root', 'strata'];

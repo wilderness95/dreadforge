@@ -13,6 +13,7 @@ const withDefine = (source, line) => source.replace(HEADER, HEADER + '\n' + line
 
 export const SHADERS = {
   mesh: [mesh.vertex, mesh.fragment],
+  shadow: [mesh.shadowVertex, mesh.shadowFragment],
   rock0: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 0')],
   rock1: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 1')],
   rock2: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 2')],

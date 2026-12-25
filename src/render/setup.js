@@ -1,5 +1,5 @@
 // A videokártya előkészítése: pufferek, modellek, shaderek. A játék (boot.js) és az editor is ezzel indul.
-import { createFramebuffer, createTexture, finishProgram, gl, isCompiled, startProgram } from './gl.js';
+import { canAskCompiled, createFramebuffer, createTexture, finishProgram, gl, isCompiled, startProgram } from './gl.js';
 import { MeshBatch } from './mesh.js';
 import { loadModels } from './model-loader.js';
 import { isRock, rockOf } from './room/bake.js';
@@ -13,19 +13,32 @@ const SHADER_SHARE = 0.2; // a haladásból ennyi a shadereké, a többi a model
 export async function setupRenderer({ models, theme, onModel, onProgress = () => {} }) {
   createBuffers();
   const needed = Object.keys(SHADERS).filter((name) => theme === undefined || !isRock(name) || name === rockOf(theme));
-  needed.forEach(startProgram); // a letöltés alatt fordulnak
+  await loadAll(models, needed, { onModel, onProgress });
+  view.ready = true;
+}
+
+// Letölti a modelleket, és közben lefordítja a shadereket.
+export async function loadAll(models, programs, { onModel, onProgress = () => {} } = {}) {
   let loaded = 0,
     compiled = 0;
   const report = () => onProgress(loaded * (1 - SHADER_SHARE) + compiled * SHADER_SHARE);
   await Promise.all([
     loadModels(models, { onModel, onProgress: (share) => report((loaded = share)) }),
-    compile(needed, (share) => report((compiled = share))),
+    compile(programs, (share) => report((compiled = share))),
   ]);
-  Object.keys(SHADERS).forEach(startProgram); // a többi stílus kőzete, a háttérben
-  view.ready = true;
+}
+
+// A többi stílus kőzete, amikor már minden más kész. Egyenként, hogy a gépet közben ne terhelje.
+export async function compileRest() {
+  for (const name of Object.keys(SHADERS)) {
+    if (!canAskCompiled) return; // ott a fordítás megakasztaná a képet: majd a pálya betöltésekor
+    startProgram(name);
+    while (!isCompiled(name)) await new Promise((resolve) => setTimeout(resolve, 250));
+  }
 }
 
 async function compile(names, onProgress) {
+  names.forEach(startProgram);
   let left = names;
   while (left.length) {
     // ahol nem lehet megkérdezni, mi van kész, ott egyenként várjuk meg őket

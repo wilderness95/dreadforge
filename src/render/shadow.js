@@ -28,11 +28,10 @@ export const shadowMatrix = () => {
 };
 
 export function meshPass(shadow, f) {
-  const u = useProgram('mesh');
+  const u = useProgram(shadow ? 'shadow' : 'mesh');
   view.shadowPass = shadow;
-  gl.uniform1i(u.uShadow, shadow ? 1 : 0);
-  gl.uniform2f(u.uC, game.cam.x + (shadow ? 0 : view.shakeX), game.cam.y + (shadow ? 0 : view.shakeY));
-  gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
+  if (shadow) gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
+  else gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.y + view.shakeY);
   f();
   view.shadowPass = 0;
 }

@@ -7,7 +7,12 @@ import { addEffects } from './effects.js';
 import { addEnvironment } from './environment.js';
 import { addObjects } from './objects.js';
 
-export function renderScene(room, { effects = true } = {}) {
+export function renderScene(room, options) {
+  collectScene(room, options);
+  renderPasses(room);
+}
+
+export function collectScene(room, { effects = true } = {}) {
   view.spriteCount = 0;
   view.dynamicBatch.reset();
   resetScene();
@@ -16,5 +21,4 @@ export function renderScene(room, { effects = true } = {}) {
   addCharacters();
   if (effects) addEffects();
   view.dynamicBatch.up();
-  renderPasses(room);
 }
