@@ -13,6 +13,7 @@ export function draw() {
   if (!view.ready) return;
   fitCanvas();
   const room = getRoom(game.cam.rx, game.cam.ry);
+  view.retro = settings.retro; // a pályaszerkesztő képeire nem vonatkozik
   shakeCamera();
   renderScene(room);
   drawOverlay();

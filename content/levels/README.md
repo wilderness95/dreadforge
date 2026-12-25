@@ -15,6 +15,8 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 | `^` | tüske                                         | `S` | lámpás (mentés)                       |
 | `G` | őr                                            | `K` | kulcs                                 |
 | `H` | páncélos                                      | `D` | zárt ajtó, kulcs nyitja               |
+| `J` | hajcsár, a közeli rabokat veri                | `N` | szabad túlélő, lehet vele beszélni    |
+| `Y` | véreb, hosszú, sík padlóra való               | `F` | falrém, a hátsó falból tör ki         |
 | `C` | vakféreg                                      | `1` | kar                                   |
 | `O` | a Felvigyázó; amíg él, a kijárat zárva        | `6` | rács, bármelyik kar nyitja            |
 | `M` | rab                                           | `W` | repedt fal, bomba áttöri              |
@@ -62,6 +64,30 @@ A `V` vízesés mögé a ↑ vagy az E gombbal lehet besétálni; a hozzá tarto
 
 A tárgyak elfogyhatnak, ezért ami kell a továbbjutáshoz (kulcs, kar) vagy rab, ne kerüljön ilyen helyre.
 
+## A túlélők
+
+Minden `N` jelhez egy bejegyzés tartozik a `survivors` listában, ugyanabban a sorrendben, mint a raboknál: balról jobbra, felülről lefelé.
+
+```js
+survivors: [
+  {
+    name: 'Salak',
+    look: 'miner', // vagy 'woman'
+    lines: ['Első mondat.', 'Második mondat.'],
+    gift: 'bomb', // elhagyható
+    again: 'Ezt mondja, ha újra megszólítod.', // elhagyható
+  },
+],
+```
+
+A külsők és az ajándékok neve a `content/characters/survivors.js` fájlban van. Kulcsot csak akkor adjon túlélő, ha a térképen is van másik: a túlélő meghalhat, és akkor Korom elakadna.
+
+## Hajcsár, véreb, falrém
+
+- **Hajcsár:** a rabig összefüggő padlón kell tudnia odamenni, különben csak fenyegetőzik.
+- **Véreb:** legalább öt-hat csempe sík padló kell neki, hogy nekifusson.
+- **Falrém:** legyen mögötte fal. Rab vagy túlélő ne álljon közvetlenül mellette, mert könnyű véletlenül meglőni.
+
 ## Mezők
 
 - `theme`: helyszín (stílus). 0 bánya, 1 olvasztó, 2 fellegvár, 3 mocsár, 4 kanyon, 5 havas hegység. Ettől függ a díszlet, a kőzet, a táj és a fény ([leírás](../themes/README.md)).
@@ -73,6 +99,8 @@ Elhagyható mezők:
 - `bareRooms`: ezekben a termekben nem szór díszletet a gép, például `['0,0', '2,1']` (oszlop, sor, nullától).
 - `caveRooms`: ezekben a termekben szabadtéri stílusban is szikla van a háttérben, nem a táj; ugyanolyan lista.
 - `seed`: a szétszórt díszlet mintája. Ha nincs megadva, a pálya sorszáma; más számtól másképp szóródik.
+- `survivors`: a szabad túlélők ([lásd fent](#a-túlélők)).
+- `story`: melyik képes történet játszódjon le a pálya előtt, a `content/story/index.js` egyik neve, például `'akna'`.
 - `music`: melyik pálya zenéje szóljon, nullától. Ha nincs megadva, a sorszáma szerinti.
 
 ## Új pálya

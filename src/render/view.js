@@ -12,6 +12,7 @@ export const view = {
   shadowPass: 0,
   ambient: 1, // a szórt fény szorzója; az editor ezzel világosít
   vignette: 1, // mennyire sötétedik a kép a széle felé (0–1)
+  retro: false, // kevés szín, nagy képpontok (shaders/retro.js)
 
   targets: {}, // a képkocka felületei (render/targets.js)
   wanted: new Set(), // rajzolnánk, de nincs betöltve (render/level-models.js pótolja)

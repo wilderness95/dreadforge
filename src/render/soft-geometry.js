@@ -50,7 +50,7 @@ export function cloth(bat, p, z, w0, w1, c, o = {}) {
         sl = -Math.sin(ph) * (o.fold || 4.2) * 0.22 * (o.amp || 1) * (0.4 + t),
         tear = t > 0.93 ? (hash(k, o.sd || 1, 5) - 0.35) * w * (o.tear || 1.6) : 0,
         X = x + nx * u * w + tx * tear,
-        Y = y + ny * u * w + ty * tear,
+        Y = Math.min(o.floor ?? Infinity, y + ny * u * w + ty * tear), // a földön szétterül
         sh = 0.55 + 0.45 * Math.cos(ph);
       r.push(
         bat.v(

@@ -8,6 +8,7 @@ import { bindTexture, canvas, gl, useProgram } from './gl.js';
 import { draws, figures, lights } from './scene/collector.js';
 import { KEY_LIGHT, meshPass, shadowMatrix } from './shadow.js';
 import { drawSprites } from './sprites.js';
+import { RETRO_BACK } from './shaders/retro.js';
 import { SHADOW_SIZE } from './targets.js';
 import { view } from './view.js';
 
@@ -93,6 +94,7 @@ function lightPass(room) {
   gl.uniform4fv(u.uLP, lp);
   gl.uniform4fv(u.uLC, lc);
   gl.uniform1i(u.uN, N);
+  gl.uniform1f(u.uBack, view.retro ? RETRO_BACK : 1);
   const dm2 = (game.mode === 'title' ? 0.55 : 1) * view.ambient;
   gl.uniform3f(u.uA0, ...theme.ambientTop.map((v) => v * dm2));
   gl.uniform3f(u.uA1, ...theme.ambientBottom.map((v) => v * dm2));
@@ -153,6 +155,7 @@ function postPass([shakeX, shakeY]) {
   );
   gl.uniform1f(u.uHurt, hurtFlash);
   gl.uniform1f(u.uVig, view.vignette);
+  gl.uniform1f(u.uRetro, view.retro ? 1 : 0);
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }

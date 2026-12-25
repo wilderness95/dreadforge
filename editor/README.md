@@ -16,7 +16,7 @@ A szerver csak a saját gépedről érhető el, és csak a `content/levels/` map
 
 1. **Új**: név, helyszín, hány terem legyen egymás mellett és alatt. Vagy válassz egy meglévő pályát.
 2. A bal oldali palettáról válassz, és kattints a pályára. **Elemek**: kő, szereplők, ajtók, tárgyak. **Díszek**: hordók, fáklyák, oszlopok. **Termek**: kész teremsablonok, egy kattintásra.
-3. A jobb oldalon állítod, ami ki van jelölve: a rab mondatát, a dísz méretét, mélységét, forgatását, a falragasz feliratát.
+3. A jobb oldalon állítod, ami ki van jelölve: a rab mondatát, a túlélő nevét, párbeszédét és ajándékát, a dísz méretét, mélységét, forgatását, a falragasz feliratát.
 4. **Kipróbálom** (F2): azonnal játszható, mentés nélkül is. A `T` eszközzel onnan indulsz, ahová kattintasz.
 5. **Mentés** (Ctrl+S). Az új pálya először vázlat; a **Pályák** ablakban veheted be a játékba, és ott állítod a sorrendet.
 
@@ -27,6 +27,7 @@ A jobb gomb mindig töröl. Görgő: nagyítás. Szóköz + húzás: tolás. Min
 - A kő, a szereplők és a tárgyak **csempére** igazodnak, a padlóra maguktól leesnek. A díszek szabadon állnak; az Alt lenyomva tartásával az igazítás is kikapcsol.
 - A padlók minden terem 3., 6. és 9. sorában legyenek, a rács ezt a három szintet kiemeli.
 - A díszletet alapból **a gép szórja szét**. Termenként kikapcsolható, vagy a „Díszlet átvétele szerkesztésre” gombbal külön mozgatható díszekké alakítható. Az átvett terem utána nem igazodik magától, ha átrajzolod a falakat.
+- A **Képes történet előtte** mezőben választod ki, melyik képsor menjen le a pálya előtt. A próbajáték ezt kihagyja.
 - A **Helyszín** bármikor átváltható: a hat stílus között a kész pálya is azonnal átöltözik. Szabadtéri stílusban termenként megadható, hogy zárt barlang legyen, kilátás nélkül.
 - Az **Ellenőrzés** szól, ha nincs kezdőhely vagy kijárat, ha nem lehet eljutni a kijárathoz, vagy ha valaminek hiányzik a párja. Az elérhetőséget közelítően számolja: a szűk ugrásokat próbáld ki.
 - Mentetlen munkád a böngésző bezárása után is megmarad, a következő megnyitáskor felajánlja.

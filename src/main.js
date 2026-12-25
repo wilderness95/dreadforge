@@ -2,6 +2,7 @@
 import { STORY } from '../content/story/index.js';
 import { game } from './core/state.js';
 import { beginTrial } from './game/session.js';
+import { settings } from './core/settings.js';
 import { updateGame } from './game/update.js';
 import { boot } from './render/boot.js';
 import { draw } from './render/frame.js';
@@ -30,7 +31,9 @@ boot().then(() => {
 
 let last = performance.now();
 
-let acc = 0;
+let acc = 0,
+  drawn = 0;
+const RETRO_FRAME = 1000 / 15; // retró módban ritkábban rajzolunk; a játék ugyanúgy hatvanat lép
 
 function loop(n) {
   requestAnimationFrame(loop);
@@ -46,7 +49,9 @@ function loop(n) {
       acc -= 1 / 60;
     }
     if (game.mode === 'title' || game.mode === 'card' || game.mode === 'end') game.fade = 0;
-    if (!view.loading) draw();
+    if (view.loading || (settings.retro && n - drawn < RETRO_FRAME - 4)) return;
+    drawn = n;
+    draw();
   }
 }
 

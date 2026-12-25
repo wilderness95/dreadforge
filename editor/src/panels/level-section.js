@@ -1,5 +1,6 @@
-// A pálya adatai: név, helyszín, bevezető, zene.
+// A pálya adatai: név, helyszín, bevezető, történet, zene.
 import { TRACKS } from '../../../content/sounds/songs/moods.js';
+import { STORY } from '../../../content/story/index.js';
 import { THEMES } from '../../../content/themes/index.js';
 import { capital } from '../dom.js';
 import { duplicate } from '../files.js';
@@ -30,6 +31,16 @@ export const levelSection = {
         ...bind('theme', 0),
       ),
       textField('Bevezető (ezt olvassa a játékos indulás előtt)', ...bind('intro', ''), { multiline: true }),
+      choiceField(
+        'Képes történet előtte',
+        [
+          { value: undefined, name: 'Nincs' },
+          ...Object.entries(STORY)
+            .filter(([id]) => !id.startsWith('end'))
+            .map(([id, frames]) => ({ value: id, name: `${id} (${frames.length} kép)` })),
+        ],
+        ...bind('story'),
+      ),
       choiceField(
         'Zene',
         [

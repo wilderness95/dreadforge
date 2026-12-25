@@ -58,7 +58,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
       3.6 * s,
       8 * s,
       hex(color),
-      { sd: 5, fold: 8, tear: 2.4 },
+      { sd: 5, fold: 8, tear: 2.4, floor: y },
     );
   }
   if (k === 'G' && points) {
@@ -70,7 +70,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
       2.2 * s,
       3.4 * s,
       hex(color),
-      { sd: 4, fold: 6 },
+      { sd: 4, fold: 6, floor: y },
     );
   }
   return { l, o, W: W0, wp, P3, s };

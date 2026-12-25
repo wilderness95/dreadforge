@@ -27,6 +27,10 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Pályát építeni, átírni, sorrendbe tenni                               | `npm run editor` ([leírás](editor/README.md))                                          |
 | Ugyanezt kézzel, szövegként                                           | `content/levels/` ([jelmagyarázat](content/levels/README.md))                          |
 | A rabok mondatait, pálya nevét, bevezetőjét átírni                    | `content/levels/01-akna.js` és társai                                                  |
+| A túlélők párbeszédeit, ajándékait                                    | a pályafájl `survivors` mezője ([leírás](content/levels/README.md#a-túlélők))          |
+| A túlélők külsejét, az adható ajándékokat                             | `content/characters/survivors.js`                                                      |
+| A képes történet szövegét, sorrendjét, kameramozgását                 | `content/story/index.js`                                                               |
+| A történet képeit újrarendezni                                        | `tools/story/scenes.js` ([lásd lent](#képes-történet))                                 |
 | Pályastílust (kőzet, táj, fények, időjárás, díszek) átírni, hozzáadni | `content/themes/` ([leírás](content/themes/README.md))                                 |
 | Sugárhidak, sugárkapuk színét, jelét                                  | `content/levels/beams.js`, a működésük: `src/game/beams.js`                            |
 | Mi történjen a vízesés mögött                                         | `src/game/passage.js`                                                                  |
@@ -46,13 +50,17 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Hogy hol milyen díszletet szórjon szét a gép                          | a stílus `decorate` része: `content/themes/`, a közös rész: `src/render/room/decor.js` |
 | **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret     | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))             |
 | Korom irányításának működését                                         | `src/game/player.js`                                                                   |
-| Az ellenfelek viselkedésének menetét                                  | `src/game/enemies.js`                                                                  |
+| Az ellenfelek viselkedésének menetét                                  | `src/game/enemies/`, fajtánként egy fájl                                               |
+| Az ellenfelek gúnyolódását, a rabok és túlélők felkiáltásait          | az adatlap `voice` mezői: `content/characters/characters.json`                         |
+| Mi legyen, ha Korom rabot vagy túlélőt lő le                          | `src/game/combat.js`, a párbeszédben: `src/game/talk.js`                               |
 | A találat és a robbanás szabályait                                    | `src/game/combat.js`                                                                   |
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                             |
 | Billentyűket                                                          | `src/ui/input.js`                                                                      |
 | Betöltőcsíkot                                                         | `src/ui/loading.js`, a menete: `src/render/boot.js`                                    |
 | Melyik pályához mely modellek töltődjenek le                          | `src/render/level-models.js`                                                           |
-| Menüt, feliratokat, kinézetet                                         | `index.html`, `styles/`, `src/ui/`                                                     |
+| Menüpontokat, a menü oldalait                                         | `src/ui/pages.js`                                                                      |
+| Feliratokat, állapotsávot, kinézetet                                  | `index.html`, `styles/`, `src/ui/`                                                     |
+| A retró mód színeit, képpontjainak méretét                            | `src/render/shaders/retro.js`                                                          |
 | Fényt, árnyékot, képhatásokat                                         | `src/render/passes.js`, `src/render/shaders/`                                          |
 | Felületek mintáját (bőr, farmer, acél…)                               | `src/render/shaders/mesh.js`                                                           |
 | Képélességet, a géphez igazodó felbontást                             | `src/render/quality.js`                                                                |
@@ -70,12 +78,14 @@ content/          TARTALOM
   animations/       mozdulatok
   sounds/           hangeffektek, zenék
   textures/         festett képek
-  characters/       a szereplők adatlapja
+  characters/       a szereplők adatlapja, a túlélők
+  story/            a képes történet a pályák között
 src/              KÓD
   main.js           belépési pont, játékhurok
   core/             közös állapot, matematika
   world/            pálya betöltése, rács, kamera
   game/             játékszabályok
+    enemies/          az ellenfelek viselkedése
   animation/        pózból csontváz
   render/           rajzolás
     room/             a terem állóképe
@@ -85,7 +95,38 @@ src/              KÓD
   ui/               menü, állapotsáv, bemenet
 editor/           a pályaszerkesztő, külön program
 tools/sculpt/     ebből készül minden modell
+tools/story/      ebből készülnek a történet képei
 ```
+
+## Ellenfelek
+
+| Ellenfél     | Mire figyelj                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Őr           | Ha célba veszed, a falhoz lapul, és onnan lő vissza. Várd ki a sorozatát.                      |
+| Páncélos     | Lassú, sokat bír, bombát is dob.                                                               |
+| Hajcsár      | Korbáccsal messzebbre elér, mint gondolnád. Amíg nem vesz észre, a rabokat veri.               |
+| Véreb        | Nekifut és ráugrik Koromra. Gurulj el előle, vagy várd be egy lövéssel.                        |
+| Falrém       | A hátsó falban lakik. Ahol parázslik a kő, ott csap ki; csak akkor sebezhető, amikor kint van. |
+| Vakféreg     | Nem lát, csak hall.                                                                            |
+| A Felvigyázó | Pajzsa megfogja a lövést; ütéssel lehet leengedtetni.                                          |
+
+Aki eltalálta Koromot, ki is neveti.
+
+## Rabok és túlélők
+
+A leláncolt rabokat az **E** oldja el. A szabad túlélőkkel ugyanígy lehet beszélni: tanácsot adnak, és mindegyik ad egy tárgyat.
+
+Korom golyója őket is megöli. Ennek ára van: a túlélők félnek tőle, és nem adnak semmit, amíg minden halottért három rabot ki nem szabadít. A játék vége is más, ha volt áldozat.
+
+## Képes történet
+
+A pályák előtt és a játék végén rövid képsor megy. Kattintásra, Enterre vagy szóközre a következő kép jön, Esc-re az egész átugorható. Melyik pálya előtt melyik, azt a pályafájl `story` mezője mondja meg; a szövegek a `content/story/index.js` fájlban vannak.
+
+A képeket a játék motorja rajzolja a saját modelljeiből. Ha egy modell megváltozik, a képek újra elkészíthetők: `npm start`, majd http://localhost:8080/tools/story/; a kész képre kattintva letöltöd, és a `content/story/` mappába teszed. A jelenetek (ki hol áll, milyen fényben) a `tools/story/scenes.js` fájlban vannak.
+
+## Retró mód
+
+A menüben, a Beállítások között kapcsolható: nagy képpontok, 48 szín, másodpercenként 15 kép. A játék sebessége és az irányítás ugyanaz marad.
 
 ## Sugarak és titkos helyek
 

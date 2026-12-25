@@ -25,6 +25,7 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `models.js`: melyik modellt melyik függvény faragja; új modellt ide kell felvenni
 - `hero.js`: Korom és a kezei; `captive.js`: a rab
 - `guard.js`: az Őr; `heavy.js`: a Páncélos; `overseer.js`: a Felvigyázó
+- `driver.js`: a hajcsár; `survivor.js`: a két túlélő; `hound.js`: a véreb; `wraith.js`: a falrém
 - `worm.js`: a vakféreg feje, egy szelvénye, egy lába
 - `weapons.js`: az összes fegyver, a pajzs és a lőszeres doboz
 - `items.js`: bomba, gyógyital, lebegtető, Vasdongó, kulcs, kirepülő hüvely

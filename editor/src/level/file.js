@@ -1,9 +1,10 @@
 // Pályafájl <-> az editor pályája. A szerver is ezt használja mentéskor.
 //
-// Az editor pályája: { name, theme, intro, seed?, music?, cells, lines, props, bareRooms, caveRooms, extra }
+// Az editor pályája: { name, theme, intro, story?, seed?, music?, cells, lines, props, bareRooms, caveRooms, extra }
 //   cells      a térkép sorai, tagoló szóközök nélkül
 //   lines      "oszlop,sor" -> az ott álló rab mondata, vagy a túlélő leírása: { name, look, lines, gift?, again? }
 //   props      szabad díszek; az id csak az editorban él
+//   story      melyik képes történet játszódik le előtte (content/story/index.js)
 //   extra      a pályafájl többi mezője, amit az editor nem ismer: változatlanul visszaírja
 import { THEMES } from '../../../content/themes/index.js';
 
@@ -20,6 +21,7 @@ export function readLevel({
   name = '',
   theme = 0,
   intro = '',
+  story,
   seed,
   music,
   captiveLines = [],
@@ -51,6 +53,7 @@ export function readLevel({
     caveRooms,
     extra,
   };
+  if (story !== undefined) level.story = story;
   if (seed !== undefined) level.seed = seed;
   if (music !== undefined) level.music = music;
   return level;
@@ -69,11 +72,12 @@ function readMap(map) {
 
 // Amit a játék olvas (a próbajáték is ezt kapja).
 export function toGameLevel(level) {
-  const { name, theme, intro, seed, music, cells, props, bareRooms, caveRooms, extra } = level,
+  const { name, theme, intro, story, seed, music, cells, props, bareRooms, caveRooms, extra } = level,
     survivors = said(level, 'N', NEW_SURVIVOR);
   return {
     name,
     theme,
+    ...(story !== undefined && { story }),
     ...(seed !== undefined && { seed }),
     ...(music !== undefined && { music }),
     intro,

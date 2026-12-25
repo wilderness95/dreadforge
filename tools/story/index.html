@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" />
+  <title>Történetképek</title>
+  <style>
+    body {
+      background: #15110f;
+      color: #e4d8c2;
+      font: 16px/1.5 sans-serif;
+      margin: 24px;
+    }
+    #c,
+    #u,
+    [hidden] {
+      display: none;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    img {
+      width: 100%;
+    }
+  </style>
+  <h1>Történetképek</h1>
+  <p id="state">Töltöm a modelleket…</p>
+  <main></main>
+  <!-- a játék moduljai ezeket az elemeket keresik -->
+  <div hidden id="load"></div>
+  <div hidden id="mn"></div>
+  <canvas id="c"></canvas>
+  <canvas id="u"></canvas>
+  <script type="module" src="render.js"></script>
+</html>
