@@ -7,15 +7,16 @@ import { newPlayer } from '../world/spawn.js';
 import { applyBeams, isBeam, restoreBeams, saveBeams } from '../world/beam-state.js';
 
 // Amit egy szereplőről, tárgyról meg kell jegyezni, ha már nem olyan, mint a pálya kezdetén.
-const KEPT = ['done', 'free', 'dead', 'closed', 'met', 'gave', 'greeted', 'found', 'hinted', 'seen', 'i'];
+const KEPT = ['done', 'free', 'dead', 'closed', 'met', 'gift', 'gave', 'greeted', 'found', 'hinted', 'seen', 'i'];
 const LONG_AGO = 99; // másodperc: ami meghalt vagy elszaladt, az rég történt
 
 // Ugyanaz a pálya-e még: ha a térképet közben átírták, a régi fénykép nem illik rá.
-const signature = () =>
-  game.entities
-    .slice(0, game.placed)
-    .map((e) => e.k)
-    .join('');
+// A térkép ellenőrző összege, meg az, hány dolog áll rajta.
+function signature() {
+  let sum = 0;
+  for (const sign of game.level.map.replace(/\s/g, '')) sum = (sum * 31 + sign.charCodeAt(0)) | 0;
+  return `${sum}/${game.placed}`;
+}
 
 const keptOf = (e) => {
   const kept = Object.fromEntries(KEPT.filter((key) => e[key] !== undefined).map((key) => [key, e[key]]));
