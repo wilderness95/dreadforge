@@ -6,6 +6,7 @@ import { anim } from '../animation/animator.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
+import { FAINT } from '../core/health.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
@@ -51,6 +52,7 @@ export function updateGame(dt) {
   game.fade = Math.max(0, game.fade - dt * 2.4);
   const id = game.levelIndex;
   updatePlayer(dt);
+  beatHeart(dt);
   if (game.mode !== 'play' || id !== game.levelIndex) return;
   setCam();
   updateDrone(dt);
@@ -148,6 +150,16 @@ export function updateGame(dt) {
   game.particles = game.particles.filter((q) => q.l > 0);
   for (const f of game.flashes) f.l -= dt;
   game.flashes = game.flashes.filter((f) => f.l > 0);
+}
+
+// Aki alig él, annak hallani a szívét; minél kevesebb van hátra, annál szaporább.
+function beatHeart(dt) {
+  const p = game.player;
+  if (p.hp > FAINT || p.st === 'dead') return void (p.beat = undefined);
+  p.beat = (p.beat ?? 9) + dt;
+  if (p.beat < (p.hp <= 1 ? 0.72 : 1.05)) return;
+  p.beat = 0;
+  SFX.heart();
 }
 
 // Minden odaéréskor ment, de csak akkor szól, ha nem ez volt az utolsó lámpás.

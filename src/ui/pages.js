@@ -14,6 +14,7 @@ import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
 import { LEVELS, trial } from '../world/levels.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
+import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
 import { enterPage } from './menu.js';
 import { buildSummary, clock, strengthNote } from './summary.js';
@@ -133,7 +134,7 @@ const controlsPage = () => ({
   title: 'Irányítás',
   body() {
     const list = document.createElement('dl');
-    for (const [key, what] of KEYS)
+    for (const [key, what] of hasPad() ? PAD_HELP : KEYS)
       list.append(
         Object.assign(document.createElement('dt'), { textContent: key }),
         Object.assign(document.createElement('dd'), { textContent: what }),

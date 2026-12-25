@@ -40,6 +40,7 @@ export const game = {
   // hatások
   shake: 0,
   fade: 0,
-  hitStop: 0,
+  hitStop: 0, // ennyi másodpercre megáll a világ: nagy ütésnél
+  slow: 0, // ennyi másodpercig lassítva megy: halálnál
   messageTime: 0,
 };

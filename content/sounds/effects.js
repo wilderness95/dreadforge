@@ -85,6 +85,10 @@ export const SFX = {
   hurt() {
     tone('sawtooth', 210, 80, 0.25, 0.25);
   },
+  heart() {
+    tone('sine', 62, 38, 0.13, 0.5);
+    tone('sine', 54, 34, 0.16, 0.36, 0.2);
+  },
   boom() {
     hiss(0.9, 1.1, 1400);
     tone('sine', 90, 24, 0.8, 0.8);

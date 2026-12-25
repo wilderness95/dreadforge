@@ -21,5 +21,5 @@ void main(){vec4 a=texture(g0,uv),b=texture(g1,uv),e=texture(g2,uv);float z=Z(uv
  for(int i=0;i<uN;i++){vec3 d=uLP[i].xyz-P;float r2=dot(d,d),R=uLP[i].w,x=clamp(1.-r2/(R*R),0.,1.);if(x<=0.)continue;float at=x*x/(1.+r2/(R*R)*7.);vec3 L=d/sqrt(r2);float dl=dot(N,L);vec3 nl=max((dl+wr)/(1.+wr),0.);vec3 Hh=normalize(L+vec3(0,0,1));c+=uLC[i].rgb*at*(al*nl+sp*.5*pow(max(dot(N,Hh),0.),sp>.5?30.:12.)*max(dl,0.))*(.2+.8*ao);}
  if(rim>.2){float f=1.-max(N.z,0.);c+=uRim*pow(f,2.6)*(.35+.65*max(-N.y,0.)+.3*abs(N.x))*rim*(al*2.2+.035);}
  float dust=smoothstep(-14.,-46.,z);c=mix(c,c*.72+uA0*.012,dust);
- // uBack: a hátsó fal és a díszek sötétítése, hogy a szereplők elváljanak tőle
- c*=mix(1.,uBack,smoothstep(-7.,-13.,z));o=vec4(c+e.rgb*2.2,1);}`;
+ // uBack: a hátsó fal és a díszek sötétítése, fakítása, hogy a szereplők elváljanak tőle; akinek peremfénye van, az nem sötétül, hanem kicsit világosabb
+ float far=smoothstep(.5,-7.,z)*(1.-smoothstep(.05,.25,rim));c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),far*(1.-uBack)*.6);c*=mix(1.,uBack,far)*(1.+.28*smoothstep(.05,.25,rim));o=vec4(c+e.rgb*2.2,1);}`;

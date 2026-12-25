@@ -1,6 +1,6 @@
 // Retró kép: durva rács, kötött paletta, pöttyözött (Bayer-) átmenetek. Az utómunka (post.js) hívja.
 // retró módban ennyire sötétedik a háttér, hogy a szereplők elváljanak tőle
-export const RETRO_BACK = 0.5;
+export const RETRO_BACK = 0.58;
 
 export const GRID = [320, 180]; // ennyi nagy képpontból áll a kép
 

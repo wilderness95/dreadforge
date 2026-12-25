@@ -445,6 +445,7 @@ function ejectShell(p, s) {
 
 // Az utolsó lámpásnál éled újra.
 export function respawn() {
+  game.slow = 0;
   noteRespawn(game.player.st === 'dead');
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
   anim(game.player, 'idle', 0);

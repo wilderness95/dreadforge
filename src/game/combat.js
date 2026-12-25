@@ -42,6 +42,9 @@ export function hurt(n, why, by) {
   game.player.hp -= loss;
   game.player.inv = CHARACTERS.hero.body.invulnerable;
   game.shake = 0.25;
+  game.hitStop = Math.max(game.hitStop, 0.04);
+  const d = Math.sign(game.player.x - by?.x);
+  if (d && solidP(game.player.x + d * 9, game.player.y + 1)) game.player.vx = d * 90; // a peremről nem löki le
   spark(game.player.x, game.player.y - 22, 8, '#c0301f');
   SFX.hurt();
   if (game.talk) endTalk();
@@ -52,6 +55,7 @@ export function hurt(n, why, by) {
     hud();
     game.player.st = 'dead';
     game.player.t = 0;
+    game.slow = 0.7;
     game.stats.deaths++;
     noteDeath(cause);
     say(why || 'Korom elesett.', 3);
@@ -211,6 +215,7 @@ function die(e, d, how) {
     const { fallen, drops } = textsOf(e);
     say(fallen, 6);
     game.shake = 0.6;
+    game.slow = 1;
     SFX.boom();
     // ami már nála van, azt nem ejti el még egyszer
     if (drops && !game.guns[GUN_PICKUPS[drops]])

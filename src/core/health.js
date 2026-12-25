@@ -3,6 +3,8 @@ import { STRENGTH } from '../../content/rewards.js';
 import { CHARACTERS } from './characters.js';
 import { game } from './state.js';
 
+export const FAINT = 2; // ennyi életerőnél már dobog a szíve, és vörösödik a kép széle
+
 // a korábbi pályákon és ezen együtt
 export const rescued = () => game.stats.saved + (game.entities ?? []).filter((e) => e.k === 'M' && e.free).length;
 

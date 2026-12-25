@@ -83,6 +83,8 @@ function addEnemy(e) {
   addFigure(f);
   if ('h9'.includes(e.k)) return addYetiExtras(e, f, dead);
   if (!dead) {
+    // hátulról derengő fény, hogy a sötét falból is kiváljon az alakja
+    if (!cv2) addLight(x - e.dir * 11, y - 46, 66, [150, 165, 200], 0.9, 32);
     const h = f.wp(f.P3.hd),
       al = ['wind', 'fire', 'alert', 'lash'].includes(e.st);
     sprite(

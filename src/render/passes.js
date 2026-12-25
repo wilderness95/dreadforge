@@ -2,6 +2,7 @@
 import { THEMES } from '../../content/themes/index.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, lerp } from '../core/math.js';
+import { FAINT } from '../core/health.js';
 import { game } from '../core/state.js';
 import { drawFigure } from './figure.js';
 import { bindTexture, canvas, gl, useProgram } from './gl.js';
@@ -11,6 +12,12 @@ import { drawSprites } from './sprites.js';
 import { RETRO_BACK } from './shaders/retro.js';
 import { SHADOW_SIZE } from './targets.js';
 import { view } from './view.js';
+
+const RIM = 1.5; // a szereplők peremfényének ereje a stílusokéhoz képest
+const BACK = 0.7; // ennyiszeres fényű a hátsó fal, hogy a szereplők elváljanak tőle
+
+// minden szívdobbanás után elhalványul (update.js)
+const heartbeat = (p) => Math.max(0, 1 - (p.beat ?? 1) * 1.7);
 
 let hurtFlash = 0;
 
@@ -104,13 +111,13 @@ function lightPass(room) {
   gl.uniform4fv(u.uLP, lp);
   gl.uniform4fv(u.uLC, lc);
   gl.uniform1i(u.uN, N);
-  gl.uniform1f(u.uBack, view.retro ? RETRO_BACK : 1);
+  gl.uniform1f(u.uBack, view.retro ? RETRO_BACK : BACK);
   const dm2 = (game.mode === 'title' ? 0.55 : 1) * view.ambient;
   gl.uniform3f(u.uA0, ...theme.ambientTop.map((v) => v * dm2));
   gl.uniform3f(u.uA1, ...theme.ambientBottom.map((v) => v * dm2));
   gl.uniform3f(u.uK, ...theme.key.map((v) => v * dm2));
   gl.uniform3f(u.uKL, ...KEY_LIGHT);
-  gl.uniform3f(u.uRim, ...theme.rim);
+  gl.uniform3f(u.uRim, ...theme.rim.map((v) => v * RIM));
   gl.uniform1f(u.uSky, Math.min(1.5, dm2));
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -160,7 +167,7 @@ function postPass([shakeX, shakeY]) {
   gl.uniform1f(u.uDim, 1 - clamp(game.fade, 0, 1));
   hurtFlash = lerp(
     hurtFlash,
-    p.hurtT > 0 || p.st === 'dead' ? 1 : p.hp <= 2 && game.mode !== 'title' ? 0.35 + 0.2 * Math.sin(game.time * 4) : 0,
+    p.hurtT > 0 || p.st === 'dead' ? 1 : p.hp <= FAINT && game.mode !== 'title' ? 0.3 + 0.55 * heartbeat(p) : 0,
     0.12,
   );
   gl.uniform1f(u.uHurt, hurtFlash);

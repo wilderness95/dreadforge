@@ -130,6 +130,7 @@ function addDrum(e) {
     burn = e.burn > 0;
   addModel('drum', placeModel(x, y, -9, { yaw: (hash(x, y) - 0.5) * 0.7, roll: shaken(e) }), {
     sd: x % 50,
+    f: 0.7,
     em: burn ? 1.8 : 0.75 + 0.2 * Math.sin(game.time * 3 + x),
   });
   if (!burn) return addLight(x + 5, y - 22, 34, [255, 120, 40], 0.9, 8);
@@ -157,10 +158,10 @@ function addRation(e) {
 
 function addLoad(e) {
   const { x, y, top, chain, floor } = e;
-  if (e.done) return addModel('load', placeModel(x, floor - 24, -7, { roll: 0.05 }), { sd: x % 50 });
+  if (e.done) return addModel('load', placeModel(x, floor - 24, -7, { roll: 0.05 }), { sd: x % 50, f: 0.6 });
   const swing = e.falls ? 0 : Math.sin(game.time * 1.1 + x) * 0.012 + Math.sin(game.time * 7) * 0.05 * (e.sway || 0),
     hook = e.falls ? y - 26 : top + chain;
-  addModel('load', placeModel(x + swing * chain, hook, -4, { roll: swing }), { sd: x % 50 });
+  addModel('load', placeModel(x + swing * chain, hook, -4, { roll: swing }), { sd: x % 50, f: 0.6 });
   // ha elszakadt, a lánc fölső csonkja lengve ott marad
   const length = e.falls ? Math.min(chain, 12) : chain;
   addDraw(() => drawChain(x, top, length, -4, e.falls ? Math.sin(game.time * 9) * 4 : swing * 40));

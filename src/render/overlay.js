@@ -7,6 +7,7 @@ import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { isShouting } from '../game/speech.js';
+import { isPadInUse } from '../ui/gamepad.js';
 import { fightingBoss, textsOf } from '../world/bosses.js';
 import { inRoom } from '../world/grid.js';
 
@@ -118,6 +119,6 @@ function drawUseHint() {
     ctx.strokeRect(x - 5.5, y - 5.5, 11, 11);
     ctx.fillStyle = '#e0d2b8';
     ctx.font = '700 8px "Saira Condensed",Arial,sans-serif';
-    ctx.fillText('E', x, y + 0.6);
+    ctx.fillText(isPadInUse() ? 'B' : 'E', x, y + 0.6);
   }
 }
