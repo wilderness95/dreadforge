@@ -1,23 +1,26 @@
 // A rab: lesoványodott, borostás ember csíkos rabruhában. Csuklóján széttört bilincs, bokáján vasperec.
-import { ball, block, chain, clouds, limb, noise, ring } from './shapes.js';
+import { ball, block, chain, clouds, limb, noise, ring, tube } from './shapes.js';
 import { Layer, sculpt } from './sculpt.js';
 import {
   CANVAS,
-  CLOTH,
   HAND_POSES,
   HEAD,
-  METAL,
   SIDES,
   SKIN,
+  STEEL,
   addHand,
   addHead,
   arm,
   armShapes,
+  eyebrows,
+  face,
+  faceParts,
   handShapes,
   headShapes,
   leg,
   local,
   mix,
+  onForearm,
   paintEyes,
   paintSkin,
   shade,
@@ -26,7 +29,8 @@ import {
   torso,
   weighBody,
 } from './human.js';
-import { beard, hairCap, paintHair, strands } from './hair.js';
+import { creases, pulls, stack } from './folds.js';
+import { beard, hairCap, moustache, paintHair, strands } from './hair.js';
 import { BONES } from './human.js';
 import { transform } from '../../src/core/matrix.js';
 
@@ -34,8 +38,8 @@ const FRAIL = 0.62;
 
 export function buildCaptive() {
   const trunk = new Layer(null, { hidden: true }).add(torso(FRAIL));
-  const head = headShapes({ jaw: 0.9, gaunt: 1, brow: 1 });
-  const tone = paintSkin({ base: [178, 132, 108], dark: [84, 52, 44], dirt: 0.34, stubble: [84, 70, 62] });
+  const head = headShapes({ jaw: 0.92, gaunt: 1, brow: 1, ears: false });
+  const tone = paintSkin({ base: [178, 132, 108], dark: [78, 46, 38], dirt: 0.3, stubble: [96, 82, 74] });
 
   // bordák, kulcscsont, csontos lábszár
   const bones = [];
@@ -85,8 +89,8 @@ export function buildCaptive() {
     ];
   });
   const skin = addHead(
-    new Layer((p, n, light, layer) => {
-      const out = tone(p, n, light, layer);
+    new Layer((p, n, light, layer, edge) => {
+      const out = tone(p, n, light, layer, edge);
       // a kéz és a lábfej koszosabb, a szeme alatt sötét
       const q = local(4, p);
       const tired = p[1] > 34 ? smooth(0.5, 0.15, Math.hypot(q[0] - 2, q[1] - 2.15, Math.abs(q[2]) - 0.7)) : 0;
@@ -115,37 +119,78 @@ export function buildCaptive() {
   const eyes = new Layer(paintEyes([104, 84, 58])).add(head.eyes, 0);
 
   // rabruha: bő ing tépett ujjakkal
-  const stripes = (along, p, light) => {
+  const stripes = (along, p, light, edge) => {
     const wobble = (noise(p[0] * 0.8, p[1] * 0.8, p[2] * 0.8) - 0.5) * 0.35,
       t = ((((along + wobble) / 2.5) % 1) + 1) % 1;
     const band = smooth(0, 0.12, t) * smooth(0.56, 0.44, t);
-    let c = mix([160, 150, 130], [50, 56, 68], band);
-    c = mix(c, [84, 64, 46], smooth(0.4, 0.9, clouds(p[0] * 0.3, p[1] * 0.22, p[2] * 0.3)) * 0.55);
-    return shade(c, 0.42 + 0.62 * light);
+    let c = mix([168, 158, 136], [54, 56, 64], band);
+    c = mix(c, shade(c, 1.25), smooth(0.06, 0.3, edge) * 0.7);
+    c = mix(
+      c,
+      [84, 64, 46],
+      Math.min(0.75, smooth(0.4, 0.85, clouds(p[0] * 0.3, p[1] * 0.22, p[2] * 0.3)) * 0.55 + 0.4 * smooth(11, 4, p[1])),
+    );
+    return shade(c, 0.3 + 0.74 * light);
   };
   const tatter = (p, size) => (noise(p[0] * 1.6, 3, p[2] * 1.6 + p[0]) - 0.4) * size;
-  const folds = (p, amount) =>
-    amount * (1 - Math.abs(noise(p[0] * 0.55, p[1] * 0.9 + p[2] * 0.3, p[2] * 0.55) - 0.5) * 3);
+  const shirtFolds = [
+    pulls(
+      SIDES.flatMap((s) => [
+        [[1.5, 29.2, s * 2.6], [1.9, 24.5, s * 0.8], 0.2, 0.32],
+        [[0.6, 28.6, s * 3], [1.2, 21, s * 2.2], 0.24, 0.36],
+        [[-0.7, 28.4, s * 3], [-0.8, 20.5, s * 2.6], 0.24, 0.36],
+        [[-1.8, 29.6, s * 2], [-2, 22, s * 1.2], 0.22, 0.4],
+        [[1.6, 24, s * 0.4], [2, 19, s * 1.5], 0.2, 0.32],
+        [[0.3, 32.2, s * 2.8], [0.5, 30.6, s * 4.4], 0.14, 0.28],
+      ]),
+    ),
+    creases(BONES[1], 1, stack({ from: 0.6, to: 3.4, count: 7, height: 0.24, width: 0.36, seed: 12, spread: 1 }), 9),
+    ...SIDES.map((s) =>
+      creases(arm(s).upper, s, stack({ from: 1.2, to: 3.8, count: 6, height: 0.22, width: 0.3, seed: s > 0 ? 3 : 8 })),
+    ),
+  ];
+  const legFolds = SIDES.flatMap((s) => {
+    const { upper, lower } = leg(s);
+    return [
+      pulls(
+        [
+          [side(s, [1.2, 0.8, -1.3]), side(s, [1.6, 2.6, 0.9]), 0.26, 0.32],
+          [side(s, [1, 2.2, -1.3]), side(s, [1.6, 5, 0.7]), 0.22, 0.34],
+          [side(s, [-1.3, 1.6, -1]), side(s, [-1.4, 4, 1]), 0.26, 0.36],
+          [side(s, [-0.2, 3.4, 1.4]), side(s, [0.8, 8, 1.1]), 0.2, 0.34],
+        ],
+        { frame: upper },
+      ),
+      creases(upper, s, stack({ from: 6.8, to: 9.4, count: 5, height: 0.24, width: 0.32, seed: s > 0 ? 6 : 2 })),
+      creases(
+        lower,
+        s,
+        stack({ from: 0.8, to: 7, count: 9, height: 0.28, width: 0.4, seed: s > 0 ? 15 : 21, spread: 1.2 }),
+      ),
+    ];
+  });
+  const total = (list, p) => list.reduce((sum, fold) => sum + fold(p), 0);
   const cut = new Layer(null, { hidden: true })
     .over(trunk)
     .add([
       ball([0.1, 21.6, 0], [2.3, 3.6, 2.9], { k: 0.9 }),
-      ...SIDES.map((s) => limb([0, -0.6, 0], [0, 4.6, 0], 1.25, 1.3, { frame: arm(s).upper, k: 0.7 })),
+      ...armShapes(FRAIL).filter((_, i) => i % 13 < 7),
+      ...SIDES.map((s) => limb([0, 0.6, 0], [0, 4.6, 0], 1.0, 1.3, { frame: arm(s).upper, k: 0.5 })),
     ]);
-  const shirt = new Layer((p, n, light) => {
+  const shirt = new Layer((p, n, light, layer, edge) => {
     const s = p[2] > 0 ? 1 : -1,
       q = local(s > 0 ? 5 : 7, p);
     const sleeve = q[1] > 0.9 && Math.abs(p[2]) > 4;
-    return { color: stripes(sleeve ? q[1] + 0.4 : p[1], p, light), material: CANVAS };
+    return { color: stripes(sleeve ? q[1] + 0.4 : p[1], p, light, edge), material: CANVAS };
   })
     .over(cut)
     .bend((d, p) => {
-      if (d > 3) return d;
+      if (d > 2) return d;
       const s = p[2] > 0 ? 1 : -1,
         q = local(s > 0 ? 5 : 7, p);
       const hem = 17.9 + tatter(p, 2.4) - p[1],
         sleeve = Math.abs(p[2]) > 3.6 ? q[1] - 3.9 - tatter([p[0] * 1.6, 0, q[2] * 1.6], 2) : -9;
-      return Math.max(d - 0.28 - folds(p, 0.24), hem, sleeve);
+      return Math.max(d - 0.22 - total(shirtFolds, p), hem, sleeve);
     })
     .cut(
       [
@@ -171,23 +216,23 @@ export function buildCaptive() {
       ];
     }),
   ]);
-  const trousers = new Layer((p, n, light) => {
+  const trousers = new Layer((p, n, light, layer, edge) => {
     const patch = SIDES.some(
       (s) => Math.max(Math.abs(p[1] - 11.6), Math.abs(p[2] - s * 3.1) * 1.05) < 1.15 && p[0] > 0.4 && s > 0,
     );
-    const c = stripes(p[1] + 1, p, light);
+    const c = stripes(p[1] + 1, p, light, edge);
     return { color: patch ? mix(c, shade([98, 78, 54], 0.5 + 0.6 * light), 0.85) : c, material: CANVAS };
   })
     .over(legCut)
     .bend((d, p) => {
-      if (d > 3) return d;
+      if (d > 2) return d;
       const length = p[2] > 0 ? 4.9 : 6.4;
-      return Math.max(d - 0.1 - folds(p, 0.3), length + tatter(p, 2.8) - p[1]);
+      return Math.max(d - 0.06 - total(legFolds, p), length + tatter(p, 2.8) - p[1]);
     });
   const rope = new Layer(
     (p, n, light) => ({
       color: shade([128, 104, 68], (0.4 + 0.7 * light) * (0.8 + 0.3 * Math.sin(p[1] * 7 + (p[0] + p[2]) * 6))),
-      material: CLOTH,
+      material: CANVAS,
     }),
     { weigh: () => [0, 0, 1] },
   )
@@ -217,10 +262,13 @@ export function buildCaptive() {
     );
 
   // bilincsek: a csuklón és az egyik bokán, elszakadt láncszemekkel
-  const iron = new Layer((p, n, light) => {
-    const rust = smooth(0.42, 0.68, clouds(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3));
-    return { color: shade(mix([112, 110, 108], [112, 64, 38], rust * 0.75), 0.4 + 0.75 * light), material: METAL };
-  });
+  const iron = new Layer(
+    (p, n, light) => {
+      const rust = smooth(0.42, 0.68, clouds(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3));
+      return { color: shade(mix([112, 110, 108], [112, 64, 38], rust * 0.75), 0.4 + 0.75 * light), material: STEEL };
+    },
+    { weigh: (p) => (p[1] > 12 ? onForearm(p) : weighBody(p)) },
+  );
   for (const s of SIDES) {
     const l = { frame: arm(s).lower };
     for (const y of [5.9, 6.35, 6.8]) iron.add(ring([0, y, 0], 0.86, 0.24, 1, { ...l, k: 0.08 }));
@@ -250,8 +298,8 @@ export function buildCaptive() {
     [52, 45, 42],
     [146, 134, 122],
   ];
-  const hair = hairCap(new Layer(paintHair(...grey), { weigh: rigid }), skin, 0.2, 0.3)
-    .add(strands({ roots, solid, length: 5.2, width: 0.15, seed: 77, lift: 0.08, wave: 0.42 }), 0.16)
+  const hair = hairCap(new Layer(paintHair(...grey), { weigh: rigid }), skin, 0.2, 0.02)
+    .add(strands({ roots, solid, length: 5.2, width: 0.2, seed: 77, lift: 0.08, wave: 0.5, clumps: 11 }), 0.18)
     .add(
       strands({
         roots: roots.filter((_, i) => i % 2),
@@ -265,35 +313,41 @@ export function buildCaptive() {
       0.05,
     );
   const whiskers = beard(new Layer(paintHair([62, 54, 50], [152, 140, 128]), { weigh: rigid }), skin, {
-    thick: 0.3,
-  }).add(
-    [-0.5, -0.25, 0, 0.25, 0.5].map((z, i) =>
-      chain(
-        [
-          [2.05 - Math.abs(z), 0.1, z],
-          [2.25 - Math.abs(z), -0.8, z * 0.9],
-          [2.1, -1.5 - (i % 2) * 0.5, z * 0.5],
-        ],
-        [0.3, 0.2, 0.05],
-        { frame: HEAD, k: 0.12 },
+    thick: 0.24,
+  })
+    .add(moustache(0.14))
+    .add(
+      // csapzott, hegyes szakáll: az állról lelógó tincsek
+      [-0.95, -0.7, -0.45, -0.2, 0.05, 0.3, 0.55, 0.8, 1].map((z, i) =>
+        tube(
+          [
+            [2.05 - z * z * 0.9, 0.35, z],
+            [2.3 - z * z * 0.8, -0.35, z * 0.95],
+            [2.2 - z * z * 0.6, -1.1 - (i % 2) * 0.2, z * 0.62],
+            [2.0 + (i % 3) * 0.1, -1.7 - (i % 3) * 0.35 + z * z * 0.7, z * 0.35],
+          ],
+          0.3,
+          0.06,
+          { frame: HEAD, k: 0.12, tone: 0.8 + (i % 3) * 0.2 },
+          3,
+        ),
       ),
-    ),
-  );
+    );
   const brows = new Layer(paintHair([58, 48, 44], [120, 106, 96]), { weigh: rigid }).add(
-    SIDES.map((s) =>
-      chain(
-        [
-          [2.28, 3.16, s * 0.28],
-          [2.2, 3.2, s * 0.75],
-          [1.72, 3.02, s * 1.25],
-        ],
-        [0.09, 0.12, 0.05],
-        { frame: HEAD, k: 0.05 },
-      ),
+    eyebrows(
+      skin,
+      [
+        [2.4, 2.94, 0.32],
+        [2.4, 3.04, 0.66],
+        [2.2, 3.03, 1.0],
+        [1.8, 2.86, 1.36],
+      ],
+      0.11,
+      0.06,
     ),
   );
 
-  const inHead = (p) => p[1] > 34;
+  const inHead = (p, m = 0) => p[1] > 34 + m;
   const inHand = (p) =>
     SIDES.some((s) => {
       const q = local(s > 0 ? 6 : 8, p);
@@ -301,7 +355,7 @@ export function buildCaptive() {
     });
   const hands = SIDES.map((s) => {
     const c = transform(BONES[s > 0 ? 6 : 8], [0, 9, 0]);
-    return { box: [c.map((v) => v - 3.4), c.map((v) => v + 3.4)], cell: 0.12, owns: (p) => inHand(p) && p[2] * s > 0 };
+    return { box: [c.map((v) => v - 3.4), c.map((v) => v + 3.4)], cell: 0.1, owns: (p) => inHand(p) && p[2] * s > 0 };
   });
   return sculpt({
     layers: [trunk, skin, eyes, cut, shirt, legCut, trousers, rope, iron, hair, whiskers, brows],
@@ -312,8 +366,8 @@ export function buildCaptive() {
           [-4.6, -0.4, -12.6],
           [5, 35.4, 12.6],
         ],
-        cell: 0.2,
-        owns: (p) => !inHead(p) && !inHand(p),
+        cell: 0.17,
+        owns: (p) => !inHead(p, 0.14) && !inHand(p),
       },
       {
         box: [
@@ -321,8 +375,9 @@ export function buildCaptive() {
           [4, 42.4, 3.4],
         ],
         cell: 0.11,
-        owns: inHead,
+        owns: (p) => inHead(p) && !face(p, 0.12),
       },
+      ...faceParts,
       ...hands,
     ],
   });

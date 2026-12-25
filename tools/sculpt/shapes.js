@@ -55,6 +55,40 @@ export function limb(from, to, a, b = a, o = {}) {
 export const chain = (points, radii, o = {}) =>
   points.slice(1).map((p, i) => limb(points[i], p, radii[i], radii[i + 1], o));
 
+// sima görbe a pontokon át, n szakasszal két pont között
+export const curve = (points, n = 4) => {
+  const at = (i) => points[Math.max(0, Math.min(points.length - 1, i))];
+  const out = [];
+  for (let i = 0; i < points.length - 1; i++)
+    for (let j = 0; j < n; j++) {
+      const t = j / n,
+        [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+      out.push(
+        b.map(
+          (_, k) =>
+            0.5 *
+            (2 * b[k] +
+              (c[k] - a[k]) * t +
+              (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+              (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3),
+        ),
+      );
+    }
+  return [...out, points.at(-1)];
+};
+// cső egy görbe mentén
+export const tube = (points, a, b = a, o = {}, n = 4) => {
+  const path = curve(points, n);
+  return chain(
+    path,
+    path.map((_, i) => a + ((b - a) * i) / (path.length - 1)),
+    o,
+  );
+};
+
+// ugyanaz a forma, vastagabban (ruha, kesztyű)
+export const inflate = (shape, by) => ({ ...shape, distance: (p) => shape.distance(p) - by });
+
 // lekerekített doboz, half: fél méretek
 export function block(center, half, round = 0.1, o = {}) {
   const inverse = o.frame && rigidInverse(o.frame),

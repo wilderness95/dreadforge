@@ -3,7 +3,7 @@ import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { createFramebuffer, createTexture, gl } from './gl.js';
 import { view } from './view.js';
 
-export const SHADOW_SIZE = 1024;
+export const SHADOW_SIZE = 2048;
 
 export const createGBuffer = (w, h) => {
   const t = [0, 1, 2].map(() => createTexture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST)),

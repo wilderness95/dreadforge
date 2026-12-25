@@ -24,7 +24,7 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js` |
 | Egy tárgy működését | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js` |
 | Modellt cserélni vagy hozzáadni | `content/models/` ([leírás](content/models/README.md)) |
-| Korom, a rabok vagy az új fegyverek külsejét módosítani | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
+| Szereplő vagy fegyver külsejét módosítani | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
 | Hogyan tartsa Korom a fegyvert | `content/models/weapons/holds.js` |
 | Fegyverek nevét, leírását, ikonját, térképjelét | `content/items/weapons.js` |
 | Fegyverek felvételét, váltását, lőszerét | `src/game/guns.js` |
@@ -69,7 +69,7 @@ src/              KÓD
     shaders/          a videokártya programjai
   audio/            hangmotor
   ui/               menü, állapotsáv, bemenet
-tools/sculpt/     ebből készül Korom, a rabok és az új fegyverek modellje
+tools/sculpt/     ebből készülnek a szereplők és a fegyverek modelljei
 ```
 
 ## Tárgyak
