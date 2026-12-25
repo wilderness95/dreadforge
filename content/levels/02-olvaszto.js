@@ -2,6 +2,7 @@
 export default {
   name: 'II. Az olvasztó',
   theme: 1, // olvasztó
+  story: 'olvaszto', // képes történet előtte: content/story/index.js
   intro:
     'Itt öntik a láncokat. A felvonó felvisz a kohóhoz, de a rácsot egy távoli kar mozgatja. A repedt falat bomba nyitja, a kijárat hídját kék kapcsoló gyújtja.',
 

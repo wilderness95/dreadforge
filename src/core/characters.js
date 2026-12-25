@@ -46,7 +46,7 @@ async function loadSheet() {
 
 function fail(reason) {
   const message = `Hiba a szereplők adatlapjában (characters.json): ${reason}`;
+  $('load').hidden = true;
   $('mn').textContent = message;
-  $('go').disabled = true;
   throw new Error(message);
 }

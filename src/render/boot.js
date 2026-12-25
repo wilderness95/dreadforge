@@ -1,6 +1,5 @@
 // A rajzoló elindítása, és a pályák modelljeinek betöltése. Közben a betöltőcsík látszik.
 import { MODEL_FILES } from '../../content/models/index.js';
-import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { failLoading, hideLoading, setLoading, showLoading } from '../ui/loading.js';
 import { canvas, gl } from './gl.js';
@@ -35,7 +34,6 @@ export async function prepareLevel() {
   const names = missingModels();
   if (!names.length) return;
   await whileLoading(() => loadModels(names, { onProgress: setLoading }));
-  $('go').focus();
 }
 
 async function whileLoading(work) {

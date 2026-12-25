@@ -1,4 +1,5 @@
-// Életerő, bomba, kulcs, rabok és az üzenetsáv.
+// Életerő, fegyver, a kiválasztott tárgy, kulcs, és a szövegek a kép alján. Ami ritkán változik, csak akkor látszik,
+// amikor változik: a táska többi tárgya, a kiszabadított és a lelőtt emberek száma.
 import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
 import { GUNS } from '../../content/items/weapons.js';
@@ -14,22 +15,42 @@ export function hud() {
   drawGun();
   drawItems();
   $('hk').textContent = game.keyCount;
+  $('hkw').hidden = !game.keyCount;
   const m = game.entities.filter((e) => e.k === 'M');
-  $('hm').textContent = m.filter((e) => e.free).length + '/' + m.length;
-  const kd = m.filter((e) => e.dead).length;
-  $('hd').textContent = kd;
-  $('hdw').hidden = !kd;
+  count('hm', m.filter((e) => e.free).length + '/' + m.length);
+  count('hd', game.stats.killed || 0);
+}
+
+const timers = {};
+
+// Pár másodpercre láthatóvá teszi az elemet.
+function reveal(id, name = 'show', time = 3) {
+  $(id).classList.add(name);
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => $(id).classList.remove(name), time * 1000);
+}
+
+function count(id, value) {
+  const old = $(id).textContent;
+  if (old === `${value}`) return;
+  $(id).textContent = value;
+  if (game.mode === 'play') reveal(id + 'w');
 }
 
 // A tárgysáv gombjai: kattintásra, koppintásra kiválasztják a tárgyat (input.js).
 $('items').innerHTML = Object.entries(ITEMS)
   .map(
-    ([kind, { icon, color }], i) =>
-      `<button data-item="${kind}" tabindex="-1"><svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${icon}</svg><small>${i + 1}</small><b></b></button>`,
+    ([kind, { icon, color }]) =>
+      `<button data-item="${kind}" tabindex="-1"><svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${icon}</svg><b></b></button>`,
   )
   .join('');
 
+let bag = '';
+
 function drawItems() {
+  const now = JSON.stringify([game.selected, game.items]);
+  if (now !== bag && game.mode === 'play') reveal('items', 'open', 2);
+  bag = now;
   for (const button of $('items').children) {
     const kind = button.dataset.item,
       count = game.items[kind],
@@ -47,8 +68,7 @@ function drawItems() {
 function drawGun() {
   const { name, icon } = GUNS[game.gun],
     ammo = game.ammo[game.gun];
-  $('gun').innerHTML =
-    `<svg viewBox="0 0 24 24" fill="#a9b4c2" aria-hidden="true">${icon}</svg><small>T</small><b>${ammo ?? ''}</b>`;
+  $('gun').innerHTML = `<svg viewBox="0 0 24 24" fill="#a9b4c2" aria-hidden="true">${icon}</svg><b>${ammo ?? ''}</b>`;
   $('gun').title = name;
   $('gun').setAttribute('aria-label', 'Fegyver: ' + name + (ammo === undefined ? '' : `, ${ammo} lövés`));
 }

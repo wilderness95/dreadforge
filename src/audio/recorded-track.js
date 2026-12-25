@@ -2,6 +2,7 @@
 // szintetizált zene szól.
 import { own } from './own-music.js';
 import { sound } from './state.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 
 /* A fájl a hurok előtt és után is tartalmaz 1-1 másodperc átfedést,
@@ -41,7 +42,7 @@ export async function startTrack() {
     setInterval(() => {
       const on = sound.mood === 0 && !own,
         pz = game.mode === 'pause',
-        v = !on || document.hidden ? 0 : pz ? 0.45 : 1.35 + 0.25 * sound.heat,
+        v = (!on || document.hidden ? 0 : pz ? 0.45 : 1.35 + 0.25 * sound.heat) * 1.25 * settings.music,
         n = sound.ctx.currentTime;
       q.gain.setTargetAtTime(v, n, pz ? 0.12 : 0.25);
       f.frequency.setTargetAtTime(pz ? 420 : 20000, n, 0.12);

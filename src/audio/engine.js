@@ -2,6 +2,7 @@
 import { startTrack } from './recorded-track.js';
 import { sequence } from './sequencer.js';
 import { sound } from './state.js';
+import { applyVolume } from './volume.js';
 
 export function startAudio() {
   if (sound.ctx) {
@@ -14,10 +15,9 @@ export function startAudio() {
     return;
   }
   sound.master = sound.ctx.createGain();
-  sound.master.gain.value = sound.muted ? 0 : 0.5;
   sound.master.connect(sound.ctx.destination);
   sound.music = sound.ctx.createGain();
-  sound.music.gain.value = 0.74;
+  applyVolume();
   const lp = sound.ctx.createBiquadFilter();
   lp.type = 'highshelf';
   lp.frequency.value = 1700;

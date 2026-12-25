@@ -24,7 +24,7 @@ export function sequence() {
     1,
   );
   if (
-    (own && own.on) ||
+    own ||
     (sound.mood === 0 && !trackMissing) ||
     sound.muted ||
     game.mode === 'pause' ||

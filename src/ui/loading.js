@@ -1,5 +1,6 @@
-// Betöltőcsík a panelen. Amíg látszik, az indítógombok nem. Az index.html már eleve ezzel az állapottal nyílik meg.
+// Betöltőcsík a menü helyén. Az index.html már eleve ezzel az állapottal nyílik meg.
 import { $ } from '../core/dom.js';
+import { focusMenu } from './menu.js';
 
 export function showLoading() {
   setLoading(0);
@@ -14,7 +15,10 @@ export function setLoading(share) {
   $('loadText').textContent = `Betöltés… ${percent}%`;
 }
 
-export const hideLoading = () => $('ov').classList.remove('loading');
+export function hideLoading() {
+  $('ov').classList.remove('loading');
+  focusMenu();
+}
 
 export function failLoading(message) {
   $('load').hidden = true;

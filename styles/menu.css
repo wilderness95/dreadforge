@@ -1,0 +1,224 @@
+/* Menü, betöltőcsík, képes történet */
+#ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(10px, 2.2vh, 24px);
+  padding: clamp(14px, 5vh, 64px) clamp(18px, 7vw, 130px);
+  background: linear-gradient(90deg, #050403f2, #050403c4 34%, #05040330 66%, #05040300);
+  overflow: auto;
+}
+#ov h1 {
+  font:
+    400 clamp(38px, 12vh, 132px)/0.9 'Saira Stencil One',
+    Impact,
+    'Arial Black',
+    sans-serif;
+  margin: 0;
+  text-shadow: 0 3px 24px #000;
+}
+/* a főmenün kívül a cím kisebb, hogy a tartalom kapja a helyet */
+#ov:not(.title) h1 {
+  font-size: clamp(32px, 7.5vh, 84px);
+}
+#ov p {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(16px, 2.5vh, 25px);
+  line-height: 1.35;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+#mn {
+  color: var(--brass);
+  min-height: 1.45em;
+}
+
+#menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 22em);
+  font-size: clamp(20px, 3.5vh, 36px);
+  line-height: 1.1;
+}
+#menu.wide {
+  width: min(100%, 27em);
+  font-size: clamp(18px, 2.9vh, 29px);
+}
+#menu > * {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.2em;
+  padding: 0.28em 0.6em 0.28em 0;
+  text-align: left;
+  color: #a99d88;
+  transition:
+    padding 0.12s,
+    color 0.12s;
+}
+#menu > *::before {
+  content: '';
+  position: absolute;
+  inset: 0.2em auto 0.2em 0;
+  width: 0.2em;
+  background: var(--red);
+  transform: scaleY(0);
+  transition: transform 0.12s;
+}
+#menu > :is(:focus, :focus-within) {
+  outline: 0;
+  color: #fff;
+  padding-left: 0.65em;
+}
+#menu > :is(:focus, :focus-within)::before {
+  transform: none;
+}
+#menu > :disabled {
+  color: #5d5548;
+  cursor: default;
+}
+#menu b {
+  font-weight: 500;
+  color: var(--brass);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#menu :disabled b {
+  color: inherit;
+}
+#menu input {
+  appearance: none;
+  width: 8.4em;
+  height: 1em;
+  background: none;
+  cursor: pointer;
+  outline: 0;
+}
+#menu input::-webkit-slider-runnable-track {
+  height: 0.3em;
+  background: linear-gradient(90deg, var(--brass) calc(var(--share) * 100%), #3a2d23 0);
+}
+#menu input::-moz-range-track {
+  height: 0.3em;
+  background: linear-gradient(90deg, var(--brass) calc(var(--share) * 100%), #3a2d23 0);
+}
+#menu input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.34em;
+  height: 0.9em;
+  margin-top: -0.3em;
+  background: var(--ink);
+}
+#menu input::-moz-range-thumb {
+  width: 0.34em;
+  height: 0.9em;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+/* az irányítás lapja */
+#ov dl {
+  display: grid;
+  grid-template-columns: repeat(2, auto 1fr);
+  gap: 0.45em 0.9em;
+  margin: 0;
+  font-size: clamp(15px, 2.3vh, 23px);
+  line-height: 1.2;
+  max-width: 44em;
+}
+#ov dt {
+  color: var(--brass);
+  font-weight: 700;
+  white-space: nowrap;
+}
+#ov dd {
+  margin: 0 1.6em 0 0;
+}
+@media (max-width: 720px) {
+  #ov dl {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+/* betöltőcsík: amíg tölt, a menü helyén áll */
+#load {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 440px);
+  font-weight: 700;
+}
+#ov.loading #load {
+  display: flex;
+}
+#ov.loading #menu {
+  display: none;
+}
+#load i {
+  height: 6px;
+  background: #2b211a;
+}
+#load i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--brass);
+  transform: scaleX(var(--share, 0));
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+
+/* ---------- képes történet ---------- */
+#story {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+}
+#story img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+#story img.on {
+  opacity: 1;
+}
+#story p {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 5em 14vw 2.2em;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(18px, 3.6vh, 38px);
+  line-height: 1.25;
+  min-height: 9.6em;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: linear-gradient(#0000, #000c 55%, #000e);
+  text-shadow: 0 1px 6px #000;
+}
+#story button {
+  position: absolute;
+  top: 1.2em;
+  right: 1.6em;
+  color: var(--dim);
+  text-shadow: 0 1px 3px #000;
+}
+#story button:hover {
+  color: #fff;
+}

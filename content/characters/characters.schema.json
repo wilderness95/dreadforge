@@ -33,7 +33,13 @@
           "additionalProperties": false,
           "properties": {
             "type": { "const": "bones" },
-            "bones": { "description": "A sorrend a csont sorszáma a modellben.", "type": "array", "items": { "type": "string" }, "maxItems": 16, "uniqueItems": true }
+            "bones": {
+              "description": "A sorrend a csont sorszáma a modellben.",
+              "type": "array",
+              "items": { "type": "string" },
+              "maxItems": 16,
+              "uniqueItems": true
+            }
           }
         },
         {
@@ -71,24 +77,64 @@
         "bulletSpeed": { "$ref": "#/$defs/positive" },
         "bulletLife": { "$ref": "#/$defs/positive" },
         "interval": { "description": "Két lövés között eltelő idő.", "$ref": "#/$defs/positive" },
-        "stand": { "description": "Csak Koromnál: lövés után ennyi ideig áll egy helyben. 0: futás közben is lő.", "type": "number", "minimum": 0 },
+        "stand": {
+          "description": "Csak Koromnál: lövés után ennyi ideig áll egy helyben. 0: futás közben is lő.",
+          "type": "number",
+          "minimum": 0
+        },
         "auto": { "description": "Csak Koromnál: sorozatlövő.", "type": "boolean" },
-        "magazine": { "description": "Csak Koromnál: ennyi lőszert ad a fegyver vagy egy doboz. Ha nincs megadva, nem fogy.", "type": "integer", "minimum": 1 },
-        "carry": { "description": "Csak Koromnál: legfeljebb ennyi lőszert visz magával.", "type": "integer", "minimum": 1 },
-        "muzzle": { "description": "Csőtorkolat a talphoz képest: előre, függőlegesen (felfelé negatív).", "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+        "magazine": {
+          "description": "Csak Koromnál: ennyi lőszert ad a fegyver vagy egy doboz. Ha nincs megadva, nem fogy.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "carry": {
+          "description": "Csak Koromnál: legfeljebb ennyi lőszert visz magával.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "muzzle": {
+          "description": "Csőtorkolat a talphoz képest: előre, függőlegesen (felfelé negatív).",
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        }
       }
     },
 
     "character": {
       "type": "object",
-      "required": ["name", "title", "role", "faction", "mapCode", "about", "look", "model", "body", "movement", "attacks", "defense", "ai", "interaction", "onDeath", "animations"],
+      "required": [
+        "name",
+        "title",
+        "role",
+        "faction",
+        "mapCode",
+        "about",
+        "look",
+        "model",
+        "body",
+        "movement",
+        "attacks",
+        "defense",
+        "ai",
+        "interaction",
+        "onDeath",
+        "animations"
+      ],
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string" },
         "title": { "type": "string" },
         "role": { "enum": ["player", "enemy", "boss", "captive"] },
         "faction": { "enum": ["rebels", "ironCrown", "wild"] },
-        "mapCode": { "description": "A karakter betűje a pályatérképen.", "type": "string", "minLength": 1, "maxLength": 1 },
+        "mapCode": {
+          "description": "A karakter betűje a pályatérképen.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1
+        },
         "about": { "type": "string" },
         "look": { "$ref": "#/$defs/look" },
         "model": { "$ref": "#/$defs/model" },
@@ -126,7 +172,13 @@
               "additionalProperties": false,
               "properties": {
                 "time": { "$ref": "#/$defs/positive" },
-                "speed": { "description": "Sebesség a gurulás elején, csúcsán és végén.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                "speed": {
+                  "description": "Sebesség a gurulás elején, csúcsán és végén.",
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
               }
             },
             "climb": {
@@ -145,7 +197,10 @@
           "properties": {
             "cover": { "description": "Fedezékben nem találja el lövés.", "type": "boolean" },
             "roll": { "description": "Gurulás közben nem sebezhető.", "type": "boolean" },
-            "frontShield": { "description": "Őrjáratban és felemelt pajzzsal szemből megfogja a lövést, a bombát nem.", "type": "boolean" },
+            "frontShield": {
+              "description": "Őrjáratban és felemelt pajzzsal szemből megfogja a lövést, a bombát nem.",
+              "type": "boolean"
+            },
             "backstab": { "description": "Őrjárat közben hátulról egy lövés megöli.", "type": "boolean" }
           }
         },
@@ -267,11 +322,17 @@
           "properties": {
             "type": { "const": "melee" },
             "damage": { "$ref": "#/$defs/positive" },
-            "trigger": { "description": "Ennél közelebb kezd ütni. Koromnál: ennyire közelre lövés helyett üt.", "$ref": "#/$defs/positive" },
+            "trigger": {
+              "description": "Ennél közelebb kezd ütni. Koromnál: ennyire közelre lövés helyett üt.",
+              "$ref": "#/$defs/positive"
+            },
             "reach": { "$ref": "#/$defs/positive" },
             "windup": { "$ref": "#/$defs/positive" },
             "recover": { "$ref": "#/$defs/positive" },
-            "daze": { "description": "Csak Koromnál: ennyi időre megszédíti az ellenfelet.", "$ref": "#/$defs/positive" }
+            "daze": {
+              "description": "Csak Koromnál: ennyi időre megszédíti az ellenfelet.",
+              "$ref": "#/$defs/positive"
+            }
           }
         },
         {
@@ -308,7 +369,10 @@
         "aim": { "description": "Célzás az első sorozat előtt.", "$ref": "#/$defs/optNumber" },
         "recover": { "description": "Szünet a sorozat után, a páncélosnál ez a töltés.", "$ref": "#/$defs/optNumber" },
         "reaim": { "description": "Célzás a további sorozatok előtt.", "$ref": "#/$defs/optNumber" },
-        "cover": { "description": "Ennyi ideig marad fedezékben.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range" }] },
+        "cover": {
+          "description": "Ennyi ideig marad fedezékben.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range" }]
+        },
         "shield": {
           "type": ["object", "null"],
           "required": ["time", "advance"],

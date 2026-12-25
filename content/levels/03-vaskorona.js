@@ -2,6 +2,7 @@
 export default {
   name: 'III. A Vaskorona',
   theme: 2, // fellegvár
+  story: 'vaskorona', // képes történet előtte: content/story/index.js
   intro:
     'A fellegvár. Itt lakik a Felvigyázó, aki a láncok kulcsát hordja. A csarnokába sugárkapun át visz az út. Az ő pajzsa csak támadás közben nyílik meg.',
 

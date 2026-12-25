@@ -1,4 +1,5 @@
 // Belépési pont.
+import { STORY } from '../content/story/index.js';
 import { game } from './core/state.js';
 import { beginTrial } from './game/session.js';
 import { updateGame } from './game/update.js';
@@ -6,19 +7,26 @@ import { boot } from './render/boot.js';
 import { draw } from './render/frame.js';
 import { watchSpeed } from './render/quality.js';
 import { view } from './render/view.js';
+import { openMenu } from './ui/menu.js';
+import { titlePage } from './ui/pages.js';
+import { preloadStory } from './ui/story.js';
 import { setCam } from './world/camera.js';
 import { loadLevel } from './world/level.js';
-import { trial } from './world/levels.js';
+import { LEVELS, trial } from './world/levels.js';
 
-// ezek csak a gombokat és billentyűket kötik be
+// ezek csak a billentyűket és a konzolt kötik be
 import './ui/input.js';
-import './ui/music-menu.js';
 import './debug.js';
 
 loadLevel(0);
 setCam();
 game.fade = 0;
-boot().then(() => trial && view.ready && beginTrial());
+if (!trial) openMenu(titlePage());
+boot().then(() => {
+  if (!view.ready) return;
+  if (trial) beginTrial();
+  else preloadStory(STORY[LEVELS[0].story]?.slice(0, 1));
+});
 
 let last = performance.now();
 

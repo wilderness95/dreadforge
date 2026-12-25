@@ -403,7 +403,8 @@ function ejectShell(p, s) {
   });
 }
 
-function respawn() {
+// Az utolsó lámpásnál éled újra.
+export function respawn() {
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
   anim(game.player, 'idle', 0);
   game.player.inv = 1.5;

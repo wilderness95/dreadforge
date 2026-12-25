@@ -1,0 +1,175 @@
+// A menü lapjai: főmenü, pályák, beállítások, irányítás, szünet, pályabevezető, befejezés.
+import { MOOD_NAMES } from '../../content/sounds/songs/moods.js';
+import { chooseOwn, own, removeOwn } from '../audio/own-music.js';
+import { nextMood } from '../audio/mood.js';
+import { sound } from '../audio/state.js';
+import { applyVolume } from '../audio/volume.js';
+import { setSetting, settings } from '../core/settings.js';
+import { game } from '../core/state.js';
+import { respawn } from '../game/player.js';
+import { reachedLevel, savedLevel } from '../game/save.js';
+import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
+import { LEVELS, trial } from '../world/levels.js';
+import { isFullscreen, toggleFullscreen } from './fullscreen.js';
+import { enterPage } from './menu.js';
+
+const COMMON = [
+  { label: 'Beállítások', run: () => enterPage(settingsPage()) },
+  { label: 'Irányítás', run: () => enterPage(controlsPage()) },
+];
+
+export const titlePage = () => ({
+  look: 'title',
+  title: 'Hamuakna',
+  text: 'A Vaskorona láncra verte a bánya népét.\nEgy ember visszajött értük.',
+  items: () => [
+    savedLevel() && { id: 'cont', label: 'Folytatás', note: LEVELS[savedLevel()]?.name, run: continueGame },
+    { id: 'go', label: 'Új játék', run: newGame },
+    { label: 'Pályák', run: () => enterPage(levelsPage()) },
+    ...COMMON,
+  ],
+});
+
+const levelsPage = () => ({
+  title: 'Pályák',
+  text: 'Minden pálya azzal a felszereléssel indul, amivel először odaértél.',
+  items: () =>
+    LEVELS.map(({ name }, i) => ({
+      label: name,
+      disabled: i > reachedLevel(),
+      note: i > reachedLevel() ? 'zárva' : '',
+      run: () => (i ? startFrom(i) : newGame()),
+    })),
+});
+
+const onOff = (label, get, change) => ({ label, value: () => (get() ? 'be' : 'ki'), change });
+const toggle = (label, name) =>
+  onOff(
+    label,
+    () => settings[name],
+    () => setSetting(name, !settings[name]),
+  );
+const slider = (label, name) => ({
+  label,
+  share: () => settings[name],
+  set(share) {
+    setSetting(name, share);
+    sound.muted = false;
+    applyVolume();
+  },
+});
+
+const settingsPage = () => ({
+  title: 'Beállítások',
+  wide: true,
+  items: () => [
+    onOff('Teljes képernyő', isFullscreen, toggleFullscreen),
+    toggle('Retró mód', 'retro'),
+    toggle('Képremegés', 'shake'),
+    toggle('E jel a tárgyak fölött', 'hints'),
+    slider('Hangerő', 'volume'),
+    slider('Zene', 'music'),
+    own
+      ? { label: 'Saját zene', note: own.f[Math.max(0, own.i)].name, run: removeOwn }
+      : { label: 'Zeneszám', value: () => MOOD_NAMES[sound.mood], change: nextMood },
+    !own && { label: 'Saját zene', note: 'fájl választása', run: chooseOwn },
+  ],
+});
+
+const KEYS = [
+  ['← →', 'futás'],
+  ['Szóköz', 'lövés'],
+  ['F + ← →', 'séta'],
+  ['C', 'lövés hátrafelé'],
+  ['↑', 'ugrás, mászás'],
+  ['V', 'ütés'],
+  ['↓', 'fedezék, leereszkedés'],
+  ['T', 'fegyverváltás'],
+  ['↓ + ← →', 'gurulás'],
+  ['E', 'használat, beszéd'],
+  ['G', 'guggolás be/ki'],
+  ['Q', 'tárgy használata'],
+  ['Esc, P', 'szünet'],
+  ['R, 1–4', 'tárgyválasztás'],
+  ['M', 'némítás'],
+];
+
+const controlsPage = () => ({
+  title: 'Irányítás',
+  body() {
+    const list = document.createElement('dl');
+    for (const [key, what] of KEYS)
+      list.append(
+        Object.assign(document.createElement('dt'), { textContent: key }),
+        Object.assign(document.createElement('dd'), { textContent: what }),
+      );
+    return list;
+  },
+  items: () => [],
+});
+
+export const pausePage = () => ({
+  title: 'Szünet',
+  text() {
+    const captives = game.entities.filter((e) => e.k === 'M'),
+      secrets = game.entities.filter((e) => e.secret);
+    return `${game.level.name}\nKiszabadítva: ${captives.filter((e) => e.free).length} / ${captives.length}. Titkos helyek: ${secrets.filter((e) => e.found).length} / ${secrets.length}.`;
+  },
+  leave: play,
+  items: () => [
+    { id: 'go', label: 'Folytatás', run: play },
+    {
+      label: 'Vissza a lámpáshoz',
+      run() {
+        play();
+        respawn();
+      },
+    },
+    { label: 'Pálya elölről', run: () => (trial ? beginTrial() : startFrom(game.levelIndex)) },
+    ...COMMON,
+    !trial && { label: 'Főmenü', run: toTitle },
+  ],
+});
+
+export const cardPage = (start) => ({
+  title: game.level.name,
+  text: game.level.intro,
+  items: () => [{ id: 'go', label: 'Indulás', run: start }],
+});
+
+const clock = (t) => `${Math.floor(t / 60)} perc ${Math.round(t % 60)} mp`;
+
+function results() {
+  const { saved, total, killed, secrets, secretsTotal, t, deaths } = game.stats;
+  return [
+    `Kiszabadítva: ${saved} / ${total}`,
+    killed && `Általad halt meg: ${killed}`,
+    `Titkos helyek: ${secrets} / ${secretsTotal}`,
+    `Idő: ${clock(t)}`,
+    `Elesett: ${deaths} alkalommal`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export const endPage = () => ({
+  title: 'Fény',
+  text:
+    `${results()}\n\n` +
+    (game.stats.killed
+      ? 'Akik kijutottak, nem néznek a szemedbe.'
+      : game.stats.saved === game.stats.total
+        ? 'Senki nem maradt lent.'
+        : 'Akik lent maradtak, még várnak.'),
+  leave: toTitle,
+  items: () => [
+    { id: 'go', label: 'Főmenü', run: toTitle },
+    { label: 'Új játék', run: newGame },
+  ],
+});
+
+export const trialEndPage = () => ({
+  title: 'Kijutottál',
+  text: `${game.level.name}\n\n${results()}`,
+  items: () => [{ id: 'go', label: 'Újra', run: beginTrial }],
+});

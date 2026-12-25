@@ -2,6 +2,7 @@
 export default {
   name: 'I. Az akna',
   theme: 0, // bánya
+  story: 'akna', // képes történet előtte: content/story/index.js
   intro: 'A felső tárnákban még csak őrök járnak. A kijárat rácsát kulcs nyitja: valahol lent, a mélyben tartják.',
 
   // ezt mondják a rabok, a térkép szerinti sorrendben

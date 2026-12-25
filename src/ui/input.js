@@ -1,8 +1,11 @@
 // Billentyűzet és érintőgombok.
+import { toggleMute } from '../audio/volume.js';
 import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { selectItem, selectSlot } from '../game/inventory.js';
-import { pause, toggleMute } from './panel.js';
+import { pause } from '../game/session.js';
+import { menuKey } from './menu.js';
+import { storyKey } from './story.js';
 
 export const keys = {};
 
@@ -55,6 +58,7 @@ export const take = (k) => {
 
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (storyKey(e) || menuKey(e)) return;
   if (e.code === 'KeyM') return toggleMute();
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();
   const slot = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
@@ -98,4 +102,14 @@ document.querySelectorAll('#items button').forEach((b) => {
     e.preventDefault();
     if (game.mode === 'play') selectItem(b.dataset.item);
   });
+});
+
+$('ps').onclick = pause;
+
+// Játék közben az egérmutató eltűnik, és csak mozdításra jön elő.
+let rest;
+addEventListener('pointermove', () => {
+  document.body.classList.add('pointer');
+  clearTimeout(rest);
+  rest = setTimeout(() => document.body.classList.remove('pointer'), 1500);
 });

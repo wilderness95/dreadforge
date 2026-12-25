@@ -1,5 +1,6 @@
 // Egy képkocka kirajzolása.
 import { rnd } from '../core/math.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { drawOverlay } from './overlay.js';
 import { loadWanted } from './level-models.js';
@@ -19,7 +20,7 @@ export function draw() {
 }
 
 function shakeCamera() {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const calm = !settings.shake || matchMedia('(prefers-reduced-motion:reduce)').matches;
   view.shakeX = game.shake > 0 && !calm ? rnd(-1, 1) * game.shake * 7 : 0;
   view.shakeY = game.shake > 0 && !calm ? rnd(-1, 1) * game.shake * 5 : 0;
 }

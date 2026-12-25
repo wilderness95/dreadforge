@@ -3,6 +3,7 @@ import { ITEMS } from '../../content/items/index.js';
 import { CHARACTERS } from '../core/characters.js';
 import { ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { inRoom } from '../world/grid.js';
 
@@ -59,6 +60,7 @@ function drawDroneFuel() {
 function drawUseHint() {
   const p = game.player;
   const u2 =
+    settings.hints &&
     game.mode === 'play' &&
     p.g &&
     p.st === 'free' &&
