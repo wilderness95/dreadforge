@@ -64,7 +64,7 @@ function drawUseHint() {
     p.st === 'free' &&
     (game.entities.find(
       (e) =>
-        'M1DXB'.includes(e.k) &&
+        ('M1DXB'.includes(e.k) || e.k === 'switch') &&
         !e.free &&
         !e.done &&
         (e.k !== 'D' || e.closed) &&

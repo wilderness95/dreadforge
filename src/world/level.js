@@ -1,11 +1,13 @@
 // Pálya betöltése: a szöveges térképből szereplők és tárgyak lesznek.
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
+import { BEAMS } from '../../content/levels/beams.js';
 import { LEVELS } from '../../content/levels/index.js';
 import { anim } from '../animation/animator.js';
 import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
+import { resetBeams, saveBeams } from '../game/beams.js';
 import { freeRoom } from '../render/targets.js';
 import { view } from '../render/view.js';
 import { hud } from '../ui/hud.js';
@@ -26,6 +28,43 @@ function parseMap(level) {
   });
   if (rows.length % 9) console.error(`${level.name}: a térkép ${rows.length} sor, 9 többszöröse kell`);
   return rows;
+}
+
+// jel -> melyik színű sugár melyik darabja
+const BEAM_SIGNS = Object.fromEntries(
+  Object.entries(BEAMS).flatMap(([color, signs]) => [
+    [signs.switch, { k: 'switch', color }],
+    [signs.bridge, { k: 'bridge', color }],
+    [signs.gate, { k: 'barrier', color }],
+  ]),
+);
+
+// A kapu két csempe magas, a jele az alsón van; a híd annyi csempe, ahány jel egymás mellett áll.
+function addBeam(sign, c, r) {
+  const { k, color } = BEAM_SIGNS[sign];
+  const e = { k, color, x: c * TILE + 12, y: (r + 1) * TILE, c, r, v: 0 };
+  if (k === 'bridge') {
+    e.w = 1;
+    while (game.map[r][c + e.w] === sign) game.map[r][c + e.w++] = '.';
+    e.x = (c + e.w / 2) * TILE;
+    e.y = r * TILE; // a járófelülete
+    for (let i = 0; i < e.w; i++) game.blockers.set(c + i + ',' + r, e);
+  } else if (k === 'barrier') for (const q of [r, r - 1]) game.blockers.set(c + ',' + q, e);
+  game.entities.push(e);
+}
+
+// Az első V az első v-hez vezet, a második a másodikhoz, és így tovább.
+function pairFalls() {
+  const falls = game.entities.filter((e) => e.k === 'fall'),
+    outside = falls.filter((e) => e.secret),
+    inside = falls.filter((e) => !e.secret);
+  if (outside.length !== inside.length)
+    console.error(`${game.level.name}: ${outside.length} V, de ${inside.length} v van a térképen`);
+  outside.forEach((e, i) => {
+    const pair = inside[i] ?? e;
+    e.to = { x: pair.x, y: pair.y };
+    pair.to = { x: e.x, y: e.y };
+  });
 }
 
 export function loadLevel(i) {
@@ -62,7 +101,10 @@ export function loadLevel(i) {
         game.entities.push(e);
         game.blockers.set(c + ',' + r, e);
         game.blockers.set(c + ',' + (r - 1), e);
-      } else if (ch === 'E') {
+      } else if (BEAM_SIGNS[ch]) addBeam(ch, c, r);
+      else if (ch === 'V' || ch === 'v')
+        game.entities.push({ k: 'fall', secret: ch === 'V', x: (c + 1) * TILE, y, c, r });
+      else if (ch === 'E') {
         const stops = [r];
         let q = r;
         while (q + 3 < game.rows && !solid(c, q) && !solid(c, q + 1) && !solid(c, q + 2)) {
@@ -87,6 +129,8 @@ export function loadLevel(i) {
           say: ch === 'M' ? game.level.captiveLines[mi++ % game.level.captiveLines.length] : 0,
         });
     }
+  pairFalls();
+  resetBeams();
   anim(game.player, 'idle', 0);
   game.entities.forEach((e) => {
     if ('GHO'.includes(e.k)) {
@@ -98,7 +142,7 @@ export function loadLevel(i) {
       anim(e, 'bound', 0);
     }
   });
-  game.checkpoint = { x: game.player.x, y: game.player.y };
+  game.checkpoint = { x: game.player.x, y: game.player.y, beams: saveBeams() };
   game.cam = { rx: -1, ry: -1 };
   game.fade = 1;
   setCam();

@@ -1,4 +1,5 @@
 // Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei, moha, kábelek.
+import { cave } from '../../../content/textures/cave.js';
 import { ROOM_H, ROOM_W, TILE } from '../../core/constants.js';
 import { hash, noise } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
@@ -10,8 +11,38 @@ import { addToRoom, isFloor } from './decor.js';
 
 const rock = (c, r) => cell(c, r) === '#';
 
+// A vízesések: ahol a pályán V vagy v áll, ott be is lehet menni mögéjük; ezen kívül egy díszlet, ha akad neki akna.
+export function findWaterfalls(room) {
+  const falls = [];
+  for (const e of game.entities)
+    if (e.k === 'fall' && Math.floor(e.x / ROOM_W) === room.rx && Math.floor((e.y - 20) / ROOM_H) === room.ry) {
+      let top = e.r;
+      while (top > room.ry * 9 && !rock(e.c, top - 1) && !rock(e.c + 1, top - 1)) top--;
+      falls.push({
+        x: e.x - room.ox,
+        w: 19,
+        y0: top * TILE - room.oy,
+        y1: e.y - room.oy,
+        end: true,
+        door: e, // átjáró
+        inside: !e.secret,
+      });
+    }
+  const scenic = !falls.length && findScenicFall(room);
+  return scenic ? [scenic] : falls;
+}
+
+// A titkos kamrák padlója: a belső vízeséstől a falakig ("oszlop,sor").
+export function secretFloors(falls) {
+  const floors = new Set();
+  for (const { door, inside } of falls)
+    if (inside)
+      for (const d of [-1, 1]) for (let c = door.c; isFloor(c, door.r + 1); c += d) floors.add(c + ',' + (door.r + 1));
+  return floors;
+}
+
 // Vízesés egy két csempe széles aknában, ha van ilyen. Az olvasztóban nincs.
-export function findWaterfall({ rx, ry, theme, seed }) {
+function findScenicFall({ rx, ry, theme, seed }) {
   if (theme === 1 || hash(rx, ry, seed + 1) <= 0.22) return null;
   for (const row of [5, 8, 2])
     for (let k = 1; k < 14; k++) {
@@ -58,6 +89,7 @@ export function addFixtures(room) {
     if (Math.floor(e.x / ROOM_W) !== room.rx || Math.floor((e.y - 20) / ROOM_H) !== room.ry) continue;
     if (e.k === 'X') add('arch', placeModel(e.x, e.y, -14, { s: 0.98 }), { sd: 3 });
     if (e.k === 'S') add('lantern', placeModel(e.x - 3, e.y, -9));
+    if (e.k === 'fall') addCaveMouth(room, e);
     if (e.k === '1') add('leverb', placeModel(e.x, e.y - 22, -13));
     if (e.k === 'B') add('crate', placeModel(e.x, e.y, -9, { s: 0.92, yaw: 0.12 }), { sd: e.x });
     if (e.k === '6' || e.k === 'D')
@@ -66,6 +98,28 @@ export function addFixtures(room) {
         add('rail', placeModel(e.x + d * 0.82, e.y - 24, -6), { sd: d + 4 });
       }
   }
+}
+
+// Sötét nyílás a víz mögött, körülötte kövekkel.
+function addCaveMouth(room, e) {
+  const x = e.x - room.ox,
+    y = e.y - room.oy;
+  room.decals.push([cave(hash(e.c, e.r) > 0.5 ? 1 : 0), e.x, e.y - 21.5, 36, 45, -19.5, 0, 0, e.c]);
+  for (const d of [-1, 1])
+    [
+      [19, 0.5, 1],
+      [20, 11, 0.85],
+      [19, 21, 0.8],
+      [16.5, 31, 0.8],
+      [11, 39, 0.75],
+    ].forEach(([out, up, s], i) => {
+      const h = hash(e.c + d, e.r, i);
+      addToRoom(room, 'rock' + ((h * 3) | 0), x + d * out + (h - 0.5) * 3, y - up, -17 + h * 2, {
+        s: s * (0.9 + h * 0.35),
+        yaw: h * 30,
+        roll: (h - 0.5) * 1.6 - d * i * 0.32,
+      });
+    });
 }
 
 function addLiftShaft(room, lift, add) {
@@ -83,7 +137,7 @@ function addLiftShaft(room, lift, add) {
 
 // Moha a sziklák felső (hanging = 0) és alsó (hanging = 1) élén. Az olvasztóban nem nő.
 export function addMoss(room) {
-  const { ox, oy, fall } = room;
+  const { ox, oy, falls } = room;
   if (room.theme !== 1)
     for (let row = 0; row < 9; row++)
       for (const hanging of [0, 1]) {
@@ -104,7 +158,7 @@ export function addMoss(room) {
           from = -1;
         }
       }
-  if (fall) {
+  for (const fall of falls) {
     const x0 = ox + fall.x - fall.w - 10,
       x1 = ox + fall.x + fall.w + 10;
     moss(view.staticBatch, x0, x1, oy + fall.y0 - 2, 17, room.rx * 7 + room.ry, -6);

@@ -20,12 +20,38 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 | `L` | lebegtető                                     | `R` | Vasdongó, a távirányítós bomba        |
 | `E` | felvonó, két csempe széles, a jel a bal széle | `I` | pisztoly; ha már van, nem jelenik meg |
 | `T` | gépfegyver, 40 lövéssel                       | `A` | lőszer a gépfegyverhez, 40 lövés      |
+| `V` | vízesés, amely mögé be lehet menni            | `v` | a párja, a titkos kamrában            |
+
+Sugarak, színenként három jellel:
+
+| Szín | Kapcsoló | Sugárhíd | Sugárkapu |
+| ---- | -------- | -------- | --------- |
+| kék  | `2`      | `=`      | `\|`      |
+| lila | `3`      | `~`      | `!`       |
+| zöld | `4`      | `-`      | `:`       |
 
 A felvehető dolgok alatt legyen padló, különben a levegőben lebegnek.
 
 A padlók minden terem 3., 6. és 9. sorában legyenek: a mászás, a felvonó és a díszlet erre a három szintre épül.
 
-Az ajtó, a rács és a repedt fal két csempe magas; a jelet az alsó csempére tedd.
+Az ajtó, a rács, a repedt fal és a sugárkapu két csempe magas; a jelet az alsó csempére tedd.
+
+## Sugárhidak, sugárkapuk
+
+Egy kapcsoló a saját színének minden hídját és kapuját átváltja az egész pályán, akárhányszor. A pálya elején a hidak nem égnek, a kapuk igen. A színek és a jelek a `beams.js` fájlban vannak.
+
+- **A híd** a padló sorába kerül, annyi jellel, ahány csempe széles. Legalább hat csempe legyen: ennél keskenyebb rést Korom híd nélkül is átugrik. Alá mély akna kell, az alján tüskével; ha csak egy lenti folyosó van alatta, onnan a túlsó oldalon fel lehet mászni.
+- **A kapu** a lövést is felfogja. Aki alatt a híd kialszik, lezuhan; akin a kapu kigyullad, elég. Ez az ellenfelekre is igaz.
+- Korom az újraéledéskor azt a kapcsolóállást kapja vissza, amellyel a lámpáshoz ért.
+
+## Vízesések, titkos kamrák
+
+A `V` vízesés mögé a ↑ vagy az E gombbal lehet besétálni; a hozzá tartozó `v`-nél lép ki Korom. Az első `V` az első `v`-hez vezet, a második a másodikhoz (soronként, balról jobbra olvasva), ezért ugyanannyi legyen belőlük.
+
+- Két csempe széles, a jel a bal széle. A víz a fölötte lévő első kőtől folyik le.
+- A kamra legyen zárt üreg, lehetőleg másik teremben. Ott a díszlet magától kristályokra vált.
+- Aki pár pillanatra megáll a víz előtt, „huzatot érez”. A végén a játék kiírja, hány titkos helyet talált meg.
+- Nem fogy hozzá semmi, ezért rab is lehet benne. Kulcsot, kart, kapcsolót mégse tegyél oda: aki nem találja meg, elakadna.
 
 ## Rejtett kamrák
 

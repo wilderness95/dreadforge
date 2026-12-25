@@ -2,6 +2,7 @@
 import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
 import { game } from '../core/state.js';
+import { flipSwitch } from './beams.js';
 import { addItem, busy, carryLimit, describe } from './inventory.js';
 import { spark } from './particles.js';
 import { finish } from './session.js';
@@ -36,6 +37,7 @@ export function use(e) {
       });
       say('Valahol messze felcsikordul egy rács.', 4);
     });
+  else if (e.k === 'switch') go(0.35, () => flipSwitch(e));
   else if (e.k === 'D') {
     if (game.keyCount) {
       game.keyCount--;

@@ -14,6 +14,8 @@ import { menu } from '../ui/menu-state.js';
 import { panel, play } from '../ui/panel.js';
 import { loadLevel } from '../world/level.js';
 
+const NEW_STATS = { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0 };
+
 let saved = { l: 0, s: {} };
 
 try {
@@ -44,7 +46,7 @@ export function begin(i) {
 
 $('cont').onclick = () => {
   startAudio();
-  game.stats = { t: 0, saved: 0, total: 0, deaths: 0, ...saved.s };
+  game.stats = { ...NEW_STATS, ...saved.s };
   // a régi mentésekben csak a bombák száma van (b)
   setItems({ bomb: saved.b | 0, ...saved.i }, saved.h);
   unpackGuns(saved.g);
@@ -56,6 +58,7 @@ export function finish() {
     f = m.filter((e) => e.free).length;
   game.stats.saved += f;
   game.stats.total += m.length;
+  game.stats.secretsTotal += game.entities.filter((e) => e.secret).length;
   if (sound.mood === VASER && !own && !sound.muted && sound.ctx) {
     sound.winSteps = 16;
     sound.step = 0;
@@ -73,7 +76,7 @@ export function finish() {
   const t = Math.round(game.stats.t);
   panel(
     'Fény',
-    `A kapu kinyílt, és a bánya népe kisétált a hajnalba.\n\nKiszabadítva: ${game.stats.saved} / ${game.stats.total}${game.stats.killed ? `\nLelőtt rabok: ${game.stats.killed}` : ''}\nIdő: ${Math.floor(t / 60)} perc ${t % 60} mp\nElesett: ${game.stats.deaths} alkalommal` +
+    `A kapu kinyílt, és a bánya népe kisétált a hajnalba.\n\nKiszabadítva: ${game.stats.saved} / ${game.stats.total}${game.stats.killed ? `\nLelőtt rabok: ${game.stats.killed}` : ''}\nTitkos helyek: ${game.stats.secrets} / ${game.stats.secretsTotal}\nIdő: ${Math.floor(t / 60)} perc ${t % 60} mp\nElesett: ${game.stats.deaths} alkalommal` +
       (game.stats.saved === game.stats.total ? '\n\nSenki nem maradt lent.' : ''),
     'Újra az aknába',
     fresh,
@@ -81,7 +84,7 @@ export function finish() {
 }
 
 const fresh = () => {
-  game.stats = { t: 0, saved: 0, total: 0, deaths: 0 };
+  game.stats = { ...NEW_STATS };
   setItems();
   unpackGuns();
   begin(0);

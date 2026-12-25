@@ -42,6 +42,8 @@ export const MODEL_FILES = {
   brk0: 'structures/cracked-wall-a', // Repedt fal köve
   brk1: 'structures/cracked-wall-b', // Repedt fal köve
   spikes: 'structures/spikes', // Tüskék
+  bridgeHead: 'structures/beam-head', // A sugárhíd egyik feje
+  gateHead: 'structures/gate-head', // A sugárkapu egyik feje
 
   // Tárgyak és díszek
   torch: 'props/torch', // Fáklya
@@ -52,6 +54,9 @@ export const MODEL_FILES = {
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele
+  switchb: 'props/switch-base', // Sugárkapcsoló táblája
+  switcha: 'props/switch-arm', // Sugárkapcsoló kései, fogantyúja
+  crystal: 'props/crystal', // Világító kristály a titkos kamrákban
   link: 'props/chain-link', // Láncszem
   cage: 'props/cage', // Ketrec
   bones: 'props/bones', // Csontok

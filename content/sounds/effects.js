@@ -67,6 +67,27 @@ export const SFX = {
   alert() {
     tone('square', 330, 440, 0.12, 0.1);
   },
+  // sugárhíd, sugárkapu kigyullad
+  beamOn() {
+    tone('sawtooth', 60, 220, 0.45, 0.16);
+    tone('sine', 180, 660, 0.4, 0.22);
+    hiss(0.3, 0.16, 3600, 'highpass');
+  },
+  beamOff() {
+    tone('sawtooth', 220, 48, 0.4, 0.15);
+    tone('sine', 560, 110, 0.35, 0.2);
+  },
+  zap() {
+    hiss(0.12, 0.45, 5200, 'highpass');
+    tone('square', 1300, 160, 0.14, 0.12);
+  },
+  splash() {
+    hiss(0.55, 0.5, 1700);
+    hiss(0.35, 0.2, 5200, 'highpass');
+  },
+  secret() {
+    [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone('triangle', f, f, 0.32, 0.2), 120 + i * 130));
+  },
   squeal() {
     tone('sawtooth', 900, 240, 0.2, 0.12);
   },

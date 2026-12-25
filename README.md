@@ -16,33 +16,35 @@ Ezután: http://localhost:8080. Node.js nélkül ugyanezt tudja a `python3 -m ht
 
 A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 
-| Mit szeretnél? | Hol? |
-| --- | --- |
-| Pályát rajzolni, átírni, újat adni hozzá | `content/levels/` ([jelmagyarázat](content/levels/README.md)) |
-| A rabok mondatait, pálya nevét, bevezetőjét átírni | `content/levels/01-akna.js` és társai |
-| Egy helyszín fényeit átszínezni | `content/levels/themes.js` |
-| Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js` |
-| Egy tárgy működését | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js` |
-| Modellt cserélni vagy hozzáadni | `content/models/` ([leírás](content/models/README.md)) |
-| Szereplő vagy fegyver külsejét módosítani | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
-| Hogyan tartsa Korom a fegyvert | `content/models/weapons/holds.js` |
-| Fegyverek nevét, leírását, ikonját, térképjelét | `content/items/weapons.js` |
-| Fegyverek felvételét, váltását, lőszerét | `src/game/guns.js` |
-| Mozdulatot javítani | `content/animations/clips.js`, a gurulás: `roll.js` |
-| Hangeffektet módosítani | `content/sounds/effects.js` |
-| Zenét módosítani | `content/sounds/songs/` |
-| Falragaszt, városképet módosítani | `content/textures/` |
-| Hogy hol milyen díszlet jelenjen meg | `src/render/room/decor.js` |
-| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja)) |
-| Korom irányításának működését | `src/game/player.js` |
-| Az ellenfelek viselkedésének menetét | `src/game/enemies.js` |
-| A találat és a robbanás szabályait | `src/game/combat.js` |
-| Mi történjen az E gombra | `src/game/interactions.js` |
-| Billentyűket | `src/ui/input.js` |
-| Menüt, feliratokat, kinézetet | `index.html`, `styles/`, `src/ui/` |
-| Fényt, árnyékot, képhatásokat | `src/render/passes.js`, `src/render/shaders/` |
-| Felületek mintáját (bőr, farmer, acél…) | `src/render/shaders/mesh.js` |
-| Képélességet, a géphez igazodó felbontást | `src/render/quality.js` |
+| Mit szeretnél?                                                       | Hol?                                                                         |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Pályát rajzolni, átírni, újat adni hozzá                             | `content/levels/` ([jelmagyarázat](content/levels/README.md))                |
+| A rabok mondatait, pálya nevét, bevezetőjét átírni                   | `content/levels/01-akna.js` és társai                                        |
+| Egy helyszín fényeit átszínezni                                      | `content/levels/themes.js`                                                   |
+| Sugárhidak, sugárkapuk színét, jelét                                 | `content/levels/beams.js`, a működésük: `src/game/beams.js`                  |
+| Mi történjen a vízesés mögött                                        | `src/game/passage.js`                                                        |
+| Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js`                                                     |
+| Egy tárgy működését                                                  | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js`                   |
+| Modellt cserélni vagy hozzáadni                                      | `content/models/` ([leírás](content/models/README.md))                       |
+| Szereplő vagy fegyver külsejét módosítani                            | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
+| Hogyan tartsa Korom a fegyvert                                       | `content/models/weapons/holds.js`                                            |
+| Fegyverek nevét, leírását, ikonját, térképjelét                      | `content/items/weapons.js`                                                   |
+| Fegyverek felvételét, váltását, lőszerét                             | `src/game/guns.js`                                                           |
+| Mozdulatot javítani                                                  | `content/animations/clips.js`, a gurulás: `roll.js`                          |
+| Hangeffektet módosítani                                              | `content/sounds/effects.js`                                                  |
+| Zenét módosítani                                                     | `content/sounds/songs/`                                                      |
+| Falragaszt, városképet módosítani                                    | `content/textures/`                                                          |
+| Hogy hol milyen díszlet jelenjen meg                                 | `src/render/room/decor.js`                                                   |
+| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret    | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))   |
+| Korom irányításának működését                                        | `src/game/player.js`                                                         |
+| Az ellenfelek viselkedésének menetét                                 | `src/game/enemies.js`                                                        |
+| A találat és a robbanás szabályait                                   | `src/game/combat.js`                                                         |
+| Mi történjen az E gombra                                             | `src/game/interactions.js`                                                   |
+| Billentyűket                                                         | `src/ui/input.js`                                                            |
+| Menüt, feliratokat, kinézetet                                        | `index.html`, `styles/`, `src/ui/`                                           |
+| Fényt, árnyékot, képhatásokat                                        | `src/render/passes.js`, `src/render/shaders/`                                |
+| Felületek mintáját (bőr, farmer, acél…)                              | `src/render/shaders/mesh.js`                                                 |
+| Képélességet, a géphez igazodó felbontást                            | `src/render/quality.js`                                                      |
 
 ## Mappák
 
@@ -72,16 +74,22 @@ src/              KÓD
 tools/sculpt/     ebből készülnek a szereplők és a fegyverek modelljei
 ```
 
+## Sugarak és titkos helyek
+
+- **Sugárhíd:** a szakadék két szélén lévő fejek között ég, és csak addig tart meg bárkit, amíg ég. A vele egyszínű kapcsoló (E) gyújtja meg és oltja ki, akár egy ellenfél alatt.
+- **Sugárkapu:** elzárja az utat, és a lövést is felfogja. Ugyanígy a saját színű kapcsolója oltja ki.
+- **Vízesés:** némelyik mögött járat van. Állj elé, és nyomd meg a ↑ gombot (vagy az E-t). Öt titkos kamra van a három pályán, háromban egy-egy rab is vár.
+
 ## Tárgyak
 
 A **Q** a kiválasztott tárgyat használja; váltani az **R**, az **1–4** gombbal vagy a tárgysávra kattintva lehet.
 
-| Tárgy | Mit tud |
-| --- | --- |
-| Bomba | Eldobja. Áttöri a repedt falat. |
-| Gyógyital | Visszaad 3 életerőt. Ivás közben Korom védtelen. |
-| Lebegtető | Letehető, egyszemélyes felvonó: ↑ és ↓ mozgatja, E felveszi. |
-| Vasdongó | Repülő bomba: a nyilak vezetik, Q-ra, ellenfélhez érve vagy 9 másodperc után robban. Addig Korom egy helyben áll. |
+| Tárgy     | Mit tud                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Bomba     | Eldobja. Áttöri a repedt falat.                                                                                   |
+| Gyógyital | Visszaad 3 életerőt. Ivás közben Korom védtelen.                                                                  |
+| Lebegtető | Letehető, egyszemélyes felvonó: ↑ és ↓ mozgatja, E felveszi.                                                      |
+| Vasdongó  | Repülő bomba: a nyilak vezetik, Q-ra, ellenfélhez érve vagy 9 másodperc után robban. Addig Korom egy helyben áll. |
 
 A táska tartalma pályáról pályára megmarad, a letett lebegtető viszont ott marad a pályán.
 
@@ -89,11 +97,11 @@ A táska tartalma pályáról pályára megmarad, a letett lebegtető viszont ot
 
 Korom a puskával indul, a többit a pályán találja meg. Váltás: **T**, vagy kattintás a fegyver képére.
 
-| Fegyver | Mit tud | Lőszer |
-| --- | --- | --- |
-| Lefűrészelt puska | Lassú, de nagyot üt. | nem fogy |
-| Pisztoly | Fele akkorát sebez, kétszer olyan gyors, és futás közben is lő. | nem fogy |
-| Gépfegyver | Nyomva tartva sorozatot lő. | 40 lövés egy fegyver vagy doboz, legfeljebb 120 |
+| Fegyver           | Mit tud                                                         | Lőszer                                          |
+| ----------------- | --------------------------------------------------------------- | ----------------------------------------------- |
+| Lefűrészelt puska | Lassú, de nagyot üt.                                            | nem fogy                                        |
+| Pisztoly          | Fele akkorát sebez, kétszer olyan gyors, és futás közben is lő. | nem fogy                                        |
+| Gépfegyver        | Nyomva tartva sorozatot lő.                                     | 40 lövés egy fegyver vagy doboz, legfeljebb 120 |
 
 A **V** (vagy H) puskatussal üt. Az ütés a fedezékbe húzódott ellenfelet is eléri, hátralöki és elszédíti; ha hátulról éri az őrt, egy ütés elég. A Felvigyázó nem szédül el, de leengedi tőle a pajzsát. Ha az ellenfél már testközelben van, a tűz gomb is ütést ad. A rabokat az ütés nem bántja.
 

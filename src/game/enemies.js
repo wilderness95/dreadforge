@@ -7,20 +7,30 @@ import { CHARACTERS, codeOf } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
-import { hurt, isDodging, shoot } from './combat.js';
+import { hitEnemy, hurt, isDodging, shoot } from './combat.js';
 import { dustPuff, smoke } from './particles.js';
 import { say } from '../ui/hud.js';
-import { cell, solidP } from '../world/grid.js';
+import { cell, isGround, solidP } from '../world/grid.js';
 import { newSoldier, newWorm } from '../world/spawn.js';
 
 const sees = (e, back) => {
   const dx = game.player.x - e.x;
-  if (game.player.st === 'dead' || Math.abs(game.player.y - e.y) > 26 || (!back && Math.sign(dx) !== e.dir))
+  if ('dead,pass'.includes(game.player.st) || Math.abs(game.player.y - e.y) > 26 || (!back && Math.sign(dx) !== e.dir))
     return false;
   for (let x = Math.min(game.player.x, e.x); x < Math.max(game.player.x, e.x); x += 10)
     if (solidP(x, e.y - 20)) return false;
   return true;
 };
+
+// a kialvó sugárhíd elejti, aki rajta áll
+function fall(e, dt) {
+  if (isGround(e.x, e.y) || cell(Math.floor(e.x / TILE), Math.floor(e.y / TILE)) === '^') {
+    e.vy = 0;
+    return;
+  }
+  e.vy = Math.min((e.vy || 0) + 500 * dt, 380);
+  e.y += e.vy * dt;
+}
 
 const canGo = (e, d, m = 9) => {
   const nx = e.x + d * m;
@@ -61,8 +71,10 @@ function slide(e, dt) {
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
   e.t -= dt;
+  if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb');
   if (e.st === 'dead') {
     e.t += 2 * dt;
+    fall(e, dt);
     if (e.k !== 'C') {
       slide(e, dt);
       const a = e.at;

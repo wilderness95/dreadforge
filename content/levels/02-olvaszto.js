@@ -3,17 +3,19 @@ export default {
   name: 'II. Az olvasztó',
   theme: 1, // olvasztó
   intro:
-    'Itt öntik a láncokat. A felvonó felvisz a kohóhoz, de a rácsot egy távoli kar mozgatja. A repedt falat bomba nyitja.',
+    'Itt öntik a láncokat. A felvonó felvisz a kohóhoz, de a rácsot egy távoli kar mozgatja. A repedt falat bomba nyitja, a kijárat hídját kék kapcsoló gyújtja.',
 
   // ezt mondják a rabok, a térkép szerinti sorrendben
   captiveLines: [
     'A kar a keleti csarnok tetején van.',
     'A páncélosok nem bújnak el, de lassan töltenek.',
-    'Q-val dobj bombát a repedt falhoz, aztán hátrálj!',
+    'Az a hűtővíz. Aki mögé lépett, azt sosem találták meg az őrök.',
     'A felvonón a ↑ és a ↓ visz. Fent a csarnok fölött van egy befalazott kamra: oda csak a Vasdongó repül fel.',
-    'Te voltál a húgom szakaszában! Ő él még?',
+    'A kijárat hídját a kék kapcsoló gyújtja meg, itt lent, az alsó folyosón.',
+    'A lila kapcsoló oltja ki a sugárkaput az alsó járatban.',
     'Odafent a Felvigyázó vár. Senki nem jött vissza tőle.',
-    'Siess. Hallom a bakancsaikat.',
+    'Te voltál a húgom szakaszában! Ő él még?',
+    'Azt hittem, a kopogás is csak víz.',
   ],
 
   map: `
@@ -21,20 +23,20 @@ export default {
 ################ ########.W.R+L.# ################ ################
 ################ ########.####### ################ ################
 #............... ................ ................ ...............#
-#.M.......6..... ...G....S..H.... ..G........H.... .....G.D.....X.#
-####..########## #####..###..#### ####..####..#### ##..############
-#..............# #..............# #..............# #..............#
-#+.........H...# #.K.W.A..C...B.# #.M...C......M.# #......G.......#
-#######..####### ################ ################ ############..##
+#.M.......6..... ...G....S....H.. ..G..........H.. ....G.D......X.#
+####..########## #####..###..#### ####..####..#### ##..###======###
+#..............# #..............# #..............# #.....#......###
+#+.........H...# #.K.W.A..C...B.# #.M...CV.....M.# #.G...#......###
+#######..####### ################ ################ ####..#^^^^^^###
 
 #..............# ################ #..............# #..............#
 #.M...R......G.# ################ #1....A....G...# #M.......G.....#
 #######E.####### ################ ####..########## #######..#######
 #............... ................ ...............# #..............#
-#.........G..... ......M...G..... .......W.M...+.# #....C....+..M.#
+#.........G..... ......M...G..3.. .......W.M...+.# #.2..C....+..M.#
 #######..####### ################ ###########..### ################
-#............... ................ ...............# ################
-#P..S.I......... ...H.......C.... ..B..T...G.....# ################
+#............... ................ ...............# #......##......#
+#P..S.I......... ...H.......C..!. ..B..T...G...V.# #v..M.A##R..+v.#
 ################ ######^^######## ################ ################
 `,
 };

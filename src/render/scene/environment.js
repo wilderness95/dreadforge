@@ -10,7 +10,8 @@ import { addLight, addModel } from './collector.js';
 export function addEnvironment(room) {
   addTorches(room);
   addGlows(room);
-  addWaterfall(room.fall);
+  for (const fall of room.falls) addWaterfall(fall, room.theme);
+  addCrystals(room);
   addCameras(room);
   addTubes(room);
   addSpikes();
@@ -48,8 +49,8 @@ function addGlows(room) {
     addLight(game.cam.x + a, game.cam.y + b, r, c, s * 2 * (0.92 + 0.08 * Math.sin(game.time * 7 + a)), z);
 }
 
-function addWaterfall(fall) {
-  if (!fall) return;
+// inside: a titkos kamrából nézve; ott átdereng rajta a túloldal fénye
+function addWaterfall(fall, theme) {
   sprite(
     game.cam.x + fall.x,
     game.cam.y + (fall.y0 + fall.y1) / 2,
@@ -58,10 +59,10 @@ function addWaterfall(fall) {
     (fall.y1 - fall.y0) / 2,
     0,
     4,
-    [255, 255, 255],
+    fall.inside ? [470, 500, 520] : [255, 255, 255],
     1,
   );
-  addLight(game.cam.x + fall.x, game.cam.y + fall.y1 - 20, 74, [70, 110, 170], 0.8, 4);
+  addLight(game.cam.x + fall.x, game.cam.y + fall.y1 - 20, 74, [70, 110, 170], fall.inside ? 1.6 : 0.8, 4);
   addLight(game.cam.x + fall.x, game.cam.y + fall.y0 + 30, 60, [60, 100, 160], 0.6, 4);
   if (fall.end)
     for (let i = 0; i < 14; i++) {
@@ -79,6 +80,43 @@ function addWaterfall(fall) {
         i,
       );
     }
+  if (theme === 1) addSteam(fall);
+}
+
+// az olvasztóban a forró köveken elgőzölög a víz
+function addSteam(fall) {
+  for (let i = 0; i < 9; i++) {
+    const p = (game.time * 0.32 + hash(i, 21)) % 1;
+    sprite(
+      game.cam.x + fall.x + (hash(i, 22) - 0.5) * fall.w * 2.6 + Math.sin(game.time * 0.8 + i) * 3,
+      game.cam.y + fall.y1 - 3 - p * 34,
+      -4,
+      5 + p * 11,
+      4 + p * 9,
+      0,
+      1,
+      [130, 120, 112],
+      0.2 * Math.sin(p * 3.14),
+      i + 0.5,
+    );
+  }
+}
+
+const CRYSTAL_LIGHT = [
+  [96, 220, 255],
+  [255, 176, 90],
+  [150, 170, 255],
+];
+
+function addCrystals(room) {
+  const light = CRYSTAL_LIGHT[room.theme],
+    lamp = light.map((v) => (v / 255) ** 1.7);
+  for (const { x, y, z, s, yaw } of room.crystals) {
+    const pulse = 0.85 + 0.15 * Math.sin(game.time * 1.4 + x);
+    addModel('crystal', placeModel(game.cam.x + x, game.cam.y + y, z, { s, yaw }), { lamp, em: 1.05 * pulse, sd: x });
+    addLight(game.cam.x + x, game.cam.y + y - 9 * s, 78 * s, light, 1.9 * pulse, z + 12);
+    sprite(game.cam.x + x, game.cam.y + y - 8 * s, z + 7, 20 * s, 17 * s, 0, 0, light, 0.13 * pulse);
+  }
 }
 
 function addCameras(room) {

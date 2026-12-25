@@ -8,16 +8,18 @@ import { CHARACTERS, WEAPONS } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
+import { barrierAt, restoreBeams, touchBarrier } from './beams.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
 import { nextGun, spendRound } from './guns.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { dustPuff } from './particles.js';
+import { enterFall, fallAt, updatePassage } from './passage.js';
 import { hud } from '../ui/hud.js';
 import { keys, take, taps } from '../ui/input.js';
 import { setCam } from '../world/camera.js';
-import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
+import { cell, inRoom, isBridge, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
 import { newPlayer } from '../world/spawn.js';
 
 const { movement, shoot: shooting, bomb, melee, defense } = CHARACTERS.hero;
@@ -51,6 +53,7 @@ export function updatePlayer(dt) {
     if (p.t > 2.6) respawn();
     return;
   }
+  if (p.st === 'pass') return updatePassage(dt);
   if (p.st === 'climb') {
     const c = p.cl;
     p.t += dt / movement.climb.time;
@@ -146,8 +149,10 @@ export function updatePlayer(dt) {
         SFX.gate();
       } else {
         const x = game.entities.find((e) => e.k === 'X' && Math.abs(e.x - p.x) < 16 && Math.abs(e.y - p.y) < 4);
-        const e = edgeUp();
+        const water = fallAt(p);
         if (x && !dx) return use(x);
+        if (water && !dx) return enterFall(water);
+        const e = edgeUp();
         if (e && (!dx || dx === e.d || Math.abs(p.vx) < 40)) {
           startClimb(e);
           return;
@@ -228,7 +233,7 @@ export function updatePlayer(dt) {
         const e = game.entities
           .filter(
             (e) =>
-              'MX1D6WB'.includes(e.k) &&
+              ('MX1D6WB'.includes(e.k) || e.k === 'switch') &&
               !e.free &&
               Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range : 30) &&
               Math.abs(e.y - p.y) < 4 &&
@@ -240,6 +245,8 @@ export function updatePlayer(dt) {
           use(e);
           return;
         }
+        const water = fallAt(p);
+        if (water) return enterFall(water);
         const own = game.entities.find(
           (e) => e.own && !e.mv && Math.abs(e.x + e.w / 2 - p.x) < 30 && Math.abs(e.y - p.y) < 4,
         );
@@ -307,6 +314,8 @@ export function updatePlayer(dt) {
       s = Math.sign(p.vx);
     if (!isWall(nx + s * 6, p.y, 28)) p.x = nx;
     else {
+      const gate = barrierAt(nx + s * 6, p.y);
+      if (gate) touchBarrier(gate);
       p.vx = 0;
       p.x = s > 0 ? Math.floor((nx + 6) / TILE) * TILE - 6.01 : Math.floor((nx - 6) / TILE) * TILE + TILE + 6.01;
     }
@@ -350,6 +359,7 @@ export function updatePlayer(dt) {
           !solid(c, r - 1) &&
           !solid(c, r - 2) &&
           !solid(c - dx, r) &&
+          !isBridge(c - dx, r) && // a híd feje eltakarja a peremet, nincs mibe kapaszkodni
           !solid(c - dx, r - 1) &&
           r % 3 === 2
         ) {
@@ -396,6 +406,7 @@ function respawn() {
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
   anim(game.player, 'idle', 0);
   game.player.inv = 1.5;
+  restoreBeams(game.checkpoint.beams);
   game.fade = 1;
   game.cam.rx = -1;
   setCam();

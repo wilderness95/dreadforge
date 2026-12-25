@@ -27,10 +27,17 @@ function addPlayer() {
     dead = p.st === 'dead',
     cov = p.st === 'cover';
   const bl = p.inv > 0.09 && !dead && p.st !== 'roll' ? 0.6 + 0.4 * Math.sin(game.time * 30) : 1;
+  // a vízesés mögé lépve elfordul, és elnyeli a sötét
+  const depth = p.z || 0,
+    turn = p.turn || 0,
+    shade = clamp(1 + depth / 21, 0.1, 1),
+    { yaw } = CHARACTERS.hero.model;
   const figure = prepareFigure('hero', p, p.x, p.y, {
     cover: cov,
-    tint: cov ? [0.34, 0.34, 0.4] : [1, 1, 1],
-    rim: cov ? 0.2 : 1.15,
+    z: depth,
+    yaw: turn ? lerp(yaw, (Math.sign(turn) * Math.PI) / 2, Math.abs(turn)) : undefined,
+    tint: cov ? [0.34, 0.34, 0.4] : [shade, shade, shade],
+    rim: cov ? 0.2 : 1.15 * shade,
     alpha: bl,
   });
   addFigure(figure);
@@ -38,7 +45,7 @@ function addPlayer() {
     const [x, y, z] = figure.wp(figure.P3.hand2);
     addModel('potion', placeModel(x, y + 2, z + 1, { s: 0.5, roll: p.dir * (p.at < 0.26 ? 0.2 : 1.9) }), { em: 0.5 });
   }
-  if (!dead) {
+  if (!dead && shade > 0.6) {
     addLight(p.x - p.dir * 10, p.y - 46, 74, [150, 165, 200], cov ? 0.25 : 1.15, 34);
     addLight(p.x + p.dir * 26, p.y - 34, 70, [255, 200, 150], cov ? 0.15 : 0.75, 30);
   }

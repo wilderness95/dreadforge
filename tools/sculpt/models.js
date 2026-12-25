@@ -1,4 +1,5 @@
 // Melyik modellt melyik függvény faragja.
+import { buildBeamHead, buildCrystal, buildGateHead, buildSwitchArm, buildSwitchBase } from './beams.js';
 import { buildCaptive } from './captive.js';
 import { buildGuard } from './guard.js';
 import { buildHand, buildHero } from './hero.js';
@@ -32,4 +33,9 @@ export const MODELS = {
   'weapons/pistol': buildPistol,
   'weapons/machinegun': buildMachinegun,
   'props/ammo': buildAmmo,
+  'props/crystal': buildCrystal,
+  'props/switch-arm': buildSwitchArm,
+  'props/switch-base': buildSwitchBase,
+  'structures/beam-head': buildBeamHead,
+  'structures/gate-head': buildGateHead,
 };

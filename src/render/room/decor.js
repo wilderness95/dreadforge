@@ -110,10 +110,18 @@ function fortressDecor(room, spot) {
   }
 }
 
+// titkos kamra: kristályok, csontok, omladék
+function secretDecor(room, { x, y, h, k, busy, wet }) {
+  if (wet || busy) return;
+  if (k % 3 === 0 || h > 0.75)
+    room.crystals.push({ x: x + 12, y: y + 0.5, z: -11 - h * 3, s: 0.75 + h * 0.45, yaw: (h - 0.5) * 1.4 });
+  else if (h < 0.3) PROPS.bones(room, { x, y, h: h * 3 });
+  else addRock(room, { x, y, h: Math.max(h, 0.65), busy });
+}
+
 // minden helyszínen
 function addTorch(room, { x, y, h, k, busy, hasFurnace }) {
-  const { fall } = room;
-  const inWater = fall && Math.abs(x + 12 - fall.x) < fall.w + 6 && y > fall.y0 && y <= fall.y1;
+  const inWater = room.falls.some((fall) => Math.abs(x + 12 - fall.x) < fall.w + 6 && y > fall.y0 && y <= fall.y1);
   if (busy || k % 5 !== 4 || h >= 0.8 || hasFurnace || inWater) return;
   room.torch.push({ x: x + 12, y: y - 27 });
   addToRoom(room, 'torch', x + 12, y, -11, { yaw: h * 4 });
@@ -126,7 +134,6 @@ function addRock(room, { x, y, h, busy }) {
 }
 
 export function addDecor(room) {
-  const { fall } = room;
   for (const row of [2, 5, 8])
     for (let k = 0; k < 16; k++) {
       const c = room.rx * 16 + k,
@@ -140,12 +147,18 @@ export function addDecor(room) {
         k,
         h: hash(c, r, room.seed + 9),
         busy: isBusy(c, r),
-        wet: fall && x + 26 > fall.x - fall.w && x < fall.x + fall.w && y > fall.y0 && y <= fall.y1,
+        wet: room.falls.some((fall) => x + 26 > fall.x - fall.w && x < fall.x + fall.w && y > fall.y0 && y <= fall.y1),
         nextIsFloor: isFloor(c + 1, r),
         wide: k < 14 && isFloor(c + 1, r) && isFloor(c + 2, r),
         hasFurnace: false,
       };
-      THEME_DECOR[room.theme](room, spot);
+      if (room.secret.has(c + ',' + r)) {
+        secretDecor(room, spot);
+        continue;
+      }
+      // az átjáró sötét nyílása elé ne kerüljön gerenda, oszlop
+      const byDoor = room.falls.some((fall) => fall.door && Math.abs(x + 12 - fall.x) < 44 && y === fall.y1);
+      if (!byDoor) THEME_DECOR[room.theme](room, spot);
       addTorch(room, spot);
       addRock(room, spot);
     }

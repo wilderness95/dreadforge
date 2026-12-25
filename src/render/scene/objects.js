@@ -6,6 +6,7 @@ import { game } from '../../core/state.js';
 import { GUN_PICKUPS } from '../../../content/items/weapons.js';
 import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
+import { addBarrier, addBridge, addSwitch } from './beams.js';
 import { addLight, addModel } from './collector.js';
 import { addCaptive } from './characters.js';
 
@@ -24,6 +25,9 @@ const DRAW = {
   A: addAmmo,
   1: addLever,
   M: addCaptive,
+  bridge: addBridge,
+  barrier: addBarrier,
+  switch: addSwitch,
 };
 
 export function addObjects() {

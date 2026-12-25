@@ -6,6 +6,9 @@ export const cell = (c, r) => (c < 0 || r < 0 || c >= game.cols || r >= game.row
 
 export const solid = (c, r) => cell(c, r) === '#' || (game.blockers.get(c + ',' + r)?.closed ?? false);
 
+// sugárhíd helye, akár ég, akár nem
+export const isBridge = (c, r) => game.blockers.get(c + ',' + r)?.k === 'bridge';
+
 export const solidP = (x, y) => solid(Math.floor(x / TILE), Math.floor(y / TILE));
 
 export const isGround = (x, y) => solidP(x - 3, y + 1) || solidP(x + 3, y + 1);

@@ -8,12 +8,14 @@ import { ROOM_W, TILE } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
+import { noticeBridge, saveBeams, updateBeam, updateSwitch } from './beams.js';
 import { boom, hitCaptive, hitEnemy, hurt, isDodging } from './combat.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
 import { spark } from './particles.js';
+import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { hud, say } from '../ui/hud.js';
 import { taps } from '../ui/input.js';
@@ -69,7 +71,11 @@ export function updateGame(dt) {
       if (!e.closed) e.open = Math.min(1, e.open + dt * 1.6);
       continue;
     }
+    if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, dt);
     if (!inRoom(e)) continue;
+    if (e.k === 'bridge') noticeBridge(e);
+    else if (e.k === 'switch') updateSwitch(e, dt);
+    else if (e.k === 'fall') noticeFall(e, dt);
     if ('GHOC'.includes(e.k)) updateEnemy(e, dt);
     else if (e.k === 'M') {
       if (e.free || e.dead) e.t += dt;
@@ -94,7 +100,7 @@ export function updateGame(dt) {
       if (PICKUPS[e.k]) pickUp(e);
       if (isGunPickup(e.k)) pickUpGun(e);
       if (e.k === 'S' && !(game.checkpoint.x === e.x && game.checkpoint.y === e.y)) {
-        game.checkpoint = { x: e.x, y: e.y };
+        game.checkpoint = { x: e.x, y: e.y, beams: saveBeams() };
         SFX.pick();
         say('A lámpás ég. Innen folytathatod.', 2.5);
       }

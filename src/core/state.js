@@ -6,7 +6,8 @@ export const game = {
   map: null, // map[sor][oszlop] = egy karakter
   cols: 0,
   rows: 0,
-  blockers: null, // "oszlop,sor" -> zárt ajtó, rács vagy repedt fal
+  blockers: null, // "oszlop,sor" -> zárt ajtó, rács, repedt fal, sugárhíd vagy sugárkapu
+  beams: {}, // szín -> átváltotta-e a kapcsolója (content/levels/beams.js)
   cam: null, // melyik termet látjuk: rx, ry, és a bal felső sarka: x, y
 
   // szereplők
@@ -28,7 +29,7 @@ export const game = {
   gun: 'shotgun', // ezt tartja
   ammo: { machinegun: 0 },
   keyCount: 0,
-  stats: { t: 0, saved: 0, total: 0, deaths: 0 },
+  stats: { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0 },
 
   // hatások
   shake: 0,

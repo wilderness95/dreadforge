@@ -88,6 +88,9 @@ window.hamu = {
   get drone() {
     return game.drone;
   },
+  get beams() {
+    return game.beams;
+  },
   cell,
   solid,
   get size() {

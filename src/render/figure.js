@@ -20,6 +20,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     dir = (e.fs ?? e.dir) < 0 ? -1 : 1,
     wp = (q) => transform(W0, q),
     l = [{ m: k, W: W0, b: P3.B }];
+  W0[14] += o.z || 0;
   if (e.show) W0[14] += 24; // A nagyított figura hátsó karja is a díszlet elé kerüljön.
   const G = P3.gun && mulMat(W0, P3.gun);
   if (k === 'hero' && (G || P3.sling)) {

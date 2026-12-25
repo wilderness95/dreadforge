@@ -9,7 +9,7 @@ void main(){vec3 p=aP*uPS;int b0=int(aB.x*255.+.5),b1=int(aB.y*255.+.5);mat4 B=u
 if(uShadow==1){gl_Position=uSh*vec4(w.xyz,1);return;}gl_Position=vec4((w.x-uC.x)/192.-1.,1.-(w.y-uC.y)/108.,-w.z/64.,1);}`;
 
 export const fragment = `${HEADER}
-in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE;uniform float uF,uSd,uFade;uniform int uShadow;uniform vec3 uAx;
+in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE,uL;uniform float uF,uSd,uFade;uniform int uShadow;uniform vec3 uAx;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 ${NOISE}
 // Minden mintát csak addig rajzolunk, amíg a képpontoknál durvább; ami finomabb lenne, az zajként vibrálna.
@@ -59,5 +59,5 @@ void main(){if(uShadow==1){o0=vec4(gl_FragCoord.z);return;}
  else if(vM==16)c*=(.92+.16*t)*(.90+.20*nn(vR,15.));
  else c*=.82+.36*t;
  c=mix(vec3(dot(c,vec3(.33))),c,.92);
- if(vM==4){o0=vec4(0,0,0,0);o1=vec4(n*.5+.5,0);o2=vec4(vC*uT.a,1);return;}
+ if(vM==4){o0=vec4(0,0,0,0);o1=vec4(n*.5+.5,0);o2=vec4(vC*uL*uT.a,1);return;}
  o0=vec4(sqrt(c*uT.rgb),sp);o1=vec4(n*.5+.5,min(uF*.4,.46)+(vM==0?.5:0.));o2=vec4(uE,vA);}`;

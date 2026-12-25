@@ -80,7 +80,8 @@ function lightPass(room) {
   bindTexture(u.s1, view.targets.sh.d, 5);
   gl.uniform2f(u.uC, game.cam.x, game.cam.y);
   gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
-  lights.sort((a, b) => b[3] * (b[4] + b[5]) - a[3] * (a[4] + a[5]));
+  const power = (l) => l[3] * (l[4] + l[5] + l[6] * 0.7);
+  lights.sort((a, b) => power(b) - power(a));
   const N = Math.min(20, lights.length),
     lp = new Float32Array(80),
     lc = new Float32Array(80);
