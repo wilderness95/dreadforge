@@ -1,1 +1,89 @@
-# dreadforge
+# Hamuakna (dreadforge)
+
+Magyar nyelvű, oldalnézetes akció-platformer böngészőre. Sima JavaScript és WebGL2, motor és fordítási lépés nélkül.
+
+## Indítás
+
+A játék modulokból és külön modellfájlokból áll, ezért webszerver kell hozzá: az `index.html` dupla kattintásra nem indul el.
+
+```bash
+npm start
+```
+
+Ezután: http://localhost:8080. Node.js nélkül ugyanezt tudja a `python3 -m http.server 8080`, vagy a VS Code Live Server bővítménye.
+
+## Mihez hol nyúlj
+
+A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
+
+| Mit szeretnél? | Hol? |
+| --- | --- |
+| Pályát rajzolni, átírni, újat adni hozzá | `content/levels/` ([jelmagyarázat](content/levels/README.md)) |
+| A rabok mondatait, pálya nevét, bevezetőjét átírni | `content/levels/01-akna.js` és társai |
+| Egy helyszín fényeit átszínezni | `content/levels/themes.js` |
+| Modellt cserélni vagy hozzáadni | `content/models/` ([leírás](content/models/README.md)) |
+| Korom külsejét módosítani | `content/models/characters/hero.js` |
+| Mozdulatot javítani | `content/animations/clips.js`, a gurulás: `roll.js` |
+| Hangeffektet módosítani | `content/sounds/effects.js` |
+| Zenét módosítani | `content/sounds/songs/` |
+| Falragaszt, városképet módosítani | `content/textures/` |
+| Hogy hol milyen díszlet jelenjen meg | `src/render/room/decor.js` |
+| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja)) |
+| Korom irányításának működését | `src/game/player.js` |
+| Az ellenfelek viselkedésének menetét | `src/game/enemies.js` |
+| A találat és a robbanás szabályait | `src/game/combat.js` |
+| Mi történjen az E gombra | `src/game/interactions.js` |
+| Billentyűket | `src/ui/input.js` |
+| Menüt, feliratokat, kinézetet | `index.html`, `styles/`, `src/ui/` |
+| Fényt, árnyékot, képhatásokat | `src/render/passes.js`, `src/render/shaders/` |
+
+## Mappák
+
+```
+index.html        az oldal váza
+styles/           kinézet
+content/          TARTALOM
+  levels/           pályák, szöveges térképként
+  models/           modellek, egy fájl egy modell
+  animations/       mozdulatok
+  sounds/           hangeffektek, zenék
+  textures/         festett képek
+  characters/       a szereplők adatlapja
+src/              KÓD
+  main.js           belépési pont, játékhurok
+  core/             közös állapot, matematika
+  world/            pálya betöltése, rács, kamera
+  game/             játékszabályok
+  animation/        pózból csontváz
+  render/           rajzolás
+    room/             a terem állóképe
+    scene/            ami képkockánként mozog
+    shaders/          a videokártya programjai
+  audio/            hangmotor
+  ui/               menü, állapotsáv, bemenet
+```
+
+## A szereplők adatlapja
+
+A `content/characters/characters.json` számait a játék induláskor olvassa be: írd át, mentsd el, és töltsd újra az oldalt. A mezők magyarázata a mellette lévő `characters.schema.json` fájlban van; a VS Code ez alapján alá is húzza a hibás értéket. Ha elgépelés miatt nem olvasható, vagy hiányzik belőle egy szereplő vagy fegyver, a játék nem indul el, és a címlapon kiírja, mi a baj. Egy-egy hiányzó mezőnél a böngésző konzolja segít.
+
+**Hat a játékra:**
+
+- `body`, `movement`: életerő, találati doboz, sebességek
+- `attacks` és `weapons`: sebzés, tűzgyorsaság, sorozat, bomba, ütés, harapás
+- `defense`, `ai`, `interaction`: védekezés, az ellenfelek időzítései, a rab kiszabadítása
+- `model`: `scale`, `yaw`, és a `cloth` pontjai, hossza, színe
+- `animations` (a fájl elején): `blend`
+
+**Csak leírás, átírva nem történik semmi:**
+
+- a nevek és szövegek, a `look` a színekkel együtt, a `role`, `faction`, `mapCode`, `onDeath`
+- a `mesh`, `skeleton`, `attachments`, a mozdulatok `loop` értéke, és a szereplőnkénti `animations` lista
+- ami az adott szereplőnél nem értelmezhető: az ellenfelek `roll` és `backwards` mezője, Korom `burst` értéke és pajzsa, a rab védekezése, a féreg fedezéke, pajzsa, `hearsShots`, `alert` és `forget` mezője
+
+Új szereplőt nem elég ide felvenni, ahhoz kód is kell. A guggolás sebessége és az esés sebzése a `src/game/player.js` fájlban maradt.
+
+## Jó tudni
+
+- A játék állapota egyetlen objektum: `game` a `src/core/state.js` fájlban.
+- A böngésző konzoljában a `hamu` objektummal lehet kísérletezni, például `hamu.begin(2)` a harmadik pályára ugrik.

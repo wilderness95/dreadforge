@@ -1,0 +1,33 @@
+// A játék közös állapota. Minden modul ezt az egy objektumot olvassa és írja.
+export const game = {
+  // pálya
+  level: null, // a betöltött pálya leírása (content/levels)
+  levelIndex: 0,
+  map: null, // map[sor][oszlop] = egy karakter
+  cols: 0,
+  rows: 0,
+  blockers: null, // "oszlop,sor" -> zárt ajtó, rács vagy repedt fal
+  cam: null, // melyik termet látjuk: rx, ry, és a bal felső sarka: x, y
+
+  // szereplők
+  player: null,
+  entities: null, // ellenfelek, rabok, tárgyak, ajtók, felvonók
+  bullets: null,
+  bombs: null,
+  particles: null,
+  flashes: [],
+
+  // menet
+  mode: 'title', // title | card | play | pause | end
+  time: 0,
+  checkpoint: null,
+  bombCount: 0,
+  keyCount: 0,
+  stats: { t: 0, saved: 0, total: 0, deaths: 0 },
+
+  // hatások
+  shake: 0,
+  fade: 0,
+  hitStop: 0,
+  messageTime: 0,
+};

@@ -1,0 +1,78 @@
+// Billentyűzet és érintőgombok.
+import { game } from '../core/state.js';
+import { pause, toggleMute } from './panel.js';
+
+export const keys = {};
+
+export const taps = {};
+
+const KEYMAP = {
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
+  ArrowUp: 'up',
+  KeyW: 'up',
+  ArrowDown: 'down',
+  KeyS: 'down',
+  ShiftLeft: 'cover',
+  ShiftRight: 'cover',
+  KeyF: 'walk',
+  KeyG: 'crouch',
+  Space: 'fire',
+  KeyJ: 'fire',
+  KeyX: 'fire',
+  KeyC: 'back',
+  KeyK: 'back',
+  KeyE: 'use',
+  Enter: 'use',
+  KeyQ: 'bomb',
+  KeyL: 'bomb',
+};
+
+export const press = (k) => {
+  if (!keys[k]) taps[k] = 0.14;
+  keys[k] = 1;
+};
+
+export const release = (k) => {
+  keys[k] = 0;
+};
+
+export const take = (k) => {
+  if (taps[k] > 0) {
+    taps[k] = 0;
+    return true;
+  }
+  return false;
+};
+
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyM') return toggleMute();
+  if (e.code === 'KeyP' || e.code === 'Escape') return pause();
+  const k = KEYMAP[e.code];
+  if (k && game.mode === 'play') {
+    e.preventDefault();
+    if (!e.repeat) press(k);
+  }
+});
+
+addEventListener('keyup', (e) => {
+  const k = KEYMAP[e.code];
+  if (k) release(k);
+});
+addEventListener('blur', () => {
+  for (const k in keys) keys[k] = 0;
+  if (game.mode === 'play' && !window.__test) pause();
+});
+
+document.querySelectorAll('#pad button').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    press(b.dataset.k);
+  });
+  for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => release(b.dataset.k));
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+});

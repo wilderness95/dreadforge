@@ -1,0 +1,356 @@
+// Korom irányítása és mozgása.
+import { RUN_GAIT, WALK_GAIT } from '../../content/animations/gaits.js';
+import { SFX } from '../../content/sounds/effects.js';
+import { anim } from '../animation/animator.js';
+import { hiss } from '../audio/synth.js';
+import { CHARACTERS } from '../core/characters.js';
+import { TILE } from '../core/constants.js';
+import { clamp, lerp, rnd, smooth } from '../core/math.js';
+import { game } from '../core/state.js';
+import { edgeDown, edgeUp, startClimb } from './climbing.js';
+import { hurt, shoot } from './combat.js';
+import { use } from './interactions.js';
+import { dustPuff } from './particles.js';
+import { hud, say } from '../ui/hud.js';
+import { keys, take, taps } from '../ui/input.js';
+import { setCam } from '../world/camera.js';
+import { cell, inRoom, isGround, isWall, liftAt, solid, solidP } from '../world/grid.js';
+import { newPlayer } from '../world/spawn.js';
+
+const { movement, weapon, shoot: shooting, bomb, defense } = CHARACTERS.hero;
+
+export function updatePlayer(dt) {
+  const p = game.player;
+  p.cd -= dt;
+  p.inv -= dt;
+  p.aim -= dt;
+  p.back -= dt;
+  p.hurtT = (p.hurtT || 0) - dt;
+  p.tos = (p.tos || 0) - dt;
+  let cl = 'idle';
+  const dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  if (take('crouch')) p.crouch = !p.crouch;
+  if (p.sg < 0.21 && (p.sg || 0) + dt >= 0.21 && p.st !== 'dead') {
+    game.particles.push({
+      k: 's',
+      x: p.x + p.dir * 2,
+      y: p.y - (p.an === 'crouch' ? 15 : 27),
+      vx: -p.dir * rnd(28, 55),
+      vy: -rnd(70, 105),
+      l: 1.6,
+      g: 330,
+      a: 0,
+      va: rnd(-22, 22),
+    });
+  }
+  if (p.st === 'dead') {
+    p.t += dt;
+    p.fd = 1;
+    p.vy += 500 * dt;
+    if (!isGround(p.x, p.y) && cell(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) !== '^')
+      p.y += Math.min(p.vy * dt, 6);
+    anim(p, 'die', dt);
+    if (p.t > 2.6) respawn();
+    return;
+  }
+  if (p.st === 'climb') {
+    const c = p.cl;
+    p.t += dt / movement.climb.time;
+    const u = c.down ? 1 - p.t : p.t,
+      hy = c.y + 43;
+    if (u < 0.4) {
+      const k = clamp((u - 0.1) / 0.24, 0, 1);
+      p.x = lerp(c.down ? c.hx : c.x0, c.hx, k);
+      p.y = lerp(c.down ? c.y + 72 : c.y0, hy, 1 - (1 - k) * (1 - k));
+    } else if (u < 0.55) {
+      p.x = c.hx;
+      p.y = hy;
+    } else {
+      const k = clamp((u - 0.55) / 0.45, 0, 1);
+      p.y = lerp(hy, c.y, smooth(Math.min(1, k * 1.45)));
+      p.x = lerp(c.hx, c.tx, smooth(k * 1.9 - 0.75));
+    }
+    anim(p, 'climb', dt);
+    if (!c.th && u > 0.36 && !c.down) {
+      c.th = 1;
+      SFX.grab();
+      dustPuff(c.hx + p.dir * 6, c.y, 3);
+    }
+    if (p.t >= 1) {
+      p.st = 'free';
+      p.g = true;
+      p.vy = 0;
+      p.y = c.down ? c.y + 72 : c.y;
+      p.fallY = p.y;
+      p.ld = 0.5;
+      SFX.step();
+      dustPuff(p.x, p.y, 3);
+    }
+    return;
+  }
+  const lf = p.vy >= 0 ? liftAt(p.x, p.y, 4) : 0;
+  if (p.st === 'roll') {
+    const { time, speed } = movement.roll,
+      o = p.t / time;
+    p.t += dt;
+    const u = p.t / time;
+    p.vx = p.dir * (u < 0.2 ? lerp(speed[0], speed[1], u * 5) : lerp(speed[1], speed[2], (u - 0.2) / 0.8));
+    if (defense.roll) p.inv = Math.max(p.inv, 0.05);
+    cl = 'roll';
+    if (o < 0.24 && u >= 0.24 && p.g) {
+      hiss(0.12, 0.34, 420);
+      dustPuff(p.x + p.dir * 7, p.y, 5, 1.2);
+    }
+    if (o < 0.5 && u >= 0.5 && p.g) {
+      hiss(0.1, 0.22, 300);
+      dustPuff(p.x, p.y, 3);
+    }
+    if (o < 0.76 && u >= 0.76 && p.g) {
+      SFX.step();
+      dustPuff(p.x + p.dir * 6, p.y, 3);
+    }
+    if (u >= 1) {
+      p.st = 'free';
+      p.ph = Math.floor(p.ph) + 0.04;
+      if (dx !== p.dir || keys.down || keys.cover) {
+        p.vx *= 0.35;
+        p.ld = 0.25;
+      }
+    }
+  } else if (p.st === 'act') {
+    p.t -= dt;
+    p.vx = 0;
+    anim(p, 'act', dt);
+    if (p.t <= 0) {
+      p.st = 'free';
+      p.fn?.();
+    }
+    return;
+  } else if (p.g) {
+    const cov = keys.down || keys.cover;
+    if (take('up')) {
+      if (lf && !dx && lf.i > 0 && !lf.mv) {
+        lf.i--;
+        lf.mv = 1;
+        SFX.gate();
+      } else {
+        const x = game.entities.find((e) => e.k === 'X' && Math.abs(e.x - p.x) < 16 && Math.abs(e.y - p.y) < 4);
+        const e = edgeUp();
+        if (x && !dx) return use(x);
+        if (e && (!dx || dx === e.d || Math.abs(p.vx) < 40)) {
+          startClimb(e);
+          return;
+        }
+        dustPuff(p.x, p.y, 4);
+        if (dx) {
+          p.dir = dx;
+          p.vx = dx * movement.jump.forward[0];
+          p.vy = -movement.jump.forward[1];
+          p.g = false;
+          p.fallY = p.y;
+          SFX.grab();
+        } else {
+          p.vy = -movement.jump.up;
+          p.g = false;
+          p.fallY = p.y;
+        }
+      }
+    } else if (p.st === 'cover') {
+      p.vx = 0;
+      cl = 'cover';
+      if (!cov) p.st = 'free';
+      if (dx && take('left') | take('right')) {
+        p.dir = dx;
+        p.st = 'roll';
+        p.t = 0;
+        hiss(0.2, 0.15, 700);
+      }
+    } else if (cov && p.cd < weapon.interval - 0.17) {
+      if (taps.down > 0) {
+        taps.down = 0;
+        if (lf && lf.i < lf.stops.length - 1 && !lf.mv) {
+          lf.i++;
+          lf.mv = 1;
+          SFX.gate();
+          return;
+        }
+        const e = edgeDown();
+        if (e) {
+          startClimb(e, true);
+          return;
+        }
+      }
+      if (dx && Math.abs(p.vx) > Math.min(60, movement.run * 0.6)) {
+        p.dir = dx;
+        p.st = 'roll';
+        p.t = 0;
+        hiss(0.2, 0.15, 700);
+        dustPuff(p.x, p.y, 4);
+      } else if (!(lf && lf.mv)) {
+        p.st = 'cover';
+        p.vx = 0;
+      }
+    } else {
+      const fr = p.cd > weapon.interval - 0.4; // lövés után ennyi ideig áll egy helyben
+      const want = fr || p.tos > 0 ? 0 : dx * (p.crouch ? 24 : keys.walk ? movement.walk : movement.run);
+      p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
+      if (dx && !fr && p.tos <= 0) {
+        if (dx !== p.dir && Math.abs(p.vx) > 30) dustPuff(p.x, p.y, 4);
+        p.dir = dx;
+      }
+      if (Math.abs(p.vx) > 12 && (dx || Math.abs(p.vx) > 70)) {
+        const o = p.ph,
+          walk = keys.walk && Math.abs(p.vx) <= movement.walk + 13;
+        p.ph += (p.vx * p.dir * dt) / (p.crouch ? WALK_GAIT.c * 0.8 : walk ? WALK_GAIT.c : RUN_GAIT.c);
+        cl = walk ? 'walk' : 'run';
+        if (Math.floor(o * 2) !== Math.floor(p.ph * 2)) {
+          SFX.step();
+          if (!walk && !p.crouch) dustPuff(p.x + p.dir * 7, p.y, 2);
+        }
+      } else if (Math.abs(p.vx) > 12) cl = 'skid';
+      if (p.tos > 0) cl = 'toss';
+      else if (p.crouch) cl = 'crouch';
+      else if (p.back > 0) cl = 'back';
+      else if (p.aim > 0 && Math.abs(p.vx) < 20) cl = 'aim';
+      if (p.hurtT > 0) cl = 'hurt';
+      if (take('use')) {
+        const e = game.entities
+          .filter(
+            (e) =>
+              'MX1D6WB'.includes(e.k) &&
+              !e.free &&
+              Math.abs(e.x - p.x) < (e.k === 'M' ? CHARACTERS.M.interaction.range : 30) &&
+              Math.abs(e.y - p.y) < 4 &&
+              !e.done &&
+              (!'DW6'.includes(e.k) || e.closed),
+          )
+          .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+        if (e) {
+          use(e);
+          return;
+        }
+      }
+      if (take('bomb')) {
+        if (game.bombCount) {
+          game.bombCount--;
+          hud();
+          p.tos = 0.36;
+          const d = p.dir;
+          p.thr = 0.15;
+          p.thd = d;
+        } else say('Nincs bombád. Keress bombaládát!', 2);
+      }
+    }
+    if ((p.st === 'free' || p.st === 'cover') && p.cd <= 0) {
+      const b = shooting.backwards && taps.back > 0;
+      if (b || taps.fire > 0 || keys.fire) {
+        take('fire');
+        take('back');
+        p.st = 'free';
+        p.cd = weapon.interval;
+        p.vx = 0;
+        b ? (p.back = 0.45) : (p.aim = 0.9);
+        const d = b ? -p.dir : p.dir,
+          mx = p.x + d * weapon.muzzle[0];
+        p.rc = 1;
+        p.sg = 0;
+        cl = p.crouch ? 'crouch' : b ? 'back' : 'aim';
+        p.bt = 9;
+        p.an = cl;
+        p.at = 0;
+        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, 0, weapon, b ? 13 : 0);
+        SFX.shot();
+        game.shake = Math.max(game.shake, 0.12);
+        game.entities.forEach((e) => {
+          if (
+            'GHO'.includes(e.k) &&
+            CHARACTERS[e.k].ai.hearsShots &&
+            e.st === 'pat' &&
+            inRoom(e) &&
+            Math.abs(e.y - p.y) < 20 &&
+            Math.abs(e.x - p.x) > 10
+          )
+            e.hear = 0.35;
+        });
+      }
+    }
+  } else cl = p.vy < 30 ? 'jump' : 'fall';
+  if (p.thr > 0 && (p.thr -= dt) <= 0)
+    game.bombs.push({ x: p.x + p.thd * 9, y: p.y - 32, vx: p.thd * 105, vy: -70, t: bomb.fuse, attack: bomb });
+  if (p.vx) {
+    const nx = p.x + p.vx * dt,
+      s = Math.sign(p.vx);
+    if (!isWall(nx + s * 6, p.y, 28)) p.x = nx;
+    else {
+      p.vx = 0;
+      p.x = s > 0 ? Math.floor((nx + 6) / TILE) * TILE - 6.01 : Math.floor((nx - 6) / TILE) * TILE + TILE + 6.01;
+    }
+  }
+  if (p.g && lf) {
+    p.y = lf.y;
+    p.fallY = p.y;
+  } else if (p.g && !isGround(p.x, p.y)) {
+    p.g = false;
+    p.fallY = p.y;
+    p.vy = 20;
+    if (p.st === 'cover') p.st = 'free';
+  }
+  if (!p.g) {
+    p.vy = Math.min(p.vy + 410 * dt, 380);
+    const oy = p.y;
+    p.y += p.vy * dt;
+    if (p.vy < 0 && (solidP(p.x - 4, p.y - 30) || solidP(p.x + 4, p.y - 30))) {
+      p.vy = 0;
+      p.y = oy;
+    }
+    if (p.vy > 0) {
+      const l = game.entities.find((e) => e.k === 'E' && p.x > e.x && p.x < e.x + 48 && oy <= e.y + 2 && p.y >= e.y);
+      if (l || isGround(p.x, p.y - 1)) {
+        p.y = l ? l.y : Math.floor(p.y / TILE) * TILE;
+        p.g = true;
+        const v = p.vy;
+        p.vy = 0;
+        p.st = p.st === 'roll' ? 'roll' : 'free';
+        const f = p.y - p.fallY;
+        SFX.step();
+        p.ld = clamp(v / 230, 0.3, 1);
+        dustPuff(p.x, p.y, 3 + v / 40, 1 + v / 250);
+        if (f > 200) hurt(f > 280 ? Infinity : 2, 'Túl nagyot zuhantál.');
+      } else if (dx) {
+        const c = Math.floor((p.x + dx * 13) / TILE),
+          r = Math.round((p.y - 34) / TILE);
+        if (
+          Math.abs(r * TILE - (p.y - 34)) < 7 &&
+          solid(c, r) &&
+          !solid(c, r - 1) &&
+          !solid(c, r - 2) &&
+          !solid(c - dx, r) &&
+          !solid(c - dx, r - 1) &&
+          r % 3 === 2
+        ) {
+          startClimb({ d: dx, e: c, y: r * TILE }, false, true);
+          return;
+        }
+      }
+    }
+    const cc = cell(Math.floor(p.x / TILE), Math.floor((p.y + 2) / TILE));
+    if (cc === '^' && p.y % TILE > 8) {
+      p.inv = 0;
+      hurt(Infinity, 'A tüskék közé estél.');
+    }
+  }
+  anim(p, cl, dt);
+}
+
+function respawn() {
+  game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);
+  anim(game.player, 'idle', 0);
+  game.player.inv = 1.5;
+  game.fade = 1;
+  game.cam.rx = -1;
+  setCam();
+  game.entities.forEach((e) => {
+    if ('GHO'.includes(e.k) && e.st !== 'dead') e.hp = e.max;
+  });
+  hud();
+}

@@ -1,0 +1,95 @@
+// A pálya tárgyai. Melyik betűhöz melyik rajz tartozik: DRAW.
+import { ROOM_W } from '../../core/constants.js';
+import { hash } from '../../core/math.js';
+import { placeModel } from '../../core/matrix.js';
+import { game } from '../../core/state.js';
+import { inRoom } from '../../world/grid.js';
+import { sprite } from '../sprites.js';
+import { addLight, addModel } from './collector.js';
+import { addCaptive } from './characters.js';
+
+const DRAW = {
+  D: addDoor,
+  6: addDoor,
+  W: addCrackedWall,
+  X: addExit,
+  S: addLantern,
+  K: addKey,
+  '+': addMedkit,
+  1: addLever,
+  M: addCaptive,
+};
+
+export function addObjects() {
+  for (const e of game.entities) {
+    if (e.k === 'E') {
+      // a felvonó két terem határán is látszik
+      if (e.x + 48 >= game.cam.x && e.x <= game.cam.x + ROOM_W) addModel('lift', placeModel(e.x, e.y + 0.2, -13));
+    } else if (inRoom(e)) DRAW[e.k]?.(e);
+  }
+}
+
+function addDoor(e) {
+  const { x, y } = e;
+  if (e.open < 1)
+    addModel(e.k === 'D' ? 'door' : 'gate', placeModel(x, y - e.open * 46, -1.5, { yaw: e.k === 'D' ? 0.04 : 0 }), {
+      sd: x,
+    });
+}
+
+function addCrackedWall(e) {
+  if (!e.closed) return;
+  const { x, y } = e;
+  for (let j = 0; j < 6; j++)
+    for (let i = 0; i < 2; i++)
+      addModel(
+        'brk' + ((i + j) & 1),
+        placeModel(x - 6 + i * 12 + (j & 1 ? -2.5 : 2.5) * (i ? 0.6 : 1), y - 4 - j * 8.2, -1 + hash(i, j, e.c) * 3, {
+          s: 0.98,
+          roll: (hash(i, j, e.c + 3) - 0.5) * 0.22,
+          yaw: hash(i, j, 5) * 3.1,
+        }),
+        { sd: i * 7 + j * 3 + e.c, t: game.level.theme === 2 ? [0.75, 0.8, 0.9] : [1, 1, 1] },
+      );
+}
+
+function addExit(e) {
+  const { x, y } = e;
+  const ok = !game.entities.some((q) => q.k === 'O' && q.st !== 'dead');
+  if (ok) {
+    addLight(x, y - 20, 110, [255, 214, 150], 3, -4);
+    sprite(x, y - 20, -19, 13, 21, 0, 0, [255, 205, 130], 1.1);
+    sprite(x, y - 14, -6, 24, 30, 0, 0, [255, 190, 120], 0.25);
+  } else for (const d of [-6, 5.6]) addModel('gate', placeModel(x + d, y, -15, { sx: 0.52, sy: 0.78 }), { sd: d });
+}
+
+function addLantern(e) {
+  const { x, y } = e;
+  const on = game.checkpoint.x === x && game.checkpoint.y === y;
+  addModel('lglass', placeModel(x - 3, y, -9), { em: on ? 1.7 : 0.06 });
+  if (on) {
+    addLight(x + 3, y - 26, 104, [255, 186, 104], 2.4, 4);
+    sprite(x + 2, y - 26, -4, 15, 15, 0, 0, [255, 160, 70], 0.4);
+  }
+}
+
+function addKey(e) {
+  if (e.done) return;
+  const { x, y } = e;
+  addModel(
+    'key',
+    placeModel(x, y - 13 + Math.sin(game.time * 2.4) * 1.4, 1, { yaw: Math.sin(game.time * 1.3) * 0.7, s: 1.05 }),
+  );
+  addLight(x, y - 14, 40, [255, 196, 104], 1.5, 10);
+}
+
+function addMedkit(e) {
+  if (!e.done) addModel('medkit', placeModel(e.x, e.y, 0, { yaw: 0.3 }));
+}
+
+function addLever(e) {
+  const { x, y } = e;
+  addModel('levera', placeModel(x, y - 22, -11, { roll: e.done ? -0.95 : 0.95 }));
+  addLight(x + 9, y - 30, 30, e.done ? [80, 255, 110] : [255, 50, 30], 0.9, 2);
+  sprite(x + 8, y - 29, -8, 3, 3, 0, 0, e.done ? [80, 255, 110] : [255, 50, 30], 1);
+}

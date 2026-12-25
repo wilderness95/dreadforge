@@ -1,0 +1,284 @@
+// Az összes mozdulat. Egy mozdulat = egy függvény, ami pózt ad vissza.
+import { RUN_GAIT, WALK_GAIT } from './gaits.js';
+import { ROLL_KEYS } from './roll.js';
+import { footCycle } from '../../src/animation/gait.js';
+import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
+import { CHARACTERS } from '../../src/core/characters.js';
+import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
+import { game } from '../../src/core/state.js';
+
+export const CLIPS = {
+  idle(e) {
+    const b = Math.sin(game.time * 2.2 + (e.x0 || 0)),
+      q = pose({ hh: 19.75 + b * 0.12, tl: 0.03 + b * 0.012, gh: -8.6 + b * 0.35, ga: -0.42 + b * 0.02, hr: Math.sin(game.time * 0.6 + (e.x0 || 0)) * 0.1 });
+    if (e.k !== 'hero') return q;
+    const t = e.at % 9,
+      glance = smooth((t - 2.3) / 0.64) - smooth((t - 3.7) / 0.82),
+      up = smooth((t - 6) / 0.75) - smooth((t - 7.1) / 0.66);
+    const rest = pose({
+      hh: 19.96 + b * 0.1,
+      hx: -0.36,
+      tl: -0.065 + b * 0.014,
+      tb: 0.105,
+      tw: -0.52,
+      fx: -2.1,
+      bx: 2.55,
+      gx: 5.2,
+      gh: -0.35 + b * 0.08,
+      gz: 4.65,
+      ga: 2.66 + b * 0.01,
+      ow: 0,
+      ox: 2.23,
+      oh: -14.53,
+      look: glance * 1.22 - up * 0.34,
+      hr: 0.05 + 0.08 * glance - 0.24 * up + b * 0.025,
+    });
+    return keyframes(e.at, [
+      [0.32, q],
+      [0.64, pose({ gx: 6, gh: -6, gz: 3.8, ga: 1.28, ow: 0.25, ox: 4, oh: -10 })],
+      [1.04, rest],
+    ]);
+  },
+  run(e) {
+    const f = e.ph,
+      A = footCycle(RUN_GAIT, f),
+      B = footCycle(RUN_GAIT, f + 0.5),
+      s = Math.sin(TAU * f),
+      c = Math.cos(2 * TAU * (f - 0.14)),
+      o = pose({
+        hh: 17.9 - c * 1.4,
+        hx: 0.6,
+        tl: 0.27 + c * 0.03,
+        tb: 0.13,
+        hr: -0.24,
+        tw: -Math.cos(TAU * f) * 1.7,
+        fx: A[0],
+        fh: A[1],
+        fr: A[2],
+        bx: B[0],
+        bh: B[1],
+        br: B[2],
+        gx: 1.9 + s * 1.1,
+        gh: -8.2 + c * 0.7,
+        ga: 0.62 + c * 0.05 - s * 0.06,
+      });
+    if (e.k === 'M')
+      Object.assign(o, { nw: 0, ow: 0, nx: -Math.cos(TAU * f) * 8 + 1, nh: -7 + Math.abs(s) * 2, ox: Math.cos(TAU * f) * 8 + 2, oh: -7 + Math.abs(s) * 2 });
+    return o;
+  },
+  walk(e) {
+    const f = e.ph,
+      A = footCycle(WALK_GAIT, f),
+      B = footCycle(WALK_GAIT, f + 0.5),
+      c = Math.cos(2 * TAU * (f - 0.05)),
+      hv = e.k === 'H' || e.k === 'O';
+    return pose({
+      hh: 19.1 - c * (hv ? 0.8 : 0.45),
+      tl: (hv ? 0.16 : 0.09) + Math.sin(TAU * f) * (hv ? 0.05 : 0.02),
+      tb: 0.08,
+      tw: -Math.cos(TAU * f) * (hv ? 1.5 : 0.9),
+      fx: A[0],
+      fh: A[1] * (hv ? 1.25 : 1),
+      fr: A[2],
+      bx: B[0],
+      bh: B[1] * (hv ? 1.25 : 1),
+      br: B[2],
+      gx: 1.8,
+      gh: -8.4 + c * 0.3,
+      ga: -0.4 + Math.sin(TAU * f) * 0.04,
+      hr: Math.sin(game.time * 0.9 + (e.x0 || 0)) * 0.14,
+    });
+  },
+  skid() {
+    return pose({ hh: 16.4, hx: -1.4, tl: -0.16, fx: 8.5, fr: 0.28, bx: -4, gx: 2.6, gh: -7, ga: 0.5, hr: 0.1 });
+  },
+  aim() {
+    const b = Math.sin(game.time * 2.6);
+    return pose({ hh: 18.5 + b * 0.08, tl: 0.1, tb: 0.1, hr: -0.02, fx: 5.8, bx: -6.2, br: -0.08, gx: 3.6, gh: -2.4 + b * 0.12, ga: b * 0.012, tw: -0.6 });
+  },
+  back() {
+    return pose({ rear: 1, hh: 16.5, tl: 0.06, tb: -0.1, hr: 0.02, look: 0.28, fx: -7.2, bx: 7.2, ga: Math.PI, ow: 0, ox: 8, oh: -11.65 });
+  },
+  crouch(e) {
+    const moving = Math.abs(e.vx) > 12,
+      A = moving ? footCycle(WALK_GAIT, e.ph) : [8, 0],
+      B = moving ? footCycle(WALK_GAIT, e.ph + 0.5) : [-9, 0];
+    const legs = { hh: 7.9 + 0.12 * Math.sin(game.time * 3), hx: -3, fx: A[0] * 0.8, fh: A[1] * 0.55, bx: B[0] * 0.8, bh: B[1] * 0.55 };
+    const low = pose({ ...legs, tl: 0.66, tb: -0.24, hr: -0.12, gx: 3.2, gh: e.aim > 0 ? -2.8 : -5.3, ga: e.aim > 0 ? 0 : 0.22 });
+    if (e.back <= 0) return low;
+    const rear = { ...CLIPS.back(), ...legs, tl: 0.43, tb: -0.48, ox: 8, oh: -7 };
+    return mixPose(low, rear, smooth(e.back / 0.14));
+  },
+  cover() {
+    const b = Math.sin(game.time * 3.4);
+    return pose({ cv: 1, hh: 18.6 + b * 0.1, tl: 0, tb: 0, tw: 2.125, fx: 0, bx: 0, gx: 5, gh: -6 + b * 0.12, ga: Math.PI / 2 });
+  },
+  reload(e) {
+    const u = (e.at * 1.7) % 1;
+    return pose({
+      hh: 18.2,
+      tl: -0.05,
+      tb: 0.1,
+      hr: 0.35,
+      fx: 4,
+      bx: -3.8,
+      gx: 1.4,
+      gh: -8,
+      ga: 0.75,
+      ow: u < 0.55 ? 0 : 1,
+      ox: lerp(2, 6, smooth(u * 2)),
+      oh: lerp(-13, -7, smooth(u * 2)),
+    });
+  },
+  jump() {
+    return pose({ hh: 19.4, hx: 0.5, tl: 0.3, tb: 0.12, hr: -0.22, fx: 8.6, fh: 7.4, fr: 0.1, bx: -11, bh: 3, br: -1.2, gx: 3, gh: -5.6, ga: 0.85, tw: -1.2 });
+  },
+  fall(e) {
+    const w = Math.sin(e.at * 13) * 0.8;
+    return pose({
+      hh: 19,
+      tl: 0.06,
+      hr: 0.22,
+      fx: 5.5,
+      fh: 4 + w,
+      fr: -0.3,
+      bx: -5.5,
+      bh: 6 - w,
+      br: -0.9,
+      gx: 3.6,
+      gh: -3.4 + w * 0.4,
+      ga: 1.05,
+      ow: 0,
+      ox: -7,
+      oh: 1.5 + w,
+    });
+  },
+  roll() {
+    return hermiteKeys(clamp(game.player.t / CHARACTERS.hero.movement.roll.time, 0, 1), ROLL_KEYS);
+  },
+  climb() {
+    const c = game.player.cl,
+      u = c.down ? 1 - game.player.t : game.player.t,
+      H = { nw: 0, ow: 0 };
+    return keyframes(u, [
+      [0, pose({ ...H, hh: 13, tl: 0.42, nx: 3, nh: -10, ox: 4, oh: -9, hr: -0.4 })],
+      [0.1, pose({ ...H, hh: 12, tl: 0.45, nx: -4, nh: -10, ox: -2, oh: -10, hr: -0.5 })],
+      [0.22, pose({ ...H, hh: 19.8, tl: 0.02, fx: 2, bx: -3, br: -0.9, fr: -0.9, nx: 3, nh: 12, ox: 4, oh: 12, hr: -0.45 })],
+      [0.42, pose({ ...H, hh: 19.7, tl: 0.05, fx: 4, fh: 2, fr: -0.8, bx: -4.5, bh: 1, br: -1, hr: -0.4, nx: 3, nh: 12, ox: 4, oh: 12 })],
+      [0.56, pose({ ...H, hh: 19.5, tl: -0.05, fx: -1.5, fh: 0.5, fr: -0.9, bx: -4, bh: 3, br: -1.1, hr: -0.4, nx: 3, nh: 12, ox: 4, oh: 12 })],
+      [0.7, pose({ ...H, hh: 19, tl: 0.4, tb: 0.2, fx: 4.6, fh: 5.5, fr: -0.2, bx: -3, bh: 0, br: -1, hr: -0.2, nx: 6, nh: -4, ox: 7, oh: -4 })],
+      [0.84, pose({ ...H, hh: 12.5, hx: -1, tl: 0.85, tb: 0.3, fx: 5.6, fh: 0.4, bx: -7, bh: 2.5, br: -1, hr: -0.5, nx: 4, nh: -11, ox: 6, oh: -11 })],
+      [1, pose({ ...H, hh: 16, tl: 0.32, fx: 5, bx: -4.6, nx: 2, nh: -11.5, ox: 3, oh: -11 })],
+    ]);
+  },
+  act(e) {
+    const j = Math.sin(e.at * 26) * 0.7;
+    return keyframes(e.at, [
+      [0, pose({ nw: 0, ow: 0, hh: 16, tl: 0.3 })],
+      [0.14, pose({ nw: 0, ow: 0, hh: 14.6, tl: 0.4, fx: 7, bx: -6, nx: 8.6, nh: -1 + j, ox: 9.6, oh: 1 - j, hr: -0.15 })],
+      [0.4, pose({ nw: 0, ow: 0, hh: 14.2, tl: 0.42, fx: 7, bx: -6, nx: 9 + j * 0.5, nh: -1, ox: 10 - j * 0.5, oh: 1, hr: -0.15 })],
+      [0.55, pose({ nw: 0, ow: 0, hh: 16.4, tl: -0.12, fx: 7, bx: -6.4, nx: 4, nh: -3, ox: 5, oh: -1.6, hr: 0 })],
+    ]);
+  },
+  toss(e) {
+    return keyframes(e.at, [
+      [0, pose({ hh: 17, tl: -0.16, fx: 6, bx: -6, ow: 0, ox: -9, oh: 5, tw: 1.6, gh: -10 })],
+      [0.09, pose({ hh: 16.6, tl: -0.2, fx: 6, bx: -6, ow: 0, ox: -9.4, oh: 6.5, tw: 1.8, gh: -10 })],
+      [0.2, pose({ hh: 17, tl: 0.42, fx: 8, bx: -6, br: -0.5, ow: 0, ox: 11, oh: 4, tw: -2, gh: -10 })],
+      [0.36, pose({ hh: 17, tl: 0.4, fx: 8, bx: -6, ow: 0, ox: 8, oh: -6, tw: -1.6, gh: -10 })],
+    ]);
+  },
+  hurt() {
+    return pose({ hh: 16.8, hx: -1.6, tl: -0.3, tb: -0.1, hr: -0.4, fx: 7, fr: 0.25, bx: -5, gx: 4, gh: -5, ga: 0.7, ow: 0, ox: -6, oh: -2 });
+  },
+  melee(e) {
+    return keyframes(e.at, [
+      [0, pose({ hh: 17, tl: -0.1, gx: -2, gh: -3, ga: 1 })],
+      [0.2, pose({ hh: 17.4, tl: -0.26, fx: 6, bx: -6, gx: -4, gh: 0, ga: 1.5, tw: 1.6 })],
+      [0.31, pose({ hh: 16, tl: 0.46, fx: 10, bx: -7, br: -0.5, gx: 7.4, gh: -1.5, ga: 1.15, tw: -1.8 })],
+      [0.6, pose({ hh: 16.6, tl: 0.3, fx: 9, bx: -6, gx: 5, gh: -5, ga: 0.7 })],
+    ]);
+  },
+  shield() {
+    return pose({ hh: 17.2, tl: 0.12, fx: 6.4, bx: -6.4, gx: 1, gh: -9, ga: -0.1 });
+  },
+  bound(e) {
+    const b = Math.sin(game.time * 1.7 + (e.x0 || 0)),
+      n = Math.abs(game.player.x - e.x) < 70 && Math.abs(game.player.y - e.y) < 20;
+    e.lk = lerp(e.lk || 0, n ? 1 : 0, 0.06);
+    return pose({
+      hh: 9.4 + b * 0.2,
+      hx: -1,
+      tl: -0.04 + b * 0.03,
+      tb: 0.06,
+      hr: lerp(0.62, -0.12, e.lk) + b * 0.03,
+      fx: -7.6,
+      fh: 0.2,
+      fr: -1.35,
+      bx: -8.8,
+      bh: 0.2,
+      br: -1.35,
+      nw: 0,
+      ow: 0,
+      nx: 1,
+      nh: 12,
+      ox: 2,
+      oh: 12,
+    });
+  },
+  slain(e) {
+    const s = keyframes(e.at, [
+      [0, pose({ hh: 10, hx: -3, tl: -0.35, hr: -0.6 })],
+      [0.12, pose({ hh: 10, hx: -4, tl: -0.4, hr: -0.7 })],
+      [0.5, pose({ hh: 7.6, hx: 0, tl: 0.42, tb: 0.2, hr: 0.95 })],
+      [0.8, pose({ hh: 7.2, hx: -0.8, tl: 0.26, tb: 0.2, hr: 0.9 })],
+    ]);
+    return pose({
+      fx: -7.6,
+      fh: 0,
+      fr: -1.35,
+      bx: -8.8,
+      bh: 0,
+      br: -1.35,
+      nw: 0,
+      ow: 0,
+      nx: 1,
+      nh: 12,
+      ox: 2,
+      oh: 12,
+      hh: s.hh,
+      hx: s.hx,
+      tl: s.tl + Math.sin(e.at * 3) * 0.05 * Math.max(0, 1 - e.at / 3),
+      tb: s.tb,
+      hr: s.hr,
+    });
+  },
+  freed(e) {
+    const H = { nw: 0, ow: 0 };
+    return keyframes(e.at, [
+      [0, pose({ ...H, hh: 9.4, hx: -1, fx: -7.6, fr: -1.3, bx: -8.8, br: -1.3, nx: 3, nh: 6, ox: 4, oh: 6 })],
+      [0.22, pose({ ...H, hh: 9.4, tl: 0.35, hr: 0.4, fx: -7.6, fr: -1.3, bx: -8.8, br: -1.3, nx: 5, nh: -8, ox: 5.6, oh: -8 })],
+      [0.5, pose({ ...H, hh: 12, tl: 0.5, fx: 6, bx: -8, br: -1.1, nx: 5, nh: -9, ox: 5.6, oh: -9 })],
+      [0.85, pose({ ...H, hh: 19, tl: 0.02, fx: 3, bx: -3, nx: 4, nh: -6, ox: 5, oh: 9, hr: -0.15 })],
+    ]);
+  },
+  die(e) {
+    if ((e.fd || 1) < 0)
+      return keyframes(e.at, [
+        [0, pose({ tl: -0.35, hr: -0.5, ow: 0, ox: 5, oh: 3, gx: 6, gh: 2, ga: 1 })],
+        [0.13, pose({ rt: -0.5, ly: 3.5, hh: 18, tl: -0.25, hr: 0.5, fx: 7, fh: 1, fr: 0.3, bx: 2, bh: 3, ow: 0, ox: 8, oh: 6, gx: 8, gh: 5, ga: 1.2 })],
+        [0.36, pose({ rt: -1.3, ly: 6, hh: 18, tl: 0.1, hr: 0.4, fx: 7, bx: 3, bh: 4, ow: 0, ox: 3, oh: 11, gx: 5, gh: 8, ga: 1.8 })],
+        [0.48, pose({ rt: -1.57, ly: 3.2, hh: 19, tl: -0.05, hr: -0.2, fx: 2, bx: 3, bh: 4, ow: 0, ox: -3, oh: 10, gx: 3, gh: 9, ga: 1.7 })],
+        [0.58, pose({ rt: -1.5, ly: 4.8, hh: 19, fx: 3, bx: 5, bh: 4, ow: 0, ox: 0, oh: 11, gx: 4, gh: 8, ga: 1.7 })],
+        [0.72, pose({ rt: -1.57, ly: 3, hh: 19.4, tl: 0, tb: 0, hr: -0.1, fx: 1, bx: 4, bh: 5, ow: 0, ox: -3.4, oh: 9, gx: 2, gh: 8.6, ga: 1.7 })],
+      ]);
+    return keyframes(e.at, [
+      [0, pose({ tl: 0.35, hr: -0.5, ow: 0 })],
+      [0.18, pose({ hh: 13, tl: 0.05, hr: -0.3, fx: 5, bx: -7, ow: 0, ox: 1, oh: -12, gh: -11, ga: -1 })],
+      [0.42, pose({ hh: 9.4, tl: 0.12, hr: 0.5, fx: -6.6, fr: -1.3, bx: -8, br: -1.3, ow: 0, ox: 2, oh: -12, gx: 1, gh: -12, ga: -1 })],
+      [0.8, pose({ hh: 9.4, tl: 0.2, hr: 0.7, fx: -6.6, fr: -1.3, bx: -8, br: -1.3, ow: 0, ox: 2, oh: -12, gx: 1, gh: -12, ga: -1 })],
+      [1.06, pose({ rt: 1.1, ly: 3, hh: 16, tl: 0.1, hr: 0.3, fx: -2, bx: -3, fr: -1.2, br: -1.2, ow: 0, ox: 2, oh: 4, gx: -1, gh: 0, ga: -0.6 })],
+      [1.2, pose({ rt: 1.53, ly: 3.4, hh: 19, tl: 0.03, hr: -0.2, fx: 0, bx: -1, fr: -1.4, br: -1.4, ow: 0, ox: 1, oh: 10, gx: -3, gh: 4, ga: 1 })],
+    ]);
+  },
+};

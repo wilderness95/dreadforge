@@ -1,0 +1,93 @@
+// Fejlesztői fogantyú a böngésző konzoljához: window.hamu
+import { LEVELS } from '../content/levels/index.js';
+import { anim } from './animation/animator.js';
+import { track } from './audio/recorded-track.js';
+import { sound } from './audio/state.js';
+import { game } from './core/state.js';
+import { begin } from './game/session.js';
+import { updateGame } from './game/update.js';
+import { draw } from './render/frame.js';
+import { titleHero } from './render/scene/characters.js';
+import { setScale } from './render/targets.js';
+import { view } from './render/view.js';
+import { keys, press, release } from './ui/input.js';
+import { play } from './ui/panel.js';
+import { setCam } from './world/camera.js';
+import { cell, solid } from './world/grid.js';
+
+window.hamu = {
+  LV: LEVELS,
+  step: (n) => {
+    for (let i = 0; i < n && game.mode === 'play'; i++) updateGame(1 / 60);
+  },
+  draw,
+  press,
+  rel: release,
+  begin,
+  play,
+  K: keys,
+  setQ: setScale,
+  get ready() {
+    return view.ready;
+  },
+  get Q() {
+    return view.scale;
+  },
+  get time() {
+    return game.time;
+  },
+  set time(v) {
+    game.time = v;
+  },
+  get P() {
+    return game.player;
+  },
+  get ents() {
+    return game.entities;
+  },
+  get AC() {
+    return sound.ctx;
+  },
+  get mus() {
+    return sound.music;
+  },
+  get master() {
+    return sound.master;
+  },
+  set mood(v) {
+    sound.mood = v;
+    sound.step = 0;
+  },
+  set sN(v) {
+    sound.step = v;
+  },
+  get sN() {
+    return sound.step;
+  },
+  set heat(v) {
+    sound.heat = v;
+  },
+  get trk() {
+    return track;
+  },
+  get lvl() {
+    return game.levelIndex;
+  },
+  get mode() {
+    return game.mode;
+  },
+  get cam() {
+    return game.cam;
+  },
+  set bombN(v) {
+    game.bombCount = v;
+  },
+  cell,
+  solid,
+  get size() {
+    return [game.cols, game.rows];
+  },
+  anim,
+  hero0: titleHero,
+  setCam,
+};
