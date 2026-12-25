@@ -1,12 +1,11 @@
 // A pálya adatai: név, helyszín, bevezető, zene.
 import { TRACKS } from '../../../content/sounds/songs/moods.js';
-import { THEMES } from '../../../content/levels/themes.js';
+import { THEMES } from '../../../content/themes/index.js';
+import { capital } from '../dom.js';
 import { duplicate } from '../files.js';
 import { change, editor } from '../state.js';
 import { seedOf } from '../view/stage.js';
 import { button, choiceField, group, textField } from './controls.js';
-
-const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 const bind = (key, fallback) => [
   () => editor.level[key] ?? fallback,

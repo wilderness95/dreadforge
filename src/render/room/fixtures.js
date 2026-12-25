@@ -1,12 +1,13 @@
 // Ami a pálya alakjából következik: vízesés, padlóborítás, sínek, a tárgyak álló részei.
 import { cave } from '../../../content/textures/cave.js';
+import { THEMES } from '../../../content/themes/index.js';
 import { ROOM_H, ROOM_W, TILE } from '../../core/constants.js';
 import { fullProp } from '../../../content/levels/props.js';
 import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
-import { moss, wire } from '../soft-geometry.js';
+import { grass, icicles, moss, roots, snowCap, vine, wire } from '../soft-geometry.js';
 import { view } from '../view.js';
 import { isFloor } from './decor.js';
 import { addToRoom } from './props.js';
@@ -47,9 +48,9 @@ export function secretFloors(falls) {
   return floors;
 }
 
-// Vízesés egy két csempe széles aknában, ha van ilyen. Az olvasztóban nincs.
+// Vízesés egy két csempe széles aknában, ha van ilyen, és a stílus engedi.
 function findScenicFall({ rx, ry, theme, seed }) {
-  if (theme === 1 || hash(rx, ry, seed + 1) <= 0.22) return null;
+  if (!THEMES[theme].water.scenic || hash(rx, ry, seed + 1) <= 0.22) return null;
   for (const row of [5, 8, 2])
     for (let k = 1; k < 14; k++) {
       const c = rx * 16 + k,
@@ -74,17 +75,21 @@ function findScenicFall({ rx, ry, theme, seed }) {
 }
 
 export function addFloors(room) {
+  const { floor, spikes } = THEMES[room.theme];
   for (let row = 0; row < 9; row++)
     for (let k = 0; k < 16; k++) {
       const c = room.rx * 16 + k,
         r = room.ry * 9 + row;
-      if (cell(c, r) === '^') addToRoom(room, 'spikes', k * TILE + 12, (row + 1) * TILE + 1, -12);
+      if (cell(c, r) === '^') addToRoom(room, 'spikes', k * TILE + 12, (row + 1) * TILE + 1, -12, { t: spikes });
       if (!rock(c, r) || rock(c, r - 1)) continue;
       const x = k * TILE + 12,
         y = row * TILE + 0.2;
-      if (room.theme === 1) addToRoom(room, 'sdeck', x, y, -13, { t: [0.75, 0.72, 0.7] });
-      else if (room.theme === 0 && hash(c >> 2, r, room.seed + 41) > 0.62)
-        addToRoom(room, 'deck', x, y, -14, { roll: (hash(c, r, 4) - 0.5) * 0.02 });
+      if (!floor) continue;
+      const { model, z, tint, chance } = floor;
+      if (!chance) addToRoom(room, model, x, y, z, { t: tint });
+      // foltokban, négy csempénként
+      else if (hash(c >> 2, r, room.seed + 41) > 1 - chance)
+        addToRoom(room, model, x, y, z, { roll: (hash(c, r, 4) - 0.5) * 0.02, t: tint });
     }
 }
 
@@ -123,6 +128,7 @@ function addCaveMouth(room, e) {
     ].forEach(([out, up, s], i) => {
       const h = hash(e.c + d, e.r, i);
       addToRoom(room, 'rock' + ((h * 3) | 0), x + d * out + (h - 0.5) * 3, y - up, -17 + h * 2, {
+        t: THEMES[room.theme].stone,
         s: s * (0.9 + h * 0.35),
         yaw: h * 30,
         roll: (h - 0.5) * 1.6 - d * i * 0.32,
@@ -143,13 +149,54 @@ function addLiftShaft(room, lift, add) {
   }
 }
 
-// Moha, kábel: menet közben épített háromszögek. A díszlet és a pályafájl adja meg, hová kerülnek.
-export function addSoft({ ox, oy, falls, rx, ry, moss: patches, wires }) {
-  const batch = view.staticBatch;
-  for (const { x, y, z, w, len, sd = x + y } of patches) moss(batch, ox + x, ox + x + w, oy + y, len, sd, z);
-  // a vízesések fölött mindig nő
-  for (const fall of falls)
-    moss(batch, ox + fall.x - fall.w - 10, ox + fall.x + fall.w + 10, oy + fall.y0 - 2, 17, rx * 7 + ry, -6);
-  for (const { x, y, z, w, drop, sag, r } of wires)
-    wire(batch, ox + x, oy + y, ox + x + w, oy + y + drop, sag, z, r, [18, 17, 17]);
+// Moha, kábel, inda, jégcsap: menet közben épített háromszögek. A díszlet és a pályafájl adja meg, hová kerülnek.
+const SOFT = {
+  moss: (batch, { x, y, z, w, len, sd = x + y }, theme) => moss(batch, x, x + w, y, len, sd, z, theme.moss?.color),
+  wire: (batch, { x, y, z, w, drop, sag, r }, { wires }) =>
+    wire(batch, x, y, x + w, y + drop, sag, z, r, wires?.color ?? [18, 17, 17]),
+  vine: (batch, { x, y, z, len, sd = x + y }, { plants }) =>
+    vine(batch, x, y, len, sd, z, plants?.leaf ?? [34, 58, 20]),
+  roots: (batch, { x, y, z, w, len, sd = x + y }, { plants }) =>
+    roots(batch, x, y, w, len, sd, z, plants?.root ?? [46, 32, 20]),
+  grass: (batch, { x, y, z, w, len, sd = x + y }, { plants }) =>
+    grass(batch, x, x + w, y, len, sd, z, plants?.grass ?? [44, 56, 20]),
+  icicles: (batch, { x, y, z, w, len, sd = x + y }) => icicles(batch, x, y, w, len, sd, z),
+};
+
+export function addSoft(room) {
+  const batch = view.staticBatch,
+    { ox, oy, falls, rx, ry, soft } = room,
+    theme = THEMES[room.theme];
+  const draw = (list) => list.forEach((p) => SOFT[p.prop](batch, { ...p, x: p.x + ox, y: p.y + oy, sd: p.sd }, theme));
+  draw(soft.filter((p) => p.prop === 'moss'));
+  // a vízesések fölött
+  if (theme.water.fringe)
+    for (const fall of falls)
+      moss(
+        batch,
+        ox + fall.x - fall.w - 10,
+        ox + fall.x + fall.w + 10,
+        oy + fall.y0 - 2,
+        17,
+        rx * 7 + ry,
+        -6,
+        theme.water.fringe,
+      );
+  draw(soft.filter((p) => p.prop !== 'moss'));
+  if (theme.snow) addSnow(room);
+}
+
+// Hó minden kőélen, ami fölött szabad a hely.
+function addSnow({ rx, ry, seed }) {
+  for (let row = 0; row < 9; row++)
+    for (let k = 0; k < 16; k++) {
+      const r = ry * 9 + row,
+        isEdge = (i) => rock(rx * 16 + i, r) && !rock(rx * 16 + i, r - 1);
+      if (!isEdge(k) || (k && isEdge(k - 1))) continue;
+      let end = k;
+      while (end < 16 && isEdge(end)) end++;
+      const x0 = (rx * 16 + k) * TILE,
+        x1 = (rx * 16 + end) * TILE;
+      snowCap(view.staticBatch, x0, x1, r * TILE + 0.4, seed + r * 7, !rock(rx * 16 + k - 1, r - 1), end < 16);
+    }
 }

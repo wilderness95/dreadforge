@@ -1,0 +1,45 @@
+# Stílusok
+
+Egy fájl egy stílus (helyszín): a kőzete, a fényei, a háttere, az időjárása, és hogy milyen díszek kerüljenek a padlóira. A pályafájl `theme` mezője az `index.js` listájának sorszáma.
+
+| `theme` | Stílus        | Fájl          | Kőzet, háttér                              | Ami csak itt van                                         |
+| ------- | ------------- | ------------- | ------------------------------------------ | -------------------------------------------------------- |
+| 0       | bánya         | `mine.js`     | barna szikla, sötét mélység                | faácsolat, csille, ládák, szerszámok                     |
+| 1       | olvasztó      | `foundry.js`  | vörös szikla, acélpallók                   | kemence, kazán, öntőüst, fogaskerekek, láva, gőz, pernye |
+| 2       | fellegvár     | `fortress.js` | kváderkő                                   | oszlopok, zászlók, csillár, kőlovag, színes üvegablak    |
+| 3       | mocsár        | `swamp.js`    | gyökérszövet, ködös őserdő fakunyhókkal    | óriásfák, világító gombák, totem, indák, mérges láp      |
+| 4       | kanyon        | `canyon.js`   | réteges homokkő, táblahegyek alkonyatkor   | bordák, sátor, romok, kaktusz, tűzkosár, homokfolyam     |
+| 5       | havas hegység | `snow.js`     | behavazott szikla, hegyek sarki fény alatt | fenyők, jégoszlop, jégcsapok, szán, tábortűz, hóesés     |
+
+Egy pálya stílusát a szerkesztőben (`npm run editor`) a **Helyszín** listában lehet átváltani: a díszlet azonnal átöltözik, a térkép marad.
+
+A díszek nincsenek stílushoz kötve: a szerkesztő palettájáról bármelyik letehető bármelyik pályára.
+
+## Új stílus
+
+1. Másolj le egy fájlt, írd át, és vedd fel az `index.js` listájának **a végére**. A sorrendet ne változtasd, mert a pályák sorszámmal hivatkoznak rá.
+2. Ennyi. A játék, a szerkesztő listája és az ellenőrzése is ebből dolgozik.
+
+Amit nem adsz meg, arra az `index.js` elején lévő alapértékek érvényesek. A színek 0–1 közötti számok a fényeknél és a kőzetnél, 0–255 közöttiek minden másnál.
+
+| Mező                                        | Mit állít                                                                                                                                 |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `ambientTop`, `ambientBottom`, `key`, `rim` | szórt fény felülről és alulról, fő fény, ellenfény                                                                                        |
+| `rock.pattern`                              | a kő mintája: `rock` szikla, `brick` kváder, `root` gyökerek, `strata` homokkő. Új minta: `src/render/shaders/rock.js`                    |
+| `rock.dark`, `light`, `farDark`, `farLight` | a kő színe a mélyedésekben és a domború részeken, elöl és a távolban                                                                      |
+| `rock.growth`, `growthAmount`               | foltok a kövön (moha)                                                                                                                     |
+| `rock.cover`, `coverAmount`, `ice`          | ami a felfelé néző lapokra rakódik (hó, homok); jeges csillogás                                                                           |
+| `rock.near`                                 | mennyi látszik a közeli hátsó falból: 0,6 sok, 0,8 kevés, több a kilátás                                                                  |
+| `backdrop`                                  | távoli táj neve (`content/textures/backdrops.js`), vagy semmi: akkor szikla van a mélyben                                                 |
+| `floor`                                     | palló a padlókon: `{ model, z, tint, chance }`                                                                                            |
+| `moss`, `edges`, `plants`                   | moha; fű, gyökér, inda, jégcsap a kövek élén; a növények színe                                                                            |
+| `wires`, `snow`                             | belógó kábel vagy inda színe; hótakaró minden peremen                                                                                     |
+| `pit`, `spikes`                             | ami a tüskék alatt van (láva, láp); a tüskék színe                                                                                        |
+| `water`                                     | a vízesés színe, fénye, gőze; `scenic: false`: a gép nem tesz le díszvízesést                                                             |
+| `air`                                       | ami a levegőben száll: szín, erősség, `up` (felfelé vagy lefelé), `wind`, `count`, `size`, `stretch` (elnyúlt), `blink` (szentjánosbogár) |
+| `torch`                                     | melyik dísz a fényforrás, és hány csempénként kerül ki: `{ prop, every, at }`                                                             |
+| `crystal`, `dust`, `stone`, `wallTint`      | a titkos kamrák kristályai, a por, a szikladarabok és a repedt fal színe                                                                  |
+| `windowLight`                               | az ablakokon beszűrődő fény színe                                                                                                         |
+| `decorate(spot)`                            | mi kerüljön egy adott padlócsempére; a `spot` leírása a `pieces.js` elején                                                                |
+
+Szabadtéri stílusban a titkos kamrák mögött magától szikla van a táj helyett. Más termekre ezt a pályafájl `caveRooms` mezője kéri, a szerkesztőben a terem **Zárt terem** kapcsolója.

@@ -41,8 +41,7 @@ export function planRoom(rx, ry) {
     // az állóképbe égetjük
     models: [],
     decals: [],
-    moss: [],
-    wires: [],
+    soft: [], // moha, kábel, inda, jégcsap
 
     // képkockánként mozog vagy világít (render/scene/environment.js), a terem sarkához képest
     torch: [],

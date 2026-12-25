@@ -1,17 +1,14 @@
 // Épített elemek: gerendák, pallók, oszlopok, ajtó, rács, boltív, felvonó, tüskék, falkövek, sziklák.
 // A pallók és a sínek 24 egységenként ismétlődnek, ezért a két végük egymáshoz illik.
 import { mix, shade, smooth } from './human.js';
+import { around, both, finish, range } from './kit.js';
 import { armour, metal, rusty } from './paint.js';
 import { turned } from './props.js';
-import { Layer, sculpt } from './sculpt.js';
+import { Layer } from './sculpt.js';
 import { ball, block, chain, clouds, limb, noise, ring, rod, tube } from './shapes.js';
 
 const WOOD = 6,
   STONE = 7;
-const both = (make) => [1, -1].map(make);
-const range = (n, make) => Array.from({ length: n }, (_, i) => make(i));
-const around = (n, make, from = 0) => range(n, (i) => make(from + (i / n) * Math.PI * 2, i));
-const finish = (layers, box, cell) => sculpt({ layers, weigh: () => [0, 0, 1], parts: [{ box, cell }] });
 
 const iron = rusty([74, 70, 68], 0.7);
 const steel = metal([84, 86, 92], [176, 172, 164], 0.5);
@@ -19,7 +16,7 @@ const nail = (x, y, z, r = 0.45) => ball([x, y, z], [r, r, r * 0.6]);
 
 /* ---------- fa ---------- */
 // axis: a szálak iránya (0 = x, 1 = y); a vége sötétebb, a bütüjén évgyűrűkkel
-const timber =
+export const timber =
   (base = [134, 104, 74], axis = 0, ends = 99) =>
   (p, n, light, layer, edge) => {
     const a = axis,
@@ -34,7 +31,7 @@ const timber =
     return { color: shade(c, 0.32 + 0.75 * light), material: WOOD };
   };
 // bárdolt felület, hosszanti repedések, görcsök
-const hewn =
+export const hewn =
   (axis, seed, amount = 1) =>
   (d, p) => {
     if (d > 0.9) return d;
@@ -595,7 +592,7 @@ export function buildSpikes() {
 }
 
 /* ---------- kő ---------- */
-const stone =
+export const stone =
   (base = [124, 118, 112], { veins = 0, dark = [58, 52, 50] } = {}) =>
   (p, n, light, layer, edge) => {
     const big = clouds(p[0] * 0.16 + 3, p[1] * 0.16, p[2] * 0.16),
@@ -616,7 +613,7 @@ const stone =
     return { color: shade(c, 0.26 + 0.8 * light), material: STONE };
   };
 // lepattogzott élek és hajszálrepedések
-const chipped =
+export const chipped =
   (seed, amount = 1, crack = 1) =>
   (d, p) => {
     if (d > 1.4) return d;

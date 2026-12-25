@@ -27,7 +27,7 @@ export async function listLevels() {
     canSave = false;
     const text = await (await fetch(new URL('index.js', FOLDER), { cache: 'no-store' })).text();
     const order = readOrder(text);
-    return { order, drafts: [], names: Object.fromEntries(order.map((file) => [file, file])) };
+    return { order, drafts: [], names: Object.fromEntries(order.map((file) => [file, file])), themes: {} };
   }
 }
 
@@ -42,7 +42,7 @@ export async function loadLevel(file) {
 // Van-e benne kézzel írt megjegyzés, amit az editor mentéskor nem tud megtartani.
 function hasOwnComments(text) {
   const known = new Set(
-    levelText({ ...readLevel({ props: [{}], bareRooms: ['0,0'] }) })
+    levelText({ ...readLevel({ props: [{}], bareRooms: ['0,0'], caveRooms: ['0,0'] }) })
       .match(/^\s*\/\/.*$/gm)
       .map((l) => l.trim()),
   );

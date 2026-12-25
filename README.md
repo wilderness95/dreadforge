@@ -22,38 +22,38 @@ npm run editor
 
 A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 
-| Mit szeretnél?                                                       | Hol?                                                                         |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Pályát építeni, átírni, sorrendbe tenni                              | `npm run editor` ([leírás](editor/README.md))                                |
-| Ugyanezt kézzel, szövegként                                          | `content/levels/` ([jelmagyarázat](content/levels/README.md))                |
-| A rabok mondatait, pálya nevét, bevezetőjét átírni                   | `content/levels/01-akna.js` és társai                                        |
-| Egy helyszín fényeit átszínezni                                      | `content/levels/themes.js`                                                   |
-| Sugárhidak, sugárkapuk színét, jelét                                 | `content/levels/beams.js`, a működésük: `src/game/beams.js`                  |
-| Mi történjen a vízesés mögött                                        | `src/game/passage.js`                                                        |
-| Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül | `content/items/index.js`                                                     |
-| Egy tárgy működését                                                  | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js`                   |
-| Modellt cserélni vagy hozzáadni                                      | `content/models/` ([leírás](content/models/README.md))                       |
-| Bármelyik modell külsejét módosítani                                 | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md)) |
-| Hogyan tartsa Korom a fegyvert                                       | `content/models/weapons/holds.js`                                            |
-| Fegyverek nevét, leírását, ikonját, térképjelét                      | `content/items/weapons.js`                                                   |
-| Fegyverek felvételét, váltását, lőszerét                             | `src/game/guns.js`                                                           |
-| Mozdulatot javítani                                                  | `content/animations/clips.js`, a gurulás: `roll.js`                          |
-| Hangeffektet módosítani                                              | `content/sounds/effects.js`                                                  |
-| Zenét módosítani                                                     | `content/sounds/songs/`                                                      |
-| Falragaszt, városképet módosítani                                    | `content/textures/`                                                          |
-| Szabadon elhelyezhető díszek listája                                 | `content/levels/props.js`                                                    |
-| A térkép jelei: mi micsoda, mit foglal el                            | `content/levels/elements.js`, a világba: `src/world/build.js`                |
-| Hogy hol milyen díszletet szórjon szét a gép                         | `src/render/room/decor.js`                                                   |
-| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret    | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))   |
-| Korom irányításának működését                                        | `src/game/player.js`                                                         |
-| Az ellenfelek viselkedésének menetét                                 | `src/game/enemies.js`                                                        |
-| A találat és a robbanás szabályait                                   | `src/game/combat.js`                                                         |
-| Mi történjen az E gombra                                             | `src/game/interactions.js`                                                   |
-| Billentyűket                                                         | `src/ui/input.js`                                                            |
-| Menüt, feliratokat, kinézetet                                        | `index.html`, `styles/`, `src/ui/`                                           |
-| Fényt, árnyékot, képhatásokat                                        | `src/render/passes.js`, `src/render/shaders/`                                |
-| Felületek mintáját (bőr, farmer, acél…)                              | `src/render/shaders/mesh.js`                                                 |
-| Képélességet, a géphez igazodó felbontást                            | `src/render/quality.js`                                                      |
+| Mit szeretnél?                                                        | Hol?                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Pályát építeni, átírni, sorrendbe tenni                               | `npm run editor` ([leírás](editor/README.md))                                          |
+| Ugyanezt kézzel, szövegként                                           | `content/levels/` ([jelmagyarázat](content/levels/README.md))                          |
+| A rabok mondatait, pálya nevét, bevezetőjét átírni                    | `content/levels/01-akna.js` és társai                                                  |
+| Pályastílust (kőzet, táj, fények, időjárás, díszek) átírni, hozzáadni | `content/themes/` ([leírás](content/themes/README.md))                                 |
+| Sugárhidak, sugárkapuk színét, jelét                                  | `content/levels/beams.js`, a működésük: `src/game/beams.js`                            |
+| Mi történjen a vízesés mögött                                         | `src/game/passage.js`                                                                  |
+| Tárgyak számait: mennyi fér a táskába, mennyit gyógyít, meddig repül  | `content/items/index.js`                                                               |
+| Egy tárgy működését                                                   | `src/game/inventory.js`, a Vasdongóét: `src/game/drone.js`                             |
+| Modellt cserélni vagy hozzáadni                                       | `content/models/` ([leírás](content/models/README.md))                                 |
+| Bármelyik modell külsejét módosítani                                  | `tools/sculpt/`, utána `npm run models` ([leírás](content/models/README.md))           |
+| Hogyan tartsa Korom a fegyvert                                        | `content/models/weapons/holds.js`                                                      |
+| Fegyverek nevét, leírását, ikonját, térképjelét                       | `content/items/weapons.js`                                                             |
+| Fegyverek felvételét, váltását, lőszerét                              | `src/game/guns.js`                                                                     |
+| Mozdulatot javítani                                                   | `content/animations/clips.js`, a gurulás: `roll.js`                                    |
+| Hangeffektet módosítani                                               | `content/sounds/effects.js`                                                            |
+| Zenét módosítani                                                      | `content/sounds/songs/`                                                                |
+| Falragaszt, városképet, távoli tájat módosítani                       | `content/textures/`                                                                    |
+| Szabadon elhelyezhető díszek listája                                  | `content/levels/props.js`                                                              |
+| A térkép jelei: mi micsoda, mit foglal el                             | `content/levels/elements.js`, a világba: `src/world/build.js`                          |
+| Hogy hol milyen díszletet szórjon szét a gép                          | a stílus `decorate` része: `content/themes/`, a közös rész: `src/render/room/decor.js` |
+| **Szereplők számait**: életerő, sebesség, sebzés, időzítés, méret     | `content/characters/characters.json` ([lásd lent](#a-szereplők-adatlapja))             |
+| Korom irányításának működését                                         | `src/game/player.js`                                                                   |
+| Az ellenfelek viselkedésének menetét                                  | `src/game/enemies.js`                                                                  |
+| A találat és a robbanás szabályait                                    | `src/game/combat.js`                                                                   |
+| Mi történjen az E gombra                                              | `src/game/interactions.js`                                                             |
+| Billentyűket                                                          | `src/ui/input.js`                                                                      |
+| Menüt, feliratokat, kinézetet                                         | `index.html`, `styles/`, `src/ui/`                                                     |
+| Fényt, árnyékot, képhatásokat                                         | `src/render/passes.js`, `src/render/shaders/`                                          |
+| Felületek mintáját (bőr, farmer, acél…)                               | `src/render/shaders/mesh.js`                                                           |
+| Képélességet, a géphez igazodó felbontást                             | `src/render/quality.js`                                                                |
 
 ## Mappák
 
@@ -62,6 +62,7 @@ index.html        az oldal váza
 styles/           kinézet
 content/          TARTALOM
   levels/           pályák, szöveges térképként
+  themes/           pályastílusok: bánya, olvasztó, fellegvár, mocsár, kanyon, havas hegység
   items/            Korom táskájának tárgyai, fegyverei
   models/           modellek, egy fájl egy modell
   animations/       mozdulatok

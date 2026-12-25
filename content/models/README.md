@@ -6,6 +6,7 @@ Egy fájl egy modell. Az `index.js` köti össze a kódban használt rövid neve
 - `weapons/`: fegyverek, bomba, pajzs. A `holds.js` mondja meg, hol fogja Korom a sajátjait.
 - `structures/`: oszlopok, ajtók, rácsok, felvonó
 - `props/`: tárgyak és díszek
+- `scenery/`: a pályastílusok nagyobb díszletei, stílusonként egy mappa
 - `unused/`: Korom régi, faragott modellje és a gyógyital elődje, a kötszer. A játék nem tölti be őket.
 - `grain.js`: a fa és a fém rajzolatának iránya
 
@@ -28,6 +29,8 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `weapons.js`: az összes fegyver, a pajzs és a lőszeres doboz
 - `items.js`: bomba, gyógyital, lebegtető, Vasdongó, kulcs, kirepülő hüvely
 - `props.js`: díszek: hordó, láda, ketrec, csontok, kemence, csövek, hangszóró, kamera, lámpák, kar, zászló, láncszem
+- `scenery/`: a stílusok díszletei: `industry.js` (bánya, olvasztó, fellegvár), `swamp.js`, `canyon.js`, `snow.js`
+- `kit.js`: apró segédek, amelyek minden tárgyhoz kellenek
 - `structures.js`: gerendák, pallók, oszlopok, ajtó, rács, boltív, felvonó, ablak, tüskék, falkövek, sziklák
 - `beams.js`: a sugárhíd, a sugárkapu és a kapcsolójuk, a kristály
 - `human.js`: közös izomzat, fej, arc, kéz, csontozás; `hair.js`: haj, szakáll

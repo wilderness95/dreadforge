@@ -64,13 +64,14 @@ A tárgyak elfogyhatnak, ezért ami kell a továbbjutáshoz (kulcs, kar) vagy ra
 
 ## Mezők
 
-- `theme`: helyszín. 0 bánya, 1 olvasztó, 2 fellegvár. Ettől függ a díszlet, a kőzet és a fény (`themes.js`).
+- `theme`: helyszín (stílus). 0 bánya, 1 olvasztó, 2 fellegvár, 3 mocsár, 4 kanyon, 5 havas hegység. Ettől függ a díszlet, a kőzet, a táj és a fény ([leírás](../themes/README.md)).
 - `captiveLines`: a rabok mondatai. A térképen balról jobbra, felülről lefelé haladva kapják meg őket; ha elfogynak, elölről kezdődnek.
 
 Elhagyható mezők:
 
 - `props`: szabadon elhelyezett díszek, például `{ prop: 'torch', x: 200, y: 120 }`. Az `x`, `y` a pálya bal felső sarkától mért képpont, egy csempe 24. A díszek neve és további értékei a `props.js` fájlban vannak.
 - `bareRooms`: ezekben a termekben nem szór díszletet a gép, például `['0,0', '2,1']` (oszlop, sor, nullától).
+- `caveRooms`: ezekben a termekben szabadtéri stílusban is szikla van a háttérben, nem a táj; ugyanolyan lista.
 - `seed`: a szétszórt díszlet mintája. Ha nincs megadva, a pálya sorszáma; más számtól másképp szóródik.
 - `music`: melyik pálya zenéje szóljon, nullától. Ha nincs megadva, a sorszáma szerinti.
 

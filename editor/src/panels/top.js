@@ -1,6 +1,7 @@
 // Felső sáv: pályaválasztó, mentés, nézet, próba. Az eszközök a vászon bal szélén, az állapotsor alul.
+import { THEMES } from '../../../content/themes/index.js';
 import { COMMANDS, help, keyName } from '../commands.js';
-import { $, h, icon } from '../dom.js';
+import { $, capital, h, icon } from '../dom.js';
 import { levels, manageLevels, newLevel, save, switchTo } from '../files.js';
 import { canRedo, canUndo, editor, isDirty, on, redo, setTool, toggleShow, undo } from '../state.js';
 import { canSave } from '../storage.js';
@@ -57,7 +58,7 @@ export function startTop() {
       );
     picker.replaceChildren(
       ...(editor.file ? [] : [h('option', { selected: true, value: '' }, editor.level?.name + ' (új)')]),
-      ...levels.order.map(option),
+      ...byStyle(levels.order, option),
       ...(levels.drafts.length
         ? [
             h(
@@ -67,6 +68,18 @@ export function startTop() {
             ),
           ]
         : []),
+    );
+  };
+  // az egymás utáni, azonos stílusú pályák egy csoportban
+  const byStyle = (files, option) => {
+    const groups = [];
+    files.forEach((file, i) => {
+      const theme = file === editor.file ? editor.level.theme : levels.themes[file];
+      if (!groups.length || groups.at(-1).theme !== theme) groups.push({ theme, options: [] });
+      groups.at(-1).options.push(option(file, i));
+    });
+    return groups.flatMap(({ theme, options }) =>
+      THEMES[theme] ? [h('optgroup', { label: capital(THEMES[theme].name) }, options)] : options,
     );
   };
   const nameOf = (file) => (file === editor.file ? editor.level.name : levels.names[file]);

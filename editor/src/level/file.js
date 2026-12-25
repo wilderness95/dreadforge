@@ -1,11 +1,11 @@
 // Pályafájl <-> az editor pályája. A szerver is ezt használja mentéskor.
 //
-// Az editor pályája: { name, theme, intro, seed?, music?, cells, lines, props, bareRooms, extra }
+// Az editor pályája: { name, theme, intro, seed?, music?, cells, lines, props, bareRooms, caveRooms, extra }
 //   cells      a térkép sorai, tagoló szóközök nélkül
 //   lines      "oszlop,sor" -> az ott álló rab mondata
 //   props      szabad díszek; az id csak az editorban él
 //   extra      a pályafájl többi mezője, amit az editor nem ismer: változatlanul visszaírja
-import { THEMES } from '../../../content/levels/themes.js';
+import { THEMES } from '../../../content/themes/index.js';
 
 export const ROOM_COLS = 16,
   ROOM_ROWS = 9;
@@ -24,6 +24,7 @@ export function readLevel({
   map = '',
   props = [],
   bareRooms = [],
+  caveRooms = [],
   ...extra
 }) {
   const cells = readMap(map),
@@ -42,6 +43,7 @@ export function readLevel({
     lines,
     props: props.map((p) => ({ ...p, id: newId() })),
     bareRooms,
+    caveRooms,
     extra,
   };
   if (seed !== undefined) level.seed = seed;
@@ -62,7 +64,7 @@ function readMap(map) {
 
 // Amit a játék olvas (a próbajáték is ezt kapja).
 export function toGameLevel(level) {
-  const { name, theme, intro, seed, music, cells, props, bareRooms, extra } = level;
+  const { name, theme, intro, seed, music, cells, props, bareRooms, caveRooms, extra } = level;
   return {
     name,
     theme,
@@ -74,6 +76,7 @@ export function toGameLevel(level) {
     map: mapText(cells),
     ...(props.length && { props: props.map(cleanProp) }),
     ...(bareRooms.length && { bareRooms }),
+    ...(caveRooms.length && { caveRooms }),
   };
 }
 
@@ -98,7 +101,8 @@ function mapText(cells) {
 /* ---------- a fájl szövege ---------- */
 
 export function levelText(level) {
-  const { name, theme, seed, music, intro, captiveLines, map, props, bareRooms, ...extra } = toGameLevel(level);
+  const { name, theme, seed, music, intro, captiveLines, map, props, bareRooms, caveRooms, ...extra } =
+    toGameLevel(level);
   const parts = [
     '// Jelmagyarázat: content/levels/README.md',
     'export default {',
@@ -118,6 +122,12 @@ export function levelText(level) {
       '',
       '  // ezekben a termekben nincs magától szétszórt díszlet (oszlop,sor, 0-tól)',
       field('bareRooms', bareRooms),
+    );
+  if (caveRooms)
+    parts.push(
+      '',
+      '  // zárt termek: a táj helyett szikla van a háttérben (oszlop,sor, 0-tól)',
+      field('caveRooms', caveRooms),
     );
   parts.push('};');
   return parts.join('\n') + '\n';

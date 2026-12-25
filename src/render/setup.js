@@ -8,7 +8,7 @@ import { view } from './view.js';
 export async function setupRenderer(onModel) {
   createBuffers();
   await loadModels(onModel);
-  for (const n of ['mesh', 'rock0', 'rock1', 'decal', 'light', 'spr', 'bloom', 'post']) {
+  for (const n of ['mesh', 'rock0', 'rock1', 'rock2', 'rock3', 'decal', 'light', 'spr', 'bloom', 'post']) {
     buildProgram(n);
     await new Promise((r) => setTimeout(r));
   }

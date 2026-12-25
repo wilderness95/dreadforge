@@ -1,4 +1,5 @@
 // Szikra, por, füst, felvillanás.
+import { THEMES } from '../../content/themes/index.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 
@@ -21,7 +22,7 @@ export const dustPuff = (x, y, n = 3, v = 1) => {
       l0: 0.7,
       r: rnd(1.6, 3.4),
       g: -6,
-      c: game.level.theme === 2 ? [120, 122, 138] : [132, 98, 72],
+      c: THEMES[game.level.theme].dust,
     });
 };
 

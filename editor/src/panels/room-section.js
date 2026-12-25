@@ -1,15 +1,18 @@
 // A terem, amelyre utoljára kattintottak: díszlete, és a pálya bővítése körülötte.
+import { THEMES } from '../../../content/themes/index.js';
 import { ask, h } from '../dom.js';
 import {
   addProp,
   copyArea,
   insertRooms,
   isBare,
+  isCave,
   MAX_ROOMS,
   propsInRoom,
   removeRooms,
   roomsOf,
   toggleBare,
+  toggleCave,
 } from '../level/edit.js';
 import { ROOM_COLS, ROOM_ROWS } from '../level/file.js';
 import { change, editor, setItem, setRoom, setTool } from '../state.js';
@@ -61,7 +64,8 @@ export const roomSection = {
     const { rx, ry } = editor.room,
       { across, down } = roomsOf(editor.level);
     if (rx >= across || ry >= down) return null;
-    return [rx, ry, across, down, isBare(editor.level, rx, ry), propsInRoom(editor.level, rx, ry).length].join();
+    const { level } = editor;
+    return [rx, ry, across, down, level.theme, isBare(level, rx, ry), propsInRoom(level, rx, ry).length].join();
   },
 
   build() {
@@ -80,6 +84,12 @@ export const roomSection = {
           () => !isBare(editor.level, rx, ry),
           (on) => change(toggleBare(editor.level, rx, ry, !on)),
         ),
+        THEMES[editor.level.theme].backdrop &&
+          checkField(
+            'Zárt terem (szikla van mögötte, nem a táj)',
+            () => isCave(editor.level, rx, ry),
+            (on) => change(toggleCave(editor.level, rx, ry, on)),
+          ),
         !bare &&
           button('Díszlet átvétele szerkesztésre', makeFree, {
             title: 'A szétszórt díszekből szabadon mozgatható dísz lesz. A kép nem változik.',

@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { elementOf } from '../content/levels/elements.js';
-import { THEMES } from '../content/levels/themes.js';
+import { THEMES } from '../content/themes/index.js';
 import { levelText, readLevel } from './src/level/file.js';
 import { LEVEL_FILE, orderText, readOrder } from './src/level/index-file.js';
 
@@ -43,9 +43,14 @@ const API = {
   'GET /api/levels': async () => {
     const files = (await readdir(LEVELS)).filter((file) => LEVEL_FILE.test(file)).sort();
     const order = readOrder(await readFile(INDEX, 'utf8')).filter((file) => files.includes(file));
-    const names = {};
-    for (const file of files) names[file] = nameIn(await readFile(path.join(LEVELS, file), 'utf8')) ?? file;
-    return { order, drafts: files.filter((file) => !order.includes(file)), names };
+    const names = {},
+      themes = {};
+    for (const file of files) {
+      const text = await readFile(path.join(LEVELS, file), 'utf8');
+      names[file] = nameIn(text) ?? file;
+      themes[file] = Number(/^\s*theme:\s*(\d+)/m.exec(text)?.[1] ?? 0);
+    }
+    return { order, drafts: files.filter((file) => !order.includes(file)), names, themes };
   },
 
   'GET /api/version': async (_, query) => ({

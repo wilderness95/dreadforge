@@ -9,9 +9,12 @@
 //   z            mélység: 0 Korom síkja, -9 a szikla eleje, -20 a hátsó fal
 //   s            méret, ha a pályafájl mást nem mond (1 = a modell saját mérete)
 //   tint         színezés: piros, zöld, kék szorzó
+//   native       true: a színe a stílus kőzetéhez igazodik
 //   adjust       a közös értékek közül melyik hat rá (z, s, yaw, roll, sx); ha nincs megadva, mind
 //   fields       további állítható értékek: { kulcs: { name, min, max, step, value } }, { name, options, value }
 //                vagy { name, color: true, value }
+//   flames       lángok: [{ dx, up, size }], a modell helyéhez mérve, a up felfelé nő
+//   light        fénye: { up, r (sugár), color, a (erősség), z (mennyivel van a modell előtt) }
 //   marker       true: magában nem látszik, az editor jelet rajzol a helyére
 //   box          (p) => [bal, felső, jobb, alsó] a helyéhez mérve: az editor kijelölőkerete, ha nincs modellje
 // Ami több egy modellnél (fény, falragasz, víz), annak a rajzolása: src/render/room/props.js
@@ -35,8 +38,15 @@ export const PROPS = {
   speaker: { name: 'Hangszóró', group: 'Tárgyak', model: 'speaker', on: 'ceiling', dy: 1, z: -13 },
   camera: { adjust: [], name: 'Kamera', group: 'Tárgyak', model: 'camera', on: 'ceiling', dy: 9, z: -10 },
 
-  torch: { name: 'Fáklya', group: 'Fények', model: 'torch', on: 'floor', z: -11 },
-  furnace: { name: 'Kemence', group: 'Fények', model: 'furnace', on: 'floor', z: -15 },
+  torch: { name: 'Fáklya', group: 'Fények', model: 'torch', on: 'floor', z: -11, flames: [{ up: 27 }] },
+  furnace: {
+    name: 'Kemence',
+    group: 'Fények',
+    model: 'furnace',
+    on: 'floor',
+    z: -15,
+    light: { up: 9, r: 74, color: [255, 104, 34], a: 1.5 },
+  },
   tube: { adjust: [], name: 'Fénycső', group: 'Fények', model: 'tube', on: 'ceiling', dy: 5, z: -10 },
   crystal: {
     adjust: ['z', 's', 'yaw'],
@@ -101,9 +111,9 @@ export const PROPS = {
   arch: { name: 'Boltív', group: 'Szerkezet', model: 'arch', on: 'floor', z: -15 },
   rail: { name: 'Sín', group: 'Szerkezet', model: 'rail', on: 'floor', z: -14 },
 
-  rock0: { name: 'Szikla, kerek', group: 'Természet', model: 'rock0', on: 'floor', dy: 0.6, z: -11 },
-  rock1: { name: 'Szikla, lapos', group: 'Természet', model: 'rock1', on: 'floor', dy: 0.6, z: -11 },
-  rock2: { name: 'Szikla, hegyes', group: 'Természet', model: 'rock2', on: 'floor', dy: 0.6, z: -11 },
+  rock0: { name: 'Szikla, kerek', group: 'Természet', model: 'rock0', on: 'floor', dy: 0.6, z: -11, native: true },
+  rock1: { name: 'Szikla, lapos', group: 'Természet', model: 'rock1', on: 'floor', dy: 0.6, z: -11, native: true },
+  rock2: { name: 'Szikla, hegyes', group: 'Természet', model: 'rock2', on: 'floor', dy: 0.6, z: -11, native: true },
   moss: {
     adjust: ['z'],
     name: 'Moha',
@@ -131,6 +141,51 @@ export const PROPS = {
       r: { name: 'Vastagság', min: 0.4, max: 2.5, step: 0.1, value: 0.7 },
     },
   },
+  vine: {
+    adjust: ['z'],
+    name: 'Inda',
+    group: 'Természet',
+    on: 'ceiling',
+    z: -10,
+    box: ({ len }) => [-5, -2, 5, len],
+    fields: { len: { name: 'Hossz', min: 6, max: 120, step: 1, value: 28 } },
+  },
+  roots: {
+    adjust: ['z'],
+    name: 'Lógó gyökerek',
+    group: 'Természet',
+    on: 'ceiling',
+    z: -8,
+    box: ({ w, len }) => [-4, -3, w + 4, len],
+    fields: {
+      w: { name: 'Szélesség', min: 8, max: 200, step: 1, value: 36 },
+      len: { name: 'Hossz', min: 4, max: 60, step: 1, value: 18 },
+    },
+  },
+  grass: {
+    adjust: ['z'],
+    name: 'Fű',
+    group: 'Természet',
+    on: 'floor',
+    z: -6,
+    box: ({ w, len }) => [0, -len, w, 2],
+    fields: {
+      w: { name: 'Szélesség', min: 6, max: 200, step: 1, value: 36 },
+      len: { name: 'Magasság', min: 2, max: 24, step: 1, value: 8 },
+    },
+  },
+  icicles: {
+    adjust: ['z'],
+    name: 'Jégcsapok',
+    group: 'Természet',
+    on: 'ceiling',
+    z: -7,
+    box: ({ w, len }) => [0, -2, w, len + 2],
+    fields: {
+      w: { name: 'Szélesség', min: 6, max: 200, step: 1, value: 40 },
+      len: { name: 'Hossz', min: 4, max: 48, step: 1, value: 16 },
+    },
+  },
   waterfall: {
     adjust: [],
     name: 'Vízesés, csak dísz',
@@ -143,6 +198,126 @@ export const PROPS = {
       h: { name: 'Magasság', min: 24, max: 216, step: 1, value: 48 },
     },
   },
+
+  // --- stílusonként; a gép is ezekből szór szét, de bármelyik pályán használhatók ---
+  minecart: { name: 'Csille', group: 'Bánya', model: 'minecart', on: 'floor', z: -14 },
+  crates: { name: 'Faládák', group: 'Bánya', model: 'crates', on: 'floor', z: -15, s: 0.95 },
+  tools: { name: 'Csákány, lapát, vödör', group: 'Bánya', model: 'tools', on: 'floor', z: -15 },
+
+  crucible: {
+    name: 'Öntőüst',
+    group: 'Olvasztó',
+    model: 'crucible',
+    on: 'ceiling',
+    z: -14,
+    light: { up: -22, r: 70, color: [255, 128, 44], a: 1.1 },
+  },
+  gears: { name: 'Fogaskerekek', group: 'Olvasztó', model: 'gears', on: 'wall', z: -14, s: 0.9 },
+  boiler: {
+    name: 'Kazán',
+    group: 'Olvasztó',
+    model: 'boiler',
+    on: 'floor',
+    z: -16,
+    light: { up: 11, r: 46, color: [255, 112, 40], a: 0.8, z: 16 },
+  },
+
+  chandelier: {
+    name: 'Csillár',
+    group: 'Fellegvár',
+    model: 'chandelier',
+    on: 'ceiling',
+    z: -13,
+    s: 0.8,
+    light: { up: -15, r: 96, color: [255, 186, 110], a: 1.3 },
+  },
+  statue: { name: 'Kőlovag', group: 'Fellegvár', model: 'statue', on: 'floor', z: -16 },
+  stained: {
+    name: 'Színes üvegablak',
+    group: 'Fellegvár',
+    model: 'stained',
+    on: 'wall',
+    z: -19,
+    light: { up: 0, r: 58, color: [230, 110, 80], a: 0.6 },
+  },
+
+  trunk: {
+    name: 'Óriás fatörzs',
+    group: 'Mocsár',
+    model: 'trunk',
+    on: 'floor',
+    z: -20,
+    light: { up: 14, r: 40, color: [70, 236, 196], a: 0.5, z: 16 },
+  },
+  stump: { name: 'Tuskó', group: 'Mocsár', model: 'stump', on: 'floor', z: -13 },
+  shrooms: {
+    name: 'Világító gombák',
+    group: 'Mocsár',
+    model: 'shrooms',
+    on: 'floor',
+    z: -13,
+    light: { up: 9, r: 62, color: [70, 236, 196], a: 1.1 },
+  },
+  fern: { name: 'Páfrány', group: 'Mocsár', model: 'fern', on: 'floor', z: -12 },
+  reeds: { name: 'Nád', group: 'Mocsár', model: 'reeds', on: 'floor', z: -13, s: 0.95 },
+  totem: { name: 'Totem', group: 'Mocsár', model: 'totem', on: 'floor', z: -15 },
+  lampion: {
+    name: 'Indás lámpás',
+    group: 'Mocsár',
+    model: 'lampion',
+    on: 'ceiling',
+    z: -12,
+    light: { up: -18, r: 104, color: [226, 226, 120], a: 1.5 },
+  },
+  ropeRail: { name: 'Kötélkorlát', group: 'Mocsár', model: 'ropeRail', on: 'floor', z: -17 },
+
+  cactus: { name: 'Kaktusz', group: 'Kanyon', model: 'cactus', on: 'floor', z: -14 },
+  ribs: { name: 'Óriás bordák', group: 'Kanyon', model: 'ribs', on: 'floor', z: -20 },
+  beastSkull: { name: 'Nagy koponya', group: 'Kanyon', model: 'beastSkull', on: 'floor', z: -13, s: 0.9 },
+  tent: {
+    name: 'Bőrsátor',
+    group: 'Kanyon',
+    model: 'tent',
+    on: 'floor',
+    z: -22,
+    light: { up: 6, r: 52, color: [255, 140, 60], a: 0.9, z: 20 },
+  },
+  brazier: {
+    name: 'Tűzkosár',
+    group: 'Kanyon',
+    model: 'brazier',
+    on: 'floor',
+    z: -12,
+    flames: [{ up: 20, size: 1.05 }],
+  },
+  ruin: { name: 'Törött oszlop', group: 'Kanyon', model: 'ruin', on: 'floor', z: -17 },
+  deadTree: { name: 'Száraz fa', group: 'Kanyon', model: 'deadTree', on: 'floor', z: -17 },
+  pots: { name: 'Cserepek', group: 'Kanyon', model: 'pots', on: 'floor', z: -13 },
+  skullPost: { name: 'Koponyás cölöp', group: 'Kanyon', model: 'skullPost', on: 'floor', z: -13 },
+
+  fir: { name: 'Havas fenyő', group: 'Hó', model: 'fir', on: 'floor', z: -18 },
+  icePillar: { name: 'Jégoszlop', group: 'Hó', model: 'icePillar', on: 'floor', z: -17 },
+  drift: { name: 'Hóbucka', group: 'Hó', model: 'drift', on: 'floor', z: -13 },
+  campfire: {
+    name: 'Tábortűz',
+    group: 'Hó',
+    model: 'campfire',
+    on: 'floor',
+    z: -13,
+    flames: [{ up: 2, size: 0.72 }],
+  },
+  logs: { name: 'Farakás', group: 'Hó', model: 'logs', on: 'floor', z: -16 },
+  sled: { name: 'Szán', group: 'Hó', model: 'sled', on: 'floor', z: -14 },
+  cairn: { name: 'Kőhalom szalagokkal', group: 'Hó', model: 'cairn', on: 'floor', z: -15 },
+  iceShards: {
+    name: 'Jégkristály',
+    group: 'Hó',
+    model: 'iceShards',
+    on: 'floor',
+    z: -14,
+    light: { up: 8, r: 54, color: [130, 190, 255], a: 0.7 },
+  },
+  spears: { name: 'Lándzsák, pajzs', group: 'Hó', model: 'spears', on: 'floor', z: -14 },
 };
 
 // Egy dísz minden értéke: amit a pályafájl nem mond meg, azt a jegyzék adja.

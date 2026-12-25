@@ -15,6 +15,8 @@ export const SHADERS = {
   mesh: [mesh.vertex, mesh.fragment],
   rock0: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 0')],
   rock1: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 1')],
+  rock2: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 2')],
+  rock3: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 3')],
   decal: [decal.vertex, decal.fragment],
   light: [fullscreen.vertex, light.fragment],
   spr: [sprite.vertex, sprite.fragment],

@@ -75,4 +75,41 @@ export const MODEL_FILES = {
   rock0: 'props/rock-a', // Szikladarab
   rock1: 'props/rock-b', // Szikladarab
   rock2: 'props/rock-c', // Szikladarab
+
+  // Stílusok díszletei
+  minecart: 'scenery/mine/minecart', // Csille
+  crates: 'scenery/mine/crates', // Faládák
+  tools: 'scenery/mine/tools', // Csákány, lapát, vödör
+  crucible: 'scenery/foundry/crucible', // Öntőüst
+  gears: 'scenery/foundry/gears', // Fogaskerekek
+  boiler: 'scenery/foundry/boiler', // Kazán
+  chandelier: 'scenery/fortress/chandelier', // Csillár
+  statue: 'scenery/fortress/statue', // Kőlovag
+  stained: 'scenery/fortress/stained-glass', // Színes üvegablak
+  trunk: 'scenery/swamp/trunk', // Óriás fatörzs
+  stump: 'scenery/swamp/stump', // Tuskó
+  shrooms: 'scenery/swamp/mushrooms', // Világító gombák
+  fern: 'scenery/swamp/fern', // Páfrány
+  reeds: 'scenery/swamp/reeds', // Nád
+  totem: 'scenery/swamp/totem', // Totem
+  lampion: 'scenery/swamp/lampion', // Indás lámpás
+  ropeRail: 'scenery/swamp/rope-rail', // Kötélkorlát
+  cactus: 'scenery/canyon/cactus', // Kaktusz
+  ribs: 'scenery/canyon/ribs', // Óriás bordák
+  beastSkull: 'scenery/canyon/beast-skull', // Nagy koponya
+  tent: 'scenery/canyon/tent', // Bőrsátor
+  brazier: 'scenery/canyon/brazier', // Tűzkosár
+  ruin: 'scenery/canyon/ruin', // Törött oszlop
+  deadTree: 'scenery/canyon/dead-tree', // Száraz fa
+  pots: 'scenery/canyon/pots', // Cserepek
+  skullPost: 'scenery/canyon/skull-post', // Koponyás cölöp
+  fir: 'scenery/snow/fir', // Havas fenyő
+  icePillar: 'scenery/snow/ice-pillar', // Jégoszlop
+  drift: 'scenery/snow/drift', // Hóbucka
+  campfire: 'scenery/snow/campfire', // Tábortűz
+  logs: 'scenery/snow/logs', // Farakás
+  sled: 'scenery/snow/sled', // Szán
+  cairn: 'scenery/snow/cairn', // Kőhalom szalagokkal
+  iceShards: 'scenery/snow/ice-shards', // Jégkristály
+  spears: 'scenery/snow/spears', // Lándzsák, pajzs
 };

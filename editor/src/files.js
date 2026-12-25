@@ -1,14 +1,14 @@
 // Pálya megnyitása, mentése, új pálya, és a pályák listája.
-import { THEMES } from '../../content/levels/themes.js';
+import { THEMES } from '../../content/themes/index.js';
 import { FIRST_ROOM } from '../templates.js';
-import { ask, dialog, h, toast } from './dom.js';
+import { ask, capital, dialog, h, toast } from './dom.js';
 import { emptyLevel, MAX_ROOMS } from './level/edit.js';
 import { levelText } from './level/file.js';
 import { editor, emit, isDirty, markSaved, on, openLevel } from './state.js';
 import * as storage from './storage.js';
 import { seedOf } from './view/stage.js';
 
-export let levels = { order: [], drafts: [], names: {} };
+export let levels = { order: [], drafts: [], names: {}, themes: {} };
 let warnComments = false;
 
 const setLevels = (list) => {
@@ -99,6 +99,7 @@ export async function save() {
     }
     warnComments = false;
     levels.names[file] = level.name;
+    levels.themes[file] = level.theme;
     storage.dropDraft(editor.file);
     markSaved({ file, version: result.version, level });
     history.replaceState(null, '', '#' + encodeURIComponent(file));
@@ -125,7 +126,7 @@ export async function newLevel() {
       theme = h(
         'select',
         {},
-        THEMES.map(({ name }, i) => h('option', { value: i }, name)),
+        THEMES.map(({ name }, i) => h('option', { value: i }, capital(name))),
       ),
       across = h('input', { type: 'number', min: 1, max: MAX_ROOMS, value: 3 }),
       down = h('input', { type: 'number', min: 1, max: MAX_ROOMS, value: 2 });
@@ -181,7 +182,9 @@ export async function manageLevels() {
   setLevels(await storage.listLevels());
   let { order, drafts } = levels;
   const names = { ...levels.names, [editor.file]: editor.level.name };
-  const removed = new Set();
+  const removed = new Set(),
+    styleOf = (file) => THEMES[file === editor.file ? editor.level.theme : levels.themes[file]]?.name,
+    countOf = (name) => order.filter((file) => styleOf(file) === name).length;
 
   const result = await dialog('A játék pályái', (close) => {
     const list = h('div');
@@ -191,7 +194,7 @@ export async function manageLevels() {
           'li',
           {},
           h('b', {}, isIn ? i + 1 + '.' : '–'),
-          h('div', {}, names[file], ' ', h('small', {}, file)),
+          h('div', {}, names[file], ' ', h('small', {}, styleOf(file) + ' · ' + file)),
           h(
             'div',
             { class: 'row' },
@@ -229,6 +232,7 @@ export async function manageLevels() {
               ),
             ]
           : []),
+        h('p', { class: 'dim' }, `Stílusonként: ${THEMES.map(({ name }) => `${name} ${countOf(name)}`).join(', ')}.`),
       );
     };
     const move = (i, by) => {

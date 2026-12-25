@@ -85,3 +85,5 @@ export const ask = (title, text, answers) =>
       ),
     ),
   ]);
+
+export const capital = (text) => text[0].toUpperCase() + text.slice(1);

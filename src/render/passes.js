@@ -1,5 +1,5 @@
 // A képkocka rajzolási menetei, sorrendben: árnyék, állókép másolása, modellek, fények, fényfoltok, izzás, utómunka.
-import { THEMES } from '../../content/levels/themes.js';
+import { THEMES } from '../../content/themes/index.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, lerp } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -99,6 +99,7 @@ function lightPass(room) {
   gl.uniform3f(u.uK, ...theme.key.map((v) => v * dm2));
   gl.uniform3f(u.uKL, ...KEY_LIGHT);
   gl.uniform3f(u.uRim, ...theme.rim);
+  gl.uniform1f(u.uSky, Math.min(1.5, dm2));
   gl.bindVertexArray(view.emptyVao);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   for (let i = 0; i < 6; i++) {

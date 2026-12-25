@@ -25,7 +25,7 @@ void main(){float r=dot(q,q);
   vec3 w=vec3(.016,.030,.044)+vec3(.040,.074,.098)*veil+vec3(.135,.190,.220)*str+vec3(.33,.39,.42)*foam*.55+vec3(.34,.40,.43)*base*.6+vec3(.10,.14,.16)*lip;
   float al=(.42+.30*veil+.24*str+.35*foam+.3*base)*ed;al=min(al,.96);o=vec4(w*c.rgb*al,al*.95);}
  else if(k<5.5){float t=q.x*.5+.5,w=t*.98+.02;float a=smoothstep(w,w*.3,abs(q.y))*(1.-t)*(1.-t);o=vec4(c.rgb*a*c.a*(.6+.8*n3(vec3(wp*.1,uTm*.4))),0);}
- else if(k<6.5){float n=fb(vec3(wp*.09+vec2(uTm*2.,0),uTm*.15)),m=fb(vec3(wp*.25,uTm*.3));float top=smoothstep(-1.,-.8+.25*(m-.5),q.y);vec3 h=mix(vec3(.05,.01,.0),vec3(1.4,.38,.05),smoothstep(.45,.68,n*.7+m*.35));o=vec4(h*top*c.a,top);}
+ else if(k<6.5){float n=fb(vec3(wp*.09+vec2(uTm*2.,0),uTm*.15)),m=fb(vec3(wp*.25,uTm*.3));float top=smoothstep(-1.,-.8+.25*(m-.5),q.y);vec3 h=mix(vec3(.05,.01,.0),vec3(1.4,.38,.05),smoothstep(.45,.68,n*.7+m*.35));o=vec4(h*c.rgb*top*c.a,top);}
  else if(k<7.5){float a=max(0.,1.-r);float n=n3(vec3(q*4.+sd,uTm*22.));vec2 d=q;float f=smoothstep(.0,.9,a*(.55+.8*n));vec3 h=mix(vec3(1.,.32,.05),vec3(1.,.86,.55),smoothstep(.25,.8,f));o=vec4(h*f*c.a*2.6,0);}
  // 8: sugárhíd, 9: sugárkapu; c.a: mennyire ég. A két végéről nő össze a közepéig.
  else if(k<8.5){float u=abs(q.x)*sz.x,t=q.y*sz.y+3.,v=min(c.a,1.),m=v>=.93?1.:smoothstep(0.,.05,abs(q.x)-1.+v);float fl=n3(vec3(q.x*sz.x*.16,t*.5,uTm*2.4+sd)),run=smoothstep(.55,1.,sin(u*.42+uTm*9.));

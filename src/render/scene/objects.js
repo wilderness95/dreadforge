@@ -1,4 +1,5 @@
 // A pálya tárgyai. Melyik betűhöz melyik rajz tartozik: DRAW.
+import { THEMES } from '../../../content/themes/index.js';
 import { ROOM_W } from '../../core/constants.js';
 import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
@@ -60,7 +61,7 @@ function addCrackedWall(e) {
           roll: (hash(i, j, e.c + 3) - 0.5) * 0.22,
           yaw: hash(i, j, 5) * 3.1,
         }),
-        { sd: i * 7 + j * 3 + e.c, t: game.level.theme === 2 ? [0.75, 0.8, 0.9] : [1, 1, 1] },
+        { sd: i * 7 + j * 3 + e.c, t: THEMES[game.level.theme].wallTint },
       );
 }
 

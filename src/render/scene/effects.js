@@ -1,4 +1,5 @@
 // Lövedékek, bombák, szikra, füst, torkolattűz, lebegő por.
+import { THEMES } from '../../../content/themes/index.js';
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { clamp, hex, rnd } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
@@ -7,7 +8,7 @@ import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
 import { addDrone } from './objects.js';
 
-const floatingDust = Array.from({ length: 34 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
+const floatingDust = Array.from({ length: 90 }, () => [rnd(ROOM_W), rnd(ROOM_H), rnd(2, 9), rnd(6)]);
 
 export function addEffects() {
   addBullets();
@@ -98,20 +99,15 @@ function addFlashes() {
   }
 }
 
+// Ami a levegőben lebeg: por, pernye, hó, spóra (a stílus air mezője).
 function addFloatingDust() {
-  for (let i = 0; i < 26; i++) {
-    const d = floatingDust[i],
-      y = (d[1] - game.time * d[2] * (game.level.theme === 1 ? 1.6 : -0.5) + 9999) % ROOM_H;
-    sprite(
-      game.cam.x + ((d[0] + Math.sin(game.time * 0.4 + d[3]) * 12 + ROOM_W) % ROOM_W),
-      game.cam.y + y,
-      14,
-      0.5 + d[2] * 0.05,
-      0.5 + d[2] * 0.05,
-      0,
-      0,
-      game.level.theme === 1 ? [255, 110, 40] : [150, 150, 160],
-      game.level.theme === 1 ? 1.2 : 0.35,
-    );
+  const { color, strength, up, wind, count, size, stretch, blink } = THEMES[game.level.theme].air;
+  for (let i = 0; i < count; i++) {
+    const [x0, y0, v, phase] = floatingDust[i],
+      y = (y0 - game.time * v * up + 9999) % ROOM_H,
+      x = (x0 + Math.sin(game.time * 0.4 + phase) * 12 + game.time * v * wind + ROOM_W) % ROOM_W,
+      r = (0.5 + v * 0.05) * size,
+      lit = blink ? Math.max(0, Math.sin(game.time * (0.6 + v * 0.1) + phase * 5)) ** 2 : 1;
+    if (lit > 0.02) sprite(game.cam.x + x, game.cam.y + y, 14, r * stretch, r, 0, 0, color, strength * lit);
   }
 }

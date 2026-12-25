@@ -114,15 +114,23 @@ export function snapProp(level, prop, x, y) {
 
 /* ---------- termek ---------- */
 
-const setBare = (level, bareRooms) => ({ ...level, bareRooms: [...new Set(bareRooms)] });
+// A pálya teremlistái: 'oszlop,sor' azonosítók.
+const toggleIn = (key) => (level, rx, ry, on) => {
+  const id = rx + ',' + ry,
+    others = level[key].filter((other) => other !== id);
+  return { ...level, [key]: on ? [...others, id] : others };
+};
+// ebben a teremben nem szór díszletet a gép
 export const isBare = (level, rx, ry) => level.bareRooms.includes(rx + ',' + ry);
-export const toggleBare = (level, rx, ry, on) =>
-  setBare(level, on ? [...level.bareRooms, rx + ',' + ry] : level.bareRooms.filter((id) => id !== rx + ',' + ry));
+export const toggleBare = toggleIn('bareRooms');
+// zárt terem: szabadtéri stílusban is szikla van a háttérben
+export const isCave = (level, rx, ry) => level.caveRooms.includes(rx + ',' + ry);
+export const toggleCave = toggleIn('caveRooms');
 
 const inRoom = (p, rx, ry) => Math.floor(p.x / ROOM_W) === rx && Math.floor((p.y - 1) / ROOM_H) === ry;
 export const propsInRoom = (level, rx, ry) => level.props.filter((p) => inRoom(p, rx, ry));
 
-// Minden mást eltol: a rabok mondatait, a díszeket és a csupasz termek listáját is.
+// Minden mást eltol: a rabok mondatait, a díszeket és a teremlistákat is.
 function shift(level, cells, { from, by, axis }) {
   const size = axis === 'c' ? ROOM_COLS : ROOM_ROWS,
     px = (axis === 'c' ? ROOM_W : ROOM_H) * by,
@@ -140,11 +148,12 @@ function shift(level, cells, { from, by, axis }) {
   const props = level.props
     .filter((p) => !gone(p[coord]))
     .map((p) => (p[coord] >= start ? { ...p, [coord]: p[coord] + px } : p));
-  const bareRooms = level.bareRooms
-    .map((id) => id.split(',').map(Number))
-    .filter((at) => !(by < 0 && at[i] === from))
-    .map((at) => (at[i] >= from ? at.map((v, k) => (k === i ? v + by : v)) : at).join(','));
-  return { ...level, cells, lines, props, bareRooms };
+  const moved = (rooms) =>
+    rooms
+      .map((id) => id.split(',').map(Number))
+      .filter((at) => !(by < 0 && at[i] === from))
+      .map((at) => (at[i] >= from ? at.map((v, k) => (k === i ? v + by : v)) : at).join(','));
+  return { ...level, cells, lines, props, bareRooms: moved(level.bareRooms), caveRooms: moved(level.caveRooms) };
 }
 
 export function insertRooms(level, axis, at) {
@@ -242,6 +251,7 @@ export function emptyLevel({ name, theme, across, down, room }) {
     lines: {},
     props: [],
     bareRooms: [],
+    caveRooms: [],
     extra: {},
   };
   return room ? stampRoom(level, 0, 0, room) : level;

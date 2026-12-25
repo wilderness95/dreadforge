@@ -27,6 +27,7 @@ A jobb gomb mindig töröl. Görgő: nagyítás. Szóköz + húzás: tolás. Min
 - A kő, a szereplők és a tárgyak **csempére** igazodnak, a padlóra maguktól leesnek. A díszek szabadon állnak; az Alt lenyomva tartásával az igazítás is kikapcsol.
 - A padlók minden terem 3., 6. és 9. sorában legyenek, a rács ezt a három szintet kiemeli.
 - A díszletet alapból **a gép szórja szét**. Termenként kikapcsolható, vagy a „Díszlet átvétele szerkesztésre” gombbal külön mozgatható díszekké alakítható. Az átvett terem utána nem igazodik magától, ha átrajzolod a falakat.
+- A **Helyszín** bármikor átváltható: a hat stílus között a kész pálya is azonnal átöltözik. Szabadtéri stílusban termenként megadható, hogy zárt barlang legyen, kilátás nélkül.
 - Az **Ellenőrzés** szól, ha nincs kezdőhely vagy kijárat, ha nem lehet eljutni a kijárathoz, vagy ha valaminek hiányzik a párja. Az elérhetőséget közelítően számolja: a szűk ugrásokat próbáld ki.
 - Mentetlen munkád a böngésző bezárása után is megmarad, a következő megnyitáskor felajánlja.
 - A törölt pálya az `editor/kuka/` mappába kerül.
@@ -43,7 +44,7 @@ A paletta, az eszközök és a panelek jegyzékekből épülnek fel. Egy új bej
 | Új állítható érték egy díszhez       | a dísz `fields` mezője ugyanott, a rajza: `src/render/room/props.js`                                                      |
 | Teremsablon                          | `editor/templates.js`                                                                                                     |
 | Új elem (ellenfél, tárgy, szerkezet) | jel: `content/levels/elements.js`, a világba: `src/world/build.js`, a rajza: `src/render/scene/`, a működése: `src/game/` |
-| Helyszín                             | `content/levels/themes.js`                                                                                                |
+| Helyszín (stílus)                    | új fájl a `content/themes/` mappába, és egy sor az `index.js` listájába ([leírás](../content/themes/README.md))           |
 | Eszköz                               | új fájl az `editor/src/tools/` mappába, és egy sor az `index.js` listájába                                                |
 | Parancs, gyorsbillentyű              | egy sor az `editor/src/commands.js` listájába; a súgó is kiírja                                                           |
 | Ellenőrzési szabály                  | egy függvény az `editor/src/rules/index.js` listájába                                                                     |

@@ -1,6 +1,6 @@
 // A termek képei. Minden módosítás után csak azt rajzolja újra, amelyik terem tényleg megváltozott: egy terem kulcsa
 // mindent tartalmaz, amitől a képe függ.
-import { colsOf, isBare, roomsOf, rowsOf, signAt, TILE } from '../level/edit.js';
+import { colsOf, isBare, isCave, roomsOf, rowsOf, signAt, TILE } from '../level/edit.js';
 import { ROOM_COLS, ROOM_ROWS } from '../level/file.js';
 import { editor, emit, on } from '../state.js';
 import { renderRoom, seedOf, worldOf } from './stage.js';
@@ -67,6 +67,7 @@ function refresh() {
         props,
         lifts,
         isBare(level, rx, ry),
+        isCave(level, rx, ry),
         boss && rows.some((row) => row.includes('X')),
       ]);
     }

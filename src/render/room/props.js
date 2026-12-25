@@ -2,6 +2,7 @@
 // A díszek jegyzéke: content/levels/props.js. Itt minden hely a terem bal felső sarkához mért.
 import { LINK, PROPS, fullProp } from '../../../content/levels/props.js';
 import { city } from '../../../content/textures/city.js';
+import { THEMES } from '../../../content/themes/index.js';
 import { poster } from '../../../content/textures/poster.js';
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { hash } from '../../core/math.js';
@@ -15,8 +16,18 @@ const seedOf = (x, y) => hash(x, y, 3); // állandó véletlenszám a helyből
 export const addToRoom = (room, name, x, y, z, o = {}) =>
   room.models.push({ m: name, W: placeModel(room.ox + x, room.oy + y, z, o), o: { sd: seedOf(x, y) * 40, t: o.t } });
 
-function addPropModel(room, p, { model, tint }) {
-  addToRoom(room, model, p.x, p.y, p.z, { s: p.s, sx: p.sx, yaw: p.yaw, roll: p.roll, t: tint });
+// A modell, és ami a jegyzék szerint világít rajta: láng (flames) és fény (light).
+function addPropModel(room, p, { model, tint, native, flames, light }) {
+  addToRoom(room, model, p.x, p.y, p.z, {
+    s: p.s,
+    sx: p.sx,
+    yaw: p.yaw,
+    roll: p.roll,
+    t: native ? THEMES[room.theme].stone : tint,
+  });
+  for (const { dx = 0, up, size = 1 } of flames ?? [])
+    room.torch.push({ x: p.x + dx * p.s, y: p.y - up * p.s, z: p.z + 11, size: size * p.s });
+  if (light) room.decor.push([p.x, p.y - light.up * p.s, light.r * p.s, light.color, light.a, p.z + (light.z ?? 13)]);
 }
 
 const SPECIAL = {
@@ -27,15 +38,7 @@ const SPECIAL = {
     const { x, y, z, s, v } = p;
     addPropModel(room, p, def);
     room.decals.push([city(room.theme, v), room.ox + x, room.oy + y, 52 * s, 35 * s, z - 1.6, p.roll, 1.15, 0]);
-    room.decor.push([x, y + 2, 46, room.theme === 1 ? [190, 92, 40] : [150, 70, 52], 0.45, -8]);
-  },
-  torch(room, p, def) {
-    room.torch.push({ x: p.x, y: p.y - 27 * p.s });
-    addPropModel(room, p, def);
-  },
-  furnace(room, p, def) {
-    addPropModel(room, p, def);
-    room.decor.push([p.x, p.y - 9, 74, [255, 104, 34], 1.5, -2]);
+    room.decor.push([x, y + 2, 46, THEMES[room.theme].windowLight, 0.45, -8]);
   },
   camera: (room, { x, y }) => room.cams.push([x, y]),
   tube: (room, { x, y, sd = seedOf(x, y) }) => room.tubes.push([x, y, sd]),
@@ -45,8 +48,10 @@ const SPECIAL = {
     for (let i = 0; i < n; i++)
       addToRoom(room, 'link', x, y + (i + 0.6) * LINK * s, z, { s, yaw: i % 2 ? 1.45 : 0.15 });
   },
-  moss: (room, p) => room.moss.push(p),
-  wire: (room, p) => room.wires.push(p),
+  // a fixtures.js rajzolja őket az állóképbe
+  ...Object.fromEntries(
+    ['moss', 'wire', 'vine', 'roots', 'grass', 'icicles'].map((name) => [name, (room, p) => room.soft.push(p)]),
+  ),
   waterfall() {}, // a vízesések már a díszlet előtt kellenek: fixtures.js, findWaterfalls
 };
 
