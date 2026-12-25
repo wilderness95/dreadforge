@@ -12,7 +12,8 @@ ${NOISE}
 void main(){float r=dot(q,q);
  if(k<.5){float a=max(0.,1.-r);a*=a;o=vec4(c.rgb*a*c.a,0);}
  else if(k<1.5){float a=max(0.,1.-r)*smoothstep(.25,.75,fb(vec3(q*1.5+sd*9.,uTm*.35+sd)));o=vec4(c.rgb*a*c.a,a*c.a);}
- else if(k<2.5){float a=max(0.,1.-q.y*q.y)*smoothstep(-1.,.6,q.x)*smoothstep(1.,.8,q.x);o=vec4(c.rgb*a*c.a,0);}
+ // szikra, nyomjelző: elöl kerek és forró, hátrafelé elvékonyodva kihűl
+ else if(k<2.5){float t=q.x*.5+.5,w=mix(.18,1.,t*t),y=q.y/w,a=max(0.,1.-y*y);a*=a*smoothstep(0.,.8,t)*sqrt(max(0.,1.-smoothstep(.62,.98,t+y*y*.14)));o=vec4(mix(c.rgb,vec3(1.,.95,.85)*max(c.r,max(c.g,c.b)),a*a*.45)*a*c.a*1.25,0);}
  else if(k<3.5){float y=.5-q.y*.5;vec3 p=vec3(q.x*1.7,q.y*1.9+uTm*3.4,sd*7.+uTm*.5);float n=fb(p),m=fb(p*vec3(2.2,1.7,1.)+3.);float w=mix(.50,.06,pow(y,.8))*(1.+.35*sin(uTm*9.+sd));float x=q.x+(n-.5)*1.15*y;float f=smoothstep(w,w*.12,abs(x)-(m-.5)*.34*y)*smoothstep(1.02,.45,y+(m-.5)*.55)*smoothstep(-.02,.07,y);float t=f*(1.25-y*.85);vec3 h=mix(vec3(.55,.05,.0),vec3(1.,.33,.04),smoothstep(.12,.5,t));h=mix(h,vec3(1.,.78,.36),smoothstep(.5,1.05,t));o=vec4(h*f*c.a*2.1,f*.28);}
  // víz: egymás mögött lefutó, nyúlt fátylak, köztük átlátszó résekkel; a tetején sima, lefelé egyre habosabb
  else if(k<4.5){float x=wp.x-0.,top=q.y*.5+.5,Y=(q.y+1.)*sz.y,X=q.x*sz.x,fall=uTm*2.6-sqrt(Y+6.)*.62;

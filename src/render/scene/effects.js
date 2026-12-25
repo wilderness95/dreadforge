@@ -153,7 +153,7 @@ function addParticles() {
       const a = clamp(q.l * 4, 0, 1),
         hot = q.c[1] !== 'a' && q.c[1] !== 'c' && q.c[1] !== '7' && q.c[1] !== '8' && q.c[1] !== '5' && q.c[1] !== '9',
         l = Math.hypot(q.vx, q.vy);
-      if (hot) sprite(q.x, q.y, 8, 1 + l * 0.018, 0.45 + q.l * 0.6, Math.atan2(q.vy, q.vx), 2, hex(q.c), a * 2.4);
+      if (hot) sprite(q.x, q.y, 8, 1.1 + l * 0.026, 0.42 + q.l * 0.42, Math.atan2(q.vy, q.vx), 2, hex(q.c), a * 2.8);
       else
         sprite(
           q.x,
