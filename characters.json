@@ -1,0 +1,334 @@
+{
+  "$schema": "./characters.schema.json",
+  "version": 1,
+  "units": {
+    "length": "játékpixel (1 csempe = 24)",
+    "time": "másodperc",
+    "speed": "játékpixel / másodperc",
+    "angle": "radián",
+    "color": "sRGB hex, a modell alapszíne fények és kosz nélkül"
+  },
+
+  "skeletons": {
+    "humanoid": {
+      "type": "bones",
+      "bones": [
+        "pelvis", "spine", "chest", "neck", "head",
+        "upperArmNear", "foreArmNear", "upperArmFar", "foreArmFar",
+        "thighNear", "shinNear", "footNear", "thighFar", "shinFar", "footFar",
+        "hair"
+      ]
+    },
+    "worm": {
+      "type": "segments",
+      "segments": 8,
+      "legsPerSegment": 2
+    }
+  },
+
+  "animations": {
+    "idle":   { "loop": true,  "blend": 0.20, "about": "Állás, légzés, a játékos vállára veszi a puskát és körülnéz" },
+    "run":    { "loop": true,  "blend": 0.10, "about": "Futás, a talp a sebességhez igazodik" },
+    "walk":   { "loop": true,  "blend": 0.16, "about": "Séta és őrjárat, a nehéz alakoknál súlyosabb lépés" },
+    "crouch": { "loop": true,  "blend": 0.15, "about": "Guggolás, lassú mozgás és lövés guggolva" },
+    "skid":   { "loop": true,  "blend": 0.07, "about": "Fékezés futásból" },
+    "jump":   { "loop": true,  "blend": 0.07, "about": "Elrugaszkodás, emelkedés" },
+    "fall":   { "loop": true,  "blend": 0.22, "about": "Zuhanás" },
+    "roll":   { "loop": false, "blend": 0.07, "about": "Vállgurulás" },
+    "climb":  { "loop": false, "blend": 0.09, "about": "Felhúzódás peremre, visszafelé leereszkedés" },
+    "cover":  { "loop": true,  "blend": 0.13, "about": "Falhoz lapulás" },
+    "aim":    { "loop": true,  "blend": 0.07, "about": "Célzás és lövés előre" },
+    "back":   { "loop": true,  "blend": 0.07, "about": "Lövés hátrafelé" },
+    "reload": { "loop": true,  "blend": 0.13, "about": "Újratöltés" },
+    "toss":   { "loop": false, "blend": 0.04, "about": "Bombadobás" },
+    "melee":  { "loop": false, "blend": 0.06, "about": "Ütés a fegyverrel" },
+    "shield": { "loop": true,  "blend": 0.14, "about": "Állás felemelt pajzzsal" },
+    "act":    { "loop": false, "blend": 0.10, "about": "Kar, ajtó, lánc használata" },
+    "hurt":   { "loop": true,  "blend": 0.05, "about": "Találat éri" },
+    "die":    { "loop": false, "blend": 0.04, "about": "Elesik, előre vagy hátra" },
+    "bound":  { "loop": true,  "blend": 0.01, "about": "Láncon térdel" },
+    "freed":  { "loop": false, "blend": 0.06, "about": "Lehull a lánc, feláll" },
+    "slain":  { "loop": false, "blend": 0.05, "about": "Holtan lóg a láncon" }
+  },
+
+  "weapons": {
+    "shotgun": { "name": "Lefűrészelt puska", "mesh": "shotgun", "damage": 1, "bulletSpeed": 620, "bulletLife": 0.7, "interval": 0.52, "muzzle": [20, -27] },
+    "rifle":   { "name": "Őrpuska",           "mesh": "rifle",   "damage": 1, "bulletSpeed": 250, "bulletLife": 1.8, "interval": 0.27, "muzzle": [21, -27] },
+    "cannon":  { "name": "Forgócsöves ágyú",  "mesh": "cannon",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] },
+    "magnum":  { "name": "Nehéz pisztoly",    "mesh": "magnum",  "damage": 1, "bulletSpeed": 270, "bulletLife": 1.8, "interval": 0.27, "muzzle": [25, -27] }
+  },
+
+  "characters": {
+    "korom": {
+      "name": "Korom",
+      "title": "a szökött katona",
+      "role": "player",
+      "faction": "rebels",
+      "mapCode": "P",
+      "about": "Megtagadta a parancsot, aztán visszajött a bánya népéért.",
+      "look": {
+        "build": "magas, izmos, széles vállú",
+        "head": "széles, szögletes állkapocs, markáns arccsont, sötét szakáll, összehúzott szemöldök",
+        "hair": "fekete, oldalra és hátrasöpört, vállig érő, mozgásra meglendülő tincsek",
+        "outfit": "szürke trikó, kék oldalzsebes nadrág, fémcsatos bőrcsizma",
+        "gear": ["fémcsatos öv", "bőr csuklópántok"],
+        "colors": { "skin": "#c47456", "hair": "#181217", "cloth": "#9ea4b4", "pants": "#1353a8", "accent": "#979fad", "glow": null }
+      },
+      "model": {
+        "mesh": "hero",
+        "skeleton": "humanoid",
+        "scale": 1.0,
+        "yaw": 0.18,
+        "attachments": ["shotgun"],
+        "cloth": []
+      },
+      "body": { "hp": 6, "hitHalfWidth": 7, "hitHeight": 38, "invulnerable": 0.9 },
+      "movement": {
+        "walk": 42,
+        "run": 108,
+        "accel": 900,
+        "jump": { "up": 110, "forward": [135, 125] },
+        "roll": { "time": 0.54, "speed": [150, 168, 104] },
+        "climb": { "time": 0.95 }
+      },
+      "attacks": [
+        { "type": "shoot", "weapon": "shotgun", "burst": [1, 1], "backwards": true },
+        { "type": "bomb", "damage": 3, "radius": 48, "fuse": 1.1, "every": null, "carry": 3, "self": { "damage": 2, "radius": 42 } }
+      ],
+      "defense": { "cover": true, "roll": true, "frontShield": false, "backstab": false },
+      "ai": null,
+      "interaction": null,
+      "onDeath": "respawn",
+      "animations": {
+        "idle": "idle", "move": "run", "walk": "walk", "crouch": "crouch", "aim": "aim", "melee": null, "die": "die",
+        "stop": "skid", "jump": "jump", "fall": "fall", "roll": "roll", "climb": "climb",
+        "cover": "cover", "aimBack": "back", "throw": "toss", "use": "act", "hurt": "hurt"
+      }
+    },
+
+    "guard": {
+      "name": "Őr",
+      "title": "a Vaskorona katonája",
+      "role": "enemy",
+      "faction": "ironCrown",
+      "mapCode": "G",
+      "about": "Őrjáratozik, riadó után sorozatot lő, majd fedezékbe húzódik tölteni.",
+      "look": {
+        "build": "átlagos, kabát alatt páncélozott",
+        "head": "gázálarc, acélsisak",
+        "hair": null,
+        "outfit": "hosszú, rongyos katonai kabát, acél mellvért, lábvért",
+        "gear": ["vállvért", "hátizsák", "övtáskák", "korona-szem jel a mellen"],
+        "colors": { "skin": null, "hair": null, "cloth": "#676c5b", "pants": "#525251", "accent": "#7c7e7e", "glow": "#ff6e1e" }
+      },
+      "model": {
+        "mesh": "G",
+        "skeleton": "humanoid",
+        "scale": 1.0,
+        "yaw": 0.30,
+        "attachments": ["rifle"],
+        "cloth": [
+          { "id": "coatTail", "anchor": "pelvis", "points": 6, "segment": 2.30, "color": "#2a2f22" }
+        ]
+      },
+      "body": { "hp": 3, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
+      "movement": { "walk": 27, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "shoot", "weapon": "rifle", "burst": [1, 2], "backwards": false },
+        { "type": "melee", "damage": 1, "trigger": 24, "reach": 30, "windup": 0.32, "recover": 0.6 }
+      ],
+      "defense": { "cover": true, "roll": false, "frontShield": false, "backstab": true },
+      "ai": {
+        "sight": { "range": null, "bothWays": false },
+        "hearsShots": true,
+        "alert": 0.38,
+        "aim": 0.4,
+        "recover": 0.3,
+        "reaim": 0.3,
+        "cover": [0.7, 1.5],
+        "shield": null,
+        "forget": 2.2,
+        "enrage": null
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "cover": "reload" }
+    },
+
+    "heavy": {
+      "name": "Páncélos",
+      "title": "az olvasztó őre",
+      "role": "enemy",
+      "faction": "ironCrown",
+      "mapCode": "H",
+      "about": "Nem bújik el, hármas sorozatokat lő, de lassan tölt.",
+      "look": {
+        "build": "hatalmas, tömzsi, gépszerű",
+        "head": "szögletes acélsisak keskeny, izzó réssel és két szarvval",
+        "hair": null,
+        "outfit": "rozsdásvörös lemezpáncél sárga-fekete figyelmeztető csíkokkal",
+        "gear": ["füstölő hátkazán", "izzó mellkasi rostély", "tüskés vállvért"],
+        "colors": { "skin": null, "hair": null, "cloth": "#4d4945", "pants": "#4d4945", "accent": "#854638", "glow": "#ff781e" }
+      },
+      "model": {
+        "mesh": "H",
+        "skeleton": "humanoid",
+        "scale": 1.1,
+        "yaw": 0.34,
+        "attachments": ["cannon"],
+        "cloth": []
+      },
+      "body": { "hp": 6, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
+      "movement": { "walk": 20, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "shoot", "weapon": "cannon", "burst": [3, 3], "backwards": false },
+        { "type": "melee", "damage": 2, "trigger": 24, "reach": 30, "windup": 0.32, "recover": 0.6 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": {
+        "sight": { "range": null, "bothWays": false },
+        "hearsShots": true,
+        "alert": 0.45,
+        "aim": 0.4,
+        "recover": 1.05,
+        "reaim": 0.5,
+        "cover": null,
+        "shield": null,
+        "forget": 2.2,
+        "enrage": null
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "reload": "reload" }
+    },
+
+    "overseer": {
+      "name": "A Felvigyázó",
+      "title": "a kapu ura",
+      "role": "boss",
+      "faction": "ironCrown",
+      "mapCode": "O",
+      "about": "Pajzs mögül támad, minden harmadik támadása bomba. Amíg él, a kijárat zárva marad.",
+      "look": {
+        "build": "óriási, széles, páncélos",
+        "head": "csontmaszk izzó szemekkel, tüskés vaskorona",
+        "hair": null,
+        "outfit": "sötétlila páncél rézszegéllyel, szőrmegallér, hosszú vörös köpeny",
+        "gear": ["toronypajzs", "izzó mellkasi mag", "tüskés vállvért"],
+        "colors": { "skin": null, "hair": null, "cloth": "#3a0e12", "pants": "#655971", "accent": "#aa9061", "glow": "#ff2814" }
+      },
+      "model": {
+        "mesh": "O",
+        "skeleton": "humanoid",
+        "scale": 1.14,
+        "yaw": 0.40,
+        "attachments": ["magnum", "shield"],
+        "cloth": [
+          { "id": "cape", "anchor": "chest", "points": 11, "segment": 3.50, "color": "#3a0e12" }
+        ]
+      },
+      "body": { "hp": 14, "hitHalfWidth": 14, "hitHeight": 44, "invulnerable": null },
+      "movement": { "walk": 20, "run": null, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "shoot", "weapon": "magnum", "burst": [3, 3], "backwards": false },
+        { "type": "bomb", "damage": 2, "radius": 42, "fuse": 1.25, "every": 3, "carry": null, "self": null },
+        { "type": "melee", "damage": 2, "trigger": 24, "reach": 30, "windup": 0.32, "recover": 0.6 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": true, "backstab": false },
+      "ai": {
+        "sight": { "range": null, "bothWays": false },
+        "hearsShots": true,
+        "alert": 0.45,
+        "aim": 0.4,
+        "recover": 0.9,
+        "reaim": 0.45,
+        "cover": null,
+        "shield": { "time": [0.8, 1.3], "advance": 34 },
+        "forget": 2.2,
+        "enrage": { "belowHp": 8, "timeScale": 0.72, "summon": "worm" }
+      },
+      "interaction": null,
+      "onDeath": "openExit",
+      "animations": { "idle": "idle", "move": "walk", "aim": "aim", "melee": "melee", "die": "die", "shield": "shield", "throw": "toss" }
+    },
+
+    "captive": {
+      "name": "Rab",
+      "title": "a bánya népe",
+      "role": "captive",
+      "faction": "rebels",
+      "mapCode": "M",
+      "about": "Láncon térdel. Kiszabadítható, de egy eltévedt lövés megöli.",
+      "look": {
+        "build": "lesoványodott, kilátszó bordák",
+        "head": "beesett arc, kopaszodó",
+        "hair": "hosszú, bozontos szakáll",
+        "outfit": "szakadt, csíkos rabruha, mezítláb",
+        "gear": ["nyakvas", "csuklóbilincs", "lánc"],
+        "colors": { "skin": "#bca18e", "hair": "#6c655d", "cloth": "#aaa79b", "pants": "#737374", "accent": "#7c7976", "glow": null }
+      },
+      "model": {
+        "mesh": "M",
+        "skeleton": "humanoid",
+        "scale": 0.97,
+        "yaw": 1.02,
+        "attachments": ["link"],
+        "cloth": []
+      },
+      "body": { "hp": 1, "hitHalfWidth": 8, "hitHeight": 33, "invulnerable": null },
+      "movement": { "walk": null, "run": 78, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": null,
+      "interaction": { "action": "free", "time": 0.7, "range": 30 },
+      "onDeath": "countKilled",
+      "animations": { "idle": "bound", "move": "run", "aim": null, "melee": null, "die": "slain", "freed": "freed" }
+    },
+
+    "worm": {
+      "name": "Vakféreg",
+      "title": "a mélység férge",
+      "role": "enemy",
+      "faction": "wild",
+      "mapCode": "C",
+      "about": "Közelről ráront a játékosra, harap, aztán visszahúzódik. Gurulással kikerülhető.",
+      "look": {
+        "build": "hosszú, ízelt, sok lábú",
+        "head": "csáprágós fej, több apró, izzó szem",
+        "hair": null,
+        "outfit": "barna, tüskés kitinpáncél",
+        "gear": [],
+        "colors": { "skin": "#7e6d5f", "hair": null, "cloth": null, "pants": null, "accent": "#95644e", "glow": "#ff3c14" }
+      },
+      "model": {
+        "mesh": "chead",
+        "skeleton": "worm",
+        "scale": 1.05,
+        "yaw": 0.25,
+        "attachments": ["cseg", "cleg"],
+        "cloth": []
+      },
+      "body": { "hp": 1, "hitHalfWidth": 9, "hitHeight": 44, "invulnerable": null },
+      "movement": { "walk": 26, "run": 88, "accel": null, "jump": null, "roll": null, "climb": null },
+      "attacks": [
+        { "type": "bite", "damage": 1, "reach": 13, "recover": 0.5, "retreat": 60 }
+      ],
+      "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
+      "ai": {
+        "sight": { "range": 150, "bothWays": true },
+        "hearsShots": false,
+        "alert": 0,
+        "aim": null,
+        "recover": null,
+        "reaim": null,
+        "cover": null,
+        "shield": null,
+        "forget": 0,
+        "enrage": null
+      },
+      "interaction": null,
+      "onDeath": null,
+      "animations": { "idle": null, "move": null, "aim": null, "melee": null, "die": null }
+    }
+  }
+}

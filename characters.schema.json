@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hamuakna karakterleíró",
+  "description": "Minden karakter ugyanazokból a mezőkből áll. Ami nem értelmezhető rá, az null vagy üres lista.",
+  "type": "object",
+  "required": ["version", "units", "skeletons", "animations", "weapons", "characters"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "units": { "type": "object", "additionalProperties": { "type": "string" } },
+    "skeletons": { "type": "object", "additionalProperties": { "$ref": "#/$defs/skeleton" } },
+    "animations": { "type": "object", "additionalProperties": { "$ref": "#/$defs/animation" } },
+    "weapons": { "type": "object", "additionalProperties": { "$ref": "#/$defs/weapon" } },
+    "characters": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/character" }
+    }
+  },
+  "$defs": {
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "optNumber": { "type": ["number", "null"], "minimum": 0 },
+    "optText": { "type": ["string", "null"] },
+    "optColor": { "type": ["string", "null"], "pattern": "^#[0-9a-f]{6}$" },
+    "range": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+
+    "skeleton": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "bones"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "bones" },
+            "bones": { "description": "A sorrend a csont sorszáma a modellben.", "type": "array", "items": { "type": "string" }, "maxItems": 16, "uniqueItems": true }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "segments", "legsPerSegment"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "segments" },
+            "segments": { "type": "integer", "minimum": 1 },
+            "legsPerSegment": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+
+    "animation": {
+      "type": "object",
+      "required": ["loop", "blend", "about"],
+      "additionalProperties": false,
+      "properties": {
+        "loop": { "type": "boolean" },
+        "blend": { "description": "Átmenet hossza az előző mozdulatból.", "$ref": "#/$defs/positive" },
+        "about": { "type": "string" }
+      }
+    },
+
+    "weapon": {
+      "type": "object",
+      "required": ["name", "mesh", "damage", "bulletSpeed", "bulletLife", "interval", "muzzle"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "mesh": { "type": "string" },
+        "damage": { "$ref": "#/$defs/positive" },
+        "bulletSpeed": { "$ref": "#/$defs/positive" },
+        "bulletLife": { "$ref": "#/$defs/positive" },
+        "interval": { "description": "Két lövés között eltelő idő.", "$ref": "#/$defs/positive" },
+        "muzzle": { "description": "Csőtorkolat a talphoz képest: előre, függőlegesen (felfelé negatív).", "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+
+    "character": {
+      "type": "object",
+      "required": ["name", "title", "role", "faction", "mapCode", "about", "look", "model", "body", "movement", "attacks", "defense", "ai", "interaction", "onDeath", "animations"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "role": { "enum": ["player", "enemy", "boss", "captive"] },
+        "faction": { "enum": ["rebels", "ironCrown", "wild"] },
+        "mapCode": { "description": "A karakter betűje a pályatérképen.", "type": "string", "minLength": 1, "maxLength": 1 },
+        "about": { "type": "string" },
+        "look": { "$ref": "#/$defs/look" },
+        "model": { "$ref": "#/$defs/model" },
+        "body": {
+          "type": "object",
+          "required": ["hp", "hitHalfWidth", "hitHeight", "invulnerable"],
+          "additionalProperties": false,
+          "properties": {
+            "hp": { "type": "integer", "minimum": 1 },
+            "hitHalfWidth": { "description": "A találati doboz fél szélessége.", "$ref": "#/$defs/positive" },
+            "hitHeight": { "$ref": "#/$defs/positive" },
+            "invulnerable": { "description": "Sérthetetlenség találat után.", "$ref": "#/$defs/optNumber" }
+          }
+        },
+        "movement": {
+          "type": "object",
+          "required": ["walk", "run", "accel", "jump", "roll", "climb"],
+          "additionalProperties": false,
+          "properties": {
+            "walk": { "$ref": "#/$defs/optNumber" },
+            "run": { "$ref": "#/$defs/optNumber" },
+            "accel": { "$ref": "#/$defs/optNumber" },
+            "jump": {
+              "type": ["object", "null"],
+              "required": ["up", "forward"],
+              "additionalProperties": false,
+              "properties": {
+                "up": { "description": "Kezdősebesség helyből, felfelé.", "$ref": "#/$defs/positive" },
+                "forward": { "description": "Kezdősebesség futásból: előre, felfelé.", "$ref": "#/$defs/range" }
+              }
+            },
+            "roll": {
+              "type": ["object", "null"],
+              "required": ["time", "speed"],
+              "additionalProperties": false,
+              "properties": {
+                "time": { "$ref": "#/$defs/positive" },
+                "speed": { "description": "Sebesség a gurulás elején, csúcsán és végén.", "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+              }
+            },
+            "climb": {
+              "type": ["object", "null"],
+              "required": ["time"],
+              "additionalProperties": false,
+              "properties": { "time": { "$ref": "#/$defs/positive" } }
+            }
+          }
+        },
+        "attacks": { "type": "array", "items": { "$ref": "#/$defs/attack" } },
+        "defense": {
+          "type": "object",
+          "required": ["cover", "roll", "frontShield", "backstab"],
+          "additionalProperties": false,
+          "properties": {
+            "cover": { "description": "Fedezékben nem találja el lövés.", "type": "boolean" },
+            "roll": { "description": "Gurulás közben nem sebezhető.", "type": "boolean" },
+            "frontShield": { "description": "Őrjáratban és felemelt pajzzsal szemből megfogja a lövést, a bombát nem.", "type": "boolean" },
+            "backstab": { "description": "Őrjárat közben hátulról egy lövés megöli.", "type": "boolean" }
+          }
+        },
+        "ai": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ai" }] },
+        "interaction": {
+          "type": ["object", "null"],
+          "required": ["action", "time", "range"],
+          "additionalProperties": false,
+          "properties": {
+            "action": { "enum": ["free"] },
+            "time": { "$ref": "#/$defs/positive" },
+            "range": { "$ref": "#/$defs/positive" }
+          }
+        },
+        "onDeath": { "enum": ["respawn", "openExit", "countKilled", null] },
+        "animations": {
+          "description": "Játékállapot és a hozzá tartozó mozdulat neve. Az első öt mindenkinél kötelező, a többi szabadon bővíthető.",
+          "type": "object",
+          "required": ["idle", "move", "aim", "melee", "die"],
+          "additionalProperties": { "$ref": "#/$defs/optText" }
+        }
+      }
+    },
+
+    "look": {
+      "type": "object",
+      "required": ["build", "head", "hair", "outfit", "gear", "colors"],
+      "additionalProperties": false,
+      "properties": {
+        "build": { "type": "string" },
+        "head": { "type": "string" },
+        "hair": { "$ref": "#/$defs/optText" },
+        "outfit": { "type": "string" },
+        "gear": { "type": "array", "items": { "type": "string" } },
+        "colors": {
+          "type": "object",
+          "required": ["skin", "hair", "cloth", "pants", "accent", "glow"],
+          "additionalProperties": false,
+          "properties": {
+            "skin": { "$ref": "#/$defs/optColor" },
+            "hair": { "$ref": "#/$defs/optColor" },
+            "cloth": { "$ref": "#/$defs/optColor" },
+            "pants": { "$ref": "#/$defs/optColor" },
+            "accent": { "$ref": "#/$defs/optColor" },
+            "glow": { "description": "A szem fénye.", "$ref": "#/$defs/optColor" }
+          }
+        }
+      }
+    },
+
+    "model": {
+      "type": "object",
+      "required": ["mesh", "skeleton", "scale", "yaw", "attachments", "cloth"],
+      "additionalProperties": false,
+      "properties": {
+        "mesh": { "description": "A modell neve a modellfájlban.", "type": "string" },
+        "skeleton": { "type": "string" },
+        "scale": { "$ref": "#/$defs/positive" },
+        "yaw": { "description": "Mennyire fordul a néző felé.", "type": "number" },
+        "attachments": { "type": "array", "items": { "type": "string" } },
+        "cloth": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "anchor", "points", "segment", "color"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "anchor": { "description": "A csont, amelyhez rögzül.", "type": "string" },
+              "points": { "type": "integer", "minimum": 2 },
+              "segment": { "description": "Két pont távolsága.", "$ref": "#/$defs/positive" },
+              "color": { "$ref": "#/$defs/optColor" }
+            }
+          }
+        }
+      }
+    },
+
+    "attack": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "weapon", "burst", "backwards"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "shoot" },
+            "weapon": { "type": "string" },
+            "burst": { "description": "Lövések száma egy sorozatban: legkevesebb, legtöbb.", "$ref": "#/$defs/range" },
+            "backwards": { "description": "Hátrafelé is tud lőni.", "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "damage", "radius", "fuse", "every", "carry", "self"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "bomb" },
+            "damage": { "$ref": "#/$defs/positive" },
+            "radius": { "$ref": "#/$defs/positive" },
+            "fuse": { "$ref": "#/$defs/positive" },
+            "every": { "description": "Minden hányadik támadás bomba.", "$ref": "#/$defs/optNumber" },
+            "carry": { "description": "Legfeljebb ennyi lehet nála.", "$ref": "#/$defs/optNumber" },
+            "self": {
+              "description": "Mennyit és mekkora körben sebzi a saját dobóját.",
+              "type": ["object", "null"],
+              "required": ["damage", "radius"],
+              "additionalProperties": false,
+              "properties": {
+                "damage": { "$ref": "#/$defs/positive" },
+                "radius": { "$ref": "#/$defs/positive" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "damage", "trigger", "reach", "windup", "recover"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "melee" },
+            "damage": { "$ref": "#/$defs/positive" },
+            "trigger": { "description": "Ennél közelebb kezd ütni.", "$ref": "#/$defs/positive" },
+            "reach": { "$ref": "#/$defs/positive" },
+            "windup": { "$ref": "#/$defs/positive" },
+            "recover": { "$ref": "#/$defs/positive" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "damage", "reach", "recover", "retreat"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "bite" },
+            "damage": { "$ref": "#/$defs/positive" },
+            "reach": { "$ref": "#/$defs/positive" },
+            "recover": { "$ref": "#/$defs/positive" },
+            "retreat": { "description": "Harapás után ilyen gyorsan hátrál.", "$ref": "#/$defs/positive" }
+          }
+        }
+      ]
+    },
+
+    "ai": {
+      "type": "object",
+      "required": ["sight", "hearsShots", "alert", "aim", "recover", "reaim", "cover", "shield", "forget", "enrage"],
+      "additionalProperties": false,
+      "properties": {
+        "sight": {
+          "type": "object",
+          "required": ["range", "bothWays"],
+          "additionalProperties": false,
+          "properties": {
+            "range": { "description": "null: az egész szobát belátja.", "$ref": "#/$defs/optNumber" },
+            "bothWays": { "description": "Hátrafelé is észrevesz.", "type": "boolean" }
+          }
+        },
+        "hearsShots": { "type": "boolean" },
+        "alert": { "description": "Meglepődés, mielőtt támadna.", "$ref": "#/$defs/optNumber" },
+        "aim": { "description": "Célzás az első sorozat előtt.", "$ref": "#/$defs/optNumber" },
+        "recover": { "description": "Szünet a sorozat után, a páncélosnál ez a töltés.", "$ref": "#/$defs/optNumber" },
+        "reaim": { "description": "Célzás a további sorozatok előtt.", "$ref": "#/$defs/optNumber" },
+        "cover": { "description": "Ennyi ideig marad fedezékben.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range" }] },
+        "shield": {
+          "type": ["object", "null"],
+          "required": ["time", "advance"],
+          "additionalProperties": false,
+          "properties": {
+            "time": { "$ref": "#/$defs/range" },
+            "advance": { "description": "Sebesség felemelt pajzzsal.", "$ref": "#/$defs/positive" }
+          }
+        },
+        "forget": { "description": "Ennyi idő után adja fel, ha eltűnik a játékos.", "$ref": "#/$defs/optNumber" },
+        "enrage": {
+          "type": ["object", "null"],
+          "required": ["belowHp", "timeScale", "summon"],
+          "additionalProperties": false,
+          "properties": {
+            "belowHp": { "$ref": "#/$defs/positive" },
+            "timeScale": { "description": "A várakozási idők szorzója dühödten.", "$ref": "#/$defs/positive" },
+            "summon": { "description": "Egyszer megidézett karakter.", "$ref": "#/$defs/optText" }
+          }
+        }
+      }
+    }
+  }
+}
