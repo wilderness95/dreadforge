@@ -231,7 +231,6 @@ const H = { frame: HEAD };
 const EYE = { x: 1.6, y: 2.45, z: 0.76, r: 0.43, turn: 0.2, half: 0.37, tilt: 0.03 };
 // tekintet: mennyire van nyitva a szem fel és le; flat: a felső szemhéj íve (nagyobb = egyenesebb, keményebb)
 export const CALM = { up: 0.115, down: 0.105, flat: 2 };
-export const STERN = { up: 0.07, down: 0.085, flat: 4 };
 // egy pont a szem saját terében: [a halánték felé, fel, kifelé]
 const inEye = (q, s) => {
   const x = q[0] - EYE.x,
@@ -259,8 +258,7 @@ const eyelids = (gaze) =>
 const eyeOpenings = (gaze) => SIDES.map((s) => eyeShape(s, (e) => Math.max(slit(e, gaze).d, -e[2]), 0.02));
 
 // jaw: az állkapocs szélessége; nose: az orr mérete; gaunt: beesett arc; brow: a szemöldökcsont ereje;
-// stern: összevont szemöldök, lefelé hajló, keskeny száj (0–1); scar: sebhely két végpontja
-export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true, stern = 0, gaze = CALM, scar } = {}) {
+export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true, gaze = CALM } = {}) {
   const both = (make) => SIDES.map(make),
     full = 1 - gaunt * 0.35;
   const shapes = [
@@ -277,17 +275,11 @@ export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true
       limb([0.05, 0.62, s * 1.34 * jaw], [1.66, 0.14, s * 0.48 * jaw], 0.38, 0.4, { ...H, k: 0.35 }),
     ]),
     ball([1.35, 0.7, 0], [0.75, 0.6, 0.9 * jaw], { ...H, k: 0.4 }),
-    ball([1.94 + 0.08 * stern, 0.24, 0], [0.42, 0.42, (0.56 + 0.14 * stern) * jaw], { ...H, k: 0.25 }), // állcsúcs
+    ball([1.94, 0.24, 0], [0.42, 0.42, 0.56 * jaw], { ...H, k: 0.25 }), // állcsúcs
     ball([1.86, 1.12, 0], [0.5, 0.58, 0.72], { ...H, k: 0.3 }), // a száj körüli rész
     // szemöldökcsont
     both((s) => [
-      limb(
-        [2.04 + 0.1 * stern, 2.92 - 0.12 * stern, s * 0.2],
-        [1.9 + 0.06 * stern, 3.0 - 0.04 * stern, s * 0.87],
-        0.2 + 0.09 * brow,
-        0.2 + 0.08 * brow,
-        { ...H, k: 0.25 },
-      ),
+      limb([2.04, 2.92, s * 0.2], [1.9, 3.0, s * 0.87], 0.2 + 0.09 * brow, 0.2 + 0.08 * brow, { ...H, k: 0.25 }),
       limb([1.9, 3.0, s * 0.87], [1.2, 2.84, s * 1.46], 0.2 + 0.08 * brow, 0.2, { ...H, k: 0.25 }),
     ]),
   ].flat(9);
@@ -313,26 +305,26 @@ export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true
       // ajkak
       tube(
         [
-          [2.06, 1.2 - 0.06 * stern, -0.48],
-          [2.33, 1.27 - 0.03 * stern, -0.2],
+          [2.06, 1.2, -0.48],
+          [2.33, 1.27, -0.2],
           [2.36, 1.23, 0],
-          [2.33, 1.27 - 0.03 * stern, 0.2],
-          [2.06, 1.2 - 0.06 * stern, 0.48],
+          [2.33, 1.27, 0.2],
+          [2.06, 1.2, 0.48],
         ],
-        0.1 - 0.03 * stern,
-        0.1 - 0.03 * stern,
+        0.1,
+        0.1,
         { ...H, k: 0.08 },
         2,
       ),
       tube(
         [
-          [2.06, 1.1 - 0.06 * stern, -0.44],
-          [2.3, 0.97 + 0.02 * stern, -0.2],
-          [2.3, 0.97 + 0.02 * stern, 0.2],
-          [2.06, 1.1 - 0.06 * stern, 0.44],
+          [2.06, 1.1, -0.44],
+          [2.3, 0.97, -0.2],
+          [2.3, 0.97, 0.2],
+          [2.06, 1.1, 0.44],
         ],
-        0.13 - 0.04 * stern,
-        0.13 - 0.04 * stern,
+        0.13,
+        0.13,
         { ...H, k: 0.08 },
         2,
       ),
@@ -361,11 +353,11 @@ export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true
     carve: [
       tube(
         [
-          [2.12, 1.13 - 0.07 * stern, -0.54],
+          [2.12, 1.13, -0.54],
           [2.44, 1.12, -0.2],
           [2.47, 1.1, 0],
           [2.44, 1.12, 0.2],
-          [2.12, 1.13 - 0.07 * stern, 0.54],
+          [2.12, 1.13, 0.54],
         ],
         0.04,
         0.04,
@@ -376,12 +368,9 @@ export function headShapes({ jaw = 1, nose = 1, gaunt = 0, brow = 1, ears = true
       both((s) =>
         limb([2.28, 1.85, s * 0.46], [1.95, 1.05, s * 0.78], 0.03, 0.03, {
           ...H,
-          k: 0.16 + gaunt * 0.1 + stern * 0.06,
+          k: 0.16 + gaunt * 0.1,
         }),
       ), // redő az orrtól a szájig
-      // függőleges ráncok a szemöldökök között
-      stern && both((s) => limb([2.42, 2.72, s * 0.12], [2.3, 3.12, s * 0.17], 0.035, 0.02, { ...H, k: 0.12 })),
-      scar && limb(...scar, 0.03, 0.03, { ...H, k: 0.06 }),
       ears && both((s) => ball([-0.28, 2.35, s * 1.92], [0.2, 0.32, 0.12], { ...H, k: 0.08 })),
     ]
       .flat(9)
@@ -419,7 +408,7 @@ export const paintEyes =
 
 /* ---------- bőrfestés ---------- */
 export const paintSkin =
-  ({ base, flush = [176, 86, 64], dark = [88, 46, 36], dirt = 0.4, stubble, gaze = CALM, lip = [148, 74, 64], scar }) =>
+  ({ base, flush = [176, 86, 64], dark = [88, 46, 36], dirt = 0.4, stubble, gaze = CALM, lip = [148, 74, 64] }) =>
   (p, n, light, layer, edge = 0) => {
     const [x, y, z] = p;
     let c = mix(base, dark, smooth(0.95, 0.15, light) * 0.72);
@@ -442,10 +431,6 @@ export const paintSkin =
       // ajkak
       const lips = smooth(0.62, 0.45, out) * smooth(0.27, 0.17, Math.abs(q[1] - 1.12)) * smooth(1.9, 2.1, q[0]);
       c = mix(c, lip, lips * 0.75);
-      if (scar) {
-        const near = smooth(0.09, 0.03, limb(...scar, 0).distance(q));
-        c = mix(c, [206, 146, 126], 0.7 * near);
-      }
       // szemhéj és a szempillák vonala
       const e = inEye(q, Math.sign(q[2]) || 1);
       if (e[2] > 0 && Math.abs(e[0]) < 0.6) {

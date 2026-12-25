@@ -311,7 +311,7 @@ export function writeMesh(file, parts) {
     const out = Buffer.alloc(values.length * 2);
     let last = 0;
     values.forEach((v, i) => {
-      const d = v - last,
+      const d = ((v - last) << 16) >> 16, // a nagy ugrás körbefordul, így mindig elfér 16 biten
         z = ((d << 1) ^ (d >> 31)) & 0xffff;
       out[i] = z & 255;
       out[values.length + i] = z >> 8;

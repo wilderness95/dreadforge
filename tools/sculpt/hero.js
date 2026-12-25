@@ -1,5 +1,5 @@
 // Korom: test, ruha, felszerelés; és a külön kezek.
-import { ball, block, chain, clouds, curve, inflate, limb, noise, ring, rod, tube } from './shapes.js';
+import { ball, block, clouds, inflate, limb, noise, ring, rod, tube } from './shapes.js';
 import { band, creases, pulls, stack } from './folds.js';
 import { bump, cloth, leather, metal } from './paint.js';
 import { Layer, sculpt } from './sculpt.js';
@@ -7,26 +7,19 @@ import {
   BONES,
   CANVAS,
   HAND_POSES,
-  HEAD,
   KNIT,
   PAINT,
   SIDES,
   SKIN,
-  STERN,
   addHand,
-  addHead,
   arm,
   armShapes,
-  eyebrows,
   face,
-  faceParts,
   handShapes,
-  headShapes,
   leg,
   local,
   mix,
   onForearm,
-  paintEyes,
   paintSkin,
   shade,
   side,
@@ -34,21 +27,15 @@ import {
   torso,
   weighBody,
 } from './human.js';
-import { beard, hairCap, moustache, paintHair, strands, weighHair } from './hair.js';
+import { addFace, faceParts, heroHead, paintFace } from './hero-head.js';
 
-// sebhely a közelebbi arcán, a járomcsonttól a szája felé
-const scar = [
-  [2.05, 1.98, 1.18],
-  [1.92, 1.22, 0.86],
-];
-const skinTone = { base: [176, 122, 94], dirt: 0.18, stubble: [62, 45, 39], gaze: STERN, lip: [138, 82, 68], scar };
+const skinTone = { base: [176, 122, 94], dirt: 0.18 };
 const both = (make) => SIDES.map(make).flat(9);
 
 export function buildHero() {
   const trunk = new Layer(null, { hidden: true }).add(torso(1));
-  const head = headShapes({ jaw: 1.18, nose: 0.85, brow: 1.7, gaunt: 0.5, stern: 1, gaze: STERN, scar, ears: false });
-  const skin = addHead(new Layer(paintSkin(skinTone)).over(trunk).add(armShapes(1), 0.4), head);
-  const eyes = new Layer(paintEyes([62, 80, 90], STERN)).add(head.eyes, 0);
+  const skin = addFace(new Layer(paintFace(paintSkin(skinTone))).over(trunk).add(armShapes(1), 0.4));
+  const { eyes, brows, whiskers, hair } = heroHead(skin);
 
   /* ---------- trikó ---------- */
   const neckline = [ball([2.2, 33.9, 0], [3.1, 3.7, 2.15]), ball([-1.4, 35.2, 0], [4, 3.2, 2.5])],
@@ -357,115 +344,6 @@ export function buildHero() {
     }
   }
 
-  /* ---------- haj, szakáll ---------- */
-  const solids = [...torso(1).flat(9), ...head.shapes.flat(9), ...armShapes(1).slice(0, 4)];
-  const solid = (p) => Math.min(...solids.map((shape) => shape.distance(p)));
-  const roots = [];
-  for (const [count, at] of [
-    [17, (a) => [1.25 - a * a * 0.74, 0.56 - Math.abs(a) ** 2.4 * 0.34, a * 0.95]],
-    [15, (a) => [1.0 - a * a * 0.6, 0.85 - a * a * 0.5, a * 1.0]], // hajvonal, halántéktól halántékig
-    [15, (a) => [0.55 - a * a * 0.4, 1 - a * a * 0.62, a * 1.05]],
-    [13, (a) => [-0.35 - (1 - a * a) * 0.3, 0.8 - a * a * 0.75, a * 1.05]],
-    [11, (a, i) => [-1, 0.1 - 0.3 * (i % 2), a * 0.9]],
-  ])
-    for (let i = 0; i < count; i++) roots.push(at((i / (count - 1) - 0.5) * 2, i));
-  const hair = hairCap(new Layer(paintHair([20, 15, 15], [98, 70, 54]), { weigh: weighHair }), skin, 0.3, -0.34)
-    .add(strands({ roots, solid, length: 11.4, width: 0.36, seed: 11, wave: 0.3, clumps: 13 }), 0.2)
-    .add(
-      strands({
-        roots: roots.filter((_, i) => i % 2 === 0),
-        solid,
-        length: 12,
-        width: 0.2,
-        seed: 23,
-        lift: 0.3,
-        wave: 0.5,
-        clumps: 17,
-      }),
-      0.12,
-    )
-    .add(
-      strands({
-        roots: roots.filter((_, i) => i % 5 === 1),
-        solid,
-        length: 9.5,
-        width: 0.11,
-        seed: 41,
-        lift: 0.5,
-        wave: 0.8,
-      }),
-      0.06,
-    );
-  // néhány kiszabadult tincs a halántéknál
-  for (const s of SIDES)
-    for (const [points, width, tone] of [
-      [
-        [
-          [1.5, 4.2, 1.15],
-          [1.9, 3.8, 1.5],
-          [1.75, 3, 1.74],
-          [1.35, 1.7, 1.8],
-          [1.4, 0.3, 1.74],
-          [1.7, -0.9, 1.6],
-        ],
-        0.13,
-        1.1,
-      ],
-      [
-        [
-          [1.1, 4.3, 1.4],
-          [1.45, 3.6, 1.82],
-          [1.0, 2.3, 1.98],
-          [0.7, 0.6, 1.95],
-          [0.9, -0.9, 1.86],
-          [0.7, -2.1, 1.8],
-        ],
-        0.17,
-        0.85,
-      ],
-      [
-        [
-          [0.8, 4.2, 1.55],
-          [0.9, 3.3, 1.95],
-          [0.4, 1.9, 2.1],
-          [0.2, 0.1, 2.12],
-          [0.35, -1.6, 2.2],
-        ],
-        0.2,
-        0.75,
-      ],
-    ]) {
-      const path = curve(
-        points.map(([x, y, z]) => [x, y, s * z]),
-        4,
-      );
-      hair.add(
-        chain(
-          path,
-          path.map((_, i) => Math.max(0.05, width * (1 - (i / path.length) ** 2))),
-          { frame: HEAD, k: 0.03, tone },
-        ),
-      );
-    }
-  const rigid = { weigh: () => [4, 4, 1] };
-  const brows = new Layer(paintHair([30, 21, 18], [70, 50, 40]), rigid).add(
-    eyebrows(
-      skin,
-      [
-        [2.5, 2.66, 0.26],
-        [2.45, 2.78, 0.56],
-        [2.3, 2.92, 0.98],
-        [1.8, 2.86, 1.38],
-      ],
-      0.095,
-      0.045,
-    ),
-  );
-  const whiskers = beard(new Layer(paintHair([26, 18, 16], [120, 82, 58]), rigid), skin, {
-    thick: 0.13,
-    front: 0.75,
-  }).add(moustache(0.085));
-
   const inHead = (p, m = 0) => p[1] > 34.4 + m || (p[1] > 24.5 + m && p[0] < -1.9 - m && Math.abs(p[2]) < 3.8 - m);
   const inHand = ([x, y, z]) => y > 7.25 && y < 13 && Math.hypot(x, z) < 3;
   const wrist = (p) => SIDES.some((s) => inHand(local(s > 0 ? 6 : 8, p)));
@@ -513,7 +391,7 @@ export function buildHero() {
           [-6.6, 24, -4.4],
           [4, 42.6, 4.4],
         ],
-        cell: 0.115,
+        cell: 0.1,
         owns: (p) => inHead(p) && !face(p, 0.12),
       },
       ...faceParts,

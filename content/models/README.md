@@ -23,7 +23,7 @@ npm run models
 Csak egy részét is lehet, például `npm run models captive` vagy `npm run models weapons`.
 
 - `models.js`: melyik modellt melyik függvény faragja; új modellt ide kell felvenni
-- `hero.js`: Korom és a kezei; `captive.js`: a rab
+- `hero.js`: Korom teste, ruhája és a kezei; `hero-head.js`: a feje; `captive.js`: a rab
 - `guard.js`: az Őr; `heavy.js`: a Páncélos; `overseer.js`: a Felvigyázó
 - `driver.js`: a hajcsár; `survivor.js`: a két túlélő; `hound.js`: a véreb; `wraith.js`: a falrém
 - `forgemaster.js`: a Kohómester; `lurker.js`: a lápi rém és a Lápanya; `scorpion.js`: a skorpió és a Skorpiókirálynő; `yeti.js`: a hórém és a Jégszarvú
@@ -40,7 +40,7 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `gear.js`: egyenruha, páncéllemezek, bakancs, kesztyű; `folds.js`: ruharedők; `paint.js`: szövet, bőr, fém, festett páncél színezése
 - `shapes.js`: alapformák; `sculpt.js`: a felület kiszámítása és a fájl írása
 
-Korom arca: a `headShapes` beállításai a `hero.js` elején (állkapocs, orr, szemöldökcsont, szigorúság, sebhely), a tekintete a `human.js`-ben (`STERN`). A páncélok lepattogzott éleit a játék rajzolja (17-es anyag, `src/render/shaders/mesh.js`).
+Korom feje külön fájl, a `hero-head.js`: az arc formái (`mass`, `nose`, `mouth`, `folds`), a szeme (`EYE`), a szemöldöke és a borostája (`inBrow`, `inBeard`), a haja és a kiszabadult tincsek (`LOOSE`). A többi ember arca a `human.js` `headShapes` függvényéből készül. A páncélok lepattogzott éleit a játék rajzolja (17-es anyag, `src/render/shaders/mesh.js`).
 
 A pallók (`wood-deck`, `steel-deck`) és a sín (`rail`) 24 egységenként ismétlődnek, a méretüket ne változtasd. A sok példányban látszó modelleknél a `finish` utolsó száma (a rács finomsága) maradjon 0,25 és 0,45 között, különben lassul a terem betöltése.
 
