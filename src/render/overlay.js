@@ -9,6 +9,10 @@ import { game } from '../core/state.js';
 import { isShouting } from '../game/speech.js';
 import { inRoom } from '../world/grid.js';
 
+// a vászonra írt betűket a böngésző csak az első használatkor töltené le: addig más betűvel villanna fel a szöveg
+for (const font of ['500 8px "Saira Condensed"', '700 8px "Saira Condensed"', '11px "Saira Stencil One"'])
+  document.fonts?.load(font).catch(() => {});
+
 const canvas = $('u');
 const ctx = canvas.getContext('2d');
 
