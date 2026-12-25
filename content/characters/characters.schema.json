@@ -185,6 +185,7 @@
             "hit": { "description": "Eltalálta Koromot.", "$ref": "#/$defs/lines" },
             "beat": { "description": "Rabot ver.", "$ref": "#/$defs/lines" },
             "friendly": { "description": "A saját társa lőtte meg.", "$ref": "#/$defs/lines" },
+            "drum": { "description": "Meggyulladt mellette egy olajoshordó.", "$ref": "#/$defs/lines" },
             "beaten": { "description": "Őt verik.", "$ref": "#/$defs/lines" },
             "greet": { "description": "Túlélő: Korom a közelbe ér.", "$ref": "#/$defs/lines" },
             "afraid": { "description": "Túlélő: Korom embert ölt.", "$ref": "#/$defs/lines" },

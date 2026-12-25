@@ -213,7 +213,8 @@
         "spot": ["Ott van!", "Korom! Lőjétek!", "Állj, szökevény!"],
         "hit": ["Haha! Ennyit tudsz?", "Fájt, mi?", "Ez a hős?"],
         "beat": ["Kelj fel, féreg!", "Dolgozz!", "Ez a tiéd!"],
-        "friendly": ["Hé! Engem találtál el!", "Nyisd ki a szemed!", "Ne rám, te barom!"]
+        "friendly": ["Hé! Engem találtál el!", "Nyisd ki a szemed!", "Ne rám, te barom!"],
+        "drum": ["A hordó! Futás!", "Ez mindjárt robban!"]
       },
       "interaction": null,
       "onDeath": null,
@@ -268,7 +269,8 @@
         "spot": ["Morzsa…", "Eltaposlak!"],
         "hit": ["Hahaha! Porszem!", "Még! Könyörögj!"],
         "beat": ["Gyenge.", "Csend legyen!"],
-        "friendly": ["Ki lőtt rám?!", "Vak vagy?"]
+        "friendly": ["Ki lőtt rám?!", "Vak vagy?"],
+        "drum": ["Hátra!"]
       },
       "interaction": null,
       "onDeath": null,
@@ -322,7 +324,8 @@
         "spot": ["Vissza a láncra!", "Gyere csak, kutya!", "Megnyúzlak!"],
         "hit": ["Haha! Ugrálj!", "Táncolj, Korom!"],
         "beat": ["Húzd, mocsok!", "Nem hallom, hogy sírsz!", "Gyorsabban!"],
-        "friendly": ["Ki volt az?!", "Rám lőttél?"]
+        "friendly": ["Ki volt az?!", "Rám lőttél?"],
+        "drum": ["El onnan!", "Ég az olaj!"]
       },
       "interaction": null,
       "onDeath": null,

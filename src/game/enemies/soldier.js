@@ -13,6 +13,7 @@ import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
 import { shout, speak } from '../speech.js';
 import { inRoom, wallBetween } from '../../world/grid.js';
+import { fleeSpeed, holdsFire } from './caution.js';
 import { burstOf, callForHelp, meet, pace, throwsOf } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
 import { beatCaptive } from './taunts.js';
@@ -44,6 +45,12 @@ export function updateSoldier(e, dt) {
     e.st = 'pat';
     e.t = 1;
     return;
+  }
+  const flees = e.st !== 'fire' && fleeSpeed(e, dt);
+  if (flees) {
+    e.dir = Math.sign(flees);
+    step(e, Math.abs(flees), e.dir, dt);
+    return anim(e, 'walk', dt);
   }
   duck(e, dt);
   const clip = (e.k === 'J' ? whipFight : gunFight)(e, dt, s, Math.abs(dx));
@@ -201,6 +208,11 @@ function gunFight(e, dt, s, distance) {
         e.t = 1 * fast;
         SFX.grab();
         return 'toss';
+      }
+      if (holdsFire(e, dt)) {
+        if (!canGo(e, -e.dir, 14)) return 'aim';
+        step(e, -movement.walk, e.dir, dt); // hátrál
+        return 'walk';
       }
       e.st = 'fire';
       e.b = burstLength(burstOf(e) ?? shooting.burst);

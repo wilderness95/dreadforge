@@ -16,7 +16,7 @@ export const BREAKABLES = {
   // Láda: golyó, ütés és robbanás is széttöri, addig megfogja a lövéseket.
   [BOX]: { hp: 1, height: 34, width: 11 },
   // Függő teher: a láncát kell eltalálni. clear: ennyivel lóg a padló fölött
-  [LOAD]: { damage: 6, self: 2, width: 17, height: 26, clear: 54, longest: 64 },
+  [LOAD]: { damage: 6, self: 2, width: 17, height: 26, clear: 54, longest: 76 },
 };
 
 // Mi van a ládában: weight = milyen gyakran; needs = csak akkor, ha ez a fegyver megvan. A null üres láda.
