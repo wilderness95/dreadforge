@@ -36,6 +36,7 @@ export function shootBreakable(b, from = b.x) {
       return true;
     }
     if (b.y > e.y || b.y < e.y - height || right < e.x - width || left > e.x + width) continue;
+    if ((e.x - from) * Math.sign(b.vx) < 0) continue; // aki a túlsó felénél áll, annak a háta mögött van
     damageBreakable(e, b.damage, Math.sign(b.vx), b.who);
     return true;
   }

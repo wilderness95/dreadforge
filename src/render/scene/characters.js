@@ -32,7 +32,7 @@ function addPlayer() {
   const p = game.player,
     dead = p.st === 'dead',
     cov = p.st === 'cover';
-  const bl = p.inv > 0.09 && !dead && p.st !== 'roll' ? 0.6 + 0.4 * Math.sin(game.time * 30) : 1;
+  const bl = p.inv > 0.09 && !dead && p.st !== 'roll' ? 0.82 + 0.18 * Math.sin(game.time * 30) : 1;
   // a vízesés mögé lépve elfordul, és elnyeli a sötét
   const depth = p.z || 0,
     turn = p.turn || 0,

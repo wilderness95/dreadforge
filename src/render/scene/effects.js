@@ -22,7 +22,7 @@ export function addEffects() {
 
 const MARKS = {
   hole: { color: [10, 8, 7], strength: 1, flat: 1 },
-  blood: { color: [58, 6, 4], strength: 0.85, flat: 1.25 },
+  blood: { color: [24, 3, 2], strength: 0.82, flat: 1.25 },
   scorch: { color: [9, 7, 6], strength: 0.72, flat: 0.8 },
 };
 
