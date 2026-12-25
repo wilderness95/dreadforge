@@ -7,8 +7,10 @@ import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
+import { drawDepths } from './depths.js';
 
 export function addEnvironment(room) {
+  drawDepths(room);
   addTorches(room);
   addGlows(room);
   for (const fall of room.falls) addWaterfall(fall, THEMES[room.theme].water);

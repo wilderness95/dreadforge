@@ -65,7 +65,11 @@ function alongEdges(room, hanging, share, seed, found) {
     for (let x = 0; x <= ROOM_W; x += 2) {
       const c = Math.floor((x + room.ox) / TILE),
         isEdge = x < ROOM_W && rock(c, r) && !rock(c, r + (hanging ? 1 : -1)),
-        n = isEdge ? noise((x + room.ox) / (hanging ? 13 : 17), r, room.seed + seed + hanging) : 0,
+        // a hidak alján nem nő semmi
+        n =
+          isEdge && !(hanging && room.bridges.has(c + ',' + r))
+            ? noise((x + room.ox) / (hanging ? 13 : 17), r, room.seed + seed + hanging)
+            : 0,
         grows = n > 1 - share;
       if (grows && from < 0) from = x;
       if (grows || from < 0) continue;
@@ -110,7 +114,10 @@ function addWires(room, put) {
     for (let k = 0; k < 13; k += 4) {
       const c = room.rx * 16 + k,
         r = room.ry * 9 + row;
-      if (![0, 1, 2, 3].every((i) => isFloor(c + i, r) && rock(c + i, r - 3))) continue;
+      if (
+        ![0, 1, 2, 3].every((i) => isFloor(c + i, r) && rock(c + i, r - 3) && !room.bridges.has(c + i + ',' + (r - 3)))
+      )
+        continue;
       for (let i = 0; i < 3; i++)
         put('wire', k * TILE + 4 + i * 3, row * TILE - 48, {
           w: 62 + hash(k, row, room.seed + i) * 28 - i * 3,
@@ -120,6 +127,10 @@ function addWires(room, put) {
         });
     }
 }
+
+// a mélység fölött szabadon marad a kilátás
+const overDepth = ({ openings }, x, y) =>
+  openings.some((o) => o.w < ROOM_W / 2 && Math.abs(x - o.x) < o.w + 6 && y > o.y - o.h + 6 && y - 48 < o.y + o.h - 6);
 
 export function autoDecor(room) {
   // ahol varied: true, ott termenként máshová esnek az oszlopok, fák
@@ -159,7 +170,7 @@ export function autoDecor(room) {
       const isBy = (sign, distance) =>
         game.entities.some((e) => e.k === sign && Math.abs(room.ox + x + 12 - e.x) < distance && e.y === room.oy + y);
       const byLair = isBy('F', 44); // a Falrém hasadéka is szabadon látsszon
-      if (!byFall && !byLair && !isBy('X', 40)) THEMES[room.theme].decorate(spot);
+      if (!byFall && !byLair && !isBy('X', 40) && !overDepth(room, x + 12, y)) THEMES[room.theme].decorate(spot);
       if (!byLair) addTorch(room, spot);
       addRock(spot, spot.h);
     }

@@ -82,6 +82,22 @@ import {
   buildSkullPost,
   buildTent,
 } from './scenery/canyon.js';
+import {
+  buildAirship,
+  buildBigCog,
+  buildBucket,
+  buildCrawler,
+  buildCrawlerWheel,
+  buildFanBlades,
+  buildFanRing,
+  buildHoistChain,
+  buildPistonCase,
+  buildPistonRod,
+  buildSmallCog,
+  buildStrider,
+  buildStriderLeg,
+  buildTitan,
+} from './scenery/depths.js';
 import { buildCell, buildHoard, buildKennel, buildRack, buildThrone } from './scenery/fortress.js';
 import {
   buildBoiler,
@@ -276,4 +292,18 @@ export const MODELS = {
   'scenery/snow/cairn': buildCairn,
   'scenery/snow/ice-shards': buildIceShards,
   'scenery/snow/spears': buildSpears,
+  'scenery/depths/big-cog': buildBigCog,
+  'scenery/depths/small-cog': buildSmallCog,
+  'scenery/depths/fan-ring': buildFanRing,
+  'scenery/depths/fan-blades': buildFanBlades,
+  'scenery/depths/bucket': buildBucket,
+  'scenery/depths/hoist-chain': buildHoistChain,
+  'scenery/depths/piston-case': buildPistonCase,
+  'scenery/depths/piston-rod': buildPistonRod,
+  'scenery/depths/titan': buildTitan,
+  'scenery/depths/airship': buildAirship,
+  'scenery/depths/crawler': buildCrawler,
+  'scenery/depths/crawler-wheel': buildCrawlerWheel,
+  'scenery/depths/strider': buildStrider,
+  'scenery/depths/strider-leg': buildStriderLeg,
 };

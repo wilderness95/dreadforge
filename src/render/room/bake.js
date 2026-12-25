@@ -8,6 +8,8 @@ import { cell } from '../../world/grid.js';
 import { bindTexture, createTexture, gl, useProgram } from '../gl.js';
 import { drawModel } from '../mesh.js';
 import { meshPass } from '../shadow.js';
+import { ROOM_W } from '../../core/constants.js';
+import { OPENINGS } from './depths.js';
 import { SHADOW_SIZE, createGBuffer, createShadowMap } from '../targets.js';
 import { view } from '../view.js';
 
@@ -82,7 +84,7 @@ const PATTERNS = ['rock', 'brick', 'root', 'strata'];
 export const rockOf = (theme) => 'rock' + PATTERNS.indexOf(THEMES[theme].rock.pattern);
 export const isRock = (name) => /^rock\d$/.test(name);
 
-function drawRock({ ox, oy, theme }) {
+function drawRock({ ox, oy, theme, openings, bridges }) {
   const { cols, rows } = game,
     { rock, backdrop: scenery } = THEMES[theme],
     closed = closedCells(),
@@ -92,6 +94,7 @@ function drawRock({ ox, oy, theme }) {
     for (let x = 0; x < cols; x++) {
       pixels[(y * cols + x) * 4] = cell(x, y) === '#' ? 255 : 0;
       pixels[(y * cols + x) * 4 + 1] = closed.has(x + ',' + y) ? 255 : 0;
+      pixels[(y * cols + x) * 4 + 2] = bridges.has(x + ',' + y) ? 255 : 0;
     }
   const u = useProgram(rockOf(theme));
   const map = createTexture(cols, rows, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
@@ -108,6 +111,10 @@ function drawRock({ ox, oy, theme }) {
   gl.uniform4f(u.uCover, ...rock.cover, rock.coverAmount);
   gl.uniform1f(u.uNear, rock.near);
   gl.uniform1f(u.uIce, rock.ice);
+  const holes = new Float32Array(OPENINGS * 4);
+  openings.forEach(({ x, y, w, h }, i) => holes.set([ox + x, oy + y, w, h], i * 4));
+  gl.uniform4fv(u.uHole, holes);
+  gl.uniform1f(u.uWide, openings.some(({ w }) => w > ROOM_W / 2) ? 1 : 0);
   gl.uniform1f(u.uSky, sky ? 1 : 0);
   if (sky) bindTexture(u.uX, sky, 1);
   gl.bindVertexArray(view.emptyVao);

@@ -150,4 +150,20 @@ export const MODEL_FILES = {
   cairn: 'scenery/snow/cairn', // Kőhalom szalagokkal
   iceShards: 'scenery/snow/ice-shards', // Jégkristály
   spears: 'scenery/snow/spears', // Lándzsák, pajzs
+
+  // A mélység óriásai: a termek mögött mozognak
+  bigCog: 'scenery/depths/big-cog', // Óriás fogaskerék
+  smallCog: 'scenery/depths/small-cog', // … a kisebb
+  fanRing: 'scenery/depths/fan-ring', // Szellőző torka
+  fanBlades: 'scenery/depths/fan-blades', // … lapátjai
+  bucket: 'scenery/depths/bucket', // Ércfelvonó vödre
+  hoistChain: 'scenery/depths/hoist-chain', // … lánca
+  pistonCase: 'scenery/depths/piston-case', // Dugattyú hengere
+  pistonRod: 'scenery/depths/piston-rod', // … rúdja
+  titan: 'scenery/depths/titan', // Vaskoloszus
+  airship: 'scenery/depths/airship', // Léghajó
+  crawler: 'scenery/depths/crawler', // Kerekes erőd
+  crawlerWheel: 'scenery/depths/crawler-wheel', // … kanálkereke
+  strider: 'scenery/depths/strider', // Lápi óriás
+  striderLeg: 'scenery/depths/strider-leg', // … lába
 };

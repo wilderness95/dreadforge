@@ -20,6 +20,13 @@ export default {
   crystal: [96, 220, 255],
   varied: true,
 
+  depths: {
+    share: 0.62,
+    light: [120, 150, 190],
+    haze: [44, 50, 60],
+    kinds: [{ prop: 'oreHoist' }, { prop: 'bigGears', s: 0.95 }, { prop: 'bigFan', s: 0.9 }],
+  },
+
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     if (k % 5 === 2 && spot.nextIsFloor && k < 15) {

@@ -1,6 +1,7 @@
 // Ide gyűjtjük, mi látszik a képkockán: fények, modellek, figurák. A menetek (passes.js) innen rajzolnak.
 import { game } from '../../core/state.js';
 import { drawModel } from '../mesh.js';
+import { view } from '../view.js';
 
 export const lights = [];
 export const draws = [];
@@ -16,4 +17,7 @@ export const addLight = (x, y, r, c = [255, 150, 72], a = 1, z = 10) =>
 
 export const addDraw = (draw) => draws.push(draw);
 export const addModel = (name, matrix, options) => draws.push(() => drawModel(name, matrix, options));
+// ami olyan messze van, hogy az árnyéka már nem számít
+export const addFarModel = (name, matrix, options) =>
+  draws.push(() => view.shadowPass || drawModel(name, matrix, options));
 export const addFigure = (figure) => figures.push(figure);

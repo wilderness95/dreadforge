@@ -57,6 +57,7 @@ const SPECIAL = {
 
 export function placeProp(room, p) {
   const def = PROPS[p.prop];
+  if (def?.opening) return void room.depths.push(fullProp(p)); // képkockánként mozog: scene/depths.js
   if (!def) return console.error(`${game.level.name}: nincs ilyen dísz: ${p.prop}`);
   (SPECIAL[p.prop] ?? addPropModel)(room, fullProp(p), def);
 }

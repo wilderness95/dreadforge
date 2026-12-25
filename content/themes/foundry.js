@@ -24,6 +24,19 @@ export default {
   varied: true,
   windowLight: [190, 92, 40],
 
+  depths: {
+    share: 0.72,
+    light: [255, 108, 34],
+    haze: [74, 46, 36],
+    kinds: [
+      { prop: 'pistons' },
+      { prop: 'slagFall' },
+      { prop: 'bigGears' },
+      { prop: 'oreHoist' },
+      { prop: 'bigFan', s: 0.9 },
+    ],
+  },
+
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     if (k % 6 === 1) put('scol', x + 11, y, { yaw: h * 5 });

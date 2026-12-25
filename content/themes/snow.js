@@ -38,6 +38,21 @@ export default {
   crystal: [130, 205, 255],
   torch: { prop: 'campfire', every: 7, at: 5 },
 
+  depths: {
+    share: 0.66,
+    light: [130, 180, 240],
+    haze: [92, 108, 134],
+    sky: [0.006, 0.012, 0.024],
+    kinds: [
+      { prop: 'airship', s: 0.85 },
+      { prop: 'titan', awake: 0 },
+    ],
+    inside: [
+      { prop: 'titan', awake: 0 },
+      { prop: 'bigFan', s: 0.9 },
+    ],
+  },
+
   varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;

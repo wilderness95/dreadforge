@@ -6,6 +6,7 @@ import { freeRoom } from '../targets.js';
 import { view } from '../view.js';
 import { bakeSteps } from './bake.js';
 import { autoDecor } from './decor.js';
+import { addDepths, bridgesOver, openingsOf, spoils } from './depths.js';
 import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
 import { isInWay, ownProps, placeProp } from './props.js';
 
@@ -65,11 +66,18 @@ export function planRoom(rx, ry) {
     tubes: [],
     falls: [], // vízesések
     crystals: [], // a titkos kamrákban
+    depths: [], // a hátsó fal mögött mozgó óriások
   };
   const own = ownProps(room);
   room.falls = findWaterfalls(room, own, isBare);
   room.secret = secretFloors(room.falls);
-  room.scattered = isBare ? [] : autoDecor(room).filter((p) => !own.some((big) => isInWay(p, big)));
+  const giants = isBare ? [] : addDepths(room, own);
+  room.openings = openingsOf([...giants, ...own]);
+  room.bridges = bridgesOver(room);
+  room.scattered = isBare
+    ? []
+    : autoDecor(room).filter((p) => !own.some((big) => isInWay(p, big)) && !room.openings.some((o) => spoils(p, o)));
+  room.scattered.push(...giants);
   room.props = [...room.scattered, ...own];
   return room;
 }

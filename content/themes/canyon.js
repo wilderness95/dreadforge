@@ -41,6 +41,15 @@ export default {
   windowLight: [190, 100, 50],
   torch: { prop: 'brazier', every: 7, at: 0 },
 
+  depths: {
+    share: 0.66,
+    light: [255, 150, 70],
+    haze: [150, 98, 66],
+    sky: [0.03, 0.0085, 0.005],
+    kinds: [{ prop: 'crawler' }, { prop: 'airship', s: 0.8 }, { prop: 'titan', awake: 0 }],
+    inside: [{ prop: 'oreHoist' }, { prop: 'titan', awake: 0 }],
+  },
+
   varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;

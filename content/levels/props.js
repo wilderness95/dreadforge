@@ -17,12 +17,29 @@
 //   light        fénye: { up, r (sugár), color, a (erősség), z (mennyivel van a modell előtt) }
 //   half         a szélessége fele, ha nagyobb 6-nál
 //   clear        ilyen magasan nem tesz mellé, elé, mögé semmit a gép, ha ezt kézzel letették
+//   models       ha több modellből áll
+//   opening      a mélységben mozgó óriások nyílása a hátsó falban (fél szélesség, fél magasság); feet: a lába ennyivel lejjebb
 //   marker       true: magában nem látszik, az editor jelet rajzol a helyére
 //   box          (p) => [bal, felső, jobb, alsó] a helyéhez mérve: az editor kijelölőkerete, ha nincs modellje
 // Ami több egy modellnél (fény, falragasz, víz), annak a rajzolása: src/render/room/props.js
 import { POSTER_TEXTS } from '../textures/poster-texts.js';
 
 export const LINK = 3.1; // egy láncszem magassága
+
+// opening: ekkora nyílást vág a közeli hátsó falba (fél szélesség, fél magasság), hogy látsszon; models: a részei;
+// feet: a földön jár, a lába ennyivel van a közepe alatt
+const giant = (name, models, opening, fields, more) => ({
+  ...more,
+  name,
+  group: 'Mélység',
+  on: 'wall',
+  z: -36,
+  adjust: ['s'],
+  models,
+  opening,
+  fields,
+  box: ({ s }) => [-Math.min(90, opening[0]) * s, -opening[1] * s, Math.min(90, opening[0]) * s, opening[1] * s],
+});
 
 export const PROPS = {
   barrel: { name: 'Hordó', group: 'Tárgyak', model: 'barrel', on: 'floor', z: -13 },
@@ -420,6 +437,19 @@ export const PROPS = {
     light: { up: 8, r: 54, color: [130, 190, 255], a: 0.7 },
   },
   spears: { name: 'Lándzsák, pajzs', group: 'Hó', model: 'spears', on: 'floor', z: -14 },
+
+  // A mélység óriásai: a hátsó fal mögött mozognak, a rajzuk: src/render/scene/depths.js
+  bigGears: giant('Óriás fogaskerekek', ['bigCog', 'smallCog'], [66, 44]),
+  bigFan: giant('Óriás szellőző', ['fanRing', 'fanBlades'], [40, 38]),
+  oreHoist: giant('Ércfelvonó', ['bucket', 'hoistChain'], [34, 116]),
+  pistons: giant('Dugattyúk', ['pistonCase', 'pistonRod'], [58, 48]),
+  slagFall: giant('Salakfolyam', [], [26, 116]),
+  titan: giant('Vaskoloszus', ['titan'], [54, 50], {
+    awake: { name: 'A szeme', options: ['Kihunyt', 'Izzik'], value: 1 },
+  }),
+  airship: giant('Léghajó', ['airship'], [200, 34]),
+  crawler: giant('Kerekes erőd', ['crawler', 'crawlerWheel'], [200, 40], {}, { feet: 26 }),
+  strider: giant('Lápi óriás', ['strider', 'striderLeg'], [200, 52], {}, { feet: 50 }),
 };
 
 // Egy dísz minden értéke: amit a pályafájl nem mond meg, azt a jegyzék adja.

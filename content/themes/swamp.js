@@ -41,6 +41,15 @@ export default {
   crystal: [110, 255, 170],
   torch: null,
 
+  depths: {
+    share: 0.6,
+    light: [120, 220, 150],
+    haze: [96, 134, 110],
+    sky: [0.008, 0.021, 0.016], // a távoli köd színe, erre fakulnak a messze járók
+    kinds: [{ prop: 'strider', s: 0.95 }],
+    inside: [{ prop: 'titan', awake: 0 }],
+  },
+
   varied: true,
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;

@@ -3,16 +3,23 @@
 // kőzet, vagy a stílus távoli tájképe (content/textures/backdrops.js). A színek a content/themes/ fájljaiból jönnek.
 import { HEADER, NOISE } from './common.js';
 
+export const BRIDGE = 10; // a mélység fölött átfutó hidak vastagsága (room/depths.js)
+
 export const fragment = `${HEADER}
 in vec2 uv;uniform vec2 uC,uMS;uniform sampler2D uM,uX;uniform float uSd;uniform vec3 uDark,uLight,uFarD,uFarL;
 // uGrow: moha a kövön, uCover: ami a felfelé néző lapokra rakódik (hó, homok); a: mennyi
-uniform vec4 uGrow,uCover;uniform float uNear,uIce,uSky;
+uniform vec4 uGrow,uCover;uniform float uNear,uIce,uSky,uWide;
+// uHole: nyílások a közeli hátsó falban (közép, fél méretek), mögöttük a mélység óriásai mozognak; uWide: átvonul-e valami
+uniform vec4 uHole[2];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 ${NOISE}
 float sol(vec2 c){if(c.x<0.||c.y<0.||c.x>=uMS.x||c.y>=uMS.y)return 1.;return textureLod(uM,(c+.5)/uMS,0.).r;}
 // zárt-e a hely: ott a tájkép helyett szikla a háttér
 float shut(vec2 c){return c.x<0.||c.y<0.||c.x>=uMS.x||c.y>=uMS.y?1.:textureLod(uM,(c+.5)/uMS,0.).g;}
-float sdf(vec2 p){vec2 c=floor(p/24.);float s=70.,a=70.;for(int j=-2;j<3*uOne;j++)for(int i=-2;i<3*uOne;i++){vec2 k=c+vec2(i,j),q=k*24.;float d=length(max(max(q-p,p-q-24.),0.));if(sol(k)>.5)s=min(s,d);else a=min(a,d);}return s>0.?s:-a;}
+// keskeny híd: a csempének csak a felső ${BRIDGE} képpontja kő, alatta át lehet látni
+float thin(vec2 c){return c.x<0.||c.y<0.||c.x>=uMS.x||c.y>=uMS.y?0.:textureLod(uM,(c+.5)/uMS,0.).b;}
+float box(vec2 p,vec2 q,vec2 h){return length(max(max(q-p,p-q-h),0.));}
+float sdf(vec2 p){vec2 c=floor(p/24.);float s=70.,a=70.;for(int j=-2;j<3*uOne;j++)for(int i=-2;i<3*uOne;i++){vec2 k=c+vec2(i,j),q=k*24.;float t=thin(k)>.5?${BRIDGE}.:24.;if(sol(k)>.5){s=min(s,box(p,q,vec2(24,t)));if(t<24.)a=min(a,box(p,q+vec2(0,t),vec2(24,24.-t)));}else a=min(a,box(p,q,vec2(24)));}return s>0.?s:-a;}
 float lumps(vec2 p,float s){vec2 g=floor(p),f=fract(p);float m=9.;for(int j=-1;j<2*uOne;j++)for(int i=-1;i<2*uOne;i++){vec2 o=vec2(i,j);vec2 r=o+vec2(h1(vec3(g+o,s)),h1(vec3(g+o,s+7.)))*.9-f;m=min(m,dot(r,r)*(.75+.6*h1(vec3(g+o,s+3.))));}return 1.-min(m,1.);}
 #if BR==1
 float brickH(vec2 p){float r=floor(p.y/12.),w=24.+5.*mod(r*7.,3.);vec2 e=vec2(fb(vec3(p*.35,uSd))-.5,fb(vec3(p*.35,uSd+4.))-.5)*2.6;vec2 q=p+e;r=floor(q.y/12.);float x=q.x+mod(r,2.)*w*.5,k=floor(x/w);vec2 f=vec2(mod(x,w),mod(q.y,12.));float d=min(min(f.x,w-f.x),min(f.y,12.-f.y)),id=h1(vec3(k,r,uSd));
@@ -49,6 +56,9 @@ void main(){vec2 u=vec2(uv.x*384.,(1.-uv.y)*216.),p=u+uC,c=floor(p/24.),f=p-c*24
  float top=0.;if(sol(c)>.5&&sol(c-vec2(0,1))<.5&&f.y<9.)top=1.-f.y/9.;if(sol(c)<.5&&sol(c+vec2(0,1))>.5&&f.y>15.)top=1.;
  float e=d+(fb(vec3(p*.16,uSd))-.5)*mix(10.,.5,top)+.6*(1.-top);float z,ao=1.,sp,flat_=0.;vec3 col,n;float E=.45;
  float wall=fb(vec3(p*.042,uSd+50.))+smoothstep(30.,0.,d)*.42+(n3(vec3(p*.016,uSd+9.))-.5)*.6;
+ float hole=0.;for(int i=0;i<2*uOne;i++){vec2 k=(p-uHole[i].xy)/max(uHole[i].zw,1.)+(vec2(fb(vec3(p*.05,uSd+61.)),fb(vec3(p*.05,uSd+66.)))-.5)*.42;k*=k;hole=max(hole,smoothstep(1.25,.95,dot(k,k)));}
+ // zárt helyen, ami mellett a távolban átvonul valami, tömör a fal, hogy ne látsszon át
+ wall=uWide>0.&&shut(c)>.5?1.:wall*(1.-hole);
  vec3 A=uDark,B=uLight;
  float dirt=smoothstep(.4,.7,fb(vec3(p*.028,uSd+20.))),st=smoothstep(.5,.8,fb(vec3(p.x*.25,p.y*.02,uSd)));
  int L=e<0.?0:wall>uNear?1:2;
@@ -63,7 +73,7 @@ void main(){vec2 u=vec2(uv.x*384.,(1.-uv.y)*216.),p=u+uC,c=floor(p/24.),f=p-c*24
   if(sol(c+vec2(0,1))<.5)ao*=1.-.75*smoothstep(8.,24.,f.y);sp=.20*smoothstep(.45,.75,n3(vec3(p*.09,4.)));
   sp=mix(sp,.55,uIce*smoothstep(.5,.72,fb(vec3(p*vec2(.05,.02),uSd+31.))));}
  else if(L==1){z=-25.+h*.4;col=mix(A,B,smoothstep(1.,10.,h))*.72*mix(1.,.5,dirt);ao=smoothstep(.60,.70,wall)*.8+.2;ao*=.35+.65*smoothstep(1.,8.,h);sp=.14;}
- else{z=-44.+h*.4;col=mix(uFarD,uFarL,smoothstep(3.,12.,h));
+ else{z=-44.-9.*hole+h*.4;col=mix(uFarD,uFarL,smoothstep(3.,12.,h));
   ao=(.12+.88*smoothstep(.36,.62,fb(vec3(p*.024,uSd+21.))))*(.55+.45*smoothstep(.60,.46,wall));sp=.10;}
 #if BR==3
  if(L<2)col*=mix(.70,1.34,bandId(q));

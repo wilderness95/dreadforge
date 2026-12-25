@@ -47,12 +47,14 @@ const bringsAlong = (e, owner) => {
   return e.k === owner || helpers.some((helper) => helper && codeOf(helper) === owner);
 };
 
+const modelsOf = (prop) => prop?.models ?? [prop?.model];
+
 export function missingModels() {
-  const optional = new Set(Object.values(PROPS).map((prop) => prop.model)),
+  const optional = new Set(Object.values(PROPS).flatMap(modelsOf)),
     used = new Set(CAVE);
   for (let ry = 0; ry < game.rows / 9; ry++)
     for (let rx = 0; rx < game.cols / 16; rx++)
-      for (const { prop } of planRoom(rx, ry).props) used.add(PROPS[prop]?.model);
+      for (const { prop } of planRoom(rx, ry).props) modelsOf(PROPS[prop]).forEach((name) => used.add(name));
   const isNeeded = (name) => {
     // egy szereplő vagy tárgy modelljei csak akkor kellenek, ha rajta van a pályán
     const owner = OWNERS[name];

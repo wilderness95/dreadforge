@@ -21,6 +21,13 @@ export default {
   water: { scenic: 0.15 },
   crystal: [150, 170, 255],
 
+  depths: {
+    share: 0.62,
+    light: [130, 146, 200],
+    haze: [42, 46, 60],
+    kinds: [{ prop: 'titan' }, { prop: 'bigGears' }, { prop: 'bigFan', s: 0.9 }, { prop: 'pistons' }],
+  },
+
   decorate(spot) {
     const { put, x, y, h, k, busy } = spot;
     if (k % 5 === 1) put('column', x + 12, y, { yaw: h * 6 });
