@@ -1,5 +1,4 @@
 // Belépési pont.
-import { $ } from './core/dom.js';
 import { game } from './core/state.js';
 import { beginTrial } from './game/session.js';
 import { updateGame } from './game/update.js';
@@ -19,12 +18,7 @@ import './debug.js';
 loadLevel(0);
 setCam();
 game.fade = 0;
-boot()
-  .then(() => trial && view.ready && beginTrial())
-  .catch((e) => {
-    console.error(e);
-    $('mn').textContent = 'Nem sikerült betölteni a játékot. Frissítsd az oldalt!';
-  });
+boot().then(() => trial && view.ready && beginTrial());
 
 let last = performance.now();
 
@@ -44,7 +38,7 @@ function loop(n) {
       acc -= 1 / 60;
     }
     if (game.mode === 'title' || game.mode === 'card' || game.mode === 'end') game.fade = 0;
-    draw();
+    if (!view.loading) draw();
   }
 }
 

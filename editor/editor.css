@@ -272,11 +272,18 @@ input[type='color'] {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  gap: 10px;
   background: var(--bg);
   font-size: 20px;
   text-align: center;
   padding: 20px;
+}
+
+#loadBar {
+  width: 320px;
+  height: 14px;
+  accent-color: var(--brass);
 }
 
 /* ---------- jobb oldal ---------- */

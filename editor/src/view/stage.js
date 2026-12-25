@@ -1,4 +1,5 @@
 // Híd a játék rajzolójához: egy pálya egy termét rajzolja ki képbe, pontosan úgy, ahogy a játékban látszik.
+import { MODEL_FILES } from '../../../content/models/index.js';
 import { anim } from '../../../src/animation/animator.js';
 import { ROOM_H, ROOM_W } from '../../../src/core/constants.js';
 import { hash } from '../../../src/core/math.js';
@@ -24,9 +25,9 @@ canvas.addEventListener('webglcontextlost', () =>
   toast('A videokártya újraindult. Mentsd a pályát, és töltsd újra az oldalt!', 'error'),
 );
 
-export async function startStage() {
+export async function startStage(onProgress) {
   if (!gl) throw new Error('A szerkesztőhöz WebGL2-t támogató böngésző kell (friss Chrome, Edge vagy Firefox).');
-  await setupRenderer(measure);
+  await setupRenderer({ models: Object.keys(MODEL_FILES), onModel: measure, onProgress });
   view.vignette = 0;
 }
 

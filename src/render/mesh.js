@@ -34,7 +34,7 @@ for (let i = 0; i < 16; i++) NO_BONES.set(IDENTITY, i * 16);
 export function drawModel(name, W0, o = {}) {
   const m = MODELS[name],
     u = current.u;
-  if (!m) return;
+  if (!m) return void view.wanted.add(name);
   gl.uniformMatrix4fv(u.uW, false, W0);
   gl.uniformMatrix4fv(u.uB, false, o.b || NO_BONES);
   gl.uniform1f(u.uPS, 1 / 512);

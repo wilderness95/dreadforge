@@ -10,7 +10,10 @@ async function start() {
   startPalette();
   startTop();
   startInspector();
-  await startStage();
+  await startStage((share) => {
+    $('loadText').textContent = `Betöltés… ${Math.round(share * 100)}%`;
+    $('loadBar').value = share;
+  });
   await openFirst();
   $('loading').remove();
 }

@@ -42,6 +42,10 @@ export function bakeRoom(room) {
 
 const PATTERNS = ['rock', 'brick', 'root', 'strata'];
 
+// a stílus kőzetét rajzoló shader neve
+export const rockOf = (theme) => 'rock' + PATTERNS.indexOf(THEMES[theme].rock.pattern);
+export const isRock = (name) => /^rock\d$/.test(name);
+
 function drawRock({ ox, oy, theme }) {
   const { cols, rows } = game,
     { rock, backdrop: scenery } = THEMES[theme],
@@ -53,7 +57,7 @@ function drawRock({ ox, oy, theme }) {
       pixels[(y * cols + x) * 4] = cell(x, y) === '#' ? 255 : 0;
       pixels[(y * cols + x) * 4 + 1] = closed.has(x + ',' + y) ? 255 : 0;
     }
-  const u = useProgram('rock' + PATTERNS.indexOf(rock.pattern));
+  const u = useProgram(rockOf(theme));
   const map = createTexture(cols, rows, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   bindTexture(u.uM, map, 0);

@@ -8,6 +8,7 @@ import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { packGuns, unpackGuns } from './guns.js';
 import { carryLimit } from './inventory.js';
+import { prepareLevel } from '../render/boot.js';
 import { say } from '../ui/hud.js';
 import { menu } from '../ui/menu-state.js';
 import { panel, play } from '../ui/panel.js';
@@ -44,6 +45,7 @@ export function begin(i) {
     if (!i) say('← → futás, ↑ mászás. Az E gombbal szabadítsd ki a rabot!', 7);
   });
   game.mode = 'card';
+  prepareLevel();
 }
 
 $('cont').onclick = () => {

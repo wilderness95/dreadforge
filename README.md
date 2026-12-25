@@ -50,6 +50,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | A találat és a robbanás szabályait                                    | `src/game/combat.js`                                                                   |
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                             |
 | Billentyűket                                                          | `src/ui/input.js`                                                                      |
+| Betöltőcsíkot                                                         | `src/ui/loading.js`, a menete: `src/render/boot.js`                                    |
+| Melyik pályához mely modellek töltődjenek le                          | `src/render/level-models.js`                                                           |
 | Menüt, feliratokat, kinézetet                                         | `index.html`, `styles/`, `src/ui/`                                                     |
 | Fényt, árnyékot, képhatásokat                                         | `src/render/passes.js`, `src/render/shaders/`                                          |
 | Felületek mintáját (bőr, farmer, acél…)                               | `src/render/shaders/mesh.js`                                                           |
@@ -140,5 +142,6 @@ A `content/characters/characters.json` számait a játék induláskor olvassa be
 
 ## Jó tudni
 
+- Induláskor csak az első pálya modelljei töltődnek le, a többi pályaváltáskor. Hogy melyik pályához mi kell, azt a játék magától kiszámolja a térképből és a díszletből.
 - A játék állapota egyetlen objektum: `game` a `src/core/state.js` fájlban.
 - A böngésző konzoljában a `hamu` objektummal lehet kísérletezni, például `hamu.begin(2)` a harmadik pályára ugrik.

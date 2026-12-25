@@ -2,6 +2,7 @@
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { drawOverlay } from './overlay.js';
+import { loadWanted } from './level-models.js';
 import { fitCanvas } from './quality.js';
 import { getRoom } from './room/index.js';
 import { renderScene } from './scene/index.js';
@@ -14,6 +15,7 @@ export function draw() {
   shakeCamera();
   renderScene(room);
   drawOverlay();
+  if (view.wanted.size) loadWanted();
 }
 
 function shakeCamera() {

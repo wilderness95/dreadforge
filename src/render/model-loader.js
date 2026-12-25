@@ -5,11 +5,21 @@ import { createVao, MODELS, STRIDE } from './mesh.js';
 
 const FOLDER = new URL('../../content/models/', import.meta.url);
 
-// onModel(név, részek): az editor ebből méri ki a modelleket
-export async function loadModels(onModel) {
+const TYPICAL = 170e3; // egy modellfájl átlagos mérete (bájt), amíg a valódi ki nem derül
+
+// onModel(név, részek): az editor ebből méri ki a modelleket. onProgress(0–1): mennyi jött le eddig.
+export async function loadModels(names, { onModel, onProgress } = {}) {
+  const files = names.map(() => ({ size: TYPICAL, got: 0 }));
+  let shown = 0;
+  const report = () => {
+    const sum = (key) => files.reduce((total, file) => total + file[key], 0);
+    shown = Math.max(shown, Math.min(1, sum('got') / sum('size')));
+    onProgress?.(shown);
+  };
   await Promise.all(
-    Object.entries(MODEL_FILES).map(async ([name, file]) => {
-      const parts = readMesh(await unpack(file + '.mesh')),
+    names.map(async (name, i) => {
+      if (!MODEL_FILES[name]) throw new Error(`Nincs ilyen modell a jegyzékben: ${name}`);
+      const parts = readMesh(await download(MODEL_FILES[name] + '.mesh', files[i], report)),
         [first, ...more] = parts.map(upload);
       MODELS[name] = { ...first, more };
       onModel?.(name, parts);
@@ -17,10 +27,22 @@ export async function loadModels(onModel) {
   );
 }
 
-async function unpack(file) {
+async function download(file, progress, report) {
   const response = await fetch(new URL(file, FOLDER));
   if (!response.ok) throw new Error(`Hiányzó modell: ${file} (${response.status})`);
-  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  progress.size = Number(response.headers.get('content-length')) || TYPICAL;
+  const count = new TransformStream({
+    transform(chunk, stream) {
+      progress.got += chunk.byteLength;
+      report();
+      stream.enqueue(chunk);
+    },
+    flush() {
+      progress.size = progress.got;
+      report();
+    },
+  });
+  return new Response(response.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
 // Egy modell több részből állhat, mert egy rész legfeljebb 65536 csúcsot címezhet.
