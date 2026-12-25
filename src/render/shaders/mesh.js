@@ -16,6 +16,43 @@ void main(){mat4 B=uB[int(aB.x*255.+.5)]*aB.z+uB[int(aB.y*255.+.5)]*(1.-aB.z);ve
 export const shadowFragment = `${HEADER}
 void main(){}`;
 
+// Az anyagok domborzata. Egy sor legfeljebb négy zajból áll; a szám a sűrűség (irányonként is lehet), utána az erősség.
+// soft: két zaj egymáson, ez a természetes felület; fine: egyetlen zaj. A soft mindig az első vagy a harmadik helyen áll.
+// Táblázatban van és nem ágakban: anyagonkénti ágakkal a Windows fordítója 55 másodpercig dolgozott rajta.
+const term = (f, w) => [...(Array.isArray(f) ? f : [f, f, f]), w];
+const fine = (f, w) => [term(f, w)];
+const soft = (f, w) => [term(f, 0.6 * w), term(f * 2.1, 0.4 * w)];
+const NONE = [term(0, 0)];
+const GRAINS = {
+  0: [...soft(5.5, 0.026), ...fine(2.1, 0.018), ...fine(15, 0.012)], // bőr
+  1: [...soft(2.6, 0.12), ...fine(8, 0.045)], // szövet
+  2: [...soft(3.6, 0.2), ...fine(1.1, 0.2), ...fine(11, 0.03)], // bőrfelszerelés
+  3: [...soft(2.3, 0.2), ...fine(1.1, 0.18), ...fine([1.2, 7, 7], 0.05)], // fém; a harmadik: rozsdafolt
+  5: [...fine([9, 1.6, 9], 0.1), ...NONE, ...fine([22, 2, 22], 0.05)], // haj
+  6: [...fine(1, 0.42), ...fine(2, 0.12), ...fine(2.1, 0.28)], // fa; a szálirányt a uAx adja
+  7: [...soft(1.9, 0.42), ...fine(6, 0.08)], // kő
+  9: soft(2.6, 0.3), // csillogó felület
+  10: [...soft(6, 0.028), ...fine([2, 9, 9], 0.018)], // nedves bőr
+  11: [...soft(1.7, 0.05), ...fine(9, 0.02)], // vastag vászon, átlós szövéssel
+  12: [...soft(1.9, 0.05), ...fine(12, 0.012)], // bordás kötés
+  13: [...fine([1, 9, 9], 0.02), ...NONE, ...fine(2.3, 0.03)], // fegyveracél
+  14: soft(2.4, 0.05), // fényes festék, csont
+  15: [...soft(4, 0.05), ...fine(13, 0.022)], // sima bőr
+  16: [...soft(1.6, 0.06), ...fine(11, 0.03)], // posztó
+  17: [...soft(1.5, 0.1), term(3.1, -0.05), term(3.1 * 2.1, 1e-9)], // kopott páncél; a második pár: lepattant festék
+  18: [...soft(0.8, 0.35), ...soft(4.5, 0.05)], // hó
+  19: [...soft(0.55, 0.5), ...fine(2.6, 0.05)], // jég
+};
+const MATERIALS = 20,
+  OTHER = soft(3, 0.16);
+
+const GRAIN = `const vec4 GRAIN[${MATERIALS * 4}]=vec4[](${Array.from({ length: MATERIALS }, (_, material) => {
+  const terms = GRAINS[material] ?? OTHER;
+  return [0, 1, 2, 3].map((k) => `vec4(${(terms[k] ?? NONE[0]).map((v) => v.toFixed(9)).join(',')})`);
+})
+  .flat()
+  .join(',')});`;
+
 export const fragment = `${HEADER}
 in vec3 vR,vN,vC;in float vA;flat in int vM;uniform vec4 uT;uniform vec3 uE,uL;uniform float uF,uSd,uFade;uniform vec3 uAx;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
@@ -24,34 +61,23 @@ ${NOISE}
 float px;
 float keep(float f){return 1.-smoothstep(.28,.62,px*f);}
 float nn(vec3 p,float f){return mix(.5,n3(p*f),keep(f));}
-float ns(vec3 p,vec3 f){return mix(.5,n3(p*f),keep(max(f.x,max(f.y,f.z))));}
+float ns(vec3 p,vec3 f,float o){return mix(.5,n3(p*f+o),keep(max(f.x,max(f.y,f.z))));}
 float f2(vec3 p,float f){return nn(p,f)*.6+mix(.5,n3(p*f*2.1+5.),keep(f*2.1))*.4;}
-float hd(vec3 p){vec3 s=p+uSd;
- if(vM==0)return f2(s,5.5)*.026+nn(s,2.1)*.018+nn(s,15.)*.012;
- if(vM==10)return f2(s,6.)*.028+ns(s,vec3(2.,9.,9.))*.018;
- if(vM==1)return f2(s,2.6)*.12+nn(s,8.)*.045;
- if(vM==2)return f2(s,3.6)*.20+nn(s,1.1)*.2+nn(s,11.)*.03;
- if(vM==3)return f2(s,2.3)*.2+ns(s,vec3(1.2,7.,7.))*.05+smoothstep(.55,.75,nn(s,1.1))*.18;
- if(vM==5)return ns(s,vec3(9.,1.6,9.))*.10+ns(s,vec3(22.,2.,22.))*.05;
- if(vM==6){vec3 q=mix(vec3(2.6),vec3(.2),uAx);return (ns(s,q)*.6+ns(s,q*2.1)*.4)*.7+ns(s,q*2.)*.12;}
- if(vM==7)return f2(s,1.9)*.42+nn(s,6.)*.08;
- if(vM==9)return f2(s,2.6)*.3;
- // 11: vastag vászon, átlós szövéssel; 12: bordás kötés; 13: fegyveracél; 14: fényes festék; 15: sima bőr; 16: posztó; 17: kopott páncél
- if(vM==11)return f2(s,1.7)*.05+nn(s,9.)*.02+sin((s.x+s.z)*26.+s.y*44.)*.004*keep(8.5);
- if(vM==12)return f2(s,1.9)*.05+nn(s,12.)*.012+sin(atan(p.z,p.x)*64.)*.014*keep(5.);
- if(vM==13)return ns(s,vec3(1.,9.,9.))*.02+nn(s,2.3)*.03;
- if(vM==14)return f2(s,2.4)*.05;
- if(vM==17)return f2(s,1.5)*.10+smoothstep(.70,.78,f2(s,3.1))*-.05;
- if(vM==15)return f2(s,4.)*.05+nn(s,13.)*.022;
- if(vM==16)return f2(s,1.6)*.06+nn(s,11.)*.03+(sin(s.y*46.)+sin((s.x+s.z)*46.))*.003*keep(8.);
- if(vM==19)return f2(s,.55)*.5+nn(s,2.6)*.05;
- if(vM==18)return f2(s,.8)*.35+f2(s,4.5)*.05;
- return f2(s,3.)*.16;}
+// Az anyag domborzata: a GRAIN táblázat szerinti négy zaj összege, néhány anyagnál egy szabályos mintával.
+${GRAIN}
+float hd(vec3 p){vec3 s=p+uSd,axis=vM==6?mix(vec3(2.6),vec3(.2),uAx):vec3(1);vec4 a=vec4(0),w=vec4(0);
+ for(int k=0;k<4*uOne;k++){vec4 g=GRAIN[vM*4+k],at=vec4(k==0,k==1,k==2,k==3);if(g.w!=0.){a+=at*ns(s,g.xyz*axis,float(k%2)*5.);w+=at*g.w;}}
+ if(vM==3)a.z=smoothstep(.55,.75,a.z);
+ if(vM==17)a.z=smoothstep(.70,.78,a.z*.6+a.w*.4);
+ float weave=0.;
+ if(vM==11)weave=sin((s.x+s.z)*26.+s.y*44.)*.004*keep(8.5);
+ if(vM==12)weave=sin(atan(p.z,p.x)*64.)*.014*keep(5.);
+ if(vM==16)weave=(sin(s.y*46.)+sin((s.x+s.z)*46.))*.003*keep(8.);
+ return dot(a,w)+weave;}
 void main(){if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
  px=length(fwidth(vR));
  vec3 n=normalize(vN);float e=max(.05,px*.6);float h=0.;vec3 g=vec3(0);
- // ciklusban, hogy a hosszú hd csak egyszer kerüljön a lefordított programba: négyszer annyi ideig fordulna
- for(int i=0;i<4;i++){vec3 o=vec3(i==1,i==2,i==3);float v=hd(vR+o*e);if(i==0)h=v;else g+=o*(v-h);}g/=e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
+ for(int i=0;i<4*uOne;i++){vec3 o=vec3(i==1,i==2,i==3);float v=hd(vR+o*e);if(i==0)h=v;else g+=o*(v-h);}g/=e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);
  vec3 c=vC*.92;float sp=.06;if(vM==0)sp=.20+.14*n3(vR*2.);else if(vM==2)sp=.22;else if(vM==3)sp=.75*smoothstep(.34,.62,n3(vR*1.7+uSd+9.));else if(vM==13)sp=.62;else if(vM==14||vM==17)sp=.36;else if(vM==15)sp=.27;else if(vM==5)sp=.26;else if(vM==10)sp=.40+.10*n3(vR*2.3+uSd);else if(vM==8)sp=.26;else if(vM==9)sp=.7;else if(vM==1||vM==11||vM==12||vM==16)sp=.02;else if(vM==19)sp=.8;else if(vM==18)sp=.16+.5*smoothstep(.80,.88,nn(vR+uSd,7.));
  float t=f2(vR+uSd,2.2);
  if(vM==0)c*=.93+.14*f2(vR,1.3);
@@ -62,7 +88,7 @@ void main(){if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
   // a páncél élein és foltokban lepattant a festék: sötét szegély, alatta fakó fém; lefelé koszcsíkok
   float edge=smoothstep(1.1,4.5,length(fwidth(vN))/px)*smoothstep(.45,.85,vA);
   float w=f2(vR+uSd,3.1)+edge*.27,chip=smoothstep(.77,.83,w),rim=smoothstep(.70,.77,w)*(1.-chip);
-  float grime=smoothstep(.62,.30,ns(vR+uSd,vec3(1.7,.32,1.7)))*.42+smoothstep(.75,.25,vA)*.35;
+  float grime=smoothstep(.62,.30,ns(vR+uSd,vec3(1.7,.32,1.7),0.))*.42+smoothstep(.75,.25,vA)*.35;
   c*=.88+.24*t;c=mix(c,c*.45,rim*.8);c=mix(c,vec3(.022,.016,.012),grime);
   c=mix(c,mix(vec3(.125,.118,.105),vec3(.13,.065,.035),smoothstep(.5,.7,nn(vR+uSd,4.7))),chip*.85);
   sp=mix(.34*(1.-grime),.6,chip);}

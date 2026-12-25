@@ -45,6 +45,11 @@ export function finishProgram(n) {
     const q = gl.getActiveUniform(p, i).name.replace('[0]', '');
     u[q] = gl.getUniformLocation(p, q);
   }
+  if (u.uOne) {
+    gl.useProgram(p);
+    gl.uniform1i(u.uOne, 1); // miért kell: shaders/common.js
+    if (current) gl.useProgram(current.p);
+  }
   return (programs[n] = { p, u });
 }
 
@@ -78,6 +83,10 @@ export const createFramebuffer = (c, d) => {
   gl.drawBuffers(c.length ? c.map((_, i) => gl.COLOR_ATTACHMENT0 + i) : [gl.NONE]);
   return f;
 };
+
+// Vissza a vászonra. Mielőtt a böngésző szóhoz jut (await, képkocka vége), mindig ez legyen kijelölve: ha közben egy
+// belső célfelület az, a Chrome után a vászon végleg fekete marad.
+export const bindCanvas = () => gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
 export const bindTexture = (u, t, i) => {
   gl.activeTexture(gl.TEXTURE0 + i);

@@ -1,6 +1,6 @@
 // Képernyőn kívüli felületek és a felbontás állítása.
 import { ROOM_H, ROOM_W } from '../core/constants.js';
-import { createFramebuffer, createTexture, gl } from './gl.js';
+import { bindCanvas, createFramebuffer, createTexture, gl } from './gl.js';
 import { view } from './view.js';
 
 export const SHADOW_SIZE = 2048;
@@ -68,4 +68,5 @@ export function setScale(n) {
     bh,
     sh: view.targets.sh || createShadowMap(),
   };
+  bindCanvas();
 }

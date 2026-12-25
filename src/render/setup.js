@@ -1,5 +1,14 @@
 // A videokártya előkészítése: pufferek, modellek, shaderek. A játék (boot.js) és az editor is ezzel indul.
-import { canAskCompiled, createFramebuffer, createTexture, finishProgram, gl, isCompiled, startProgram } from './gl.js';
+import {
+  bindCanvas,
+  canAskCompiled,
+  createFramebuffer,
+  createTexture,
+  finishProgram,
+  gl,
+  isCompiled,
+  startProgram,
+} from './gl.js';
 import { MeshBatch } from './mesh.js';
 import { loadModels } from './model-loader.js';
 import { isRock, rockOf } from './room/bake.js';
@@ -66,6 +75,7 @@ function createBuffers() {
     createFramebuffer([t]);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
       view.hdrFormat = [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE];
+    bindCanvas();
   }
   gl.disable(gl.CULL_FACE);
   view.emptyVao = gl.createVertexArray();

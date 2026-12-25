@@ -1,12 +1,13 @@
 // Láng, füst, vízesés, tócsa, fényfolt, torkolattűz. A k szám választ közülük.
+// A k, sd, sz egy képen belül mindenütt ugyanaz, mégsem flat: azt a Windows egy külön programmal utánozza, ami lassú.
 import { HEADER, NOISE } from './common.js';
 
 export const vertex = `${HEADER}
-layout(location=0) in vec4 aP;layout(location=1) in vec4 aS;layout(location=2) in vec4 aC;uniform vec2 uC;out vec2 q;out vec4 c;flat out float k,sd;out vec2 wp;flat out vec2 sz;
+layout(location=0) in vec4 aP;layout(location=1) in vec4 aS;layout(location=2) in vec4 aC;uniform vec2 uC;out vec2 q;out vec4 c;out float k,sd;out vec2 wp,sz;
 void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=v;c=aC;k=aS.w;sd=aP.w;sz=aS.xy;vec2 l=v*aS.xy;float s=sin(aS.z),o=cos(aS.z);vec2 w=aP.xy+vec2(l.x*o-l.y*s,l.x*s+l.y*o);wp=w;gl_Position=vec4((w.x-uC.x)/192.-1.,1.-(w.y-uC.y)/108.,-aP.z/64.,1);}`;
 
 export const fragment = `${HEADER}
-in vec2 q;in vec4 c;flat in float k,sd;in vec2 wp;flat in vec2 sz;uniform float uTm;out vec4 o;
+in vec2 q;in vec4 c;in float k,sd;in vec2 wp,sz;uniform float uTm;out vec4 o;
 ${NOISE}
 void main(){float r=dot(q,q);
  if(k<.5){float a=max(0.,1.-r);a*=a;o=vec4(c.rgb*a*c.a,0);}

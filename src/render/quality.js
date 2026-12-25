@@ -4,7 +4,7 @@ import { ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { draw } from './frame.js';
-import { canvas, gl } from './gl.js';
+import { bindCanvas, canvas, gl } from './gl.js';
 import { passes } from './passes.js';
 import { roomSteps } from './room/index.js';
 import { collectScene } from './scene/index.js';
@@ -50,6 +50,7 @@ const pixel = new Uint8Array(4);
 function finish() {
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, view.targets.g.f);
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  bindCanvas();
 }
 
 // Egyenként végrehajtja a lépéseket, közben mozdul a csík. Annyi ezredmásodpercet ad vissza, amennyi a munka volt;
