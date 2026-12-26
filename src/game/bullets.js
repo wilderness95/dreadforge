@@ -41,9 +41,12 @@ function hitsWall(b) {
   return true;
 }
 
+// Guggolva kisebb a célpont, de az ellenfelek fegyvere (27 képpont magasan) így is eléri; golyó elől lapulni kell.
+const CROUCH_HEIGHT = 30;
+
 function hitsPlayer(b) {
   const p = game.player,
-    height = p.an === 'crouch' && p.out.hh < 10 ? Math.min(26, body.hitHeight) : body.hitHeight;
+    height = p.an === 'crouch' && p.out.hh < 10 ? Math.min(CROUCH_HEIGHT, body.hitHeight) : body.hitHeight;
   if (
     Math.abs(b.x - p.x) >= body.hitHalfWidth ||
     b.y <= p.y - height ||
