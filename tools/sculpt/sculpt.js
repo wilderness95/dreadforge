@@ -132,7 +132,8 @@ class Grid {
   }
 }
 
-// parts: [{ box, cell, owns(p) }] – a finomabb részek (fej, kéz) sűrűbb ráccsal készülnek
+// parts: [{ box, cell, owns(p), shows(layer) }] – a finomabb részek (fej, kéz) sűrűbb ráccsal készülnek.
+// shows: mely rétegekből áll a rész felülete (alapból mindegyikből); ami külön részbe kerül, nem forr össze a többivel
 export function sculpt({ layers, parts, weigh }) {
   return parts.flatMap((part) => split(surface(layers, part, weigh)));
 }
@@ -159,11 +160,11 @@ function split({ vertices, indices }) {
   });
 }
 
-function surface(layers, { box, cell, owns = () => true }, weigh) {
+function surface(layers, { box, cell, owns = () => true, shows = () => true }, weigh) {
   const grid = new Grid(box, cell),
     fields = new Map();
   for (const layer of layers) fields.set(layer, grid.evaluate(layer, fields));
-  const visible = layers.filter((l) => !l.hidden),
+  const visible = layers.filter((l) => !l.hidden && shows(l)),
     all = new Float32Array(grid.count).fill(FAR);
   for (const layer of visible) {
     const f = fields.get(layer);
