@@ -12,16 +12,14 @@ import { addFarModel, addLight } from './collector.js';
 const BACK = -36, // itt mozognak; a hátsó fal -25, a legtávolabbi szikla -44 körül van
   FAR = -42.5, // mögöttük: a derengés
   HAZE = -27, // előttük: a füst
-  FLAT = 0.34, // mélységben laposabbak, hogy elférjenek a két fal között
-  PARALLAX = 0.035; // ennyit mozdulnak Korommal ellentétesen
+  FLAT = 0.34; // mélységben laposabbak, hogy elférjenek a két fal között
 
 export function drawDepths(room) {
   if (!room.depths.length) return;
   const theme = THEMES[room.theme],
-    { light, haze, sky = false } = { ...FALLBACK, ...theme.depths },
-    drift = clamp(ROOM_W / 2 - (game.player.x - game.cam.x), -ROOM_W / 2, ROOM_W / 2) * PARALLAX;
+    { light, haze, sky = false } = { ...FALLBACK, ...theme.depths };
   for (const p of room.depths) {
-    const spot = { ...p, x: game.cam.x + p.x + drift, y: game.cam.y + p.y, sd: p.sd ?? hash(p.x, p.y, 5) * 1000 };
+    const spot = { ...p, x: game.cam.x + p.x, y: game.cam.y + p.y, sd: p.sd ?? hash(p.x, p.y, 5) * 1000 };
     GIANTS[p.prop]({ ...spot, light, haze, sky, look: { f: 0.17, t: FADED } });
   }
 }
@@ -114,7 +112,7 @@ const GIANTS = {
         if (side < 0) sprite(cx, y + 6 * s, BACK + 6, 16 * s, 11 * s, 0, 0, light, 0.3);
       }
     }
-    addLight(x, game.player.y - 30, 90, light, 0.9, -20);
+    addLight(x, o.y, 90, light, 0.9, -20);
   },
 
   pistons(o) {
