@@ -1,4 +1,5 @@
 // Mentés a böngészőben: hol tart, mi van nála, és mivel érkezett az egyes pályákra.
+import { isCheating } from '../core/cheats.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { packGuns, unpackGuns } from './guns.js';
@@ -15,10 +16,17 @@ const VERSION = 2;
 // l: melyik pályán tart (0: nincs mit folytatni); kits[i]: ezzel érkezett az i. pályára
 // lamp: { kit, world }: a legutóbbi lámpásnál mi volt nála, és hogy állt a pálya (progress.js)
 // best[i]: a legjobb eredménye az i. pályán (grade.js)
-let saved = { v: VERSION, l: 0, kits: [], best: [] };
+let saved;
 
-try {
-  const old = JSON.parse(localStorage.getItem(KEY));
+// a főmenüben csalás után is: onnan az folytatódik, ami előtte volt
+export function reload() {
+  saved = { v: VERSION, l: 0, kits: [], best: [] };
+  try {
+    unpackSave(JSON.parse(localStorage.getItem(KEY)));
+  } catch {}
+}
+
+function unpackSave(old) {
   // a régi mentésben csak az utolsó pálya állapota van
   if (old) {
     const l = old.l | 0;
@@ -26,7 +34,9 @@ try {
   }
   if (old?.v === VERSION && old.lamp) saved.lamp = old.lamp;
   if (old && old.v !== VERSION) saved.kits = saved.kits.map(renew);
-} catch {}
+}
+
+reload();
 
 // A régi mentésekben a puska kezdettől megvolt; most a második pálya végén jár érte.
 function renew(kit, level) {
@@ -34,7 +44,9 @@ function renew(kit, level) {
   return kit && { ...kit, g: { gun: shotgun ? 'shotgun' : 'pistol', guns: { shotgun }, levels: {}, ammo: {} } };
 }
 
+// csalás közben csak a memóriában halad
 const write = () => {
+  if (isCheating()) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {}
@@ -83,7 +95,7 @@ export const bestOf = (level) => (trial ? undefined : saved.best[level]);
 
 // A jobb pontszám és a rövidebb idő külön-külön marad meg.
 export function storeBest({ score, t, streak }) {
-  if (trial) return;
+  if (trial || isCheating()) return;
   const old = bestOf(game.levelIndex);
   saved.best[game.levelIndex] = {
     score: Math.max(score, old?.score ?? 0),
@@ -105,6 +117,10 @@ export function setItems(items = {}, selected = 'bomb') {
   for (const kind in game.items) game.items[kind] = clamp(items[kind] | 0, 0, carryLimit(kind));
   game.selected = selected in game.items ? selected : 'bomb';
 }
+
+// minden tárgyból annyi, amennyit elbír
+export const fillItems = () =>
+  setItems(Object.fromEntries(Object.keys(game.items).map((kind) => [kind, 999])), game.selected);
 
 // Visszaadja azt, amivel a pályára érkezett.
 export const restore = (level) => unpackKit(saved.kits[level]);

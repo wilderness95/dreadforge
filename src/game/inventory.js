@@ -1,6 +1,7 @@
 // A táska: felvétel, választás, használat.
 import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { cheat } from '../core/cheats.js';
 import { CHARACTERS } from '../core/characters.js';
 import { maxHp } from '../core/health.js';
 import { TILE } from '../core/constants.js';
@@ -62,7 +63,7 @@ export function selectNext() {
 /* ---------- használat ---------- */
 
 export function spend(kind) {
-  game.items[kind]--;
+  if (!cheat.ammo) game.items[kind]--;
   count('used', kind);
   hud();
 }

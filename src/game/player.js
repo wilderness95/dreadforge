@@ -4,6 +4,7 @@ import { holdOf } from '../../content/models/weapons/holds.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { hiss } from '../audio/synth.js';
+import { cheat } from '../core/cheats.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
@@ -11,6 +12,7 @@ import { perk } from '../core/perks.js';
 import { game } from '../core/state.js';
 import { statsOf } from '../core/weapons.js';
 import { barrierAt, touchBarrier } from './beams.js';
+import { haunt, pullOut } from './cheats.js';
 import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
 import { recover } from './enemies/boss.js';
@@ -77,6 +79,10 @@ export function updatePlayer(dt) {
   if (p.st === 'pass') return updatePassage(dt);
   if (p.st === 'talk') return updateTalk(dt);
   if (p.st === 'hook') return updateHook(dt);
+  if (cheat.ghost && p.st !== 'climb') {
+    haunt(p, keys, dt);
+    return anim(p, 'jump', dt);
+  }
   if ((p.st === 'free' || p.st === 'cover') && !(p.tos > 0) && take('hook') && throwHook()) return;
   if (p.st === 'climb') {
     const c = p.cl;
@@ -220,7 +226,7 @@ export function updatePlayer(dt) {
       }
     } else {
       const fr = p.cd > weapon.interval - weapon.stand; // lövés után ennyi ideig áll egy helyben
-      const speed = p.crouch ? 24 : keys.walk ? movement.walk : movement.run * (p.wet ? WADING : 1) * (perk('gyors') ? 1.18 : 1);
+      const speed = p.crouch ? 24 : keys.walk ? movement.walk : movement.run * (p.wet ? WADING : 1) * (perk('gyors') ? 1.18 : 1) * (cheat.fast ? 1.7 : 1);
       const want = fr || p.tos > 0 ? 0 : dx * speed;
       p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
@@ -397,6 +403,7 @@ export function updatePlayer(dt) {
     }
     const cc = cell(Math.floor(p.x / TILE), Math.floor((p.y + 2) / TILE));
     if (cc === '^' && p.y % TILE > 8) {
+      if (cheat.god) return pullOut(p);
       p.inv = 0;
       hurt(Infinity, 'A tüskék közé estél.', 'spikes');
     }
@@ -409,13 +416,14 @@ function jump(p, dx) {
   p.g = false;
   p.late = 0;
   p.fallY = p.y;
+  const spring = cheat.jump ? 1.5 : 1;
   if (!dx) {
-    p.vy = -movement.jump.up;
+    p.vy = -movement.jump.up * spring;
     return;
   }
   p.dir = dx;
-  p.vx = dx * movement.jump.forward[0];
-  p.vy = -movement.jump.forward[1];
+  p.vx = dx * movement.jump.forward[0] * spring;
+  p.vy = -movement.jump.forward[1] * spring;
   SFX.grab();
 }
 

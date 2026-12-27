@@ -22,7 +22,7 @@ const DEFAULTS = {
 };
 
 // ezeknek állandó dolguk van (src/ui/input.js), nem lehet mást tenni rájuk
-const FIXED = /^(Escape|Tab|KeyP|KeyM|Digit[1-5]|Numpad[1-5]|F\d+|Meta.*|Control.*|Alt.*|ContextMenu)$/;
+const FIXED = /^(Escape|Tab|Backquote|KeyP|KeyM|Digit[1-5]|Numpad[1-5]|F\d+|Meta.*|Control.*|Alt.*|ContextMenu)$/;
 export const isFixed = (code) => FIXED.test(code);
 
 const NAMES = {

@@ -3,9 +3,10 @@ import { PLACES, VASER } from '../../content/sounds/songs/moods.js';
 import { STORY } from '../../content/story/index.js';
 import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
+import { isCheating, stopCheating } from '../core/cheats.js';
 import { game } from '../core/state.js';
 import { nextDepth } from './endless.js';
-import { unpackGuns } from './guns.js';
+import { takeAllGuns, unpackGuns } from './guns.js';
 import { levelResult } from './grade.js';
 import { finishRun, resumeRun, saveRun, startRun } from './journal.js';
 import { applyProgress } from './progress.js';
@@ -13,7 +14,9 @@ import {
   bestOf,
   clearKit,
   closeRun,
+  fillItems,
   NEW_STATS,
+  reload,
   restore,
   savedLamp,
   savedLevel,
@@ -56,6 +59,10 @@ export function toggleMap() {
 }
 
 export function toTitle() {
+  if (isCheating()) {
+    stopCheating();
+    reload();
+  }
   loadLevel(0);
   game.mode = 'title';
   openMenu(titlePage());
@@ -153,15 +160,12 @@ function goOn(stats) {
 // Próba az editorból: címlap és bevezető nélkül, rögtön a kiválasztott helyen kezd.
 export function beginTrial() {
   game.stats = { ...NEW_STATS };
-  unpackGuns(
-    trial.kit && {
-      gun: 'shotgun',
-      guns: { shotgun: true, machinegun: true, riveter: true, flamer: true },
-      levels: { shotgun: 9 },
-      ammo: { machinegun: 999, riveter: 999, flamer: 999 },
-    },
-  );
-  setItems(trial.kit ? Object.fromEntries(Object.keys(game.items).map((kind) => [kind, 999])) : {});
+  unpackGuns();
+  setItems();
+  if (trial.kit) {
+    takeAllGuns();
+    fillItems();
+  }
   loadLevel(0);
   if (trial.start) {
     const { x, y } = trial.start;

@@ -5,9 +5,10 @@ import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { selectItem, selectSlot } from '../game/inventory.js';
 import { pause, toggleMap } from '../game/session.js';
+import { consoleKey } from './console.js';
 import { isMapOpen } from './map.js';
 import { menuKey } from './menu.js';
-import { storyKey } from './story.js';
+import { isStoryOpen, storyKey } from './story.js';
 
 export const keys = {};
 
@@ -32,12 +33,13 @@ export const take = (k) => {
 
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isStoryOpen() ? storyKey(e) : consoleKey(e)) return;
   if (e.code === 'Tab' && (game.mode === 'play' || isMapOpen())) {
     e.preventDefault();
     if (!e.repeat) toggleMap();
     return;
   }
-  if (storyKey(e) || menuKey(e)) return;
+  if (menuKey(e)) return;
   if (e.code === 'KeyM') return toggleMute();
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();
   const slot = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);

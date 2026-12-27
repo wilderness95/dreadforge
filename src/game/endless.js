@@ -2,6 +2,7 @@
 // a menetnek vége. A történet mentéséhez nem nyúl.
 import { ENDLESS, PERKS } from '../../content/endless.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { isCheating } from '../core/cheats.js';
 import { WEAPONS } from '../core/characters.js';
 import { maxHp } from '../core/health.js';
 import { perk } from '../core/perks.js';
@@ -30,15 +31,15 @@ export function record() {
   }
 }
 
-export function startEndless() {
+export function startEndless(depth = 1) {
   clearKit();
-  game.endless = { depth: 1, perks: [], kills: 0, saved: 0, streak: 0 };
+  game.endless = { depth, perks: [], kills: 0, saved: 0, streak: 0 };
   load();
 }
 
 function load() {
   const run = game.endless,
-    hp = run.depth > 1 ? game.player.hp : Infinity,
+    hp = run.perks.length ? game.player.hp : Infinity,
     level = generate(run.depth, (Math.random() * 2 ** 32) >>> 0);
   game.levelIndex = level.theme;
   buildWorld(level);
@@ -127,7 +128,13 @@ export function endlessOver() {
       score: (run.depth - 1) * score.depth + run.saved * score.saved + run.kills * score.kill,
     },
     best = record();
-  result.isRecord = result.score > (best?.score ?? 0);
+  result.isRecord = !isCheating() && result.score > (best?.score ?? 0);
+  if (!isCheating()) keepRecord(result, best);
+  game.mode = 'end';
+  openMenu(overPage(result, best));
+}
+
+function keepRecord(result, best) {
   try {
     localStorage.setItem(
       KEY,
@@ -137,6 +144,4 @@ export function endlessOver() {
       }),
     );
   } catch {}
-  game.mode = 'end';
-  openMenu(overPage(result, best));
 }

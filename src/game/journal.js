@@ -8,6 +8,7 @@
 //   grades   nehézség -> hány másodpercig játszotta
 //   deaths   [{ x, y, by, lost }]: hol, mitől, és hány másodpercnyi utat kellett újrajárnia az utolsó lámpástól
 //   rooms    "oszlop,sor" -> { t, in, … }: hány másodpercet volt ott, hányszor lépett be, és számlálók (count)
+import { isCheating } from '../core/cheats.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { trial } from '../world/levels.js';
@@ -23,7 +24,7 @@ let run = null,
 const lengthOf = ({ grades }) => Object.values(grades).reduce((sum, t) => sum + t, 0);
 
 export function startRun() {
-  if (trial) return;
+  if (trial || isCheating()) return;
   writeRuns(readRuns().filter((old) => lengthOf(old) >= TOO_SHORT));
   run = {
     id: Date.now(),
@@ -46,6 +47,7 @@ export function dropRun() {
 
 // A Folytatás után. Ha a naplót közben törölték, új menet kezdődik.
 export function resumeRun() {
+  if (isCheating()) return;
   const last = run ?? readCurrent();
   if (!last || last.done || last.level !== game.level.name || last.map !== mapSum(game.level)) return startRun();
   run = last;

@@ -6,6 +6,7 @@ import { sound } from '../audio/state.js';
 import { applyVolume } from '../audio/volume.js';
 import { DIFFICULTIES } from '../../content/difficulty.js';
 import { isDefault, isFixed, keyName, keyNames, rebind, resetBindings } from '../core/bindings.js';
+import { isCheating } from '../core/cheats.js';
 import { $ } from '../core/dom.js';
 import { difficulty } from '../core/difficulty.js';
 import { setSetting, settings } from '../core/settings.js';
@@ -17,6 +18,7 @@ import { gradeOf } from '../game/grade.js';
 import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
 import { LEVELS, trial } from '../world/levels.js';
+import { openConsole } from './console.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
@@ -50,7 +52,7 @@ export const titlePage = () => ({
     !trial && {
       label: 'Végtelen Akna',
       note: record() ? `rekord: ${record().depth}. mélység` : 'új',
-      run: startEndless,
+      run: () => startEndless(),
     },
     ...COMMON,
   ],
@@ -127,6 +129,7 @@ const settingsPage = () => ({
       ? { label: 'Saját zene', note: own.f[Math.max(0, own.i)].name, run: removeOwn }
       : { label: 'Zeneszám', value: () => MOOD_NAMES[sound.mood], change: nextMood },
     !own && { label: 'Saját zene', note: 'fájl választása', run: chooseOwn },
+    { label: 'Konzol, csalókódok', note: 'az 1-estől balra', run: openConsole },
     !trial && { label: 'Játéknapló', note: 'új lapon', run: () => window.open('journal/', 'hamuakna-naplo') },
   ],
 });
@@ -150,6 +153,7 @@ const HELP = [
   [null, 'szünet', 'Esc, P'],
   ['next', 'tárgyválasztás', '1–5'],
   [null, 'némítás', 'M'],
+  [null, 'konzol', '0 (az 1 mellett)'],
 ];
 
 const keysOf = (actions, also) =>
@@ -252,6 +256,8 @@ export const cardPage = (start) => ({
   items: () => [{ id: 'go', label: 'Indulás', run: start }],
 });
 
+const NO_RECORD = 'Csalókóddal játszottál: ez a menet nem számít a rekordok közé.';
+
 // Végtelen Akna: két mélység között.
 export const perkPage = (depth, perks, choose) => ({
   title: `${depth}. mélység: kész`,
@@ -276,7 +282,9 @@ export const overPage = (result, best) => ({
   title: 'Elnyelt az akna',
   look: 'result',
   calm: 0.6,
-  text: result.isRecord
+  text: isCheating()
+    ? NO_RECORD
+    : result.isRecord
     ? 'Új rekord!'
     : best?.score
       ? `A rekord ${best.score} pont: még ${best.score - result.score + 1} kell hozzá.`
@@ -284,7 +292,7 @@ export const overPage = (result, best) => ({
   body: () => buildDepth(result, best),
   leave: toTitle,
   items: () => [
-    { id: 'go', label: 'Még egy menet', run: startEndless },
+    { id: 'go', label: 'Még egy menet', run: () => startEndless() },
     { label: 'Főmenü', run: toTitle },
   ],
 });
@@ -293,8 +301,8 @@ export const overPage = (result, best) => ({
 export const summaryPage = (result, best, goOn) => ({
   title: game.level.name,
   look: 'result',
-  text: strengthNote(),
-  body: () => buildSummary(result, best),
+  text: isCheating() ? NO_RECORD : strengthNote(),
+  body: () => buildSummary(result, isCheating() ? undefined : best),
   leave: goOn,
   items: () => [
     { id: 'go', label: 'Tovább', run: goOn },

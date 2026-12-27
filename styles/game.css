@@ -197,6 +197,10 @@ body.playing.pointer {
   margin: 0.22em auto 0;
   background: linear-gradient(var(--brass), var(--brass)) no-repeat 0 0 / calc(var(--left) * 100%) 100% #050404d0;
 }
+#cheat {
+  color: #e0745c;
+  opacity: 0.8;
+}
 #streak.late i {
   background-image: linear-gradient(#e0402a, #e0402a);
 }

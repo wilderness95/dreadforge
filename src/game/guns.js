@@ -1,6 +1,7 @@
 // Korom fegyverei: felvétel, váltás, lőszer, fejlesztés.
 import { AMMO_PICKUP, FIRST_GUN, GUNS, GUN_PICKUPS, PART_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { cheat } from '../core/cheats.js';
 import { WEAPONS } from '../core/characters.js';
 import { game } from '../core/state.js';
 import { inHand, topLevel } from '../core/weapons.js';
@@ -118,7 +119,7 @@ export function nextGun() {
 
 // Egy lövés ára. Az utolsó után a legjobb fegyvert veszi elő, ami nem fogy.
 export function spendRound() {
-  if (ammoOf(game.gun) === null) return;
+  if (ammoOf(game.gun) === null || cheat.ammo) return;
   game.ammo[game.gun]--;
   if (!isEmpty(game.gun)) return hud();
   const { name } = GUNS[game.gun];
@@ -135,6 +136,15 @@ export const packGuns = () => ({
   levels: { ...game.gunLevels },
   ammo: { ...game.ammo },
 });
+
+// minden fegyver, a legjobb fokozaton, tele tárral
+export const takeAllGuns = () =>
+  unpackGuns({
+    gun: game.gun === FIRST_GUN ? 'shotgun' : game.gun,
+    guns: Object.fromEntries(KINDS.map((kind) => [kind, true])),
+    levels: Object.fromEntries(KINDS.map((kind) => [kind, topLevel(kind)])),
+    ammo: Object.fromEntries(KINDS.map((kind) => [kind, 999])),
+  });
 
 // hiányzó vagy hibás mentésnél csak a pisztoly van nála
 export function unpackGuns(saved) {

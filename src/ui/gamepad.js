@@ -3,6 +3,7 @@
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { pause, play, toggleMap } from '../game/session.js';
+import { closeConsole, isConsoleOpen } from './console.js';
 import { press, release } from './input.js';
 import { isMapOpen } from './map.js';
 import { back, isMenuOpen } from './menu.js';
@@ -87,6 +88,8 @@ export function readPad(dt) {
   if (isStoryOpen()) {
     if (isNew(A) || isNew(B)) key('Space');
     if (isNew(START)) key('Escape');
+  } else if (isConsoleOpen()) {
+    if (isNew(B) || isNew(START)) closeConsole();
   } else if (isMenuOpen()) steerMenu(now, isNew, dt);
   else if (game.mode === 'play') steerPlayer(pad, now, isNew);
   shakePad(pad);

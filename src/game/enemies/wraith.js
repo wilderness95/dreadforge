@@ -2,6 +2,7 @@
 // Csak kinyúlva sebezhető; a csapás elől gurulással vagy futással lehet kitérni.
 import { SFX } from '../../../content/sounds/effects.js';
 import { animBeast } from '../../animation/beasts.js';
+import { cheat } from '../../core/cheats.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { clamp, lerp, rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
@@ -15,7 +16,7 @@ export function updateWraith(e, dt) {
     { player } = game,
     dx = player.x - e.x,
     ad = Math.abs(dx),
-    near = Math.abs(player.y - e.y) < 20 && !'dead,pass'.includes(player.st);
+    near = Math.abs(player.y - e.y) < 20 && !cheat.unseen && !'dead,pass'.includes(player.st);
   e.dir = 1;
   const toward = (key, value, speed) => (e[key] = lerp(e[key] ?? 0, value, 1 - Math.exp(-speed * dt)));
 

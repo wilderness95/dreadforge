@@ -89,6 +89,7 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                                                                         |
 | Billentyűket                                                          | `src/core/bindings.js`                                                                                                             |
 | A kontroller gombjait                                                 | `src/ui/gamepad.js`                                                                                                                |
+| Csalókódokat                                                          | a kódok: `src/game/cheats.js`, a kapcsolók: `src/core/cheats.js`, a konzol: `src/ui/console.js`                                    |
 | Mi mozogjon a termek mögött, a mélyben                                | a stílus `depths` mezője: `content/themes/`, a mozgásuk: `src/render/scene/depths.js`, a helyük: `src/render/room/depths.js`       |
 | Főnök belépőjét, közelítést, lassítást                                | `src/game/film.js`, a névtábla: `src/ui/film.js`, a mozdulat: az adatlap `boss.entrance` mezője                                    |
 | Betöltőcsíkot                                                         | `src/ui/loading.js`, a menete: `src/render/boot.js`                                                                                |
@@ -157,6 +158,38 @@ A nagy pályákon az utak visszatérnek: egy kulcs vagy kapcsoló sokszor egy r�
 A billentyűk a menüben, az **Irányítás** lapon vannak, és ugyanott át is állíthatók. A szövegekben `{hook}`, `{melee}`… áll a billentyű helyén, így mindig az látszik, amit a játékos beállított. Ha kontroller van csatlakoztatva, ugyanott annak a gombjai látszanak; a menü is kezelhető vele.
 
 A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van rajta, ahol Korom már járt; ahová még vezet út, azt nyíl jelzi. Rajta maradnak a leláncolt rabok, a zárt ajtók, a kapcsolók, a lámpások és az otthagyott tárgyak.
+
+## Konzol, csalókódok
+
+Az 1-estől balra lévő billentyű (magyar kiosztáson a **0**) nyitja és zárja, vagy a Beállítások lap **Konzol, csalókódok** sora. Amíg nyitva van, a játék áll. Az ékezet és a nagybetű nem számít, a Tab kiegészíti a kódot, a ↑ előhozza a korábbiakat. A `kódok` mindet felsorolja, az `állapot` megmutatja, mi van bekapcsolva, a `ki` mindent kikapcsol, az `fps` a képkockákat számolja.
+
+| Kód               | Más néven                 | Mit tesz                                         |
+| ----------------- | ------------------------- | ------------------------------------------------ |
+| `halhatatlan`     | `god`, `iddqd`            | semmi nem sebez, a tüskék közül is visszakerülsz |
+| `lőszer`          | `ammo`                    | nem fogy a lőszered, sem a táskád                |
+| `együtés`         | `onehit`                  | minden találatod halálos                         |
+| `villám`          | `fast`                    | jóval gyorsabban futsz                           |
+| `rugó`            | `jump`                    | nagyobbat ugrasz                                 |
+| `szellem`         | `noclip`, `idclip`, `fly` | repülsz, a falakon is át                         |
+| `láthatatlan`     | `notarget`                | az ellenfelek nem vesznek észre                  |
+| `lassítás`        | `slowmo`                  | a világ lassú, te nem                            |
+| `nagyfej`         | `bighead`                 | mindenkinek óriási a feje                        |
+| `minden`          | `idkfa`, `all`            | fegyverek, tárgyak, kulcsok, teljes életerő      |
+| `fegyverek`       | `idfa`, `guns`            | minden fegyver, a legjobb fokozaton              |
+| `tárgyak`         | `items`                   | tele táska                                       |
+| `kulcsok`         | `keys`                    | kulcs a pálya összes zárt ajtajához              |
+| `gyógyít`         | `heal`                    | teljes életerő                                   |
+| `leterít`         | `kill`                    | a terem összes ellenfele elesik                  |
+| `szabadít`        | `free`                    | a pálya összes rabja megszabadul                 |
+| `lendület [szám]` | `streak`                  | ekkora lendület, alapból 8                       |
+| `térkép`          | `map`, `iddt`             | minden terem rajta van a térképen                |
+| `főnök`           | `boss`                    | a pálya főnökéhez visz                           |
+| `kijárat`         | `exit`                    | a kijárathoz visz                                |
+| `nyer`            | `win`                     | a pálya vége, azonnal                            |
+| `pálya <1–6>`     | `level`, `idclev`         | arra a pályára visz                              |
+| `mélység <szám>`  | `depth`                   | Végtelen Akna, ettől a mélységtől                |
+
+**A csalás nem rontja el a mentést.** Az első kódtól a játék nem ment, nem ír rekordot, és a fogáskönyv, a játéknapló sem számol; a kijelzőn ezt a „csalás” felirat jelzi. A főmenü minden kódot kikapcsol, és onnan az folytatódik, ami a csalás előtt volt. A `nagyfej` csak tréfa, az nem számít csalásnak.
 
 ## Harc
 

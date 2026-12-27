@@ -2,6 +2,7 @@
 import { BASE_POSE } from '../../content/animations/base-pose.js';
 import { holdOf } from '../../content/models/weapons/holds.js';
 import { REST_INVERSE } from './skeleton.js';
+import { cheat } from '../core/cheats.js';
 import { CHARACTERS, isHuge } from '../core/characters.js';
 import { TAU, clamp, lerp, lerp3 } from '../core/math.js';
 import {
@@ -18,6 +19,8 @@ import {
   vSub,
 } from '../core/matrix.js';
 import { game } from '../core/state.js';
+
+const BIG_HEAD = basis([0, 0, 0], [2.3, 0, 0], [0, 2.3, 0], [0, 0, 2.3]); // a „nagyfej” kód
 
 const solveIk = (A, B, a, b, pole) => {
   let d = vSub(B, A),
@@ -174,6 +177,7 @@ export function pose3d(e, k) {
       fYy = rotateZ([0, 1, 0], -fq);
     F.push(basisAlongY(H, vSub(Kn, H), x), basisAlongY(Kn, vSub(Ft, Kn), x), basis(Ft, fX, fYy, vCross(fX, fYy)));
   }
+  if (cheat.heads) F[4] = mulMat(F[4], BIG_HEAD);
   const B = new Float32Array(16 * 16);
   F.forEach((f, i) => B.set(mulMat(f, REST_INVERSE[i]), i * 16));
   B.set(IDENTITY, 240);

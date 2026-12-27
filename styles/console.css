@@ -1,0 +1,125 @@
+/* A konzol: felülről gördül a kép elé */
+#console {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(56dvh, 34em);
+  display: flex;
+  flex-direction: column;
+  padding: 0.7em clamp(12px, 3vw, 44px) 0.6em;
+  font: clamp(14px, 2.1vh, 21px) / 1.4 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+  color: #d9c9a8;
+  background: linear-gradient(#0b0705f2, #140d09f2);
+  border-bottom: 3px solid #7a5a34;
+  box-shadow:
+    inset 0 -1px 0 #0a0605,
+    0 10px 40px #000c;
+  animation: roll-down 0.16s ease-out;
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+#consoleLog {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #7a5a34 #0000;
+}
+#consoleLog p {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #b3a68e;
+}
+#consoleLog .typed {
+  color: #8f8470;
+}
+#consoleLog .typed::before {
+  content: '> ';
+}
+#consoleLog .good {
+  color: #f0c274;
+}
+#consoleLog .bad {
+  color: #e0745c;
+}
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 29em), 1fr));
+  gap: 0 2em;
+  margin: 0.3em 0;
+}
+.codes button {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: 0.8em;
+  text-align: left;
+  color: #b3a68e;
+}
+.codes b {
+  font-weight: 400;
+  color: #f0c274;
+}
+.codes .on b::after {
+  content: ' ●';
+  color: #7fd08a;
+}
+.codes button:hover {
+  background: #ffffff12;
+}
+#consoleForm {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0.4em 0 0;
+  padding-top: 0.4em;
+  border-top: 1px solid #55402c;
+}
+#consoleForm::before {
+  content: '>';
+  color: #f0c274;
+}
+#consoleLine {
+  flex: 1;
+  font: inherit;
+  color: #fff;
+  caret-color: #f0c274;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0.1em 0;
+}
+#consoleHints {
+  display: flex;
+  gap: 0.5em;
+  overflow: hidden;
+}
+#consoleHints button {
+  padding: 0 0.6em;
+  color: #e8cf9c;
+  background: #2a1f17;
+  border: 1px solid #55402c;
+}
+#consoleClose {
+  padding: 0 0.5em;
+  color: #b3a68e;
+}
+@media (max-width: 640px) {
+  .codes button {
+    grid-template-columns: 8.5em 1fr;
+  }
+  #consoleHints {
+    max-width: 45%;
+  }
+}
+
+/* fps a kép sarkában */
+#fps {
+  position: absolute;
+  right: 0.6em;
+  bottom: 0.4em;
+  font: clamp(12px, 1.9vh, 18px) / 1 Consolas, monospace;
+  color: #7fd08a;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}

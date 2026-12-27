@@ -1,11 +1,15 @@
 // Szabálypróbák: egy-egy beállított helyzet, és ami belőle következik. Mindegyik a saját, frissen betöltött pályáján fut.
 import { FEATS } from '../../content/feats.js';
 import { CHARACTERS, WEAPONS } from '../../src/core/characters.js';
+import { cheat, isCheating, stopCheating } from '../../src/core/cheats.js';
 import { game } from '../../src/core/state.js';
+import { allOff, runCode } from '../../src/game/cheats.js';
 import { hitEnemy, hurt, shoot } from '../../src/game/combat.js';
+import { sees } from '../../src/game/enemies/senses.js';
 import { ignite, spray } from '../../src/game/fire.js';
-import { pickUpGun, unpackGuns } from '../../src/game/guns.js';
-import { play } from '../../src/game/session.js';
+import { pickUpGun, spendRound, unpackGuns } from '../../src/game/guns.js';
+import { bestOf, savedLevel, store, storeArrival, storeBest, storeLamp } from '../../src/game/save.js';
+import { play, toTitle } from '../../src/game/session.js';
 import { gain } from '../../src/game/streak.js';
 import { tick } from '../../src/game/tick.js';
 import { press, release } from '../../src/ui/input.js';
@@ -122,6 +126,97 @@ export const RULES = {
       queen = guard(p.x + 110, { k: '8', st: 'fling', t: 0.05, hp: 30 });
     steps(30);
     is(Number.isFinite(queen.x) && Math.abs(queen.x - p.x - 110) < 60, true, 'megvan');
+  },
+  'csalókódok: ami véd, ami öl, ami nem fogy'(is) {
+    stopCheating();
+    const p = arena(),
+      foe = guard(p.x + 60, { hp: 9, max: 9 });
+    runCode('halhatatlan');
+    hurt(99, '');
+    is(p.st, 'free', 'halhatatlan');
+    runCode('egyutes');
+    hitEnemy(foe, 1, 1);
+    is(foe.st, 'dead', 'együtés');
+    runCode('minden');
+    runCode('loszer');
+    const { machinegun } = game.ammo;
+    game.gun = 'machinegun';
+    spendRound();
+    is(game.ammo.machinegun, machinegun, 'lőszer');
+    is(machinegun > 0 && game.items.potion > 0 && game.guns.riveter, true, 'minden');
+    is(runCode('palya', ['99']).kind, 'bad', 'rossz pályaszám');
+    is(runCode('ilyennincs'), undefined, 'ismeretlen kód');
+    stopCheating();
+  },
+  'csalókódok: villám, rugó, láthatatlan, lassítás, leterít'(is) {
+    stopCheating();
+    // mennyit fut, és milyen magasra ugrik
+    const run = () => {
+      const p = arena(),
+        from = p.x;
+      hold('right', 20);
+      return p.x - from;
+    };
+    const leap = () => {
+      const p = arena(),
+        from = p.y;
+      let top = from;
+      press('up');
+      for (let i = 0; i < 40; i++) {
+        tick();
+        top = Math.min(top, p.y);
+      }
+      release('up');
+      return from - top;
+    };
+    const slow = run(),
+      low = leap();
+    runCode('villam');
+    is(run() > slow * 1.2, true, 'villám');
+    runCode('rugo');
+    is(leap() > low, true, 'rugó');
+    const p = arena(),
+      foe = guard(p.x + 70);
+    is(sees(foe, true), true, 'látja');
+    runCode('lathatatlan');
+    is(sees(foe, true), false, 'láthatatlan');
+    runCode('lassitas');
+    const t = game.time;
+    steps(10);
+    is(game.time - t < 0.12, true, 'lassítás');
+    const wraith = guard(p.x + 90, { k: 'F', out: 0 });
+    is(runCode('leterit').kind, 'good', 'leterít');
+    is(`${foe.st} ${wraith.st}`, 'dead dead', 'mind elesett, a falban rejtőző is');
+    runCode('szellem');
+    allOff();
+    is(Object.values(cheat).some(Boolean), false, 'ki');
+    stopCheating();
+  },
+  'szellemként átmegy a falon, és utána padlón áll'(is) {
+    const p = arena(),
+      { y } = p;
+    runCode('szellem');
+    hold('up', 40);
+    is(p.y < y - 60, true, 'felszállt');
+    hold('left', 25);
+    runCode('szellem');
+    steps(60);
+    is(game.player.g && !solidP(game.player.x, game.player.y - 14), true, 'talajon, nem a kőben');
+    stopCheating();
+  },
+  'csalás közben a mentés nem változik, a főmenüben visszaáll'(is) {
+    stopCheating();
+    arena();
+    store();
+    const before = localStorage.getItem('hamuakna');
+    runCode('minden');
+    storeLamp();
+    storeArrival(3, game.stats);
+    storeBest({ score: 100, t: 1, streak: 99 });
+    is(localStorage.getItem('hamuakna'), before, 'a tárolt mentés');
+    is(savedLevel(), 3, 'a menetben halad');
+    toTitle();
+    is(`${savedLevel()} ${isCheating()} ${bestOf(0)}`, '0 false undefined', 'a főmenüben');
   },
   'minden fogásnak van felirata'(is) {
     for (const [id, { text, color }] of Object.entries(FEATS)) is(Boolean(text && color), true, id);

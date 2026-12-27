@@ -2,6 +2,7 @@
 // világ, ő viszont nem, és a következő találata kétszeres. A számok: content/feats.js
 import { DODGE } from '../../content/feats.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { cheat } from '../core/cheats.js';
 import { CHARACTERS } from '../core/characters.js';
 import { clamp, lerp, smooth } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -33,7 +34,7 @@ function escape(p) {
 export const focusNow = () => smooth(clamp(game.focus * 4, 0, 1));
 
 // a világ sebessége Koromhoz képest
-export const worldPace = () => lerp(1, DODGE.pace, focusNow());
+export const worldPace = () => (cheat.slow ? DODGE.pace : lerp(1, DODGE.pace, focusNow()));
 
 export function tickDodge(dt) {
   game.focus = Math.max(0, game.focus - dt);

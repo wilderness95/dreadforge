@@ -1,4 +1,5 @@
 // Mit lát az ellenfél, hova léphet, és mi mozgatja akarata ellenére.
+import { cheat } from '../../core/cheats.js';
 import { ROOM_W, TILE } from '../../core/constants.js';
 import { game } from '../../core/state.js';
 import { cell, isGround, solidP } from '../../world/grid.js';
@@ -7,7 +8,7 @@ import { cell, isGround, solidP } from '../../world/grid.js';
 export const sees = (e, back) => {
   const { player } = game,
     dx = player.x - e.x;
-  if ('dead,pass'.includes(player.st) || Math.abs(player.y - e.y) > 26 || (!back && Math.sign(dx) !== e.dir))
+  if (cheat.unseen || 'dead,pass'.includes(player.st) || Math.abs(player.y - e.y) > 26 || (!back && Math.sign(dx) !== e.dir))
     return false;
   for (let x = Math.min(player.x, e.x); x < Math.max(player.x, e.x); x += 10) if (solidP(x, e.y - 20)) return false;
   return true;

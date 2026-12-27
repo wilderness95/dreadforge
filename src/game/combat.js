@@ -2,6 +2,7 @@
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { hiss } from '../audio/synth.js';
+import { cheat } from '../core/cheats.js';
 import { CHARACTERS, isBoss, isFoe, isSoldier } from '../core/characters.js';
 import { difficulty } from '../core/difficulty.js';
 import { clamp, rnd } from '../core/math.js';
@@ -38,7 +39,7 @@ export function shoot(x, y, d, who, weapon, barrel = 0, from = x) {
 
 // by: melyik ellenfél találta el, az kineveti érte; vagy mi történt vele: 'fall', 'spikes', 'bomb' (a saját bombája)
 export function hurt(n, why, by) {
-  if (game.player.st === 'dead' || window.__god) return;
+  if (game.player.st === 'dead' || window.__god || cheat.god) return;
   if (dodges(by) || game.player.inv > 0) return;
   const loss = Math.min(game.player.hp, n * difficulty().damage),
     cause = by?.k ?? by ?? 'other';
@@ -119,6 +120,7 @@ export function hitEnemy(e, n, d, how, { close, pierce, feat = FEAT_OF[how] ?? '
     spark(e.x, e.y - 24, 16, '#cfe9ff', 150);
   }
   if (!how) count('hits', game.gun);
+  if (cheat.strong && how !== 'friendly') n = Infinity;
   e.hp -= n;
   if (e.flees) e.hp = Math.max(e.hp, 1); // onnan elmenekül, nem hal meg
   e.w = how === 'flame' ? 0 : 0.06;
