@@ -7,7 +7,7 @@ import { DRUMS, bass, bell, choir, guitar, hit, lead, strings } from './instrume
 import { own } from './own-music.js';
 import { trackMissing } from './recorded-track.js';
 import { sound } from './state.js';
-import { envelope, noteHz, osc } from './synth.js';
+import { cutSilent, envelope, noteHz, osc } from './synth.js';
 import { isFoe } from '../core/characters.js';
 import { clamp, hash } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -21,6 +21,7 @@ let nextTime = 0;
 
 export function sequence() {
   if (!sound.ctx) return;
+  cutSilent();
   sound.heat = clamp(
     sound.heat +
       (game.mode === 'play' && game.entities.some((e) => isFoe(e.k) && !['dead', 'pat'].includes(e.st) && inRoom(e))
