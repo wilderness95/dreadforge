@@ -1,5 +1,6 @@
 // A terem állóképének kiszámolása: szikla, falragaszok, modellek, és a hozzájuk tartozó árnyéktérkép.
-// Lépésekben, hogy betöltéskor közben is haladhasson a csík; játék közben egyben fut le (index.js).
+// Lépésekben, hogy betöltéskor közben is haladhasson a csík, és játék közben a szomszéd terem képkockánként
+// készülhessen (index.js). Egy lépés ezért legyen kicsi.
 import { game } from '../../core/state.js';
 import { backdrop } from '../../../content/textures/backdrops.js';
 import { THEMES } from '../../../content/themes/index.js';
@@ -14,7 +15,7 @@ import { SHADOW_SIZE, createGBuffer, createShadowMap } from '../targets.js';
 import { view } from '../view.js';
 
 const BANDS = 6, // a szikla ennyi vízszintes sávban készül
-  MODELS_AT_ONCE = 24;
+  MODELS_AT_ONCE = 6;
 
 export function bakeSteps(room) {
   const bands = view.height < 200 ? 1 : BANDS,
@@ -23,6 +24,8 @@ export function bakeSteps(room) {
   const drawModels = (list) => () => {
     for (const s of list) drawModel(s.m, s.W, { sd: s.o.sd || 0, t: s.o.t });
   };
+  // a modellek csoportjai, végül a moha és a kábelek: a képbe is, az árnyéktérképbe is ezek kerülnek
+  const parts = [...groups.map(drawModels), () => view.staticBatch.draw()];
   return [
     () => {
       room.g = createGBuffer(view.width, view.height);
@@ -44,23 +47,24 @@ export function bakeSteps(room) {
       openImage(room);
       drawDecals(room);
     },
-    ...[...groups.map(drawModels), () => view.staticBatch.draw()].map((draw) => () => {
+    ...parts.map((draw) => () => {
       openImage(room);
       withoutShake(() => meshPass(0, draw));
     }),
-    () => {
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, room.sh.f);
-      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      meshPass(1, () => {
-        drawModels(room.models)();
-        view.staticBatch.draw();
-      });
-    },
+    ...parts.map((draw, i) => () => {
+      openShadow(room);
+      if (!i) gl.clear(gl.DEPTH_BUFFER_BIT);
+      meshPass(1, draw);
+    }),
   ];
+}
+
+function openShadow(room) {
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, room.sh.f);
+  gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
 }
 
 function openImage(room) {

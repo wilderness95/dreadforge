@@ -7,7 +7,7 @@ import { game } from '../core/state.js';
 import { draw } from './frame.js';
 import { bindCanvas, canvas, gl } from './gl.js';
 import { passes } from './passes.js';
-import { roomSteps } from './room/index.js';
+import { isPreparing, roomSteps } from './room/index.js';
 import { collectScene } from './scene/index.js';
 import { nextPaint } from './setup.js';
 import { setScale } from './targets.js';
@@ -113,6 +113,7 @@ export async function firstImage(onStep) {
 // Ha játék közben mégis akadozik, lejjebb vesszük.
 let slow = 0;
 export function watchSpeed(dt) {
+  if (isPreparing()) return; // a szomszéd terem készítése átmeneti teher, nem a gép lassúsága
   slow = slow * 0.97 + Math.min(dt, 70) * 0.03;
   if (slow < 26 || view.scale <= least()) return;
   ratio *= 0.8;

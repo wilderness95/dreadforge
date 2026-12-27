@@ -5,7 +5,7 @@ import { game } from '../core/state.js';
 import { drawOverlay } from './overlay.js';
 import { loadWanted } from './level-models.js';
 import { fitCanvas } from './quality.js';
-import { getRoom } from './room/index.js';
+import { getRoom, prepareAhead } from './room/index.js';
 import { renderScene } from './scene/index.js';
 import { isCalm } from './slide.js';
 import { view } from './view.js';
@@ -19,6 +19,7 @@ export function draw() {
   renderScene(room);
   drawOverlay();
   if (view.wanted.size) loadWanted();
+  else if (game.mode === 'play' && !game.slide) prepareAhead();
 }
 
 function shakeCamera() {
