@@ -4,7 +4,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: flex-start;
   gap: clamp(10px, 2.2vh, 24px);
   padding: clamp(14px, 5vh, 64px) clamp(18px, 7vw, 130px);
@@ -156,7 +156,7 @@
 }
 #ov.cards #menu {
   flex-direction: row;
-  justify-content: center;
+  justify-content: safe center;
   align-items: stretch;
   gap: clamp(10px, 2vw, 34px);
   width: min(100%, 62em);
@@ -280,6 +280,12 @@
 @keyframes ask {
   to {
     opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  #ov.long #menu:has(> :nth-child(9)) {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -415,7 +421,7 @@
   min-height: 9em;
   display: flex;
   align-items: end;
-  justify-content: center;
+  justify-content: safe center;
   background: linear-gradient(#0000, #000c 55%, #000e);
   text-shadow: 0 1px 6px #000;
 }
@@ -447,7 +453,7 @@
 }
 #ov.map #menu {
   flex-direction: row;
-  justify-content: center;
+  justify-content: safe center;
   width: auto;
   gap: 1.6em;
   font-size: clamp(16px, 2.6vh, 26px);
@@ -488,7 +494,7 @@
 #ov.map figcaption {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: safe center;
   gap: 0.2em 1.1em;
   margin-top: 0.6em;
   font-size: clamp(13px, 1.9vh, 19px);
@@ -556,6 +562,19 @@
   from {
     transform: translateX(-0.8em);
     opacity: 0;
+  }
+}
+/* álló kijelzőn az érem a lista fölé kerül, a megjegyzés a szám alá */
+@media (max-width: 640px) {
+  .summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .summary dl div {
+    grid-template-columns: 7.2em 1fr;
+  }
+  .summary small {
+    grid-column: 2;
   }
 }
 #ov .summary dt {

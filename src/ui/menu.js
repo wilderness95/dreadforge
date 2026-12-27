@@ -10,7 +10,6 @@
 //   leave   ez történik, ha a legalsó lapról visszalépnek
 //   look    CSS-osztály a panelre
 //   row     a sorai egymás mellett állnak: a ← → is lépked köztük
-//   columns ennyi hasábban állnak a sorok: a ← → a szomszédra, a ↑ ↓ az alatta, fölötte lévőre lép
 //   calm    ennyi másodpercig nem választ: harc közben nyíló lapon a még nyomva tartott gomb ne döntsön helyette
 import { startAudio } from '../audio/engine.js';
 import { $ } from '../core/dom.js';
@@ -59,7 +58,8 @@ export function refreshMenu() {
 // Az utoljára választott soron áll meg, új lapon az elsőn.
 export function focusMenu() {
   const at = pages.at(-1)?.at ?? 0;
-  (rows()[at]?.disabled ? rows().find((row) => !row.disabled) : rows()[at])?.focus();
+  (rows()[at]?.disabled ? rows().find((row) => !row.disabled) : rows()[at])?.focus({ preventScroll: true });
+  $('ov').scrollTop = 0; // a hosszú lap is az elején nyílik
 }
 
 // A következő leütött billentyűt nem a menü kapja, hanem ez (átállítás). Lapváltáskor magától elmúlik.
@@ -148,15 +148,21 @@ export function menuKey(e) {
     if (!e.repeat) listening(e);
     return true;
   }
-  const { row, columns = 1 } = pages.at(-1) ?? {};
+  const columns = columnsNow();
   if (STEP[e.code]) step(STEP[e.code], columns);
-  else if (TURN[e.code] && (row || columns > 1)) step(TURN[e.code]);
+  else if (TURN[e.code] && (pages.at(-1)?.row || columns > 1)) step(TURN[e.code]);
   else if (TURN[e.code]) turn(TURN[e.code]);
   else if (['Escape', 'Backspace', 'KeyP'].includes(e.code)) {
     if (!e.repeat) back();
   } else return false;
   e.preventDefault();
   return true;
+}
+
+// Hány hasábban állnak a sorok (menu.css): ha többen, a ← → a szomszédra, a ↑ ↓ az alatta, fölötte lévőre lép.
+function columnsNow() {
+  const { display, gridTemplateColumns } = getComputedStyle($('menu'));
+  return display === 'grid' ? gridTemplateColumns.split(' ').length : 1;
 }
 
 function step(d, columns = 1) {

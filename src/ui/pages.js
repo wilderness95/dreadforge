@@ -193,7 +193,6 @@ const bindingsPage = () => ({
   look: 'long',
   title: 'Billentyűk',
   text: ASK,
-  columns: 2,
   items: () => [
     ...Object.entries(ACTIONS).map(([action, label]) => ({ label, note: keyNames(action), run: () => askKey(action, label) })),
     { label: 'Eredeti billentyűk', note: isDefault() ? 'ez van beállítva' : '', run: () => (resetBindings(), refreshMenu()) },
@@ -208,6 +207,7 @@ function askKey(action, label) {
   value.textContent = 'nyomj le egyet…';
   $('op').textContent = `${label}: melyik legyen? Esc: marad a régi.`;
   listen((e) => {
+    if (!e.isTrusted) return refreshMenu(); // a kontroller gombja nem billentyű
     if (e.code !== 'Escape' && isFixed(e.code)) {
       value.textContent = 'ez foglalt, másikat';
       return;

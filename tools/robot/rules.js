@@ -117,6 +117,12 @@ export const RULES = {
     pickUpGun(other);
     is(other.done, undefined, 'ha nincs mibe, ott marad');
   },
+  'a Skorpiókirálynő a hajítás után is a helyén marad'(is) {
+    const p = arena(),
+      queen = guard(p.x + 110, { k: '8', st: 'fling', t: 0.05, hp: 30 });
+    steps(30);
+    is(Number.isFinite(queen.x) && Math.abs(queen.x - p.x - 110) < 60, true, 'megvan');
+  },
   'minden fogásnak van felirata'(is) {
     for (const [id, { text, color }] of Object.entries(FEATS)) is(Boolean(text && color), true, id);
   },

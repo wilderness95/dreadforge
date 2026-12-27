@@ -63,7 +63,7 @@ export function updateScorpion(e, dt) {
         hurl(e, bomb, player.x, { height: 52, up: 80, from: 14 });
         SFX.screech();
         e.st = 'rec';
-        e.flung = true;
+        e.threw = true;
         e.t = 0.85 * pace(e);
         e.next = rnd(2, 3) * pace(e);
         return animBeast(e, 'fling', dt, 30);
@@ -74,11 +74,11 @@ export function updateScorpion(e, dt) {
       if (e.t <= 0) {
         e.st = 'go';
         e.t = 0.35 * pace(e);
-        e.flung = false;
+        e.threw = false;
         SFX.snap();
         callForHelp(e, 'A kicsinyei megelevenednek!');
       }
-      return animBeast(e, e.fl > 0.3 ? 'hurt' : e.flung ? 'fling' : 'sting', dt, e.fl > 0.3 ? 20 : 12);
+      return animBeast(e, e.fl > 0.3 ? 'hurt' : e.threw ? 'fling' : 'sting', dt, e.fl > 0.3 ? 20 : 12);
 
     case 'go': {
       const s = sees(e, true);
