@@ -28,8 +28,6 @@ export default {
   wet: { share: 0.24, color: [226, 176, 140], strength: 0.62, dryFalls: true }, // olaj
   vein: { color: [255, 92, 24], strength: 0.5 }, // láva a repedésekben
   buried: [{ prop: 'pipes', s: [0.9, 1.1], up: -20 }, { prop: 'gears', s: [0.8, 1.1], tilt: 1 }],
-  front: { low: [{ prop: 'coal', s: 1.9 }, { prop: 'chainHeap', s: 1.7 }, { prop: 'barrel', s: 1.5 }], high: [{ prop: 'cage', s: 1.2 }, { prop: 'crucible', s: 0.9 }] },
-
   depths: {
     share: 0.72,
     light: [255, 108, 34],

@@ -24,8 +24,6 @@ export default {
   wet: { share: 0.3, color: [190, 214, 240], strength: 0.72, drip: 0.8 },
   vein: { color: [90, 190, 255], strength: 0.2 }, // kristályér
   buried: [{ prop: 'crystal', s: [0.9, 1.5], tilt: 1.2, up: 6 }, { prop: 'crystal', s: [0.6, 1], tilt: 2.6, up: 6 }, { prop: 'bones', s: [1, 1.3], tilt: 0.5 }],
-  front: { low: [{ prop: 'rock2', s: 2.1 }, { prop: 'rock0', s: 2 }, { prop: 'post', s: 1.5 }], high: [{ prop: 'cage', s: 1.2 }, { prop: 'lintel', s: 1.7 }] },
-
   depths: {
     share: 0.62,
     light: [120, 150, 190],

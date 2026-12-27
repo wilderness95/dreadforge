@@ -45,8 +45,6 @@ export default {
   wet: { share: 0.34, color: [176, 214, 170], strength: 0.72, drip: 0.6, drop: [150, 210, 150] },
   vein: { color: [70, 255, 170], strength: 0.16 }, // világító gombafonal
   buried: [{ prop: 'shrooms', s: [0.6, 1.1], tilt: 0.7, up: 5, z: -5 }, { prop: 'shrooms', s: [0.5, 0.8], tilt: 1.5, up: 5, z: -5 }, { prop: 'bones', s: [1, 1.3], tilt: 0.5 }],
-  front: { low: [{ prop: 'fern', s: 2.1 }, { prop: 'reeds', s: 1.6 }, { prop: 'fern', s: 2.6 }], high: [{ prop: 'lampion', s: 1.2 }, { prop: 'cage', s: 1.1 }] },
-
   depths: {
     share: 0.6,
     light: [120, 220, 150],

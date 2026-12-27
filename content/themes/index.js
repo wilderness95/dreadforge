@@ -24,7 +24,6 @@ const DEFAULTS = {
   windowLight: [150, 70, 52],
   vein: null,
   buried: null,
-  front: null,
   rays: null,
   fog: null,
   wet: null,
