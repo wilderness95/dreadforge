@@ -378,23 +378,43 @@ export function buildHero() {
     ],
     weigh: (p) => weighBody(p),
     parts: [
-      {
-        box: [
-          [-4.6, -0.4, -12.6],
-          [5, 35.6, 12.6],
-        ],
-        cell: 0.165,
-        owns: (p) => !inHead(p, 0.14) && !wrist(p),
-      },
-      {
-        box: [
-          [-6.6, 24, -4.4],
-          [4, 42.6, 4.4],
-        ],
-        cell: 0.1,
-        owns: (p) => inHead(p) && !face(p, 0.12),
-      },
-      ...faceParts,
+      ...[
+        {
+          box: [
+            [-4.6, -0.4, -12.6],
+            [5, 35.6, 12.6],
+          ],
+          cell: 0.165,
+          owns: (p) => !inHead(p, 0.14) && !wrist(p),
+        },
+        {
+          box: [
+            [-6.6, 24, -4.4],
+            [4, 42.6, 4.4],
+          ],
+          cell: 0.1,
+          owns: (p) => inHead(p) && !face(p, 0.12),
+        },
+        ...faceParts,
+      ].map((part) => ({ ...part, shows: (layer) => layer !== hair })),
+      // A haj külön felület: a saját csontján leng, ezért nem forrhat össze a testtel, különben a vállra fekvő
+      // tincsek és a trikó közötti háromszögek futás közben szárnnyá nyúlnak. Az arcba lógó tincsek az arc
+      // finomabb rácsát kapják.
+      ...[
+        {
+          box: [
+            [-8, 22, -6],
+            [5, 42.6, 6],
+          ],
+          cell: 0.1,
+          owns: (p) => !face(p, 0.12),
+        },
+        { ...faceParts[0], owns: (p) => face(p) },
+      ].map((part) => ({
+        ...part,
+        shows: (layer) => layer === hair,
+        owns: (p) => part.owns(p) && skin.distance(p) > -0.05, // ami a bőr alatt van, az sosem látszana
+      })),
     ],
   });
 }

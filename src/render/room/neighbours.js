@@ -17,6 +17,9 @@ export function prepareNeighbours() {
   bindCanvas();
 }
 
+// épp készül-e egy szomszéd terem
+export const isPreparing = () => Object.values(view.rooms).some((room) => room.steps);
+
 // Kiválasztja a következő termet, és megtervezi; a rajzolása a következő képkockákra marad.
 function begin() {
   const { rx, ry } = game.cam,

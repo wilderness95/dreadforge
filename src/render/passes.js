@@ -4,7 +4,7 @@ import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, hash, lerp } from '../core/math.js';
 import { FAINT } from '../core/health.js';
 import { game } from '../core/state.js';
-import { focusNow } from '../game/dodge.js';
+import { focusNow } from '../core/focus.js';
 import { drawFigure } from './figure.js';
 import { bindTexture, canvas, gl, useProgram } from './gl.js';
 import { wetFloors } from './scene/atmosphere.js';
@@ -161,7 +161,7 @@ function bloomPass() {
 // A fénycsóvák az izzás képére kerülnek rá, negyedakkora felbontásban (shaders/rays.js).
 function raysPass(room) {
   const { rays } = THEMES[game.level.theme];
-  if (!rays) return;
+  if (!rays || room.isBlank) return; // a modellnézegetőben csak zavarna
   const u = useProgram('rays'),
     { g, h, b } = view.targets;
   gl.bindFramebuffer(gl.FRAMEBUFFER, b[1].f);

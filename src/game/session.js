@@ -8,6 +8,7 @@ import { game } from '../core/state.js';
 import { nextDepth } from './endless.js';
 import { takeAllGuns, unpackGuns } from './guns.js';
 import { levelResult } from './grade.js';
+import { missingText, openTasks } from './tasks.js';
 import { finishRun, resumeRun, saveRun, startRun } from './journal.js';
 import { applyProgress } from './progress.js';
 import {
@@ -82,6 +83,7 @@ function showCard(i) {
     cardPage(() => {
       play();
       if (!i && !trial) say('Szabadítsd ki a rabokat!', 4);
+      else if (openTasks().length) say(`Feladat: ${missingText()}.`, 5);
     }),
   );
   game.mode = 'card';

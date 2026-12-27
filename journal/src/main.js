@@ -11,7 +11,7 @@ import { adviceCard, card, causes, gear, roomCard, roomTable, runTable, tiles } 
 let runs = readRuns();
 
 // a legutóbb játszott pályán nyílik ki
-const latest = LEVELS.findIndex(({ name }) => name === runs.at(-1)?.level);
+const latest = LEVELS.findIndex(({ name, was }) => [name, was].includes(runs.at(-1)?.level));
 const chosen = { level: Math.max(0, latest), grade: '', last: 0, measure: 'deaths', room: null };
 
 function choose(change) {
@@ -34,12 +34,12 @@ const select = (id, label, options, value, onpick) =>
   );
 
 function showFilters() {
-  const played = (name) => runs.filter((run) => run.level === name).length;
+  const played = ({ name, was }) => runs.filter((run) => run.level === name || (was && run.level === was)).length;
   $('filters').replaceChildren(
     select(
       'level',
       'Pálya',
-      LEVELS.map(({ name }, i) => [i, `${name} (${played(name)})`]),
+      LEVELS.map((level, i) => [i, `${level.name} (${played(level)})`]),
       chosen.level,
       (level) => choose({ level: +level, room: null }),
     ),

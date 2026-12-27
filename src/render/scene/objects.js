@@ -5,12 +5,13 @@ import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { GUN_PICKUPS } from '../../../content/items/weapons.js';
-import { BOX, DRUM, LOAD } from '../../../content/levels/breakables.js';
+import { BOX, DRUM, GENERATOR, LOAD, SEAL } from '../../../content/levels/breakables.js';
 import { LOCKS } from '../../../content/levels/locks.js';
 import { livingBoss } from '../../world/bosses.js';
+import { openTasks } from '../../game/tasks.js';
 import { inRoom } from '../../world/grid.js';
 import { sprite } from '../sprites.js';
-import { addBarrier, addBridge, addSwitch } from './beams.js';
+import { addBarrier, addBridge, addEye, addSwitch, addTimer } from './beams.js';
 import { addDraw, addLight, addModel } from './collector.js';
 import { addCaptive, addSurvivor, drawChain } from './characters.js';
 
@@ -41,6 +42,10 @@ const DRAW = {
   bridge: addBridge,
   barrier: addBarrier,
   switch: addSwitch,
+  eye: addEye,
+  timer: addTimer,
+  [SEAL]: addSeal,
+  [GENERATOR]: addGenerator,
 };
 
 // a kampó lánca Korom kezétől a célig
@@ -138,7 +143,7 @@ function addCrackedWall(e) {
 
 function addExit(e) {
   const { x, y } = e;
-  const ok = !livingBoss();
+  const ok = !livingBoss() && !openTasks().length;
   if (ok) {
     addLight(x, y - 20, 110, [255, 214, 150], 3, -4);
     sprite(x, y - 20, -19, 13, 21, 0, 0, [255, 205, 130], 1.1);
@@ -154,6 +159,33 @@ function addLantern(e) {
     addLight(x + 3, y - 26, 104, [255, 186, 104], 2.4, 4);
     sprite(x + 2, y - 26, -4, 15, 15, 0, 0, [255, 160, 70], 0.4);
   }
+}
+
+function addSeal(e) {
+  if (e.done) return;
+  const { x, y } = e,
+    bob = Math.sin(game.time * 2.1 + x) * 1.6;
+  addModel('seal', placeModel(x, y - 15 + bob, 0, { yaw: Math.sin(game.time * 1.5 + x) * 0.8 }), {
+    lamp: [1, 0.62, 0.2],
+    em: 1.7,
+  });
+  sprite(x, y - 15 + bob, -3, 13, 13, 0, 0, [255, 170, 70], 0.35);
+  addLight(x, y - 16, 58, [255, 180, 90], 1.9, 10);
+}
+
+function addGenerator(e) {
+  const { x, y } = e;
+  // a roncs félrebillenve, kormosan marad ott
+  if (e.done)
+    return addModel('generator', placeModel(x, y + 5, -12, { roll: 0.2 }), {
+      em: 0.02,
+      lamp: [0.2, 0.2, 0.2],
+      t: [0.4, 0.36, 0.34],
+    });
+  const beat = 0.85 + 0.15 * Math.sin(game.time * 9 + x);
+  addModel('generator', placeModel(x, y, -12), { lamp: [0.3, 0.72, 1], em: 1.6 * beat, sd: x % 40 });
+  sprite(x, y - 33, -5, 12, 14, 0, 0, [110, 190, 255], 0.45 * beat);
+  addLight(x, y - 33, 90, [110, 190, 255], 2.3 * beat, 8);
 }
 
 function addKey(e) {

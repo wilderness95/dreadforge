@@ -17,8 +17,11 @@ import { respawn } from '../game/player.js';
 import { gradeOf } from '../game/grade.js';
 import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
+import { applyQuality } from '../render/quality.js';
+import { view } from '../render/view.js';
 import { LEVELS, trial } from '../world/levels.js';
 import { openConsole } from './console.js';
+import { missingText, openTasks } from '../game/tasks.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
@@ -79,6 +82,7 @@ const difficultyPage = () => ({
 
 const levelsPage = () => ({
   title: 'Pályák',
+  look: 'levels',
   text: 'Minden pálya azzal a felszereléssel indul, amivel először odaértél.',
   items: () =>
     LEVELS.map(({ name }, i) => ({
@@ -119,6 +123,14 @@ const settingsPage = () => ({
       },
     },
     onOff('Teljes képernyő', isFullscreen, toggleFullscreen),
+    onOff(
+      'Éles kép',
+      () => settings.sharp,
+      () => {
+        setSetting('sharp', !settings.sharp);
+        if (view.ready) applyQuality();
+      },
+    ),
     toggle('Retró mód', 'retro'),
     toggle('Képremegés', 'shake'),
     toggle('Jel a használható tárgyak fölött', 'hints'),
@@ -230,7 +242,8 @@ export const pausePage = () => ({
     }
     const captives = game.entities.filter((e) => e.k === 'M'),
       secrets = game.entities.filter((e) => e.secret);
-    return `${game.level.name}\nKiszabadítva: ${captives.filter((e) => e.free).length} / ${captives.length}. Titkos helyek: ${secrets.filter((e) => e.found).length} / ${secrets.length}.`;
+    const todo = openTasks().length ? `\nMég hiányzik: ${missingText()}.` : '';
+    return `${game.level.name}\nKiszabadítva: ${captives.filter((e) => e.free).length} / ${captives.length}. Titkos helyek: ${secrets.filter((e) => e.found).length} / ${secrets.length}.${todo}`;
   },
   leave: play,
   items: () => [

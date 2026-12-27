@@ -258,7 +258,7 @@ export function updatePlayer(dt) {
         const e = game.entities
           .filter(
             (e) =>
-              ('MNX1D6WB'.includes(e.k) || e.k === 'switch') &&
+              ('MNX1D6WB'.includes(e.k) || e.k === 'switch' || e.k === 'timer') &&
               !e.free &&
               Math.abs(e.x - p.x) < (CHARACTERS[e.k]?.interaction?.range ?? 30) &&
               Math.abs(e.y - p.y) < 4 &&

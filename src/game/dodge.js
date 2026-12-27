@@ -4,7 +4,8 @@ import { DODGE } from '../../content/feats.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { cheat } from '../core/cheats.js';
 import { CHARACTERS } from '../core/characters.js';
-import { clamp, lerp, smooth } from '../core/math.js';
+import { focusNow } from '../core/focus.js';
+import { lerp } from '../core/math.js';
 import { game } from '../core/state.js';
 import { popup } from './streak.js';
 import { say } from '../ui/hud.js';
@@ -29,9 +30,6 @@ function escape(p) {
   if (!game.stats.dodges) say('A világ lelassult. A következő találatod kétszeres.', 3);
   game.stats.dodges = (game.stats.dodges ?? 0) + 1;
 }
-
-// mennyire tart benne (0–1); a végén simán tér vissza
-export const focusNow = () => smooth(clamp(game.focus * 4, 0, 1));
 
 // a világ sebessége Koromhoz képest
 export const worldPace = () => (cheat.slow ? DODGE.pace : lerp(1, DODGE.pace, focusNow()));

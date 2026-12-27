@@ -1,6 +1,7 @@
 // Sugárhidak, sugárkapuk és a kapcsolóik. Hogy melyik sugár ég: src/world/beam-state.js
-import { BEAMS } from '../../content/levels/beams.js';
+import { BEAMS, BEAM_TIME } from '../../content/levels/beams.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { tone } from '../audio/synth.js';
 import { isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { rnd } from '../core/math.js';
@@ -25,6 +26,76 @@ export function flipSwitch(e) {
   light(e.x, e.y - 34, 40, 0.12);
   for (const q of beams) if (q.k === 'barrier' && q.closed) burn(q);
   if (!beams.some(inRoom)) say(`Valahol messze ${BEAMS[color].name} sugár zúg fel.`, 3);
+}
+
+/* ---------- időzár ---------- */
+
+// Elindítja, vagy ha már jár, újra felhúzza.
+export function startTimer(e) {
+  const isRunning = e.left > 0;
+  e.left = BEAM_TIME;
+  if (isRunning) return SFX.clang();
+  flipSwitch(e);
+  say(`Jár az időzár: ${BEAM_TIME} másodperc.`, 2.5);
+}
+
+const isInGate = (color) =>
+  game.entities.some(
+    (q) =>
+      q.k === 'barrier' &&
+      q.color === color &&
+      !q.closed &&
+      Math.abs(q.x - game.player.x) < TILE / 2 + 7 &&
+      Math.abs(q.y - game.player.y) < TILE * 2,
+  );
+
+export function updateTimer(e, dt) {
+  const to = e.left > 0 ? 1 : 0;
+  e.v += Math.max(-dt * 6, Math.min(dt * 6, to - e.v));
+  if (!(e.left > 0)) return;
+  const before = Math.ceil(e.left);
+  e.left -= dt;
+  // ketyeg, a végén magasabban
+  if (Math.ceil(e.left) < before && e.left > 0) tone('square', before <= 4 ? 1500 : 900, 0, 0.05, 0.08);
+  if (e.left > 0) return;
+  // ami épp a kapuban áll, azt nem csukja rá: megvárja, amíg kilép
+  if (isInGate(e.color)) e.left = 0.01;
+  else {
+    e.left = 0;
+    flipSwitch(e);
+  }
+}
+
+/* ---------- kapcsolókristály ---------- */
+
+// Igaz, ha a golyó kristályt talált. from: ahonnan ebben a lépésben indult
+export function shootEye(b, from = b.x) {
+  const left = Math.min(from, b.x),
+    right = Math.max(from, b.x),
+    e = game.entities.find(
+      (q) =>
+        q.k === 'eye' &&
+        inRoom(q) &&
+        b.y > q.y - 38 &&
+        b.y < q.y - 6 &&
+        right >= q.x - 6 &&
+        left <= q.x + 6 &&
+        (q.x - from) * Math.sign(b.vx) >= 0,
+    );
+  if (!e) return false;
+  e.hit = 1;
+  // a sörét egyszerre több szemcséje se billentse vissza
+  if (!(e.cd > 0)) {
+    e.cd = 0.35;
+    SFX.clang();
+    flipSwitch(e);
+  }
+  return true;
+}
+
+export function updateEye(e, dt) {
+  e.cd = Math.max(0, (e.cd || 0) - dt);
+  e.hit = Math.max(0, (e.hit || 0) - dt * 4);
 }
 
 // Aki épp ott áll, ahol a kapu kigyullad, azt elégeti. Korom ilyenkor a kapcsolónál van.

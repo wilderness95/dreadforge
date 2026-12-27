@@ -5,7 +5,7 @@ import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { clamp, hex, rnd } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
-import { focusNow } from '../../game/dodge.js';
+import { focusNow } from '../../core/focus.js';
 import { sprite } from '../sprites.js';
 import { inRoom } from '../../world/grid.js';
 import { addLight, addModel } from './collector.js';

@@ -10,7 +10,7 @@ const OVER_SPIKES = 6; // ennyivel, ha a terem alján tüskék vannak: azoknak l
 
 // Hol a kép teteje a pályán. A terem 9 sorából alul gyakran csak kő látszana, fölül viszont a járószint a kép szélét
 // súrolná; ilyenkor a nyitott rész kerül középre. A terem alá sosem látunk, fölötte szikla vagy akna van (bake.js).
-function topOf(rx, ry) {
+export function topOf(rx, ry) {
   const row = (r) => Array.from({ length: 16 }, (_, k) => cell(rx * 16 + k, ry * 9 + r)),
     isRock = (r) => row(r).every((sign) => sign === '#');
   let above = 0,

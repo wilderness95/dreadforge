@@ -25,7 +25,7 @@ export const rowsOf = ({ map }) =>
 // grade: csak ezen a nehézségen ('' = mind); last: csak az utolsó ennyi menet (0 = mind)
 // A kidolgozott térképhez tartozók jönnek vissza; stale: ennyi készült a pálya egy korábbi változatán.
 export function pickRuns(runs, level, { grade = '', last = 0 } = {}) {
-  const own = runs.filter((run) => run.level === level.name),
+  const own = runs.filter((run) => run.level === level.name || (level.was && run.level === level.was)),
     fresh = own.filter((run) => run.map === mapSum(level));
   const picked = fresh.filter((run) => !grade || gradeOf(run) === grade);
   return { runs: last ? picked.slice(-last) : picked, stale: own.length - fresh.length };

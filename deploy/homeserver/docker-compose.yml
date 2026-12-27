@@ -1,0 +1,20 @@
+# Dreadforge (Hamuakna) a házi szerveren – saját compose projekt („dreadforge”), NEM a közös homeserver compose
+# indítja. Kívülről: Cloudflare Tunnel → homeserver nginx → dreadforge:80.
+services:
+  dreadforge:
+    build: .
+    image: dreadforge:latest
+    container_name: dreadforge
+    restart: unless-stopped
+    networks:
+      - homeserver
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+networks:
+  homeserver:
+    name: homeserver_homeserver
+    external: true

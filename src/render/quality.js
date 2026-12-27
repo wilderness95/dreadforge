@@ -3,11 +3,13 @@
 import { ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { placeModel } from '../core/matrix.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { draw } from './frame.js';
 import { bindCanvas, canvas, gl } from './gl.js';
 import { passes } from './passes.js';
 import { roomSteps } from './room/index.js';
+import { isPreparing } from './room/neighbours.js';
 import { addModel } from './scene/collector.js';
 import { collectScene } from './scene/index.js';
 import { nextPaint } from './setup.js';
@@ -34,7 +36,10 @@ const ratioFor = (reserve) => clamp(Math.floor(Math.sqrt(reserve) * 4 + 0.2) / 4
 // ennyiszeres felbontás felel meg pontosan a képernyő képpontjainak
 const native = () => ((canvas.clientWidth || 1000) * (window.devicePixelRatio || 1)) / ROOM_W;
 
-const apply = () => setScale(clamp(native() * ratio, LEAST, MAX_WIDTH / ROOM_W));
+// Ez alá nem megyünk. Éles képnél ez a kijelző felbontása, különben a lassulásra felnagyított, pixeles kép a válasz.
+const least = () => (settings.sharp ? clamp(native(), LEAST, MAX_WIDTH / ROOM_W) : LEAST);
+
+export const applyQuality = () => setScale(clamp(native() * ratio, least(), MAX_WIDTH / ROOM_W));
 
 // A vászon mindig a képernyő képpontjaihoz igazodik, különben a böngésző elmosná.
 export function fitCanvas() {
@@ -85,7 +90,7 @@ export const firstRoom = (onStep) => run(firstSteps(), onStep);
 // Az első kép. A videokártya minden shadert az első használatakor készít elő igazán, ez a leghosszabb része: ezért
 // előbb egy aprócska képen végigmegyünk mindenen. Utána a valódi felbontásban mérünk, és ebből választunk.
 export async function firstImage(onStep) {
-  if (window.__test) return apply();
+  if (window.__test) return applyQuality();
   const part = (from, to) => (share) => onStep(from + share * (to - from));
 
   setScale(TINY);
@@ -100,12 +105,12 @@ export async function firstImage(onStep) {
   await run([...steps, () => (collectScene(room), fading()), ...passes(room).map(dark)], part(0, 0.6));
   game.fade = 0;
 
-  apply();
+  applyQuality();
   ratio = ratioFor(ROOM / (await run(firstSteps(), part(0.6, 0.8), slowest(ROOM))));
   // ha már a terem is a legkisebb felbontást kérte, nincs mit tovább mérni
   if (ratio > SMALLEST) ratio = Math.min(ratio, ratioFor(FRAME / frameTime()));
   if (ratio === 1) return onStep(1);
-  apply();
+  applyQuality();
   await firstRoom(part(0.8, 1));
 }
 
@@ -126,10 +131,11 @@ function frameTime() {
 // Ha játék közben mégis akadozik (átlagban ötven kép alatt), lejjebb vesszük.
 let slow = 0;
 export function watchSpeed(dt) {
+  if (isPreparing()) return; // a szomszéd terem készítése átmeneti teher, nem a gép lassúsága
   slow = slow * 0.97 + Math.min(dt, 70) * 0.03;
-  if (slow < 22 || view.scale <= LEAST) return;
+  if (slow < 22 || view.scale <= least()) return;
   ratio *= 0.8;
-  apply();
+  applyQuality();
   slow = 8;
 }
 
@@ -137,7 +143,7 @@ let resized;
 function resize() {
   if (view.loading)
     resized = setTimeout(resize, 250); // előbb készüljön el, amin épp dolgozik
-  else if (view.ready && !window.__test) apply();
+  else if (view.ready && !window.__test) applyQuality();
 }
 addEventListener('resize', () => {
   clearTimeout(resized);

@@ -1,5 +1,5 @@
 // Próbarobot: npm test. Böngésző és kép nélkül, másodpercek alatt átvizsgálja a játékszabályokat.
-//   1. a hat pálya bejárható-e (a pályaszerkesztő szabályaival)
+//   1. minden pálya bejárható-e (a pályaszerkesztő szabályaival)
 //   2. a Végtelen Akna véletlen mélységei bejárhatók-e
 //   3. egy-egy beállított helyzetben az történik-e, aminek kell (rules.js)
 //   4. minden terembe beteszi Koromot, és összevissza játszik vele: közben nem lehet hiba, elszállt szám, falba ragadás
@@ -191,7 +191,7 @@ const LONG_FIRST = LEVELS.map((level, i) => [level.map.length, i]).sort((a, b) =
 const PARTS = [
   ...LONG_FIRST.map(([, i]) => [`összevissza játék: ${LEVELS[i].name}`, () => playLevel(i)]),
   ['a szabályok', rulesHold],
-  ['a hat pálya bejárható', levelsAreOpen],
+  ['minden pálya bejárható', levelsAreOpen],
   ['a Végtelen Akna bejárható', depthsAreOpen],
   ['összevissza játék: Végtelen Akna', () => playDepths(0)],
   ['összevissza játék: Végtelen Akna, másik fele', () => playDepths(1)],

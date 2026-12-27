@@ -140,14 +140,38 @@ tools/robot/      a próbarobot (npm test)
 
 ## Pályák
 
-| Pálya           | Termek | Mi van benne                                                                                    |
-| --------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| I. Az akna      | 6×4    | egyetlen pisztollyal; szállás, kristálytárna, elöntött szint; mindent egyesével tanít meg       |
-| II. Az olvasztó | 5×5    | láncműhely, pörölyök, hengerek egy felvonó körül; fölül a Kohómester, az övé lesz a puska       |
-| III. A láp      | 6×5    | útvesztő három kulccsal, a víz alatt lápi rémekkel; a fenekén a Lápanya                         |
-| IV. A kanyon    | 6×4    | szurdok, kialudt hidakkal és felvonókkal; itt van a gépfegyver; a tetején a Skorpiókirálynő     |
-| V. A hágó       | 5×5    | két út a hegyre, a kapcsolóik egymás oldalán vannak; a közepén a Jégszarvú                      |
-| VI. A Vaskorona | 6×5    | a Felvigyázó fellegvára: börtön, vadaskert, fegyvertár, kincstár, két torony; fölül a trónterem |
+Hat világ, világonként három pálya. A világ harmadik pályája a nagy, főnökkel; előtte két rövidebb, amelyek egy-egy feladványra épülnek.
+
+| Pálya              | Feladat               | Mi van benne                                                                                    |
+| ------------------ | --------------------- | ----------------------------------------------------------------------------------------------- |
+| 1-1. Az akna       |                       | egyetlen pisztollyal; szállás, kristálytárna, elöntött szint; mindent egyesével tanít meg       |
+| 1-2. A dinamóház   | 2 áramfejlesztő       | bombaláda, kar és rács, leszakítható teher                                                      |
+| 1-3. A kristálytárna | 3 pecsét            | meglőhető kristályok, sugárhidak és -kapuk                                                      |
+| 2-1. A salakcsatorna | 3 pecsét            | időzárak: futni kell, mielőtt visszacsapódnak                                                   |
+| 2-2. A láncüzem    | 3 áramfejlesztő       | három gép, három módszer: hordó, teher, bomba                                                   |
+| 2-3. Az olvasztó   |                       | láncműhely, pörölyök, hengerek egy felvonó körül; fölül a Kohómester, az övé lesz a puska       |
+| 3-1. A cölöpfalu   | minden rab            | kulcsról kulcsra, vízen és cölöpökön át                                                         |
+| 3-2. A vízmű       | 3 pecsét              | kristályok és időzár a víz fölött                                                               |
+| 3-3. A láp         |                       | útvesztő három kulccsal, a víz alatt lápi rémekkel; a fenekén a Lápanya                         |
+| 4-1. A függőhidak  | 3 pecsét              | három szín hídjai, a kapcsolók a túlparton                                                      |
+| 4-2. A kőbánya     | 3 áramfejlesztő       | hordólánc alacsony résben, leszakadó teher, bomba                                               |
+| 4-3. A kanyon      |                       | szurdok, kialudt hidakkal és felvonókkal; itt van a gépfegyver; a tetején a Skorpiókirálynő     |
+| 5-1. A jégbarlangok | 3 pecsét             | időzárak a hórémek között                                                                       |
+| 5-2. Az őrtorony   | minden rab            | kulcsok, és egy perem, ahová csak lebegtetővel lehet feljutni                                   |
+| 5-3. A hágó        |                       | két út a hegyre, a kapcsolóik egymás oldalán vannak; a közepén a Jégszarvú                      |
+| 6-1. A börtönudvar | minden rab            | három kulcs és egy kar, sorrendben                                                              |
+| 6-2. A gépterem    | 3 áramfejlesztő       | minden trükk egyszerre                                                                          |
+| 6-3. A Vaskorona   |                       | a Felvigyázó fellegvára: börtön, vadaskert, fegyvertár, kincstár, két torony; fölül a trónterem |
+
+### Feladatok
+
+Ahol a pályának feladata van, a kijárat addig zárva, amíg nincs kész. A számláló a képernyő tetején látszik, a hátralévő dolgok a térképen is rajta vannak.
+
+- **Pecsét:** elég rálépni.
+- **Áramfejlesztő:** a golyó nem fogja; bomba, felrobbanó olajoshordó vagy rászakadó teher teszi tönkre.
+- **Minden rab:** egy sem maradhat láncon.
+- **Kapcsolókristály:** meglőve átváltja a saját színét. Ha alacsony rés mögött ül, guggolva kell lőni.
+- **Időzár:** meghúzva nyolc másodpercre váltja át a saját színét, aztán magától visszacsapódik.
 
 A játék a pályák elején és minden lámpásnál ment, a **Folytatás** az utolsó lámpáshoz visz vissza.
 
@@ -186,7 +210,7 @@ Az 1-estől balra lévő billentyű (magyar kiosztáson a **0**) nyitja és zár
 | `főnök`           | `boss`                    | a pálya főnökéhez visz                           |
 | `kijárat`         | `exit`                    | a kijárathoz visz                                |
 | `nyer`            | `win`                     | a pálya vége, azonnal                            |
-| `pálya <1–6>`     | `level`, `idclev`         | arra a pályára visz                              |
+| `pálya <1–18>`    | `level`, `idclev`         | arra a pályára visz                              |
 | `mélység <szám>`  | `depth`                   | Végtelen Akna, ettől a mélységtől                |
 
 **A csalás nem rontja el a mentést.** Az első kódtól a játék nem ment, nem ír rekordot, és a fogáskönyv, a játéknapló sem számol; a kijelzőn ezt a „csalás” felirat jelzi. A főmenü minden kódot kikapcsol, és onnan az folytatódik, ami a csalás előtt volt. A `nagyfej` csak tréfa, az nem számít csalásnak.
@@ -267,6 +291,10 @@ A pályák előtt és a játék végén rövid képsor megy. Kattintásra, Enter
 
 A képeket a játék motorja rajzolja a saját modelljeiből. Ha egy modell megváltozik, a képek újra elkészíthetők: `npm start`, majd http://localhost:8080/tools/story/; a kész képre kattintva letöltöd, és a `content/story/` mappába teszed. A jelenetek (ki hol áll, milyen fényben) a `tools/story/scenes.js` fájlban vannak.
 
+## Éles kép
+
+A Beállítások között kapcsolható, alapból be van kapcsolva: a kép mindig legalább a kijelző felbontásában készül. Ha a játék akadozik, kapcsold ki: akkor a gép sebességéhez igazítja a felbontást, ami elmosódott, pixeles képet is adhat.
+
 ## Retró mód
 
 A menüben, a Beállítások között kapcsolható: nagy képpontok, 48 szín, másodpercenként 15 kép. A játék sebessége és az irányítás ugyanaz marad.
@@ -275,7 +303,7 @@ A menüben, a Beállítások között kapcsolható: nagy képpontok, 48 szín, m
 
 - **Sugárhíd:** a szakadék két szélén lévő fejek között ég, és csak addig tart meg bárkit, amíg ég. A vele egyszínű kapcsoló (E) gyújtja meg és oltja ki, akár egy ellenfél alatt.
 - **Sugárkapu:** elzárja az utat, és a lövést is felfogja. Ugyanígy a saját színű kapcsolója oltja ki.
-- **Vízesés:** némelyik mögött járat van. Állj elé, és nyomd meg a ↑ gombot (vagy az E-t). Tizenkét titkos kamra van a hat pályán, nyolcban egy-egy rab is vár.
+- **Vízesés:** némelyik mögött járat van. Állj elé, és nyomd meg a ↑ gombot (vagy az E-t). Tizenkét titkos kamra van a hat nagy pályán, nyolcban egy-egy rab is vár.
 
 ## Tárgyak
 

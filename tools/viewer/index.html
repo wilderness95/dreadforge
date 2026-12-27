@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="hu">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modellnézegető</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      background: #15110f;
+      color: #e4d8c2;
+      font: 14px/1.4 sans-serif;
+      overflow: hidden;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid #3a302a;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: #241d19;
+      border: 1px solid #4a3d34;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+    #search {
+      margin: 10px;
+    }
+    #list {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+    #list h2 {
+      margin: 12px 10px 4px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c08a4a;
+    }
+    #list button {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    #list button[hidden] {
+      display: none;
+    }
+    #list button small {
+      display: block;
+      color: #8d7f6d;
+    }
+    #list button:hover {
+      background: #241d19;
+    }
+    #list button[aria-current='true'] {
+      background: #4a3322;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding: 10px;
+    }
+    #stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #c {
+      cursor: grab;
+      touch-action: none;
+    }
+    #c:active {
+      cursor: grabbing;
+    }
+    footer {
+      padding: 8px 10px;
+      color: #b3a48d;
+    }
+    #u,
+    [hidden] {
+      display: none;
+    }
+  </style>
+  <aside>
+    <input id="search" type="search" placeholder="Keresés név vagy fájl szerint" />
+    <div id="list"></div>
+  </aside>
+  <main>
+    <nav>
+      <label>Fény <select id="theme"></select></label>
+      <label>Fényerő <input id="light" type="range" min="0.5" max="3" step="0.1" value="1.4" /></label>
+      <label>
+        Háttér
+        <select id="backdrop">
+          <option value="0.22">sötét</option>
+          <option value="0.4" selected>közepes</option>
+          <option value="0.65">világos</option>
+        </select>
+      </label>
+      <label><input id="spin" type="checkbox" /> Forog</label>
+      <label><input id="rim" type="checkbox" /> Peremfény</label>
+      <button id="reset" type="button">Alaphelyzet</button>
+    </nav>
+    <div id="stage">
+      <!-- a játék rajzolója ezt a vásznat keresi -->
+      <canvas id="c"></canvas>
+    </div>
+    <footer id="info">Betöltés…</footer>
+  </main>
+  <!-- a játék moduljai ezeket az elemeket is keresik -->
+  <div hidden id="load"></div>
+  <div hidden id="mn"></div>
+  <canvas id="u"></canvas>
+  <script type="module" src="viewer.js"></script>
+</html>

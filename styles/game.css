@@ -155,6 +155,17 @@ body.playing.pointer {
     background: #ffd98a;
   }
 }
+#tasks {
+  display: flex;
+  gap: 0.9em;
+  color: #e4d8c2;
+}
+#tasks:empty {
+  display: none;
+}
+#tasks span.done {
+  opacity: 0.55;
+}
 #hud :is(.l, .r) {
   display: flex;
   align-items: center;

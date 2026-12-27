@@ -1,7 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'I. Az akna',
+  name: '1-1. Az akna',
+  was: 'I. Az akna', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 0, // bánya
+  seed: 0, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   story: 'akna', // képes történet előtte: content/story/index.js
   intro:
     'Lent, ahová senkit sem küldenek vissza. Kiút csak keleten van, de előtte egy rézajtó és egy szakadék áll. A főaknából minden járat elérhető.',

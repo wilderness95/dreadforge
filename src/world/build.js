@@ -45,10 +45,13 @@ const BEAM_SIGNS = Object.fromEntries(
     [signs.switch, { k: 'switch', color }],
     [signs.bridge, { k: 'bridge', color }],
     [signs.gate, { k: 'barrier', color }],
+    [signs.eye, { k: 'eye', color }],
+    [signs.timer, { k: 'timer', color }],
   ]),
 );
 
-// A kapu két csempe magas, a jele az alsón van; a híd annyi csempe, ahány jel egymás mellett áll.
+// A kapu két csempe magas, a jele az alsón van; a híd annyi csempe, ahány jel egymás mellett áll. A kapcsolók,
+// a kristályok sima tárgyak.
 function addBeam(sign, c, r) {
   const { k, color } = BEAM_SIGNS[sign];
   const e = { k, color, x: c * TILE + 12, y: (r + 1) * TILE, c, r, v: 0 };

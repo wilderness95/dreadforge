@@ -1,15 +1,19 @@
 // Végigjárható-e a pálya? Bejárja, hová juthat el Korom gyalog, ugorva, mászva, felvonóval, vízesésen és hídon át,
-// a kapcsolók minden állásában. Becslés: a lebegtetőt, a Vasdongót és az ellenfeleket nem számítja bele.
+// a kapcsolók minden állásában. Becslés: a Vasdongót és az ellenfeleket nem számítja bele, az időzárat kapcsolónak,
+// a lebegtetőt megmaradónak veszi. A feladványokat pontosabban a tools/levels/solve.mjs ellenőrzi.
 import { BEAMS } from '../../../content/levels/beams.js';
 import { elementOf, isRock } from '../../../content/levels/elements.js';
 import { DOOR_SIGNS, KEY_GIFTS, KEY_SIGNS } from '../../../content/levels/locks.js';
 import { findSigns, signAt } from '../level/edit.js';
 
 const JUMP = 5, // ennyi csempével odébb ér földet egy ugrással
-  DROP = 9; // ekkora esést még túlél (csempe)
+  DROP = 9, // ekkora esést még túlél (csempe)
+  RANGE = 13; // ennyi csempéről még eltalálja a kristályt
 
 const COLORS = Object.values(BEAMS);
-const NEEDED = ['M', 'm', '1', 'S', ...Object.keys(KEY_SIGNS), ...COLORS.map((color) => color.switch)]; // ami nélkül hiányos a pálya
+// ami nélkül hiányos a pálya
+const NEEDED = ['M', 'm', '1', 'S', 'p', ...Object.keys(KEY_SIGNS), ...COLORS.flatMap((color) => [color.switch, color.timer])];
+const SHOT = ['g', ...COLORS.map((color) => color.eye)]; // ezeket messziről éri el: nem kell odamenni
 
 export function checkReach(level) {
   const [start] = findSigns(level, 'P'),
@@ -28,7 +32,7 @@ export function checkReach(level) {
       const element = elementOf(sign);
       if (!element || element.on !== 'floor' || 'PXW6'.includes(sign) || sign in DOOR_SIGNS || isReached({ c, r }))
         return;
-      if (COLORS.some((color) => color.gate === sign)) return;
+      if (SHOT.includes(sign) || COLORS.some((color) => color.gate === sign)) return;
       const isNeeded = NEEDED.includes(sign);
       if (isNeeded) found.push({ level: 'warn', text: `${element.name}: nem vezet hozzá út.`, c, r });
       else
@@ -70,6 +74,7 @@ function explore(level, start) {
   const has = {
       lever: false,
       bomb: false,
+      levitator: false,
       ...Object.fromEntries(Object.values(KEY_SIGNS).map((lock) => [lock, false])),
     },
     lifts = findSigns(level, 'E').map(({ c, r }) => liftStops(level, c, r)),
@@ -120,6 +125,17 @@ function walk(level, start, { has, lifts, outside, inside }) {
   };
   const liftAt = (c, r) => lifts.find((lift) => (c === lift.c || c === lift.c + 1) && lift.stops.includes(r));
 
+  const eyes = findSigns(level, COLORS.map((color) => color.eye).join(''));
+  // álló vagy guggoló lövés a kristályig, ugyanazon a képernyőn
+  const canHit = (c, r, eye, bits) => {
+    const d = Math.sign(eye.c - c);
+    if (eye.r !== r - 1 || !d || Math.abs(eye.c - c) > RANGE || Math.floor(c / 16) !== Math.floor(eye.c / 16)) return false;
+    return [r - 2, r - 1].some((row) => {
+      for (let x = c; x !== eye.c + d; x += d) if (isSolid(x, row, bits)) return false;
+      return true;
+    });
+  };
+
   while (queue.length) {
     const [c, r, bits, key] = queue.shift(),
       wall = (x, y) => isSolid(x, y, bits),
@@ -150,9 +166,15 @@ function walk(level, start, { has, lifts, outside, inside }) {
       }
     }
     for (const y of liftAt(c, r)?.stops ?? []) go(c, y);
+    // lebegtetővel három soronként följebb
+    if (has.levitator && wall(c, r))
+      for (let top = r; top > 3 && [1, 2, 3, 4, 5].every((up) => !wall(c, top - up));) go(c, (top -= 3));
 
     const sign = signAt(level, c, r - 1);
-    COLORS.forEach((color, i) => sign === color.switch && go(c, r, bits ^ (1 << i)));
+    COLORS.forEach((color, i) => {
+      if (sign === color.switch || sign === color.timer) go(c, r, bits ^ (1 << i));
+      if (eyes.some((eye) => signAt(level, eye.c, eye.r) === color.eye && canHit(c, r, eye, bits))) go(c, r, bits ^ (1 << i));
+    });
     for (const [from, to] of [
       [outside, inside],
       [inside, outside],
@@ -164,6 +186,7 @@ function walk(level, start, { has, lifts, outside, inside }) {
       lock = KEY_SIGNS[sign] ?? KEY_GIFTS[gift];
     if ('BRZ'.includes(sign) || ['bomb', 'drone', 'glider'].includes(gift)) got.bomb = true;
     if (sign === '1') got.lever = true;
+    if (sign === 'L') got.levitator = true;
     if (lock) got[lock] = true;
   }
   return { seen, edges, got };

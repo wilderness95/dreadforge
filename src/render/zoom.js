@@ -2,7 +2,7 @@
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
-import { focusNow } from '../game/dodge.js';
+import { focusNow } from '../core/focus.js';
 import { filmNow } from '../game/film.js';
 import { isCalm, slideNow } from './slide.js';
 

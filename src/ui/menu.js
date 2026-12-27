@@ -153,9 +153,9 @@ export function menuKey(e) {
     e.preventDefault();
     return true;
   }
-  const columns = columnsNow();
-  if (STEP[e.code]) step(STEP[e.code], columns);
-  else if (TURN[e.code] && (pages.at(-1)?.row || columns > 1)) step(TURN[e.code]);
+  if (isGrid() && (STEP[e.code] || TURN[e.code])) stepTo(TURN[e.code] ?? 0, STEP[e.code] ?? 0);
+  else if (STEP[e.code]) step(STEP[e.code]);
+  else if (TURN[e.code] && pages.at(-1)?.row) step(TURN[e.code]);
   else if (TURN[e.code]) turn(TURN[e.code]);
   else if (['Escape', 'Backspace', 'KeyP'].includes(e.code)) {
     if (!e.repeat) back();
@@ -164,16 +164,34 @@ export function menuKey(e) {
   return true;
 }
 
-// Hány hasábban állnak a sorok (menu.css): ha többen, a ← → a szomszédra, a ↑ ↓ az alatta, fölötte lévőre lép.
-function columnsNow() {
+// Több hasábban állnak-e a sorok (menu.css)?
+function isGrid() {
   const { display, gridTemplateColumns } = getComputedStyle($('menu'));
-  return display === 'grid' ? gridTemplateColumns.split(' ').length : 1;
+  return display === 'grid' && gridTemplateColumns.split(' ').length > 1;
 }
 
-function step(d, columns = 1) {
+// Hasáboknál a nyíl arra a választható sorra lép, amelyik a képernyőn abban az irányban a legközelebb van.
+function stepTo(dx, dy) {
+  const all = rows().filter((row) => !row.disabled),
+    from = document.activeElement;
+  if (!all.includes(from)) return all[0]?.focus();
+  const { left, top } = from.getBoundingClientRect();
+  let best,
+    least = Infinity;
+  for (const row of all) {
+    const r = row.getBoundingClientRect(),
+      x = r.left - left,
+      y = r.top - top,
+      ahead = x * dx + y * dy,
+      far = ahead + 3 * Math.abs(x * dy + y * dx);
+    if (ahead > 4 && far < least) [best, least] = [row, far];
+  }
+  best?.focus();
+}
+
+function step(d) {
   const all = rows();
   let i = rows().includes(document.activeElement) ? focused() : -d;
-  if (columns > 1) return all[Math.max(0, Math.min(all.length - 1, i + d * columns))].focus();
   do i = (i + d + all.length) % all.length;
   while (all[i].disabled);
   all[i].focus();

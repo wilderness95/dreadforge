@@ -1,8 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'II. Az olvasztó',
+  name: '2-3. Az olvasztó',
+  was: 'II. Az olvasztó', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 1, // olvasztó
-  story: 'olvaszto', // képes történet előtte: content/story/index.js
+  seed: 1, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   intro:
     'Itt öntik a láncokat. A három szárnyat egymás kapcsolói nyitják: előbb a láncműhely, aztán a pörölyök, aztán a hengerek. A kohó tetején a Kohómester vár. Puskája van. Szerezd meg!',
 

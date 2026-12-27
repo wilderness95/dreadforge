@@ -11,7 +11,12 @@ const KEY = 'hamuakna';
 
 export const NEW_STATS = { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0, killed: 0, debt: 0 };
 
-const VERSION = 2;
+const VERSION = 3;
+
+// A 2-es mentés még a hatpályás játékból való. A régi pályák a világok utolsó helyére kerültek (az első az első
+// maradt), elé két-két új jött.
+const OLD_AT = [0, 5, 8, 11, 14, 17];
+const WORLD_AT = [0, 3, 6, 9, 12, 15];
 
 // l: melyik pályán tart (0: nincs mit folytatni); kits[i]: ezzel érkezett az i. pályára
 // lamp: { kit, world }: a legutóbbi lámpásnál mi volt nála, és hogy állt a pálya (progress.js)
@@ -31,12 +36,30 @@ function unpackSave(old) {
   if (old) {
     const l = old.l | 0;
     saved = { v: VERSION, l, kits: old.kits ?? Object.assign([], { [l]: old }), best: old.best ?? [] };
+    if (old.v >= 2 && old.lamp) saved.lamp = old.lamp;
+    if (!(old.v >= 2)) saved.kits = saved.kits.map(renew);
+    if (!(old.v >= 3)) regroup(saved);
   }
-  if (old?.v === VERSION && old.lamp) saved.lamp = old.lamp;
-  if (old && old.v !== VERSION) saved.kits = saved.kits.map(renew);
 }
 
 reload();
+
+// Lámpással a régi pályáján folytatja, anélkül a világ elejéről, az új pályákkal együtt.
+function regroup(save) {
+  const { kits, best } = save;
+  save.kits = [];
+  save.best = [];
+  kits.forEach((kit, i) => {
+    if (!kit || OLD_AT[i] === undefined) return;
+    for (let n = WORLD_AT[i]; n <= (i ? OLD_AT[i] : 0); n++) save.kits[n] = kit;
+  });
+  // aki a régi második pályáig eljutott, annak az első világ új pályái is nyitva vannak
+  if (kits[1]) save.kits[1] = save.kits[2] = kits[1];
+  best.forEach((result, i) => {
+    if (result && OLD_AT[i] !== undefined) save.best[OLD_AT[i]] = result;
+  });
+  save.l = (save.lamp ? OLD_AT : WORLD_AT)[save.l] ?? 0;
+}
 
 // A régi mentésekben a puska kezdettől megvolt; most a második pálya végén jár érte.
 function renew(kit, level) {
@@ -125,7 +148,8 @@ export const fillItems = () =>
 // Visszaadja azt, amivel a pályára érkezett.
 export const restore = (level) => unpackKit(saved.kits[level]);
 
-export function unpackKit(kit = {}) {
+export function unpackKit(saved) {
+  const kit = saved ?? {};
   game.stats = { ...NEW_STATS, ...kit.s };
   setItems({ bomb: kit.b | 0, ...kit.i }, kit.h); // a régi mentésekben csak a bombák száma van (b)
   unpackGuns(kit.g);

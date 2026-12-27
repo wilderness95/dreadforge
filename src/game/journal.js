@@ -49,7 +49,8 @@ export function dropRun() {
 export function resumeRun() {
   if (isCheating()) return;
   const last = run ?? readCurrent();
-  if (!last || last.done || last.level !== game.level.name || last.map !== mapSum(game.level)) return startRun();
+  const { name, was } = game.level;
+  if (!last || last.done || ![name, was].includes(last.level) || last.map !== mapSum(game.level)) return startRun();
   run = last;
   here = '';
   since = 0;

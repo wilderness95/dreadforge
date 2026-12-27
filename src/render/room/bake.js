@@ -26,6 +26,8 @@ export function bakeSteps(room, isFine) {
   const drawModels = (list) => () => {
     for (const s of list) drawModel(s.m, s.W, { sd: s.o.sd || 0, t: s.o.t });
   };
+  // a modellek csoportjai, végül a moha és a kábelek: a képbe is, az árnyéktérképbe is ezek kerülnek
+  const parts = [...groups.map(drawModels), () => view.staticBatch.draw()];
   return [
     () => {
       room.g = createGBuffer(view.width, view.height);
@@ -47,18 +49,15 @@ export function bakeSteps(room, isFine) {
       openImage(room);
       drawDecals(room);
     },
-    ...[...groups.map(drawModels), () => view.staticBatch.draw()].map((draw) => () => {
+    ...parts.map((draw) => () => {
       openImage(room);
       withoutShake(() => meshPass(0, draw, { cull: false })); // a kövek alja nyitott, a hátoldaluk is látszhat
     }),
-    () => {
+    ...parts.map((draw, i) => () => {
       openShadow(room);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      meshPass(1, () => {
-        drawModels(room.models)();
-        view.staticBatch.draw();
-      });
-    },
+      if (!i) gl.clear(gl.DEPTH_BUFFER_BIT);
+      meshPass(1, draw);
+    }),
   ];
 }
 

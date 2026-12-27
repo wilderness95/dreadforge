@@ -46,6 +46,11 @@ Amíg egy pályán főnök él, a kijárat zárva. Az `o` nem számít főnökne
 | `l` | láda (kis L)                                                  |
 | `t` | függő teher; a mennyezet alatti csempére, nem a padlóra kerül |
 
+| Jel | Feladat (amíg nincs kész, a kijárat zárva)        |
+| --- | ------------------------------------------------- |
+| `p` | pecsét; rá kell lépni                             |
+| `g` | áramfejlesztő; bomba, hordó vagy teher viszi el   |
+
 Kulcsok és ajtók. Egy kulcs egyetlen, ugyanolyan színű ajtót nyit, és el is fogy:
 
 | Szín  | Kulcs | Ajtó |
@@ -54,13 +59,15 @@ Kulcsok és ajtók. Egy kulcs egyetlen, ugyanolyan színű ajtót nyit, és el i
 | jáde  | `k`   | `d`  |
 | rubin | `u`   | `U`  |
 
-Sugarak, színenként három jellel:
+Sugarak, színenként öt jellel:
 
-| Szín | Kapcsoló | Sugárhíd | Sugárkapu |
-| ---- | -------- | -------- | --------- |
-| kék  | `2`      | `=`      | `\|`      |
-| lila | `3`      | `~`      | `!`       |
-| zöld | `4`      | `-`      | `:`       |
+| Szín | Kapcsoló | Kristály | Időzár | Sugárhíd | Sugárkapu |
+| ---- | -------- | -------- | ------ | -------- | --------- |
+| kék  | `2`      | `x`      | `i`    | `=`      | `\|`      |
+| lila | `3`      | `y`      | `j`    | `~`      | `!`       |
+| zöld | `4`      | `z`      | `n`    | `-`      | `:`       |
+
+A kristályt meg kell lőni, az időzár meghúzva `BEAM_TIME` másodpercre vált (`beams.js`).
 
 A felvehető dolgok alatt legyen padló, különben a levegőben lebegnek.
 
@@ -73,6 +80,8 @@ Az ajtó, a rács, a repedt fal és a sugárkapu két csempe magas; a jelet az a
 Egy kapcsoló a saját színének minden hídját és kapuját átváltja az egész pályán, akárhányszor. A pálya elején a hidak nem égnek, a kapuk igen. A színek és a jelek a `beams.js` fájlban vannak.
 
 - **A híd** a padló sorába kerül, annyi jellel, ahány csempe széles. Legalább hat csempe legyen: ennél keskenyebb rést Korom híd nélkül is átugrik. Alá mély akna kell, az alján tüskével; ha csak egy lenti folyosó van alatta, onnan a túlsó oldalon fel lehet mászni.
+- **A kristály** a golyó útjában legyen, ugyanazon a képernyőn, mint ahonnan lőni kell. Ha azt akarod, hogy csak guggolva lehessen eltalálni, tegyél elé egy követ a fejmagasságú sorba.
+- **Az időzár** mögé ne tegyél olyan zárt zugot, ahonnan a lejárta után nem lehet kijönni.
 - **A kapu** a lövést is felfogja. Aki alatt a híd kialszik, lezuhan; akin a kapu kigyullad, elég. Ez az ellenfelekre is igaz.
 - Korom az újraéledéskor azt a kapcsolóállást kapja vissza, amellyel a lámpáshoz ért.
 
@@ -151,6 +160,8 @@ A láp (`03-mocsar.js`) és a Vaskorona (`06-vaskorona.js`) jó minta. Ami bevá
 
 Elhagyható mezők:
 
+- `rescue`: `true`, ha a kijárat csak akkor nyílik, amikor egy rab sincs láncon.
+- `was`: a pálya korábbi neve; a játéknapló a régi meneteket ez alapján találja meg.
 - `props`: szabadon elhelyezett díszek, például `{ prop: 'torch', x: 200, y: 120 }`. Az `x`, `y` a pálya bal felső sarkától mért képpont, egy csempe 24. A díszek neve és további értékei a `props.js` fájlban vannak.
 - A **Mélység** csoport díszei (óriás fogaskerekek, Vaskoloszus, léghajó…) nyílást vágnak a hátsó falba, és mögötte mozognak. Magától is kerül ilyen a termekbe; ha egyet kézzel leteszel, abban a teremben csak az lesz. Egy teremben legfeljebb kettő fér el.
 - A **nagy termek** is ide tartoznak (`crystalHeart`, `blastFurnace`, `elderTree`, `dragonBones`, `iceOrgan`, `ironHall`): a terem közepére kell tenni őket. Amikor Korom először lép be, a hátterük lassan kivilágosodik, és megjelenik a nevük.
@@ -160,6 +171,14 @@ Elhagyható mezők:
 - `survivors`: a szabad túlélők ([lásd fent](#a-túlélők)).
 - `story`: melyik képes történet játszódjon le a pálya előtt, a `content/story/index.js` egyik neve, például `'akna'`.
 - `music`: melyik helyszín zenéje szóljon (a `theme` számai). Ha nincs megadva, a sajátja.
+
+## Végigjátszható-e
+
+```bash
+node tools/levels/solve.mjs
+```
+
+Megnézi minden pályára (vagy a névrészletre, amit megadsz), hogy teljesíthetők-e a feladatok és elérhető-e a kijárat, van-e hely, ahonnan már nem lehet befejezni, és melyik kristály vagy időzár kerülhető meg. A térképből számol, az ellenfeleket nem veszi figyelembe.
 
 ## Új pálya
 

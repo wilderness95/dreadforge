@@ -10,6 +10,7 @@ import { maxHp } from '../core/health.js';
 import { game } from '../core/state.js';
 import { topLevel } from '../core/weapons.js';
 import { nextReward, streakWindow } from '../game/streak.js';
+import { tasks } from '../game/tasks.js';
 
 let strength = 0; // a legnagyobb életerő, ahogy legutóbb kirajzoltuk
 
@@ -26,6 +27,11 @@ export function hud() {
   drawGun();
   drawItems();
   drawKeys();
+  $('tasks').innerHTML = tasks()
+    .map(
+      ({ name, done, total }) => `<span class="${done < total ? '' : 'done'}">${name} <b>${done}/${total}</b></span>`,
+    )
+    .join('');
   const m = game.entities.filter((e) => e.k === 'M');
   count('hm', m.filter((e) => e.free).length + '/' + m.length);
   count('hd', game.stats.killed || 0);

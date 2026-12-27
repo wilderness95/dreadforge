@@ -124,6 +124,33 @@
   background: var(--ink);
 }
 
+/* a hosszú lista (Beállítások) sorai alacsony ablakban szorosabbak, hogy görgetés nélkül kiférjenek */
+@media (min-width: 721px) {
+  #ov:not(.levels, .long) #menu:has(> :nth-child(13)) {
+    font-size: clamp(14px, 3.1vh, 30px);
+  }
+}
+
+/* a pályák lapja: világonként egymás alatt, három hasábban, hogy mind elférjen */
+#ov.levels {
+  background: #050403e0;
+}
+@media (min-width: 721px) {
+  #ov.levels #menu {
+    display: grid;
+    grid-template: repeat(6, auto) / repeat(3, minmax(0, 1fr));
+    grid-auto-flow: column;
+    column-gap: 1.2em;
+    width: min(100%, 48em);
+    font-size: clamp(17px, 3.1vh, 30px);
+  }
+  /* a Vissza gomb: a hetedik sor egészen az övé, különben a pályák is belefolynának */
+  #ov.levels #menu > :last-child {
+    grid-area: 7 / 1 / auto / -1;
+    justify-self: start;
+  }
+}
+
 /* az irányítás lapja */
 #ov dl {
   display: grid;
@@ -440,7 +467,7 @@
 #ov.map {
   align-items: center;
   gap: clamp(6px, 1.2vh, 14px);
-  padding-block: clamp(10px, 2.5vh, 30px);
+  padding: clamp(10px, 2.5vh, 30px) 4vw; /* a térkép a képernyő kilenctizedéig érhet (map.js) */
   background: #050403e0;
 }
 #ov.map h1 {

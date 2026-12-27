@@ -1,20 +1,26 @@
 // Szabálypróbák: egy-egy beállított helyzet, és ami belőle következik. Mindegyik a saját, frissen betöltött pályáján fut.
 import { FEATS } from '../../content/feats.js';
+import { BEAMS, BEAM_TIME } from '../../content/levels/beams.js';
 import { CHARACTERS, WEAPONS } from '../../src/core/characters.js';
 import { cheat, isCheating, stopCheating } from '../../src/core/cheats.js';
 import { game } from '../../src/core/state.js';
+import { startTimer } from '../../src/game/beams.js';
+import { blastBreakables } from '../../src/game/breakables.js';
 import { allOff, runCode } from '../../src/game/cheats.js';
 import { hitEnemy, hurt, shoot } from '../../src/game/combat.js';
 import { sees } from '../../src/game/enemies/senses.js';
 import { ignite, spray } from '../../src/game/fire.js';
 import { pickUpGun, spendRound, unpackGuns } from '../../src/game/guns.js';
-import { bestOf, savedLevel, store, storeArrival, storeBest, storeLamp } from '../../src/game/save.js';
+import { use } from '../../src/game/interactions.js';
+import { bestOf, reachedLevel, reload, savedLevel, store, storeArrival, storeBest, storeLamp } from '../../src/game/save.js';
 import { play, toTitle } from '../../src/game/session.js';
 import { gain } from '../../src/game/streak.js';
+import { openTasks } from '../../src/game/tasks.js';
 import { tick } from '../../src/game/tick.js';
 import { press, release } from '../../src/ui/input.js';
 import { setCam } from '../../src/world/camera.js';
 import { loadLevel } from '../../src/world/level.js';
+import { LEVELS } from '../../src/world/levels.js';
 import { isGround, isWall, solidP } from '../../src/world/grid.js';
 
 const steps = (n) => {
@@ -192,6 +198,60 @@ export const RULES = {
     is(Object.values(cheat).some(Boolean), false, 'ki');
     stopCheating();
   },
+  'a régi, hatpályás mentés átáll az új sorrendre'(is) {
+    stopCheating();
+    const kept = localStorage.getItem('hamuakna'),
+      kit = { s: {}, i: { bomb: 2 }, h: 'bomb', g: { gun: 'pistol', guns: {}, levels: {}, ammo: {} } },
+      old = { v: 2, l: 2, kits: [kit, kit, kit], best: [{ score: 50, t: 9, streak: 4 }, null, { score: 70, t: 8 }] };
+    const load = (save) => {
+      localStorage.setItem('hamuakna', JSON.stringify(save));
+      reload();
+    };
+    load(old);
+    is(`${LEVELS[savedLevel()].name}, ${LEVELS[reachedLevel()].name}`, '3-1. A cölöpfalu, 3-3. A láp', 'a világ elejéről folytatja');
+    is(`${bestOf(0).score} ${bestOf(0).streak} ${bestOf(8).score}`, '50 4 70', 'a rekordok a pályájukkal mennek');
+    load({ ...old, lamp: { kit, world: {} } });
+    is(LEVELS[savedLevel()].name, '3-3. A láp', 'lámpástól ugyanott');
+    if (kept) localStorage.setItem('hamuakna', kept);
+    else localStorage.removeItem('hamuakna');
+    reload();
+  },
+  'a kijárat addig zárva, amíg a feladat nincs kész'(is) {
+    loadLevel(LEVELS.findIndex(({ map }) => map.includes('g')));
+    play();
+    const exit = game.entities.find((e) => e.k === 'X'),
+      machines = game.entities.filter((e) => e.k === 'g'),
+      leave = () => {
+        use(exit);
+        steps(60);
+        return game.mode;
+      };
+    Object.assign(game.player, { x: exit.x, y: exit.y, fallY: exit.y, g: true, st: 'free' });
+    setCam();
+    cheat.god = true;
+    is(leave(), 'play', 'zárva');
+    for (const e of machines) blastBreakables({ x: e.x, y: e.y - 12 }, 60);
+    is(openTasks().length, 0, 'minden gép leállt');
+    game.player.st = 'free';
+    is(leave() === 'play', false, 'nyitva');
+    stopCheating();
+  },
+  'a kristályt a szegecs is átváltja, az időzár magától visszacsapódik'(is) {
+    const p = arena(),
+      [color] = Object.keys(BEAMS),
+      isOn = () => Boolean(game.beams[color]),
+      before = isOn();
+    game.entities.push({ k: 'eye', color, x: p.x + 80, y: p.y, v: 0 });
+    shoot(p.x + 20, p.y - 22, 1, null, WEAPONS.riveter, 0, p.x);
+    steps(20);
+    is(isOn(), !before, 'kristály');
+    const timer = { k: 'timer', color, x: p.x, y: p.y, v: 0 };
+    game.entities.push(timer);
+    startTimer(timer);
+    is(isOn(), before, 'jár');
+    steps(60 * BEAM_TIME + 10);
+    is(isOn(), !before, 'lejárt');
+  },
   'szellemként átmegy a falon, és utána padlón áll'(is) {
     const p = arena(),
       { y } = p;
@@ -216,7 +276,7 @@ export const RULES = {
     is(localStorage.getItem('hamuakna'), before, 'a tárolt mentés');
     is(savedLevel(), 3, 'a menetben halad');
     toTitle();
-    is(`${savedLevel()} ${isCheating()} ${bestOf(0)}`, '0 false undefined', 'a főmenüben');
+    is(`${savedLevel()} ${isCheating()} ${bestOf(0)?.score}`, '0 false undefined', 'a főmenüben');
   },
   'minden fogásnak van felirata'(is) {
     for (const [id, { text, color }] of Object.entries(FEATS)) is(Boolean(text && color), true, id);

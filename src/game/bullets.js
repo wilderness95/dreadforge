@@ -6,6 +6,7 @@ import { CHARACTERS, isFoe } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
+import { shootEye } from './beams.js';
 import { shootBreakable } from './breakables.js';
 import { boom, hitEnemy, hitInnocent, hurt, isInnocent } from './combat.js';
 import { dodges } from './dodge.js';
@@ -25,7 +26,14 @@ export function updateBullets(own, world = own) {
       const from = b.from ?? b.x;
       b.from = undefined;
       b.x += (b.vx * dt) / 3;
-      if (hitsWall(b) || shootBreakable(b, from) || (b.who && hitsPlayer(b)) || hitsAnyone(b)) b.l = 0;
+      if (
+        hitsWall(b) ||
+        shootBreakable(b, from) ||
+        (!b.who && shootEye(b, from)) ||
+        (b.who && hitsPlayer(b)) ||
+        hitsAnyone(b)
+      )
+        b.l = 0;
     }
     b.l -= dt;
   }
@@ -45,9 +53,12 @@ function hitsWall(b) {
   return true;
 }
 
+// Guggolva kisebb a célpont, de az ellenfelek fegyvere (27 képpont magasan) így is eléri; golyó elől lapulni kell.
+const CROUCH_HEIGHT = 30;
+
 function hitsPlayer(b) {
   const p = game.player,
-    height = p.an === 'crouch' && p.out.hh < 10 ? Math.min(26, body.hitHeight) : body.hitHeight;
+    height = p.an === 'crouch' && p.out.hh < 10 ? Math.min(CROUCH_HEIGHT, body.hitHeight) : body.hitHeight;
   if (
     Math.abs(b.x - p.x) >= body.hitHalfWidth ||
     b.y <= p.y - height ||

@@ -4,7 +4,7 @@ import { SFX } from '../../content/sounds/effects.js';
 import { CHARACTERS } from '../core/characters.js';
 import { maxHp, rescued } from '../core/health.js';
 import { game } from '../core/state.js';
-import { flipSwitch } from './beams.js';
+import { flipSwitch, startTimer } from './beams.js';
 import { planEscape } from './escape.js';
 import { addItem, busy, carryLimit } from './inventory.js';
 import { takeKeyFor } from './keys.js';
@@ -13,6 +13,7 @@ import { light, spark } from './particles.js';
 import { finish } from './session.js';
 import { freedOne } from './streak.js';
 import { startTalk } from './talk.js';
+import { missingText, openTasks } from './tasks.js';
 import { hud, say } from '../ui/hud.js';
 import { livingBoss, textsOf } from '../world/bosses.js';
 
@@ -59,6 +60,7 @@ export function use(e) {
       say('Valahol messze felcsikordul egy rács.', 4);
     });
   else if (e.k === 'switch') go(0.35, () => flipSwitch(e));
+  else if (e.k === 'timer') go(0.3, () => startTimer(e));
   else if (e.k === 'D') {
     if (takeKeyFor(e))
       go(0.5, () => {
@@ -78,6 +80,7 @@ export function use(e) {
     const boss = livingBoss();
     if (boss) say(textsOf(boss).locked, 3);
     else if (game.entities.some((q) => q.dropped && !q.done && !q.seen)) say('Ne hagyd itt, amit a főnök elejtett!', 3);
+    else if (openTasks().length) say(`A kijárat zárva. Hiányzik még: ${missingText()}.`, 4);
     else go(0.6, finish);
   }
 }
