@@ -42,6 +42,13 @@ function addBullets() {
   const tail = 1 + focusNow(); // a lelassult világban hosszabb csíkot húznak
   for (const b of game.bullets) {
     const s = Math.sign(b.vx);
+    if (b.pierce) {
+      // a szegecs: vas, mögötte fehér levegőcsík
+      addModel('rivet', placeModel(b.x, b.y, 4, { s: 1.5, roll: s > 0 ? 0 : Math.PI }), {});
+      sprite(b.x - s * 16 * tail, b.y, 4, 18 * tail, 1.5, s > 0 ? 0 : Math.PI, 2, [210, 226, 255], 1.6);
+      addLight(b.x, b.y, 34, [220, 230, 255], 1.2, 12);
+      continue;
+    }
     sprite(b.x - s * 7 * tail, b.y + 0.6, 4, 11 * tail, 1.1, s > 0 ? 0 : Math.PI, 2, b.who ? [255, 90, 30] : [255, 210, 130], 3);
     sprite(b.x, b.y + 0.6, 5, 4, 3, 0, 0, b.who ? [255, 90, 30] : [255, 200, 120], 0.9);
     addLight(b.x, b.y, 38, b.who ? [255, 100, 40] : [255, 200, 120], 1.8, 12);
@@ -161,6 +168,15 @@ function addParticles() {
         q.sd,
       );
       if (heat > 0.2) sprite(q.x, q.y, 7, R * 0.7, R * 0.7, 0, 0, [255, 130, 40], heat * 0.5);
+    } else if (q.k === 'j') {
+      // a lángszóró csóvája: a csőnél vékony és fehér, távolodva szétterül és kivörösödik
+      const age = 1 - q.l / q.l0,
+        R = q.r * (0.22 + 0.95 * age),
+        a = Math.min(1, (1 - age) * 2.6),
+        turn = Math.atan2(q.vy, q.vx);
+      sprite(q.x, q.y, 6, R * 1.35, R * 0.8, turn, 1, [255, 214 - 150 * age, 120 - 100 * age], a * (2.3 - age), q.sd);
+      sprite(q.x, q.y, 7, R * 1.3, R * 0.9, turn, 0, [255, 150 - 70 * age, 50], a * 0.55);
+      if (q.lit) addLight(q.x, q.y, 70, [255, 132, 48], 2.4 * a, 14);
     } else if (q.k === 'f') {
       const a = Math.min(1, q.l / 0.4, (q.l0 - q.l) * 9);
       sprite(q.x, q.y - q.r * 1.3 * a, 5, q.r * 0.8, q.r * 1.7 * a, 0, 3, [255, 255, 255], a, q.sd);

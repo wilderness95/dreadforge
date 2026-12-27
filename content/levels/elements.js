@@ -193,7 +193,9 @@ export const ELEMENTS = [
     { sign: 'I', name: 'Puska', on: 'floor', hint: 'Ha Koromnál már van, nem jelenik meg.' },
     { sign: '*', name: 'Fegyveralkatrész', on: 'floor', hint: 'Egy fokozattal jobb lesz tőle a puska.' },
     { sign: 'T', name: 'Gépfegyver', on: 'floor', hint: '40 lövéssel.' },
-    { sign: 'A', name: 'Lőszer', on: 'floor', hint: '40 lövés a gépfegyverbe.' },
+    { sign: 'r', name: 'Szegecselő', on: 'floor', hint: '10 szegeccsel. Pajzson is átüt, a falhoz szögez.' },
+    { sign: 'f', name: 'Lángszóró', on: 'floor', hint: '70 lobbanással. Rövidre lő, de terjed a tüze.' },
+    { sign: 'A', name: 'Lőszer', on: 'floor', hint: 'Egy tárnyi minden fegyverbe, amelyiknek fogy a lőszere.' },
   ]),
 ];
 

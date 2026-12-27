@@ -33,7 +33,9 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 | `Z` | siklóbomba                                     | `O` | a Felvigyázó                                  |
 | `I` | lefűrészelt puska; ha már van, nem jelenik meg | `o` | a Felvigyázó, aki megsebezve elmenekül        |
 | `T` | gépfegyver, 40 lövéssel                        |     |                                               |
-| `A` | lőszer a gépfegyverhez, 40 lövés               |     |                                               |
+| `r` | szegecselő, 10 szegeccsel                      |     |                                               |
+| `f` | lángszóró, 70 lobbanással                      |     |                                               |
+| `A` | lőszer: egy tárnyi minden fogyó fegyverbe      |     |                                               |
 | `*` | fegyveralkatrész: egy fokozattal jobb puska    |     |                                               |
 
 Amíg egy pályán főnök él, a kijárat zárva. Az `o` nem számít főnöknek: ő csak megfutamodik, ezért legyen a pályán `O` is, ahol újra lehet vele találkozni.

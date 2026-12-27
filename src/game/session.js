@@ -156,9 +156,9 @@ export function beginTrial() {
   unpackGuns(
     trial.kit && {
       gun: 'shotgun',
-      guns: { shotgun: true, machinegun: true },
+      guns: { shotgun: true, machinegun: true, riveter: true, flamer: true },
       levels: { shotgun: 9 },
-      ammo: { machinegun: 999 },
+      ammo: { machinegun: 999, riveter: 999, flamer: 999 },
     },
   );
   setItems(trial.kit ? Object.fromEntries(Object.keys(game.items).map((kind) => [kind, 999])) : {});

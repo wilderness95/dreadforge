@@ -2,6 +2,7 @@
 // a menetnek vége. A történet mentéséhez nem nyúl.
 import { ENDLESS, PERKS } from '../../content/endless.js';
 import { SFX } from '../../content/sounds/effects.js';
+import { WEAPONS } from '../core/characters.js';
 import { maxHp } from '../core/health.js';
 import { perk } from '../core/perks.js';
 import { game } from '../core/state.js';
@@ -96,7 +97,8 @@ function offer() {
 function choose(id) {
   const run = game.endless;
   run.perks.push(id);
-  if (id === 'puska' || id === 'geppuska') arm(id === 'puska' ? 'shotgun' : 'machinegun');
+  const { gun } = PERKS.find((perk) => perk.id === id);
+  if (gun) arm(gun);
   if (id === 'sziv') game.player.hp = maxHp();
   run.depth++;
   closeMenu();
@@ -106,7 +108,7 @@ function choose(id) {
 function arm(kind) {
   const kit = packGuns();
   if (kind === 'shotgun') kit.levels.shotgun = (kit.levels.shotgun || 1) + (kit.guns.shotgun ? 1 : 0);
-  else kit.ammo.machinegun = (kit.ammo.machinegun || 0) + 40;
+  else kit.ammo[kind] = (kit.ammo[kind] || 0) + WEAPONS[kind].magazine;
   kit.guns[kind] = true;
   kit.gun = kind;
   unpackGuns(kit);

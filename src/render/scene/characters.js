@@ -77,7 +77,8 @@ function addEnemy(e) {
   // akit leforráztak: még izzik rajta a vas, a bőre megfeketedett
   const scalded = e.scald !== undefined,
     burn = scalded ? clamp(1 - (game.time - e.scald) / 3, 0, 1) : 0;
-  if (burn) addLight(x, y - 16, 54, [255, 130, 40], 1.3 * burn, 14);
+  if (burn || e.fire > 0) addLight(x, y - 16, 54, [255, 130, 40], dead ? 1.3 * burn : 1.7, 14);
+  if (e.pin?.stuck) addModel('rivet', placeModel(x - e.pin.d * 5, y - 36, 9, { s: 1.7, roll: e.pin.d > 0 ? 0 : Math.PI, yaw: -0.5 }), {});
   const cv2 = e.st === 'cov',
     f = prepareFigure(e.k, e, x, y - (cv2 ? 1 : 0), {
       tint: scalded ? [0.55, 0.42, 0.36] : cv2 ? [0.35, 0.35, 0.4] : [1, 1, 1],

@@ -64,10 +64,13 @@ import {
 import {
   buildAmmo,
   buildCannon,
+  buildFlamer,
   buildMachinegun,
   buildMagnum,
   buildPistol,
   buildRifle,
+  buildRivet,
+  buildRiveter,
   buildShield,
   buildShotgun,
 } from './weapons.js';
@@ -198,6 +201,9 @@ export const MODELS = {
   'weapons/shield': buildShield,
   'weapons/pistol': buildPistol,
   'weapons/machinegun': buildMachinegun,
+  'weapons/riveter': buildRiveter,
+  'weapons/rivet': buildRivet,
+  'weapons/flamer': buildFlamer,
   'weapons/whip': buildWhip,
   'weapons/bomb': buildBomb,
   'weapons/shell': buildShell,

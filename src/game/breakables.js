@@ -8,6 +8,7 @@ import { maxHp } from '../core/health.js';
 import { hash, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { boom, hitEnemy, hitInnocent, hurt, isInnocent } from './combat.js';
+import { usesAmmo } from './guns.js';
 import { dustPuff, flames, light, pieces, smoke, spark } from './particles.js';
 import { mark } from './marks.js';
 import { hud } from '../ui/hud.js';
@@ -90,6 +91,25 @@ export function blastBreakables(b, radius) {
   }
 }
 
+// Láng nyaldossa: a hordó kigyullad, a láda egy kis idő múlva széthullik.
+export function heatBreakables(from, to, y, dt, by) {
+  const left = Math.min(from, to),
+    right = Math.max(from, to);
+  for (const e of [...game.entities]) {
+    if (e.done || (e.k !== DRUM && e.k !== BOX) || Math.abs(e.y - y) > 14 || !inRoom(e)) continue;
+    const { width } = BREAKABLES[e.k];
+    if (e.x < left - width || e.x > right + width) continue;
+    if (e.k === DRUM) {
+      e.by = by;
+      ignite(e, BREAKABLES[DRUM].fuse);
+      continue;
+    }
+    e.heat = (e.heat || 0) + dt;
+    if (Math.random() < dt * 20) flames(e.x, e.y - 4, 1);
+    if (e.heat > 0.6) breakBox(e, Math.sign(to - from));
+  }
+}
+
 /* ---------- hordó ---------- */
 
 function ignite(e, fuse) {
@@ -121,7 +141,7 @@ function breakBox(e, d) {
 
 // A helyétől függ, ezért újratöltés után is ugyanaz van benne.
 function lootOf({ x, y }) {
-  const list = LOOT.filter(({ needs }) => !needs || game.guns[needs]);
+  const list = LOOT.filter(({ needs }) => !needs || usesAmmo());
   let at = hash(x / TILE, y / TILE, 23) * list.reduce((sum, { weight }) => sum + weight, 0);
   return list.find(({ weight }) => (at -= weight) < 0)?.k;
 }

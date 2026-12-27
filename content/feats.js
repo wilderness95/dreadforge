@@ -15,6 +15,8 @@ export const FEATS = {
   load: { text: 'Agyonzúzva!', color: '#ffb27a', name: 'Teher', how: 'Lődd le fölötte a függő teher láncát.' },
   beam: { text: 'Elégett a kapuban!', color: '#c9a4ff', name: 'Sugárkapu', how: 'Gyújtsd rá a sugárkaput.' },
   friendly: { text: 'Egymást lőtték!', color: '#ffe08a', name: 'Saját golyó', how: 'Állj úgy, hogy a társa golyója találja el.' },
+  rivet: { text: 'Falhoz szögezve!', color: '#ffe2a0', name: 'Szegecs', how: 'A szegecselővel lődd neki a falnak.' },
+  flame: { text: 'Elégett!', color: '#ff9d4d', name: 'Láng', how: 'Gyújtsd föl a lángszóróval, vagy hagyd, hogy a társa gyújtsa meg.' },
   revolt: { text: 'Fellázadtak!', color: '#9fe0a0', name: 'Lázadás', how: 'Szabadíts ki egy öntőt, ha hajcsár van a közelében.' },
   free: { text: 'Kiszabadítva!', color: '#9fe0a0' },
   gong: { text: 'Gong leverve', color: '#ffd98a' },

@@ -39,7 +39,8 @@ function hitsWall(b) {
     const d = Math.sign(b.vx);
     spark(b.x - d * 3, b.y, 5, '#ffd98a');
     dustPuff(b.x - d * 3, b.y, 2);
-    mark('hole', b.x + d * rnd(1, 4), b.y + rnd(-2, 2), rnd(1.1, 1.8), 12);
+    mark('hole', b.x + d * rnd(1, 4), b.y + rnd(-2, 2), b.pierce ? 2.6 : rnd(1.1, 1.8), 12);
+    if (b.pierce) SFX.nail();
   }
   return true;
 }
@@ -70,7 +71,14 @@ function hitsAnyone(b) {
     if (Math.abs(b.x - e.x) >= hitHalfWidth || b.y >= foot || b.y <= foot - (e.cower ? 20 : e.job && !e.free ? 42 : hitHeight)) continue;
     const close = !b.who && b.close && Math.abs(e.x - b.start) < b.close.range ? b.close : undefined,
       damage = b.damage * (close?.damage ?? 1);
-    if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, { close })) return true;
+    if (b.pierce && b.through?.includes(e)) continue;
+    if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, { close, pierce: b.pierce })) {
+      if (!(b.pierce > 1)) return true;
+      // a szegecs továbbmegy a mögötte állóba
+      b.pierce--;
+      (b.through ??= []).push(e);
+      continue;
+    }
     if (isInnocent(e) && inRoom(e)) {
       hitInnocent(e, b.damage, dir, b.who);
       return true;

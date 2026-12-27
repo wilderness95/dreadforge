@@ -16,6 +16,7 @@ import { hurt, inReach, shoot, strike } from './combat.js';
 import { recover } from './enemies/boss.js';
 import { hearSteps, warnOfShot } from './enemies/soldier.js';
 import { endlessOver } from './endless.js';
+import { spray } from './fire.js';
 import { nextGun, spendRound } from './guns.js';
 import { throwHook, updateHook } from './hook.js';
 import { use } from './interactions.js';
@@ -38,7 +39,7 @@ const LAST_GRAB = 150; // aki ennél többet zuhant, már nem tud megkapaszkodni
 const LATE_JUMP = 0.1; // a peremről leszaladva ennyi ideig még el tud rugaszkodni
 const WADING = 0.62; // vízben gázolva ennyiszeres a sebessége
 
-const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst' };
+const GUN_SOUND = { shotgun: 'shot', pistol: 'pistol', machinegun: 'burst', riveter: 'rivet', flamer: 'flame' };
 
 export function updatePlayer(dt) {
   const p = game.player;
@@ -306,11 +307,13 @@ export function updatePlayer(dt) {
           p.an = cl;
           p.at = 0;
         }
-        shoot(mx, p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]), d, null, weapon, b ? hold.behind : 0, p.x);
+        const my = p.y + (p.crouch ? (b ? -19 : -15) : weapon.muzzle[1]);
+        if (weapon.flame) spray(mx, my, d, weapon);
+        else shoot(mx, my, d, null, weapon, b ? hold.behind : 0, p.x);
         SFX[GUN_SOUND[game.gun]]();
-        if (!hold.pump) ejectShell(p, 0.7);
+        if (!hold.pump && !weapon.flame && !weapon.pierce) ejectShell(p, 0.7);
         spendRound();
-        game.shake = Math.max(game.shake, 0.12);
+        if (!weapon.flame) game.shake = Math.max(game.shake, 0.12);
         warnOfShot(d, weapon);
         game.entities.forEach((e) => {
           if (

@@ -37,10 +37,10 @@ export const game = {
   checkpoint: null,
   items: { bomb: 0, potion: 0, levitator: 0, drone: 0, glider: 0 }, // a táska (content/items)
   selected: 'bomb', // ezt használja a Q gomb
-  guns: { pistol: true, shotgun: false, machinegun: false }, // melyik van nála (content/items/weapons.js)
-  gunLevels: { pistol: 1, shotgun: 1, machinegun: 1 }, // hányadik fokozatú (characters.json, weapons.upgrades)
+  guns: { pistol: true, shotgun: false, machinegun: false, riveter: false, flamer: false }, // melyik van nála (content/items/weapons.js)
+  gunLevels: { pistol: 1, shotgun: 1, machinegun: 1, riveter: 1, flamer: 1 }, // hányadik fokozatú (characters.json, weapons.upgrades)
   gun: 'pistol', // ezt tartja
-  ammo: { machinegun: 0 },
+  ammo: { machinegun: 0, riveter: 0, flamer: 0 },
   keys: { brass: 0, jade: 0, ruby: 0 }, // a pályán szerzett kulcsok (content/levels/locks.js)
   stats: { t: 0, saved: 0, total: 0, deaths: 0, secrets: 0, secretsTotal: 0, killed: 0, debt: 0 },
 

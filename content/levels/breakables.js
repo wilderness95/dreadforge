@@ -19,10 +19,10 @@ export const BREAKABLES = {
   [LOAD]: { damage: 6, self: 2, width: 17, height: 26, clear: 54, longest: 76 },
 };
 
-// Mi van a ládában: weight = milyen gyakran; needs = csak akkor, ha ez a fegyver megvan. A null üres láda.
+// Mi van a ládában: weight = milyen gyakran; needs: 'ammo' = csak akkor, ha van olyan fegyvere, amelyiknek fogy a lőszere. A null üres láda.
 export const LOOT = [
   { k: 'ration', weight: 5 },
-  { k: 'A', weight: 2, needs: 'machinegun' },
+  { k: 'A', weight: 2, needs: 'ammo' },
   { k: null, weight: 4 },
 ];
 

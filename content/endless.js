@@ -16,7 +16,8 @@ export const ENDLESS = {
   score: { depth: 100, saved: 20, kill: 10 },
 };
 
-// Ebből ajánl fel hármat két mélység között. max: ennyiszer vehető fel egy menetben
+// Ebből ajánl fel hármat két mélység között. max: ennyiszer vehető fel egy menetben; gun: ezt a
+// fegyvert adja
 export const PERKS = [
   { id: 'sziv', name: 'Vasszív', note: '+1 életerő, és teljesen meggyógyulsz', max: 4 },
   { id: 'lanc', name: 'Hosszú lánc', note: 'a kampó jóval messzebbre ér', max: 1 },
@@ -26,8 +27,10 @@ export const PERKS = [
   { id: 'lendulet', name: 'Lángoló lendület', note: '4 másodperccel tovább tart a sorozat', max: 1 },
   { id: 'doktor', name: 'Felcser', note: 'minden új mélység teljesen meggyógyít', max: 1 },
   { id: 'bomba', name: 'Bombazsák', note: 'minden mélységet tele bombával kezdesz', max: 1 },
-  { id: 'puska', name: 'Lefűrészelt puska', note: 'puskát kapsz, vagy egy fokozattal jobb lesz', max: 4 },
-  { id: 'geppuska', name: 'Gépfegyver', note: '40 lövés', max: 99 },
+  { id: 'puska', name: 'Lefűrészelt puska', note: 'puskát kapsz, vagy egy fokozattal jobb lesz', max: 4, gun: 'shotgun' },
+  { id: 'geppuska', name: 'Gépfegyver', note: '40 lövés', max: 99, gun: 'machinegun' },
+  { id: 'szegecs', name: 'Szegecselő', note: '10 szegecs: pajzson is átüt, falhoz szögez', max: 99, gun: 'riveter' },
+  { id: 'lang', name: 'Lángszóró', note: '70 lobbanás: aki ég, a társát is meggyújtja', max: 99, gun: 'flamer' },
 ];
 
 export const INTROS = [

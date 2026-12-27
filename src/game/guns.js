@@ -1,5 +1,5 @@
 // Korom fegyverei: felvétel, váltás, lőszer, fejlesztés.
-import { AMMO_PICKUPS, FIRST_GUN, GUNS, GUN_PICKUPS, PART_PICKUPS } from '../../content/items/weapons.js';
+import { AMMO_PICKUP, FIRST_GUN, GUNS, GUN_PICKUPS, PART_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { WEAPONS } from '../core/characters.js';
 import { game } from '../core/state.js';
@@ -8,7 +8,7 @@ import { hud, say } from '../ui/hud.js';
 
 const KINDS = Object.keys(GUNS);
 
-export const isGunPickup = (code) => code in GUN_PICKUPS || code in AMMO_PICKUPS || code in PART_PICKUPS;
+export const isGunPickup = (code) => code in GUN_PICKUPS || code === AMMO_PICKUP || code in PART_PICKUPS;
 
 /* ---------- fokozatok ---------- */
 
@@ -39,7 +39,7 @@ const isEmpty = (kind) => ammoOf(kind) === 0;
 
 const load = (kind) => {
   const { magazine, carry } = WEAPONS[kind];
-  if (magazine) game.ammo[kind] = Math.min(carry, game.ammo[kind] + magazine);
+  if (magazine) game.ammo[kind] = Math.min(carry, (game.ammo[kind] || 0) + magazine);
 };
 
 /* ---------- felvétel, váltás ---------- */
@@ -51,9 +51,10 @@ export function pickUpGun(e) {
     e.seen = 1;
     return;
   }
-  const kind = GUN_PICKUPS[e.k] ?? AMMO_PICKUPS[e.k],
+  if (e.k === AMMO_PICKUP) return pickUpAmmo(e);
+  const kind = GUN_PICKUPS[e.k],
     { name, hint } = GUNS[kind];
-  const isNew = e.k in GUN_PICKUPS && !game.guns[kind];
+  const isNew = !game.guns[kind];
   if (!isNew && !(ammoOf(kind) < WEAPONS[kind].carry && ammoOf(kind) !== null)) {
     if (!e.seen) say(ammoOf(kind) === null ? `${name}: ilyened már van.` : `${name}: több lőszert nem bírsz el.`, 2);
     e.seen = 1;
@@ -68,11 +69,27 @@ export function pickUpGun(e) {
     say(`${name}. ${hint}`, 4);
   } else {
     hud();
-    say(
-      game.guns[kind] ? `Lőszer: ${name.toLowerCase()}, ${game.ammo[kind]} lövés.` : 'Gépfegyverbe való lőszer.',
-      2.5,
-    );
+    say(`Lőszer: ${name.toLowerCase()}, ${game.ammo[kind]} lövés.`, 2.5);
   }
+}
+
+// amelyik nála van, és fogy a lőszere
+const thirsty = () => KINDS.filter((kind) => game.guns[kind] && ammoOf(kind) !== null);
+export const usesAmmo = () => thirsty().length > 0;
+
+// Egy doboz mindegyikbe tesz egy tárnyit.
+function pickUpAmmo(e) {
+  const kinds = thirsty().filter((kind) => ammoOf(kind) < WEAPONS[kind].carry);
+  if (!kinds.length) {
+    if (!e.seen) say(usesAmmo() ? 'Több lőszert nem bírsz el.' : 'Lőszer, de nincs fegyvered, amelyikbe való.', 2.5);
+    e.seen = 1;
+    return;
+  }
+  e.done = 1;
+  kinds.forEach(load);
+  SFX.pick();
+  hud();
+  say(`Lőszer: ${kinds.map((kind) => `${GUNS[kind].name.toLowerCase()} ${game.ammo[kind]}`).join(', ')}.`, 3);
 }
 
 // előveszi; közben egy pillanatig nem tud lőni

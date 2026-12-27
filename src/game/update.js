@@ -18,6 +18,7 @@ import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
 import { GO, updateFreed } from './escape.js';
 import { updateRevolt } from './revolt.js';
+import { updateCrackle } from './fire.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
 import { noteLamp, tickRun } from './journal.js';
@@ -144,6 +145,7 @@ export function updateGame(dt) {
       }
     }
   }
+  updateCrackle(world);
   updateBullets(dt, world);
   updateBombs(world);
   for (const q of game.particles) {

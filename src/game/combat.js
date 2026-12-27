@@ -16,6 +16,7 @@ import { gloat } from './enemies/taunts.js';
 import { count, noteDeath } from './journal.js';
 import { breakStreak, countKill, gain, popup } from './streak.js';
 import { kick } from './enemies/tossed.js';
+import { pin } from './pin.js';
 import { isOut } from './enemies/senses.js';
 import { speak } from './speech.js';
 import { endTalk } from './talk.js';
@@ -27,8 +28,8 @@ import { solidP, wallBetween } from '../world/grid.js';
 export function shoot(x, y, d, who, weapon, barrel = 0, from = x) {
   // A hosszabb hátranyúlás ne ugorja át a közeli célpontokat.
   if (!who) count('shots', game.gun);
-  const { bulletSpeed, bulletLife: l, damage, close } = weapon;
-  game.bullets.push({ x, y, vx: d * bulletSpeed, who, l, damage, close, from, start: from });
+  const { bulletSpeed, bulletLife: l, damage, close, pierce } = weapon;
+  game.bullets.push({ x, y, vx: d * bulletSpeed, who, l, damage, close, pierce, from, start: from });
   x += d * barrel;
   game.flashes.push({ x, y, r: who ? 50 : 92, l: 0.085, d, big: !who });
   spark(x, y, 6, '#ffd98a', 70, 60);
@@ -86,10 +87,11 @@ const STEADY_TIME = 1.6; // ennyi ideig nem szédül meg újra a közeli lövés
 
 // how: 'bomb', 'melee' vagy 'silent' (hátulról, csendben): ezek a fedezéken és a pajzson is átjutnak; 'friendly': a saját
 // társa lőtte meg. close: közelről lőtt sörétes, ez hátra is löki (characters.json, weapons.shotgun.close). feat: melyik
-// fogásnak számít, ha belehal (content/feats.js); ha üres, abból derül ki, hogyan érte
-const FEAT_OF = { bomb: 'blast', melee: 'butt', silent: 'silent', friendly: 'friendly' };
+// fogásnak számít, ha belehal (content/feats.js); ha üres, abból derül ki, hogyan érte. pierce: szegecs, a pajzson is
+// átmegy, és a falhoz szögezi. how lehet még 'flame': láng, elől a pajzs sem véd
+const FEAT_OF = { bomb: 'blast', melee: 'butt', silent: 'silent', friendly: 'friendly', flame: 'flame' };
 
-export function hitEnemy(e, n, d, how, { close, feat = FEAT_OF[how] ?? 'shot' } = {}) {
+export function hitEnemy(e, n, d, how, { close, pierce, feat = FEAT_OF[how] ?? 'shot' } = {}) {
   const isShot = !how || how === 'friendly';
   if (e.st === 'dead') return false;
   if (isShot && e.st === 'cov') return false;
@@ -101,7 +103,7 @@ export function hitEnemy(e, n, d, how, { close, feat = FEAT_OF[how] ?? 'shot' } 
   }
   n /= difficulty().toughness;
   const { defense } = CHARACTERS[e.k];
-  if (isShot && e.sh && d === -e.dir) {
+  if (isShot && !pierce && e.sh && d === -e.dir) {
     spark(e.x + e.dir * 16, e.y - 24, 6, '#ffe2a0');
     SFX.clang();
     return true;
@@ -119,18 +121,27 @@ export function hitEnemy(e, n, d, how, { close, feat = FEAT_OF[how] ?? 'shot' } 
   if (!how) count('hits', game.gun);
   e.hp -= n;
   if (e.flees) e.hp = Math.max(e.hp, 1); // onnan elmenekül, nem hal meg
-  e.w = 0.06;
-  e.fl = 1;
-  spark(e.x, e.y - 22, 7, '#a02a20');
-  if (!BLOOD[e.k]) bloodBehind(e, d, close ? 2 : 1);
+  e.w = how === 'flame' ? 0 : 0.06;
+  e.fl = how === 'flame' ? 0.3 : 1;
+  if (how !== 'flame') {
+    spark(e.x, e.y - 22, 7, '#a02a20');
+    if (!BLOOD[e.k]) bloodBehind(e, d, close || pierce ? 2 : 1);
+  }
   if (how === 'friendly') speak(e, 'friendly');
   if (e.hp <= 0) {
     if (how !== 'friendly') count('kills', e.k);
+    if (pierce && pin(e, d) && !counters) feat = 'rivet';
+    if (how === 'flame') e.scald = game.time;
     die(e, d, how, feat);
   } else {
     if (counters) popup('Kétszeres!', e.x, e.y - 50, '#9fd8ff');
-    SFX.clang();
     e.flinch = 0.16;
+    if (how === 'flame') {
+      // a lángtól nem bújik el, hanem menekül (fire.js)
+      if (e.st === 'pat') Object.assign(e, { dir: -d, st: CHARACTERS[e.k].ai.reaim || e.k === 'Y' ? 'wind' : 'go', t: 0.35 });
+      return true;
+    }
+    SFX.clang();
     if (!isSteady(e)) e.kv = d * 16;
     if (close && !isSteady(e) && game.time > (e.steady ?? 0)) {
       e.steady = game.time + STEADY_TIME;

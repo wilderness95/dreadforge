@@ -158,7 +158,149 @@ export function buildMachinegun() {
   );
 }
 
-// lőszer a gépfegyverhez: nyitott bádogdoboz, rézhüvelyekkel
+// festett lemez: a kopott éleken átüt a vas, a hajlatokban rozsdás
+const painted = (base) =>
+  new Layer((p, n, light) => {
+    const edge = 0.75 * smooth(0.95, 0.72, Math.max(Math.abs(n[0]), Math.abs(n[1]), Math.abs(n[2]))),
+      rust = Math.max(0, clouds(p[0] * 0.7, p[1] * 0.9, p[2] * 0.9) - 0.56) * 2.6,
+      c = mix(mix(base, [96, 54, 32], Math.min(0.8, rust)), [120, 112, 104], Math.min(0.6, edge * light * 0.7));
+    return { color: shade(c, 0.4 + 0.7 * light), material: METAL };
+  });
+
+// Szegecselő: sűrített levegős henger, alatta dobtár tele szegecsekkel, fölötte légpalack
+export function buildRiveter() {
+  const cylinder = painted([168, 112, 36])
+    .add(rod([-1.3, 0.95, 0], [5.3, 0.95, 0], 0.98, { round: 0.3 }))
+    .cut(
+      both((s) => [0, 1, 2, 3].map((i) => block([-0.4 + i * 0.5, 1.05, s * 1.02], [0.12, 0.5, 0.16], 0.05))),
+      0.03,
+    );
+  const barrel = steel([62, 64, 70])
+    .add(rod([5, 0.95, 0], [11.2, 0.95, 0], 0.46), 0.02)
+    .add(rod([5.1, 0.95, 0], [5.7, 0.95, 0], 1.1, { round: 0.1 }), 0.04)
+    .add(rod([10.2, 0.95, 0], [12, 0.95, 0], 0.74, { round: 0.12 }), 0.04)
+    .add(rod([-1.7, 0.95, 0], [-1.1, 0.95, 0], 1.08, { round: 0.12 }), 0.04)
+    .add(rod([2.1, 0.95, 0], [2.5, 0.95, 0], 1.08, { round: 0.06 }), 0.02)
+    // visszahúzó rugó a csövön
+    .add(
+      [0, 1, 2, 3, 4, 5, 6].map((i) => ring([6.1 + i * 0.58, 0.95, 0], 0.56, 0.13, 0)),
+      0.02,
+    )
+    .add(block([11, 1.8, 0], [0.24, 0.3, 0.1], 0.04), 0.04)
+    .cut([rod([11, 0.95, 0], [12.6, 0.95, 0], 0.36), ...both((s) => block([11.1, 0.95, s * 0.8], [0.4, 0.16, 0.2], 0.04))], 0.03);
+  const frame = steel([46, 46, 50])
+    .add(limb([-1, 0.1, 0], [-1.65, -2.3, 0], 0.55, 0.55))
+    .add(block([1.4, -0.2, 0], [2.6, 0.26, 0.42], 0.1), 0.08)
+    .add(ring([0.62, -0.75, 0], 0.62, 0.11, 2), 0.08)
+    .add(chain([[0.45, -0.3, 0], [0.66, -0.66, 0], [0.55, -1.05, 0]], [0.1, 0.1, 0.07]), 0.02)
+    .add(chain([[-1.7, 1.2, 0], [-6.2, 0.95, 0], [-7.2, 0.5, 0], [-7.5, -1.7, 0], [-6.8, -1.9, 0], [-1.7, 0.4, 0]], [0.26, 0.26, 0.3, 0.3, 0.26, 0.24]), 0.08)
+    .add(block([-7.4, -0.5, 0], [0.3, 1.7, 0.6], 0.2), 0.12);
+  const drum = steel([74, 70, 64])
+    .add(rod([3.1, -1.35, -0.62], [3.1, -1.35, 0.62], 1.42, { round: 0.12 }))
+    .add(rod([3.1, -1.35, -0.8], [3.1, -1.35, 0.8], 0.36, { round: 0.08 }), 0.02);
+  const heads = steel([176, 150, 96], [232, 214, 168]).add(
+    both((s) =>
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return ball([3.1 + Math.cos(a) * 0.96, -1.35 + Math.sin(a) * 0.96, s * 0.64], [0.23, 0.23, 0.16]);
+      }),
+    ),
+    0,
+  );
+  const bottle = steel([166, 96, 52], [226, 160, 104])
+    .add(rod([-0.9, 2.5, 0], [3.9, 2.5, 0], 0.62, { round: 0.4 }))
+    .add(chain([[3.9, 2.5, 0], [4.7, 2.5, 0], [5, 2.1, 0], [5, 1.7, 0]], [0.16, 0.16, 0.16, 0.16]), 0.04);
+  const straps = steel([54, 54, 58]).add(
+    [0, 3].map((x) => rod([x - 0.14, 2.5, 0], [x + 0.14, 2.5, 0], 0.7, { round: 0.05 })),
+  );
+  const dial = plain([226, 214, 184], METAL, 0.9).add(rod([0.8, 1.15, 0.8], [0.8, 1.15, 1.16], 0.5, { round: 0.06 }));
+  const rim = steel([150, 112, 48], [220, 184, 104]).add(ring([0.8, 1.15, 1.14], 0.52, 0.1, 2));
+  const grips = bakelite([70, 44, 30])
+    .add(both((s) => block([-1.33, -1.15, s * 0.42], [0.46, 1.1, 0.15], 0.1, { tilt: -0.27, k: 0 })))
+    .add(limb([5.8, 0.05, 0], [8.7, 0.1, 0], 0.6, 0.54), 0);
+  return finish(
+    [cylinder, barrel, frame, drum, heads, bottle, straps, dial, rim, grips],
+    [
+      [-8.3, -3.4, -1.6],
+      [12.8, 3.6, 1.6],
+    ],
+    0.105,
+  );
+}
+
+// a szegecs: kúpos hegy, lapos fej
+export function buildRivet() {
+  const iron = steel([128, 124, 120], [214, 208, 198])
+    .add(rod([-2.4, 0, 0], [1.8, 0, 0], 0.34, { round: 0.05 }))
+    .add(limb([1.7, 0, 0], [2.9, 0, 0], 0.32, 0.05), 0.02)
+    .add(ball([-2.5, 0, 0], [0.42, 0.8, 0.8]), 0.02);
+  return finish(
+    [iron],
+    [
+      [-3.2, -1, -1],
+      [3.2, 1, 1],
+    ],
+    0.12,
+  );
+}
+
+// Lángszóró: két piros palack a tusa, a cső végén őrláng
+export function buildFlamer() {
+  const pipe = steel([66, 64, 64])
+    .add(rod([-1.6, 0.9, 0], [10, 0.9, 0], 0.42), 0.02)
+    .add(block([0.6, 0.85, 0], [2.4, 0.74, 0.54], 0.16), 0.06)
+    .add(limb([9.7, 0.9, 0], [12.1, 0.9, 0], 0.5, 0.92), 0.05)
+    .add(rod([9.3, 0.9, 0], [9.8, 0.9, 0], 0.72, { round: 0.1 }), 0.02)
+    .add(limb([5, -0.35, 0], [11.4, -0.3, 0], 0.17), 0)
+    .add(limb([11.4, -0.3, 0], [12.2, 0, 0], 0.17), 0)
+    .cut(
+      [
+        limb([10.6, 0.9, 0], [12.9, 0.9, 0], 0.34, 0.86),
+        ...both((s) => [0, 1, 2].map((i) => ball([10.3 + i * 0.5, 0.95, s * (0.66 + i * 0.1)], [0.13, 0.2, 0.26]))),
+      ],
+      0.03,
+    );
+  // lyuggatott hővédő a csövön
+  const shield = steel([92, 74, 58], [170, 140, 110])
+    .add(rod([3.4, 0.9, 0], [9.2, 0.9, 0], 0.72, { round: 0.12 }))
+    .cut(
+      [0, 1, 2, 3, 4, 5].flatMap((i) => [
+        ...both((s) => ball([3.9 + i * 0.95, 1.05, s * 0.72], [0.26, 0.26, 0.26])),
+        ball([4.35 + i * 0.95, 1.62, 0], [0.26, 0.24, 0.26]),
+      ]),
+      0.03,
+    );
+  const tanks = painted([150, 30, 22]).add(
+    both((s) => rod([-7.2, 0.75, s * 0.8], [-2, 0.75, s * 0.8], 0.82, { round: 0.45, k: 0 })),
+  );
+  const bands = steel([58, 56, 56])
+    .add([-6.1, -3.1].flatMap((x) => both((s) => rod([x - 0.17, 0.75, s * 0.8], [x + 0.17, 0.75, s * 0.8], 0.9, { round: 0.06 }))), 0.03)
+    .add(both((s) => rod([-7.7, 0.75, s * 0.8], [-7.1, 0.75, s * 0.8], 0.3, { round: 0.08 })), 0.02)
+    .add(limb([-7.6, 0.75, -0.8], [-7.6, 0.75, 0.8], 0.2), 0.02)
+    .add(limb([-1.2, 0.1, 0], [-1.7, -2.3, 0], 0.55, 0.55), 0.1)
+    .add(ring([0.62, -0.62, 0], 0.62, 0.11, 2), 0.06)
+    .add(chain([[0.45, -0.2, 0], [0.66, -0.55, 0], [0.55, -0.95, 0]], [0.1, 0.1, 0.07]), 0.02);
+  const valve = steel([190, 146, 62], [240, 204, 128])
+    .add(ring([-1.8, 2, 0], 0.62, 0.15, 1))
+    .add(rod([-1.8, 1.1, 0], [-1.8, 2.1, 0], 0.2, { round: 0.04 }), 0.02)
+    .add(limb([-2.42, 2, 0], [-1.18, 2, 0], 0.12), 0.02);
+  const hose = plain([30, 26, 26], LEATHER)
+    .add(chain([[-2.4, 0.3, 0.8], [-0.6, -0.5, 1], [2, -0.7, 0.9], [4, -0.2, 0.6], [4.9, 0.4, 0.4]], [0.3, 0.3, 0.3, 0.3, 0.3]), 0.05);
+  const pilot = plain([255, 176, 74], METAL, 1.5).add(ball([12.4, 0.12, 0], [0.34, 0.26, 0.26]));
+  const grips = bakelite([60, 42, 34])
+    .add(both((s) => block([-1.4, -1.15, s * 0.42], [0.46, 1.1, 0.15], 0.1, { tilt: -0.21, k: 0 })))
+    .add(limb([6.2, 0, 0], [8.4, 0, 0], 0.54, 0.5), 0);
+  return finish(
+    [pipe, shield, tanks, bands, valve, hose, pilot, grips],
+    [
+      [-8.4, -3.2, -2],
+      [13.2, 2.9, 2],
+    ],
+    0.105,
+  );
+}
+
+// lőszeres doboz: nyitott bádogdoboz, rézhüvelyekkel
 export function buildAmmo() {
   const tin = new Layer((p, n, light) => {
     const stripe = Math.abs(p[1] - 2.6) < 0.5 && Math.abs(p[2]) > 2.1;

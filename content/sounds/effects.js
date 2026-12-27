@@ -59,6 +59,26 @@ export const SFX = {
     tone('square', 190, 52, 0.08, 0.26);
     tone('triangle', 1300, 700, 0.03, 0.08);
   },
+  // sűrített levegő, utána kiszisszen a maradék
+  rivet() {
+    hiss(0.14, 0.85, 1900);
+    tone('square', 210, 46, 0.16, 0.34);
+    tone('triangle', 2300, 1500, 0.09, 0.1);
+    hiss(0.34, 0.13, 5200, 'highpass', 0.12);
+  },
+  nail() {
+    hiss(0.12, 0.7, 900);
+    tone('sine', 120, 44, 0.2, 0.6);
+    tone('triangle', 1650, 1580, 0.34, 0.09);
+  },
+  flame() {
+    hiss(0.2, 0.34, 620 + rnd(160));
+    hiss(0.13, 0.12, 2300 + rnd(700), 'bandpass');
+  },
+  crackle() {
+    hiss(0.03, rnd(0.08, 0.2), 2600 + rnd(1800), 'bandpass');
+    hiss(0.2, 0.06, 700);
+  },
   draw() {
     hiss(0.04, 0.3, 3800, 'highpass');
     setTimeout(() => tone('square', 700, 420, 0.04, 0.08), 90);

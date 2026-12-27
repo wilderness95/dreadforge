@@ -83,6 +83,22 @@
           "minimum": 0
         },
         "auto": { "description": "Csak Koromnál: sorozatlövő.", "type": "boolean" },
+        "pierce": {
+          "description": "Csak Koromnál: a pajzson és ennyi ellenfélen megy át, és a falhoz szögezi, akit megöl.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "flame": {
+          "description": "Csak Koromnál: golyó helyett lángcsóvát lő. range: meddig ér, height: milyen magas, burn: ennyi másodpercig marad a tűz azon, akit elért. A damage egy lobbanásé.",
+          "type": "object",
+          "required": ["range", "height", "burn"],
+          "additionalProperties": false,
+          "properties": {
+            "range": { "$ref": "#/$defs/positive" },
+            "height": { "$ref": "#/$defs/positive" },
+            "burn": { "$ref": "#/$defs/positive" }
+          }
+        },
         "close": {
           "description": "Csak Koromnál: közelről (range képpontig) ennyiszer nagyobbat sebez, hátralök (push) és elszédít (daze másodperc).",
           "type": "object",
@@ -243,6 +259,7 @@
             "hit": { "description": "Eltalálta Koromot.", "$ref": "#/$defs/lines" },
             "beat": { "description": "Rabot ver.", "$ref": "#/$defs/lines" },
             "friendly": { "description": "A saját társa lőtte meg.", "$ref": "#/$defs/lines" },
+            "burning": { "description": "Lángra kapott.", "$ref": "#/$defs/lines" },
             "drum": { "description": "Meggyulladt mellette egy olajoshordó.", "$ref": "#/$defs/lines" },
             "beaten": { "description": "Őt verik.", "$ref": "#/$defs/lines" },
             "revolt": { "description": "Rab: kiszabadulva nekiront a repedt falnak.", "$ref": "#/$defs/lines" },

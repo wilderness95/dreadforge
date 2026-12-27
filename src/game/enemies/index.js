@@ -6,7 +6,9 @@ import { isSoldier } from '../../core/characters.js';
 import { difficulty } from '../../core/difficulty.js';
 import { game } from '../../core/state.js';
 import { hitEnemy } from '../combat.js';
+import { updateFire } from '../fire.js';
 import { dustPuff } from '../particles.js';
+import { updatePinned } from '../pin.js';
 import { isGround } from '../../world/grid.js';
 import { updateHound } from './hound.js';
 import { updateLurker } from './lurker.js';
@@ -38,6 +40,7 @@ const WAITS = ['alert', 'wind', 'rec', 'cov'];
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
   if (e.st !== 'dead' && updateTossed(e, dt)) return;
+  if (e.st !== 'dead' && isGround(e.x, e.y) && updateFire(e, dt)) return;
   e.t -= WAITS.includes(e.st) ? dt * difficulty().tempo : dt;
   if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb', { feat: 'abyss' });
   if (e.st === 'dead') return updateDead(e, dt);
@@ -46,6 +49,7 @@ export function updateEnemy(e, dt) {
 
 function updateDead(e, dt) {
   e.t += 2 * dt;
+  if (e.pin) return updatePinned(e, dt);
   if (e.k !== 'F') fall(e, dt);
   if (e.k === 'C') return;
   if (!isSoldier(e.k)) {

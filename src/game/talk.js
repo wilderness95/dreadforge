@@ -1,6 +1,6 @@
 // Beszélgetés egy szabad túlélővel. Soronként halad (E, szóköz, Enter); elindulva vagy találatra megszakad.
 // A végén ajándékot ad, ha van. Aki lelőtt valakit, azzal nem állnak szóba, amíg ki nem szabadít néhány rabot.
-import { GUN_PICKUPS, AMMO_PICKUPS } from '../../content/items/weapons.js';
+import { AMMO_PICKUP, GUN_PICKUPS } from '../../content/items/weapons.js';
 import { ITEMS } from '../../content/items/index.js';
 import { KEY_GIFTS, LOCKS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
@@ -12,14 +12,12 @@ import { say } from '../ui/hud.js';
 import { keys, take } from '../ui/input.js';
 import { hideTalk, showTalk } from '../ui/talk.js';
 
-const signOf = (table, kind) => Object.keys(table).find((sign) => table[sign] === kind);
-
 // Mit adhat: egy tárgy, egy kulcs, egy fegyver, vagy lőszer. Igaz, ha át tudta adni.
 const GIVE = {
   ...Object.fromEntries(Object.entries(KEY_GIFTS).map(([gift, lock]) => [gift, () => giveKey(lock)])),
   part: () => upgradeGun('shotgun'),
-  machinegun: () => giveGun({ k: signOf(GUN_PICKUPS, 'machinegun') }),
-  ammo: () => giveGun({ k: signOf(AMMO_PICKUPS, 'machinegun') }),
+  ...Object.fromEntries(Object.entries(GUN_PICKUPS).map(([k, gun]) => [gun, () => giveGun({ k })])),
+  ammo: () => giveGun({ k: AMMO_PICKUP }),
 };
 
 function giveKey(lock) {

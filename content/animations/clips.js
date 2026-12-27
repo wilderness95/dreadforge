@@ -723,6 +723,43 @@ export const CLIPS = {
     const q = CLIPS.die(e);
     return { ...q, nw: 0, ow: 0, nx: q.gx, nh: q.gh };
   },
+  // falhoz szögezve: a feje és a karja lóg, a lába nem éri a földet
+  pinned(e) {
+    const swing = Math.sin(e.at * 7) * 0.12 * Math.max(0, 1 - e.at / 1.6);
+    return pose({
+      ly: 5,
+      hh: 19.4,
+      hx: -1,
+      tl: -0.1 + swing * 0.3,
+      tb: 0.16,
+      hr: 0.85 + swing,
+      fx: 1.6 + swing * 9,
+      fh: 0.6,
+      fr: -0.75,
+      bx: -2.4 + swing * 7,
+      bh: 1.2,
+      br: -0.85,
+      ow: 0,
+      ox: 2 + swing * 10,
+      oh: -13.4,
+      gx: 0.6 + swing * 5,
+      gh: -12.6,
+      ga: -1.35 + swing,
+    });
+  },
+  // ég: hadonászva rohan
+  panic(e) {
+    const t = game.time * 17 + (e.x0 || 0);
+    return Object.assign(CLIPS.flee(e), {
+      nw: 1,
+      hr: -0.4 + Math.sin(t * 0.7) * 0.25,
+      gx: 5 + Math.sin(t) * 2,
+      gh: 2 + Math.cos(t) * 3,
+      ga: 1.1 + Math.sin(t * 0.9) * 0.5,
+      ox: 4 + Math.sin(t + 2) * 3,
+      oh: 9 + Math.cos(t + 2) * 3,
+    });
+  },
   die(e) {
     if ((e.fd || 1) < 0)
       return keyframes(e.at, [

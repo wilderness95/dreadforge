@@ -161,6 +161,8 @@
     "forge": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: üllőn kovácsol" },
     "dig": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: tőzeget ás" },
     "pour": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: vasat önt" },
+    "pinned": { "loop": true, "blend": 0.05, "about": "Szegeccsel a falhoz szögezve lóg" },
+    "panic": { "loop": true, "blend": 0.1, "about": "Ég, és fejvesztve rohan" },
     "cringe": { "loop": false, "blend": 0.05, "about": "Dolgozó rab: ütés éri" },
     "fallen": { "loop": false, "blend": 0.05, "about": "Dolgozó rab: holtan esik össze" }
   },
@@ -203,6 +205,33 @@
       "magazine": 40,
       "carry": 120,
       "muzzle": [20, -27]
+    },
+    "riveter": {
+      "name": "Szegecselő",
+      "mesh": "riveter",
+      "damage": 3,
+      "bulletSpeed": 820,
+      "bulletLife": 0.6,
+      "interval": 0.72,
+      "stand": 0.34,
+      "pierce": 3,
+      "magazine": 10,
+      "carry": 30,
+      "muzzle": [20, -27]
+    },
+    "flamer": {
+      "name": "Lángszóró",
+      "mesh": "flamer",
+      "damage": 0.3,
+      "bulletSpeed": 230,
+      "bulletLife": 0.45,
+      "interval": 0.075,
+      "stand": 0.13,
+      "auto": true,
+      "flame": { "range": 98, "height": 26, "burn": 2.6 },
+      "magazine": 70,
+      "carry": 210,
+      "muzzle": [21, -26]
     },
     "rifle": {
       "name": "Őrpuska",
@@ -377,6 +406,7 @@
         "spot": ["Ott van!", "Korom! Lőjétek!", "Állj, szökevény!"],
         "hit": ["Haha! Ennyit tudsz?", "Fájt, mi?", "Ez a hős?"],
         "beat": ["Kelj fel, féreg!", "Dolgozz!", "Ez a tiéd!"],
+        "burning": ["Égek! Égek!", "Oltsatok el!", "Vizet! Vizet!"],
         "friendly": ["Hé! Engem találtál el!", "Nyisd ki a szemed!", "Ne rám, te barom!"],
         "drum": ["A hordó! Futás!", "Ez mindjárt robban!"]
       },
@@ -440,6 +470,7 @@
         "spot": ["Morzsa…", "Eltaposlak!"],
         "hit": ["Hahaha! Porszem!", "Még! Könyörögj!"],
         "beat": ["Gyenge.", "Csend legyen!"],
+        "burning": ["Belém szorult a tűz!", "Megsülök ebben a vasban!", "Le rólam ezzel a vassal!"],
         "friendly": ["Ki lőtt rám?!", "Vak vagy?"],
         "drum": ["Hátra!"]
       },
@@ -500,6 +531,7 @@
         "spot": ["Vissza a láncra!", "Gyere csak, kutya!", "Megnyúzlak!"],
         "hit": ["Haha! Ugrálj!", "Táncolj, Korom!"],
         "beat": ["Húzd, mocsok!", "Nem hallom, hogy sírsz!", "Gyorsabban!"],
+        "burning": ["A kabátom! A kabátom!", "Oltsatok el, ti kutyák!"],
         "friendly": ["Ki volt az?!", "Rám lőttél?"],
         "drum": ["El onnan!", "Ég az olaj!"]
       },

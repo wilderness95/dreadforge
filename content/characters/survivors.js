@@ -16,6 +16,8 @@ export const GIFTS = {
   rubyKey: 'Rubinkulcs',
   part: 'Fegyveralkatrész (jobb puska)',
   machinegun: 'Gépfegyver',
+  riveter: 'Szegecselő',
+  flamer: 'Lángszóró',
   ammo: 'Lőszer',
 };
 

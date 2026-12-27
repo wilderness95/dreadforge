@@ -33,6 +33,9 @@ export const MODEL_FILES = {
   shotgun3: 'weapons/shotgun-3', // … csőfékkel, rézveretekkel (3. fokozat)
   pistol: 'weapons/pistol', // Pisztoly
   machinegun: 'weapons/machinegun', // Gépfegyver
+  riveter: 'weapons/riveter', // Szegecselő
+  rivet: 'weapons/rivet', // … a szegecse
+  flamer: 'weapons/flamer', // Lángszóró
   rifle: 'weapons/rifle', // Őrpuska
   cannon: 'weapons/cannon', // Forgócsöves ágyú
   magnum: 'weapons/magnum', // Nehéz pisztoly

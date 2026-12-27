@@ -26,5 +26,21 @@ export const HOLDS = {
     kick: 0.42,
     behind: 13,
   },
+  riveter: {
+    near: [-1.3, -0.95],
+    far: [7.2, -0.25],
+    reach: [0.4, 0],
+    rest: { gx: 1.6, gh: -9.6, gz: 3.4, ga: -0.44, ow: 1 },
+    kick: 1.15,
+    behind: 13,
+  },
+  flamer: {
+    near: [-1.4, -0.95],
+    far: [7.2, -0.3],
+    reach: [0.4, -0.6],
+    rest: { gx: 1.6, gh: -9.6, gz: 3.6, ga: -0.4, ow: 1 },
+    kick: 0.12,
+    behind: 13,
+  },
 };
 export const holdOf = (e) => HOLDS[e.weapon] ?? HOLDS.shotgun;

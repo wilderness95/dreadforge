@@ -98,9 +98,9 @@ function rulesHold() {
 
 const KIT = {
   gun: 'shotgun',
-  guns: { shotgun: true, machinegun: true },
+  guns: { shotgun: true, machinegun: true, riveter: true, flamer: true },
   levels: { shotgun: 2 },
-  ammo: { machinegun: 60 },
+  ammo: { machinegun: 60, riveter: 15, flamer: 90 },
 };
 
 function levelsAreOpen() {

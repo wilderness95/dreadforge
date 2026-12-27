@@ -257,13 +257,17 @@ A táska tartalma pályáról pályára megmarad, a letett lebegtető viszont ot
 
 ## Fegyverek
 
-Korom egy pisztollyal indul. A puskát a második pálya végén a Kohómestertől szerzi meg, a gépfegyvert a kanyonban. Váltás: **T**, vagy kattintás a fegyver képére.
+Korom egy pisztollyal indul. A puskát a második pálya végén a Kohómestertől szerzi meg, a szegecselőt a lápon, a gépfegyvert a kanyonban, a lángszórót a hágón. Váltás: **T**, vagy kattintás a fegyver képére.
 
-| Fegyver           | Mit tud                                                                     | Lőszer                                          |
-| ----------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
-| Pisztoly          | Gyenge, de gyors, és futás közben is lő. Egy őrnek nyolc lövés kell belőle. | nem fogy                                        |
-| Lefűrészelt puska | Lassú, de nagyot üt. Alkatrésszel kétszer fejleszthető.                     | nem fogy                                        |
-| Gépfegyver        | Nyomva tartva sorozatot lő.                                                 | 40 lövés egy fegyver vagy doboz, legfeljebb 120 |
+| Fegyver           | Mit tud                                                                                                        | Lőszer                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Pisztoly          | Gyenge, de gyors, és futás közben is lő. Egy őrnek nyolc lövés kell belőle.                                    | nem fogy                         |
+| Lefűrészelt puska | Lassú, de nagyot üt. Alkatrésszel kétszer fejleszthető.                                                        | nem fogy                         |
+| Gépfegyver        | Nyomva tartva sorozatot lő.                                                                                    | 40 lövés egy tár, legfeljebb 120 |
+| Szegecselő        | Három emberen is átmegy, pajzson is, és a falhoz szögezi, akit megöl.                                          | 10 szegecs, legfeljebb 30        |
+| Lángszóró         | Rövidre lő. Aki ég, fejvesztve rohan, és a társát, a ládát, a hordót is meggyújtja. A rabokat a láng elkerüli. | 70 lobbanás, legfeljebb 210      |
+
+Egy lőszeres doboz mindegyik fegyverbe tesz egy tárnyit, amelyik nála van, és fogy a lőszere.
 
 A **V** (vagy H) puskatussal üt. Az ütés a fedezékbe húzódott ellenfelet is eléri, hátralöki és elszédíti; hátulról kétszeres a sebzése, akárcsak a golyónak. Aki még ép, az egy golyóba sosem hal bele; ütésbe csak akkor, ha hátulról éri, és nem vette észre Koromot. A Felvigyázó nem szédül el, de leengedi tőle a pajzsát. Ha az ellenfél már testközelben van, a tűz gomb is ütést ad. A rabokat az ütés nem bántja.
 
