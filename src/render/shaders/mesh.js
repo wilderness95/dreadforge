@@ -76,7 +76,10 @@ float hd(vec3 p){vec3 s=p+uSd,axis=vM==6?mix(vec3(2.6),vec3(.2),uAx):vec3(1);vec
  if(vM==12)weave=sin(atan(p.z,p.x)*64.)*.014*keep(5.);
  if(vM==16)weave=(sin(s.y*46.)+sin((s.x+s.z)*46.))*.003*keep(8.);
  return dot(a,w)+weave;}
-void main(){if(uFade<1.&&h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
+void main(){
+#ifdef FADE
+ if(h1(vec3(floor(gl_FragCoord.xy),1.))>uFade)discard;
+#endif
  px=length(fwidth(vR));
  vec3 n=normalize(vN);float e=max(.05,px*.6);float h=0.;vec3 g=vec3(0);
  for(int i=0;i<4*uOne;i++){vec3 o=vec3(i==1,i==2,i==3);float v=hd(vR+o*e);if(i==0)h=v;else g+=o*(v-h);}g/=e;g.y=-g.y;n=normalize(n-(g-n*dot(g,n))*.62);

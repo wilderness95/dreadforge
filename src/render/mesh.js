@@ -1,9 +1,10 @@
 // Modellek kirajzolása és menet közben épített háromszögek.
 import { GRAIN_AXIS } from '../../content/models/grain.js';
+import { OPEN } from '../../content/models/open.js';
 import { clamp } from '../core/math.js';
 import { IDENTITY, basis, mulMat } from '../core/matrix.js';
 import { game } from '../core/state.js';
-import { current, gl } from './gl.js';
+import { current, gl, useProgram } from './gl.js';
 import { view } from './view.js';
 
 export const STRIDE = 20;
@@ -33,27 +34,39 @@ export const NO_BONES = new Float32Array(16 * 16);
 
 for (let i = 0; i < 16; i++) NO_BONES.set(IDENTITY, i * 16);
 
+// A pályán lefelé nő az y, a modellekben fölfelé, ezért a rendes állású modell determinánsa negatív. Amelyiké pozitív, az
+// tükrözött (bal kéz, visszafelé néző léghajó): annak a háromszögei fordítva járnak körbe.
+const isMirrored = (m) =>
+  m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]) > 0;
+
 export function drawModel(name, W0, o = {}) {
   const m = MODELS[name],
-    u = current.u;
+    isFading = !view.shadowPass && o.fade < 1;
   if (!m) return void view.wanted.add(name);
+  if (isFading) useProgram('meshFade');
+  const { u } = current;
   gl.uniformMatrix4fv(u.uW, false, W0);
   gl.uniformMatrix4fv(u.uB, false, o.b || NO_BONES);
   gl.uniform1f(u.uPS, 1 / 512);
   gl.uniform1f(u.uCut, o.cut ?? NO_CUT);
   if (!view.shadowPass) {
+    gl.frontFace(isMirrored(W0) ? gl.CW : gl.CCW);
     gl.uniform4f(u.uT, ...(o.t || [1, 1, 1]), o.em ?? 1);
     gl.uniform3f(u.uE, ...(o.e || [0, 0, 0]));
     gl.uniform3f(u.uL, ...(o.lamp || [1, 1, 1])); // a világító részek színe
     gl.uniform1f(u.uF, o.f || 0);
     gl.uniform1f(u.uSd, o.sd || 0);
-    gl.uniform1f(u.uFade, o.fade ?? 1);
+    if (isFading) gl.uniform1f(u.uFade, o.fade);
     gl.uniform3f(u.uAx, ...(GRAIN_AXIS[name] || [0, 0, 0]));
   }
+  const isOpen = view.cull && OPEN.has(name);
+  if (isOpen) gl.disable(gl.CULL_FACE);
   for (const q of m.more ? [m, ...m.more] : [m]) {
     gl.bindVertexArray(q.a);
     gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0);
   }
+  if (isOpen) gl.enable(gl.CULL_FACE);
+  if (isFading) useProgram('mesh');
 }
 
 /* menet közben épített háromszögek (szövet, kábel, moha): puffer azonos csúcsformátummal, 1/64-es pontossággal */
@@ -127,10 +140,10 @@ export class MeshBatch {
       gl.uniform3f(u.uE, 0, 0, 0);
       gl.uniform1f(u.uF, o.f || 0);
       gl.uniform1f(u.uSd, 0);
-      gl.uniform1f(u.uFade, 1);
       gl.uniform3f(u.uAx, 0, 0, 0);
     }
     gl.bindVertexArray(this.a);
+    gl.disable(gl.CULL_FACE); // a szövetnek mindkét oldala látszik; ezt rajzoljuk utoljára
     gl.drawElements(gl.TRIANGLES, this.k, gl.UNSIGNED_SHORT, 0);
   }
   reset() {

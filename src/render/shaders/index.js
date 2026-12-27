@@ -13,6 +13,8 @@ const withDefine = (source, line) => source.replace(HEADER, HEADER + '\n' + line
 
 export const SHADERS = {
   mesh: [mesh.vertex, mesh.fragment],
+  // az elhalványuló szereplőké; a többi modell gyorsabb nélküle, mert a képpontok eldobása lassítja a videokártyát
+  meshFade: [mesh.vertex, withDefine(mesh.fragment, '#define FADE')],
   shadow: [mesh.shadowVertex, mesh.shadowFragment],
   rock0: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 0')],
   rock1: [fullscreen.vertex, withDefine(rock.fragment, '#define BR 1')],

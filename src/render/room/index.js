@@ -1,4 +1,4 @@
-// Egy terem állóképe. Egyszer számoljuk ki, utána csak másoljuk; legfeljebb négy termet tartunk meg.
+// Egy terem állóképe. Egyszer számoljuk ki, utána csak másoljuk; néhány termet tartunk meg (neighbours.js).
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { game } from '../../core/state.js';
 import { roomSeed } from '../../world/ground.js';
@@ -12,14 +12,17 @@ import { isInWay, ownProps, placeProp } from './props.js';
 
 export function getRoom(rx, ry) {
   const id = rx + '_' + ry;
-  if (!view.rooms[id]) for (const step of roomSteps(rx, ry)) step();
+  if (!view.rooms[id]?.ready) for (const step of view.rooms[id]?.steps ?? roomSteps(rx, ry)) step();
   view.rooms[id].used = game.time;
   return view.rooms[id];
 }
 
-// Egy terem elkészítése lépésekben. Betöltéskor a quality.js hajtja végre őket egyenként. A félkész terem is a
-// view.rooms része, így ha félbemarad, a setScale vagy a pályaváltás ugyanúgy eldobja.
-export function roomSteps(rx, ry) {
+// Egy terem elkészítése lépésekben. Betöltéskor a quality.js hajtja végre őket egyenként, a szomszéd termekét pedig
+// játék közben a neighbours.js, a teremnek addig steps mezője van. A félkész terem is a view.rooms része, így ha
+// félbemarad, a setScale vagy a pályaváltás ugyanúgy eldobja.
+export function roomSteps(rx, ry, isFine = false) {
+  // egyszerre csak egy készülhet, mert a mohának és a kábeleknek közös puffere van
+  for (const id in view.rooms) if (!view.rooms[id].ready) dropRoom(id);
   dropOldest();
   const id = rx + '_' + ry,
     room = planRoom(rx, ry);
@@ -31,15 +34,26 @@ export function roomSteps(rx, ry) {
   view.staticBatch.reset();
   addSoft(room);
   view.staticBatch.up();
-  return bakeSteps(room);
+  return [
+    ...bakeSteps(room, isFine),
+    () => {
+      room.ready = true;
+      delete room.steps;
+    },
+  ];
 }
+
+// Ennyi terem képét tartjuk meg: a mostaniét és a szomszédaiét. Kétszeres felbontásnál egy terem 120 MB videomemória.
+export const roomLimit = () => (view.width > 2200 ? 4 : 5);
 
 function dropOldest() {
   const ids = Object.keys(view.rooms);
-  if (ids.length <= (view.width > 2200 ? 2 : 3)) return; // nagy felbontásnál egy terem 80 MB videomemória
-  const oldest = ids.sort((a, b) => view.rooms[a].used - view.rooms[b].used)[0];
-  freeRoom(view.rooms[oldest]);
-  delete view.rooms[oldest];
+  if (ids.length >= roomLimit()) dropRoom(ids.sort((a, b) => view.rooms[a].used - view.rooms[b].used)[0]);
+}
+
+export function dropRoom(id) {
+  freeRoom(view.rooms[id]);
+  delete view.rooms[id];
 }
 
 // Mi van a teremben. A pályaeditor is ebből tudja meg, mit tett le magától a gép.

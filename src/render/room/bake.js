@@ -1,5 +1,5 @@
 // A terem állóképének kiszámolása: szikla, falragaszok, modellek, és a hozzájuk tartozó árnyéktérkép.
-// Lépésekben, hogy betöltéskor közben is haladhasson a csík; játék közben egyben fut le (index.js).
+// Lépésekben, hogy betöltéskor közben is haladhasson a csík, és hogy a szomszéd termek játék közben is elkészülhessenek.
 import { game } from '../../core/state.js';
 import { backdrop } from '../../../content/textures/backdrops.js';
 import { THEMES } from '../../../content/themes/index.js';
@@ -15,12 +15,14 @@ import { SHADOW_SIZE, createGBuffer, createShadowMap } from '../targets.js';
 import { view } from '../view.js';
 
 const BANDS = 6, // a szikla ennyi vízszintes sávban készül
-  MODELS_AT_ONCE = 24;
+  MODELS_AT_ONCE = 24,
+  FINE = 4; // játék közben ennyiszer kisebb lépésekben, hogy egy-egy képkockába beleférjen
 
-export function bakeSteps(room) {
-  const bands = view.height < 200 ? 1 : BANDS,
+export function bakeSteps(room, isFine) {
+  const bands = view.height < 200 ? 1 : BANDS * (isFine ? FINE : 1),
+    size = MODELS_AT_ONCE / (isFine ? FINE : 1),
     groups = [];
-  for (let i = 0; i < room.models.length; i += MODELS_AT_ONCE) groups.push(room.models.slice(i, i + MODELS_AT_ONCE));
+  for (let i = 0; i < room.models.length; i += size) groups.push(room.models.slice(i, i + size));
   const drawModels = (list) => () => {
     for (const s of list) drawModel(s.m, s.W, { sd: s.o.sd || 0, t: s.o.t });
   };
@@ -47,14 +49,10 @@ export function bakeSteps(room) {
     },
     ...[...groups.map(drawModels), () => view.staticBatch.draw()].map((draw) => () => {
       openImage(room);
-      withoutShake(() => meshPass(0, draw));
+      withoutShake(() => meshPass(0, draw, { cull: false })); // a kövek alja nyitott, a hátoldaluk is látszhat
     }),
     () => {
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, room.sh.f);
-      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+      openShadow(room);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       meshPass(1, () => {
         drawModels(room.models)();
@@ -64,12 +62,15 @@ export function bakeSteps(room) {
   ];
 }
 
-function openImage(room) {
+const openImage = (room) => open(room.g.f, view.width, view.height);
+const openShadow = (room) => open(room.sh.f, SHADOW_SIZE, SHADOW_SIZE);
+
+function open(target, width, height) {
   gl.enable(gl.DEPTH_TEST);
   gl.depthMask(true); // az előző képkocka fénykörei kikapcsolva hagyják
   gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, room.g.f);
-  gl.viewport(0, 0, view.width, view.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.viewport(0, 0, width, height);
 }
 
 function withoutShake(draw) {

@@ -6,6 +6,7 @@ import { drawOverlay } from './overlay.js';
 import { loadWanted } from './level-models.js';
 import { fitCanvas } from './quality.js';
 import { getRoom } from './room/index.js';
+import { prepareNeighbours } from './room/neighbours.js';
 import { renderScene } from './scene/index.js';
 import { isCalm } from './slide.js';
 import { view } from './view.js';
@@ -18,6 +19,7 @@ export function draw() {
   shakeCamera();
   renderScene(room);
   drawOverlay();
+  if (game.mode === 'play' && !view.loading) prepareNeighbours();
   if (view.wanted.size) loadWanted();
 }
 

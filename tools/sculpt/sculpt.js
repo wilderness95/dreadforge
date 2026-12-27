@@ -138,7 +138,7 @@ export function sculpt({ layers, parts, weigh }) {
 }
 
 // egy rész legfeljebb 65536 csúcsot címezhet: a nagyobbat magasság szerint kettévágjuk
-function split({ vertices, indices }) {
+export function split({ vertices, indices }) {
   if (vertices.length <= 65535) return [{ vertices, indices }];
   const heights = vertices.map((v) => v.p[1]).sort((a, b) => a - b),
     middle = heights[heights.length >> 1],
@@ -347,8 +347,8 @@ export function writeMesh(file, parts) {
   writeFileSync(file, packed);
   console.log(
     file.split('/').slice(-2).join('/'),
-    parts.map((p) => p.vertices.length).join(' + '),
-    'csúcs,',
+    parts.reduce((sum, p) => sum + p.indices.length / 3, 0),
+    'háromszög,',
     Math.round(packed.length / 1024),
     'KB',
   );

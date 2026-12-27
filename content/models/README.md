@@ -9,6 +9,7 @@ Egy fájl egy modell. Az `index.js` köti össze a kódban használt rövid neve
 - `scenery/`: a pályastílusok nagyobb díszletei, stílusonként egy mappa
 - `unused/`: Korom régi, faragott modellje és a gyógyital elődje, a kötszer. A játék nem tölti be őket.
 - `grain.js`: a fa és a fém rajzolatának iránya
+- `open.js`: a nyitott vagy lapvékony mozgó modellek, ezeknek a hátoldala is kirajzolódik
 
 A szereplők mérete és fordulata a `content/characters/characters.json` fájlban van (`model.scale`, `model.yaw`).
 
@@ -39,11 +40,17 @@ Csak egy részét is lehet, például `npm run models captive` vagy `npm run mod
 - `beams.js`: a sugárhíd, a sugárkapu és a kapcsolójuk, a kristály
 - `human.js`: közös izomzat, fej, arc, kéz, csontozás; `hair.js`: haj, szakáll
 - `gear.js`: egyenruha, páncéllemezek, bakancs, kesztyű; `folds.js`: ruharedők; `paint.js`: szövet, bőr, fém, festett páncél színezése
-- `shapes.js`: alapformák; `sculpt.js`: a felület kiszámítása és a fájl írása
+- `shapes.js`: alapformák; `sculpt.js`: a felület kiszámítása és a fájl írása; `thin.js`: a fölösleges háromszögek összevonása
 
 Korom feje külön fájl, a `hero-head.js`: az arc formái (`mass`, `nose`, `mouth`, `folds`), a szeme (`EYE`), a szemöldöke és a borostája (`inBrow`, `inBeard`), a haja és a kiszabadult tincsek (`LOOSE`). A többi ember arca a `human.js` `headShapes` függvényéből készül. A páncélok lepattogzott éleit a játék rajzolja (17-es anyag, `src/render/shaders/mesh.js`).
 
 A pallók (`wood-deck`, `steel-deck`) és a sín (`rail`) 24 egységenként ismétlődnek, a méretüket ne változtasd. A sok példányban látszó modelleknél a `finish` utolsó száma (a rács finomsága) maradjon 0,25 és 0,45 között, különben lassul a terem betöltése.
+
+## Ritkítás
+
+A szobrász egyenletesen sűrű rácsot ad, a sima combon ugyanakkorát, mint az arcon. A `thin.js` ebből kiveszi, ami nem látszana: egymásba húzza a szomszédos csúcsokat, ahol sem az alak, sem a szín, sem a csont nem változik. Az anyagok határa a helyén marad. Hogy a háromszögek mekkora része maradjon meg, azt a `build.js` `KEEP` száma mondja meg: most a negyedük, egy ember így 45–65 ezer háromszög. Ennél kevesebbtől alig lenne gyorsabb a játék, viszont elmosódnának a csíkok, varratok, jelek, mert textúra nincs, minden részlet a csúcsokban van.
+
+A mozgó modelleknek (szereplők, fegyverek, tárgyak) a játék nem rajzolja ki a hátat fordító háromszögeit. Ha egy új modellen emiatt lyuk látszik, vedd fel az `open.js` listájába.
 
 A kész `.mesh` fájlok a repóban vannak, a játékhoz nem kell újra faragni őket.
 

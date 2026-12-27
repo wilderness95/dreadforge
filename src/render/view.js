@@ -10,6 +10,7 @@ export const view = {
   shakeX: 0,
   shakeY: 0,
   shadowPass: 0,
+  cull: false, // igaz: a modellmenet most kihagyja a hátoldalakat
   ambient: 1, // a szórt fény szorzója; az editor ezzel világosít
   vignette: 1, // mennyire sötétedik a kép a széle felé (0–1)
   still: false, // igaz: a mélységben átvonuló óriások a helyükön állnak; az editor kapcsolja be

@@ -2,19 +2,22 @@
 // ettől lesznek simák az élek és a finom rajzolatok.
 import { ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
+import { placeModel } from '../core/matrix.js';
 import { game } from '../core/state.js';
 import { draw } from './frame.js';
 import { bindCanvas, canvas, gl } from './gl.js';
 import { passes } from './passes.js';
 import { roomSteps } from './room/index.js';
+import { addModel } from './scene/collector.js';
 import { collectScene } from './scene/index.js';
 import { nextPaint } from './setup.js';
 import { setScale } from './targets.js';
 import { view } from './view.js';
 
 const LEAST = 1.5,
-  FRAME = 9, // ennyi ezredmásodperc juthat egy képkocka kirajzolására
-  ROOM = 140, // és ennyi egy új terem elkészítésére (teremváltáskor ennyit áll a kép)
+  FRAME = 15, // ennyi ezredmásodperc juthat a címlap kirajzolására; hatvan képnél 16,7 van rá, és a termek könnyebbek
+  ROOM = 400, // és ennyi egy új terem elkészítésére; ritkán vár rá a kép, mert a szomszédok előre elkészülnek
+  WARM_UP = 500, // ennyi folyamatos munka után kapcsol a videokártya teljes sebességre
   MAX_WIDTH = 3840,
   SMALLEST = 0.5,
   TINY = 0.25;
@@ -25,7 +28,8 @@ let ratio = 1; // belső kép / képernyő
 const slowest = (budget) => budget / SMALLEST ** 2;
 
 // reserve: hányszor fér bele a mért idő a megengedettbe
-const ratioFor = (reserve) => clamp(Math.floor(Math.sqrt(reserve) * 4) / 4, SMALLEST, 2);
+// negyedenként lép, és nem számít, ha egy hajszállal marad le a következőről
+const ratioFor = (reserve) => clamp(Math.floor(Math.sqrt(reserve) * 4 + 0.2) / 4, SMALLEST, 2);
 
 // ennyiszeres felbontás felel meg pontosan a képernyő képpontjainak
 const native = () => ((canvas.clientWidth || 1000) * (window.devicePixelRatio || 1)) / ROOM_W;
@@ -91,26 +95,39 @@ export async function firstImage(onStep) {
     game.fade = 1; // ez a kép még ne látsszon
     pass();
   };
-  await run([...steps, () => collectScene(room), ...passes(room).map(dark)], part(0, 0.6));
+  // az elhalványuló szereplőknek külön shaderük van
+  const fading = () => addModel('hero', placeModel(game.cam.x + 192, game.cam.y + 100, 0), { fade: 0.5 });
+  await run([...steps, () => (collectScene(room), fading()), ...passes(room).map(dark)], part(0, 0.6));
   game.fade = 0;
 
   apply();
   ratio = ratioFor(ROOM / (await run(firstSteps(), part(0.6, 0.8), slowest(ROOM))));
   // ha már a terem is a legkisebb felbontást kérte, nincs mit tovább mérni
-  for (let i = 0, best = Infinity; i < 3 && ratio > SMALLEST; i++) {
-    best = Math.min(best, await run([draw], () => {}));
-    if (i === 2) ratio = Math.min(ratio, ratioFor(FRAME / best));
-  }
+  if (ratio > SMALLEST) ratio = Math.min(ratio, ratioFor(FRAME / frameTime()));
   if (ratio === 1) return onStep(1);
   apply();
   await firstRoom(part(0.8, 1));
 }
 
-// Ha játék közben mégis akadozik, lejjebb vesszük.
+// Egy képkocka ideje, a leggyorsabb a sok közül. Szünet nélkül rajzol közben: ha a videokártya pihenhet, takarékra
+// kapcsol, és kétszer annyi időt mérnénk.
+function frameTime() {
+  const start = performance.now();
+  let best = Infinity;
+  for (let i = 0; i < 3 || (performance.now() - start < WARM_UP && i < 60); i++) {
+    const from = performance.now();
+    draw();
+    finish();
+    best = Math.min(best, performance.now() - from);
+  }
+  return best;
+}
+
+// Ha játék közben mégis akadozik (átlagban ötven kép alatt), lejjebb vesszük.
 let slow = 0;
 export function watchSpeed(dt) {
   slow = slow * 0.97 + Math.min(dt, 70) * 0.03;
-  if (slow < 26 || view.scale <= LEAST) return;
+  if (slow < 22 || view.scale <= LEAST) return;
   ratio *= 0.8;
   apply();
   slow = 8;

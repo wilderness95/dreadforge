@@ -27,11 +27,17 @@ export const shadowMatrix = () => {
   return m;
 };
 
-export function meshPass(shadow, f) {
-  const u = useProgram(shadow ? 'shadow' : 'mesh');
+export function meshPass(shadow, f, { cull = true } = {}) {
   view.shadowPass = shadow;
-  if (shadow) gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
-  else gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.top + view.shakeY);
+  view.cull = cull && !shadow;
+  if (shadow) gl.uniformMatrix4fv(useProgram('shadow').uSh, false, shadowMatrix());
+  else {
+    // a mesh maradjon kijelölve; a meshFade programra a drawModel vált, ha kell
+    for (const name of ['meshFade', 'mesh'])
+      gl.uniform2f(useProgram(name).uC, game.cam.x + view.shakeX, game.cam.top + view.shakeY);
+    if (view.cull) gl.enable(gl.CULL_FACE); // ami hátat fordít nekünk, azt úgyis eltakarja a modell eleje
+  }
   f();
+  gl.disable(gl.CULL_FACE);
   view.shadowPass = 0;
 }

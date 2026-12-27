@@ -87,6 +87,7 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | A retró mód színeit, képpontjainak méretét                            | `src/render/shaders/retro.js`                                                                                                      |
 | Fényt, árnyékot, képhatásokat                                         | `src/render/passes.js`, `src/render/shaders/`                                                                                      |
 | A teremváltás csúszását                                               | `src/render/slide.js`                                                                                                              |
+| A szomszéd termek előre elkészítését                                  | `src/render/room/neighbours.js`                                                                                                    |
 | Felületek mintáját (bőr, farmer, acél…)                               | `src/render/shaders/mesh.js`                                                                                                       |
 | Képélességet, a géphez igazodó felbontást                             | `src/render/quality.js`                                                                                                            |
 

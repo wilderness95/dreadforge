@@ -5,12 +5,15 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { MODELS } from './models.js';
 import { writeMesh } from './sculpt.js';
+import { thin } from './thin.js';
+
+const KEEP = 0.25; // a háromszögek ekkora része marad meg; nyolcadnál már elmosódik a rab csíkos nadrágja
 
 const [first, ...rest] = process.argv.slice(2);
 
 if (first === '--one') {
   const [name] = rest;
-  writeMesh(fileURLToPath(new URL(`../../content/models/${name}.mesh`, import.meta.url)), MODELS[name]());
+  writeMesh(fileURLToPath(new URL(`../../content/models/${name}.mesh`, import.meta.url)), thin(MODELS[name](), KEEP));
 } else {
   const wanted = first ? [first, ...rest] : [''];
   const queue = Object.keys(MODELS).filter((name) => wanted.some((w) => name.includes(w)));

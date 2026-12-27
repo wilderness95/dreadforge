@@ -25,17 +25,20 @@ function topOf(rx, ry) {
 // Folytatódik-e fölfelé az akna a terem fölött. A pálya fölött csak szikla van.
 export const isOpenAbove = (c, ry) => [0, -1].every((r) => !'#^'.includes(cell(c, ry * 9 + r)));
 
+// a rx, ry terem kamerája; y: a terem teteje, top: a képé
+export const camAt = (rx, ry) => ({ rx, ry, x: rx * ROOM_W, y: ry * ROOM_H, top: topOf(rx, ry) });
+
 export function setCam() {
   const rx = clamp(Math.floor(game.player.x / ROOM_W), 0, game.cols / 16 - 1),
     ry = clamp(Math.floor((game.player.y - 20) / ROOM_H), 0, game.rows / 9 - 1);
   if (rx !== game.cam.rx || ry !== game.cam.ry) {
     const dx = rx - game.cam.rx,
       dy = ry - game.cam.ry,
-      top = topOf(rx, ry);
+      cam = camAt(rx, ry);
     // a szomszéd terembe átcsúszik a kép; ha közben épp elsötétül (újraéledés, vízesés), akkor nem
     const isNext = Math.abs(dx) + Math.abs(dy) === 1 && game.fade < 0.3;
-    game.slide = isNext ? { dx, dy: (top - game.cam.top) / ROOM_H, from: null } : null;
-    game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H, top }; // y: a terem teteje, top: a képé
+    game.slide = isNext ? { dx, dy: (cam.top - game.cam.top) / ROOM_H, from: null } : null;
+    game.cam = cam;
     game.seen.add(`${rx},${ry}`);
     game.bullets = [];
     game.bombs = [];
