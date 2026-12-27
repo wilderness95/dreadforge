@@ -20,6 +20,12 @@ npm run editor
 
 A **játéknapló** megmutatja, hol estél el, és mennyi időt töltöttél egy-egy teremben ([leírás](journal/README.md)). A játékból nyílik: Beállítások, Játéknapló.
 
+A **próbarobot** átvizsgálja a játékot, mielőtt odaadod másnak: bejárhatók-e a pályák, és nem akad-e hibába, aki összevissza nyomkod. Böngésző nem kell hozzá, a mentésedhez nem nyúl, fél percnél rövidebb:
+
+```bash
+npm test
+```
+
 ## Mihez hol nyúlj
 
 A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
@@ -123,6 +129,7 @@ editor/           a pályaszerkesztő, külön program
 journal/          a játéknapló lapja
 tools/sculpt/     ebből készül minden modell
 tools/story/      ebből készülnek a történet képei
+tools/robot/      a próbarobot (npm test)
 ```
 
 ## Pályák

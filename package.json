@@ -5,6 +5,7 @@
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1",
     "editor": "node editor/server.js",
-    "models": "node tools/sculpt/build.js"
+    "models": "node tools/sculpt/build.js",
+    "test": "node tools/robot/run.js"
   }
 }
