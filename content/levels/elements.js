@@ -9,13 +9,27 @@
 //   fields       mit lehet hozzá megadni: captiveLine = a rab mondata, survivor = a túlélő neve, külseje, mondatai, ajándéka
 //
 // Új elem: ide egy bejegyzés, a világba: src/world/build.js, a rajza: src/render/scene/objects.js
-import { BEAMS } from './beams.js';
-import { BOX, DRUM, LOAD } from './breakables.js';
+import { BEAMS, BEAM_TIME } from './beams.js';
+import { BOX, DRUM, GENERATOR, LOAD, SEAL } from './breakables.js';
 import { LOCKS } from './locks.js';
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
-const beamElements = ({ name, switch: lever, bridge, gate }) => [
+const beamElements = ({ name, switch: lever, bridge, gate, eye, timer }) => [
+  {
+    sign: eye,
+    name: `${capital(name)} kapcsolókristály`,
+    h: 2,
+    on: 'floor',
+    hint: 'Ha Korom meglövi, átváltja az összes ilyen színű hidat és kaput.',
+  },
+  {
+    sign: timer,
+    name: `${capital(name)} időzáras kapcsoló`,
+    h: 2,
+    on: 'floor',
+    hint: `Átvált, de ${BEAM_TIME} másodperc múlva visszabillen.`,
+  },
   {
     sign: lever,
     name: `${capital(name)} kapcsoló`,
@@ -173,6 +187,16 @@ export const ELEMENTS = [
       w: 1,
       on: 'ceiling',
       hint: 'A mennyezet alá. Ha a láncát ellövik, lezuhan. Csarnokba vagy a padló rése fölé való.',
+    },
+  ]),
+  ...inGroup('Feladatok', [
+    { sign: SEAL, name: 'Pecsét', on: 'floor', hint: 'A kijárat csak akkor nyílik, ha mind megvan.' },
+    {
+      sign: GENERATOR,
+      name: 'Áramfejlesztő',
+      h: 2,
+      on: 'floor',
+      hint: 'Csak robbanás vagy lezuhanó teher teszi tönkre. A kijárat addig zárva, amíg egy is áll.',
     },
   ]),
   ...inGroup('Tárgyak', [

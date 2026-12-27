@@ -1,8 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'VI. A Vaskorona',
+  name: '6-3. A Vaskorona',
+  was: 'VI. A Vaskorona', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 2, // fellegvár
-  story: 'vaskorona', // képes történet előtte: content/story/index.js
+  seed: 5, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   intro:
     'A Felvigyázó fellegvára. A trónterem két zár mögött van: a rubinkulcs a keleti szárnyban, a lila kapu kapcsolója a nyugati toronyban. Az út a börtönön át vezet föl.',
 

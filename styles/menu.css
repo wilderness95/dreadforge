@@ -124,6 +124,25 @@
   background: var(--ink);
 }
 
+/* a pályák lapja: világonként egymás alatt, három hasábban, hogy mind elférjen */
+#ov.levels {
+  background: #050403e0;
+}
+@media (min-width: 721px) {
+  #ov.levels #menu {
+    display: grid;
+    grid-template: repeat(6, auto) / repeat(3, minmax(0, 1fr));
+    grid-auto-flow: column;
+    column-gap: 1.2em;
+    width: min(100%, 48em);
+    font-size: clamp(17px, 3.1vh, 30px);
+  }
+  /* a Vissza gomb */
+  #ov.levels #menu > :last-child {
+    grid-area: 7 / 1;
+  }
+}
+
 /* az irányítás lapja */
 #ov dl {
   display: grid;

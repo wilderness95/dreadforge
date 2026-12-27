@@ -1,8 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'III. A láp',
+  name: '3-3. A láp',
+  was: 'III. A láp', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 3, // mocsár
-  story: 'mocsar', // képes történet előtte: content/story/index.js
+  seed: 2, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   intro:
     'Az olvasztó salakja ide folyik. A láp egyetlen nagy útvesztő: három kulcs, két sugár, egy kar. A legmélyén az Anya lakik, és csak rajta át vezet ki út.',
 

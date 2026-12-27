@@ -45,6 +45,14 @@ function markOf(e) {
       return { kind: 'bridge', color: beamColor(e), w: e.w, isOn: e.closed };
     case 'pool':
       return { kind: 'pool', w: e.w / TILE };
+    case 'p':
+      return !e.done && { kind: 'seal', name: 'pecsét' };
+    case 'g':
+      return !e.done && { kind: 'generator', name: 'áramfejlesztő', tall: true };
+    case 'eye':
+      return { kind: 'eye', name: `${BEAMS[e.color].name} kristály`, color: beamColor(e) };
+    case 'timer':
+      return { kind: 'timer', name: `${BEAMS[e.color].name} időzár`, color: beamColor(e) };
     case 'E':
       return e.own ? null : { kind: 'lift', name: 'felvonó', h: e.stops.at(-1) - e.stops[0] };
     case 'fall':
@@ -260,6 +268,66 @@ const DRAW = {
       ],
       INK,
       0.12,
+    );
+  },
+  seal(ctx) {
+    const corners = Array.from({ length: 7 }, (_, i) => [
+      0.38 * Math.sin((i * Math.PI) / 3),
+      -0.55 - 0.38 * Math.cos((i * Math.PI) / 3),
+    ]);
+    fill(ctx, '#d99a2b', corners);
+    stroke(ctx, corners);
+    dot(ctx, 0, -0.55, 0.11, RED);
+  },
+  generator(ctx) {
+    box(ctx, -0.55, -1.15, 1.1, 1.1, '#6f7a84');
+    for (const x of [-0.25, 0, 0.25])
+      stroke(
+        ctx,
+        [
+          [x, -0.85],
+          [x, -0.3],
+        ],
+        '#b0642e',
+        0.14,
+      );
+    dot(ctx, 0, -1.35, 0.2, '#3f9fe0');
+  },
+  eye(ctx, { color }) {
+    const shape = [
+      [0, -1.15],
+      [0.3, -0.7],
+      [0, -0.25],
+      [-0.3, -0.7],
+      [0, -1.15],
+    ];
+    fill(ctx, color, shape);
+    stroke(ctx, shape);
+    stroke(
+      ctx,
+      [
+        [0, -0.25],
+        [0, -0.04],
+      ],
+      INK,
+      0.14,
+    );
+  },
+  timer(ctx, { color }) {
+    ctx.beginPath();
+    ctx.arc(0, -0.58, 0.44, 0, 7);
+    ctx.fillStyle = '#f6e6b4';
+    ctx.fill();
+    outline(ctx);
+    stroke(
+      ctx,
+      [
+        [0, -0.86],
+        [0, -0.58],
+        [0.22, -0.46],
+      ],
+      color,
+      0.13,
     );
   },
   barrier(ctx, { color }) {

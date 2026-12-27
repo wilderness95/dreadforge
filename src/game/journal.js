@@ -42,7 +42,8 @@ export function startRun() {
 // A Folytatás után. Ha a naplót közben törölték, új menet kezdődik.
 export function resumeRun() {
   const last = run ?? readCurrent();
-  if (!last || last.done || last.level !== game.level.name || last.map !== mapSum(game.level)) return startRun();
+  const { name, was } = game.level;
+  if (!last || last.done || ![name, was].includes(last.level) || last.map !== mapSum(game.level)) return startRun();
   run = last;
   here = '';
   since = 0;

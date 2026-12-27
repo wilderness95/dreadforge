@@ -1,5 +1,5 @@
 // Sugárhidak, sugárkapuk és a kapcsolóik. e.v: mennyire ég (0–1); a szabályaik: src/game/beams.js
-import { BEAMS } from '../../../content/levels/beams.js';
+import { BEAMS, BEAM_TIME } from '../../../content/levels/beams.js';
 import { TILE } from '../../core/constants.js';
 import { smooth } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
@@ -47,6 +47,37 @@ export function addBarrier(e) {
   if (e.v <= 0) return;
   sprite(e.x, e.y - 24, 4, 11.5, 20, 0, GATE, light, e.v * (1 + (e.zap > 0.35 ? 0.9 : 0)), e.c);
   for (const y of [11, 37]) addLight(e.x, e.y - y, 58, light, 1.9 * e.v, 14);
+}
+
+// kalitkás kristály oszlopon: a színe mutatja, melyik sugarat váltja
+export function addEye(e) {
+  const { light } = BEAMS[e.color],
+    { x, y } = e,
+    on = game.beams[e.color],
+    pulse = on ? 1.15 : 0.8 + 0.2 * Math.sin(game.time * 3.2 + x),
+    hit = e.hit || 0;
+  addModel('eye', placeModel(x, y, -8, { yaw: game.time * 0.7, roll: Math.sin(hit * 14) * hit * 0.09 }), {
+    lamp: lampOf(light),
+    em: 1.5 * pulse + hit * 2,
+    sd: x % 30,
+  });
+  sprite(x, y - 22, -4, 14, 16, 0, 0, light, 0.3 * pulse + hit * 0.5);
+  addLight(x, y - 22, 64, light, 2.1 * pulse + hit * 3, 8);
+}
+
+// kapcsoló, fölötte öt lámpa: ahogy fogy az idő, egyenként kialszanak
+export function addTimer(e) {
+  addSwitch(e);
+  const { light } = BEAMS[e.color],
+    lit = e.left > 0 ? Math.ceil((e.left / BEAM_TIME) * 5) : 0,
+    blink = e.left > 0 && e.left < 2 ? 0.55 + 0.45 * Math.sin(game.time * 22) : 1;
+  for (let i = 0; i < 5; i++) {
+    const a = Math.PI * (0.2 + 0.15 * i),
+      x = e.x - Math.cos(a) * 17,
+      y = e.y - 36 - Math.sin(a) * 9;
+    sprite(x, y, -4, 3.4, 3.4, 0, 0, light, i < lit ? 1.3 * blink : 0.22);
+  }
+  if (lit) addLight(e.x, e.y - 46, 46, light, 1.3 * blink, 6);
 }
 
 export function addSwitch(e) {

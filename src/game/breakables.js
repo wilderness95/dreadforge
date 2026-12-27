@@ -1,5 +1,5 @@
 // Olajoshordó, láda, függő teher: mi történik velük, ha golyó, ütés vagy robbanás éri őket. A számaik: content/levels/breakables.js
-import { BOX, BREAKABLES, DRUM, LOAD, LOOT, RATION } from '../../content/levels/breakables.js';
+import { BOX, BREAKABLES, DRUM, GENERATOR, LOAD, LOOT, RATION } from '../../content/levels/breakables.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { hiss } from '../audio/synth.js';
 import { isFoe } from '../core/characters.js';
@@ -10,7 +10,8 @@ import { game } from '../core/state.js';
 import { boom, hitEnemy, hitInnocent, hurt, isInnocent } from './combat.js';
 import { dustPuff, flames, light, pieces, smoke, spark } from './particles.js';
 import { mark } from './marks.js';
-import { hud } from '../ui/hud.js';
+import { tasks } from './tasks.js';
+import { hud, say } from '../ui/hud.js';
 import { inRoom, wallBetween } from '../world/grid.js';
 
 export const isBreakable = (e) => e.k in BREAKABLES;
@@ -45,6 +46,13 @@ export function shootBreakable(b, from = b.x) {
 
 // by: melyik ellenfél lőtte; ha Korom, üres
 function damageBreakable(e, n, d, by) {
+  if (BREAKABLES[e.k].blastOnly) {
+    spark(e.x - d * 11, e.y - 22, 5, '#ffe2a0');
+    SFX.clang();
+    if (!by && !e.told) say('A golyó nem fogja. Fel kell robbantani.', 3);
+    e.told = true;
+    return;
+  }
   e.hp = (e.hp ?? BREAKABLES[e.k].hp) - n;
   e.hit = 1;
   if (e.k === BOX) {
@@ -86,6 +94,7 @@ export function blastBreakables(b, radius) {
       e.by = b.by ?? b.from;
       ignite(e, rnd(0.09, 0.17));
     } else if (e.k === BOX) breakBox(e, Math.sign(e.x - b.x) || 1);
+    else if (e.k === GENERATOR) wreck(e);
     else release(e);
   }
 }
@@ -106,6 +115,22 @@ function explode(e) {
   mark('scorch', e.x, e.y - 20, 30);
   game.hitStop = Math.max(game.hitStop, 0.05);
   boom({ ...place, attack: BREAKABLES[DRUM].attack, by: e.by, cause: 'drum' });
+}
+
+/* ---------- áramfejlesztő ---------- */
+
+function wreck(e) {
+  e.done = 1;
+  pieces('scrap', e.x, e.y - 18, 11, 0, 170);
+  flames(e.x, e.y, 4);
+  spark(e.x, e.y - 30, 30, '#8fd8ff', 130);
+  light(e.x, e.y - 30, 160, 0.3);
+  mark('scorch', e.x, e.y - 22, 34);
+  SFX.zap();
+  game.shake = Math.max(game.shake, 0.4);
+  hud();
+  const { done, total } = tasks().find(({ name }) => name === 'Áramfejlesztő');
+  say(done < total ? `Áramfejlesztő: ${done}/${total}.` : 'Leállt az utolsó áramfejlesztő is!', 3.5);
 }
 
 /* ---------- láda ---------- */
@@ -163,6 +188,7 @@ function land(e) {
     const d = Math.sign(q.x - e.x) || 1;
     if (isFoe(q.k) && q.st !== 'dead') hitEnemy(q, damage, d, 'bomb');
     else if (isInnocent(q)) hitInnocent(q, damage, d);
+    else if (q.k === GENERATOR && !q.done) wreck(q);
     else if (q.k === DRUM && !q.done) ignite(q, 0.1);
     else if (q.k === BOX && !q.done) breakBox(q, d);
   }

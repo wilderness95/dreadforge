@@ -61,6 +61,7 @@ import {
   buildSteelDeck,
   buildWindow,
 } from './structures.js';
+import { buildEye, buildGenerator, buildSeal } from './tasks.js';
 import {
   buildAmmo,
   buildCannon,
@@ -239,6 +240,9 @@ export const MODELS = {
   'structures/spikes': buildSpikes,
 
   'props/switch-arm': buildSwitchArm,
+  'props/seal': buildSeal,
+  'props/generator': buildGenerator,
+  'props/eye': buildEye,
   'props/switch-base': buildSwitchBase,
   'structures/beam-head': buildBeamHead,
   'structures/gate-head': buildGateHead,

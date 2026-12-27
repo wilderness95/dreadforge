@@ -6,6 +6,7 @@ import { CHARACTERS, isFoe } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
+import { shootEye } from './beams.js';
 import { shootBreakable } from './breakables.js';
 import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
 import { updateDisc } from './enemies/overseer.js';
@@ -22,7 +23,14 @@ export function updateBullets(dt) {
       const from = b.from ?? b.x;
       b.from = undefined;
       b.x += (b.vx * dt) / 3;
-      if (hitsWall(b) || shootBreakable(b, from) || (b.who && hitsPlayer(b)) || hitsAnyone(b)) b.l = 0;
+      if (
+        hitsWall(b) ||
+        shootBreakable(b, from) ||
+        (!b.who && shootEye(b, from)) ||
+        (b.who && hitsPlayer(b)) ||
+        hitsAnyone(b)
+      )
+        b.l = 0;
     }
     b.l -= dt;
   }

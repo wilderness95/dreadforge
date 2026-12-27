@@ -74,6 +74,26 @@ body.playing.pointer {
     background: #ffd98a;
   }
 }
+#tasks {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 1.2em;
+  padding: 0.15em 0.9em;
+  border-radius: 999px;
+  background: #050403c4;
+  white-space: nowrap;
+  font-size: 1.1em;
+  letter-spacing: 0.02em;
+}
+#tasks:empty {
+  display: none;
+}
+#tasks span.done {
+  opacity: 0.55;
+}
 #hud .r {
   display: flex;
   align-items: center;

@@ -80,8 +80,8 @@ const RULES = [
 
   function beams(level) {
     const found = [];
-    for (const { name, switch: lever, bridge, gate } of Object.values(BEAMS)) {
-      const levers = findSigns(level, lever),
+    for (const { name, switch: lever, bridge, gate, eye, timer } of Object.values(BEAMS)) {
+      const levers = findSigns(level, lever + eye + timer), // a kristály és az időzár is kapcsol
         bridges = findSigns(level, bridge).filter(({ c, r }) => signAt(level, c - 1, r) !== bridge),
         gates = findSigns(level, gate);
       if (!levers.length && bridges.length)

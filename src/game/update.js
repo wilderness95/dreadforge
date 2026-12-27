@@ -1,6 +1,7 @@
 // A világ egy lépése (1/60 másodperc).
 import { RUN_GAIT } from '../../content/animations/gaits.js';
 import { ITEMS, PICKUPS } from '../../content/items/index.js';
+import { SEAL } from '../../content/levels/breakables.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { anim } from '../animation/animator.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
@@ -9,7 +10,7 @@ import { $ } from '../core/dom.js';
 import { FAINT } from '../core/health.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
-import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
+import { noticeBridge, updateBeam, updateEye, updateSwitch, updateTimer } from './beams.js';
 import { eatRation, isBreakable, updateBreakable } from './breakables.js';
 import { updateBombs, updateBullets } from './bullets.js';
 import { updateDrone } from './drone.js';
@@ -22,7 +23,8 @@ import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { storeLamp } from './save.js';
 import { updateSurvivor } from './survivors.js';
-import { say } from '../ui/hud.js';
+import { tasks } from './tasks.js';
+import { hud, say } from '../ui/hud.js';
 import { keys, taps } from '../ui/input.js';
 import { saveBeams } from '../world/beam-state.js';
 import { setCam } from '../world/camera.js';
@@ -93,6 +95,9 @@ export function updateGame(dt) {
       continue;
     }
     if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, dt);
+    // az időzár akkor is jár, ha Korom már másik teremben van
+    if (e.k === 'timer') updateTimer(e, dt);
+    else if (e.k === 'eye') updateEye(e, dt);
     if (!inRoom(e)) continue;
     if (e.k === 'S') e.near &&= Math.abs(e.x - game.player.x) < 26;
     if (e.k === 'bridge') noticeBridge(e);
@@ -117,6 +122,7 @@ export function updateGame(dt) {
       !e.done &&
       game.player.st !== 'dead'
     ) {
+      if (e.k === SEAL) takeSeal(e);
       if (e.k === 'ration') eatRation(e);
       if (e.k === 'K') pickUpKey(e);
       if (PICKUPS[e.k]) pickUp(e);
@@ -150,6 +156,14 @@ export function updateGame(dt) {
   game.particles = game.particles.filter((q) => q.l > 0);
   for (const f of game.flashes) f.l -= dt;
   game.flashes = game.flashes.filter((f) => f.l > 0);
+}
+
+function takeSeal(e) {
+  e.done = 1;
+  SFX.pick();
+  hud();
+  const { done, total } = tasks().find(({ name }) => name === 'Pecsét');
+  say(done < total ? `Pecsét: ${done}/${total}.` : 'Megvan az összes pecsét!', 3);
 }
 
 // Aki alig él, annak hallani a szívét; minél kevesebb van hátra, annál szaporább.

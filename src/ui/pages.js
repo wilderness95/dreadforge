@@ -15,6 +15,7 @@ import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../
 import { applyQuality } from '../render/quality.js';
 import { view } from '../render/view.js';
 import { LEVELS, trial } from '../world/levels.js';
+import { missingText, openTasks } from '../game/tasks.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
@@ -59,6 +60,7 @@ const difficultyPage = () => ({
 
 const levelsPage = () => ({
   title: 'Pályák',
+  look: 'levels',
   text: 'Minden pálya azzal a felszereléssel indul, amivel először odaértél.',
   items: () =>
     LEVELS.map(({ name }, i) => ({
@@ -159,7 +161,8 @@ export const pausePage = () => ({
   text() {
     const captives = game.entities.filter((e) => e.k === 'M'),
       secrets = game.entities.filter((e) => e.secret);
-    return `${game.level.name}\nKiszabadítva: ${captives.filter((e) => e.free).length} / ${captives.length}. Titkos helyek: ${secrets.filter((e) => e.found).length} / ${secrets.length}.`;
+    const todo = openTasks().length ? `\nMég hiányzik: ${missingText()}.` : '';
+    return `${game.level.name}\nKiszabadítva: ${captives.filter((e) => e.free).length} / ${captives.length}. Titkos helyek: ${secrets.filter((e) => e.found).length} / ${secrets.length}.${todo}`;
   },
   leave: play,
   items: () => [

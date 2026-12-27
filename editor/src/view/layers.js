@@ -138,7 +138,7 @@ function drawLinks({ ctx, px }) {
     of = (k) => world.filter((e) => e.k === k);
   ctx.lineWidth = 1.6 * px;
   ctx.setLineDash([6 * px, 5 * px]);
-  for (const lever of of('switch')) {
+  for (const lever of [...of('switch'), ...of('eye'), ...of('timer')]) {
     ctx.strokeStyle = `rgb(${BEAMS[lever.color].light})`;
     for (const beam of world)
       if ((beam.k === 'bridge' || beam.k === 'barrier') && beam.color === lever.color)

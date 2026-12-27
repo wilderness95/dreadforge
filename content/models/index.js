@@ -76,6 +76,9 @@ export const MODEL_FILES = {
   key: 'props/key', // Kulcs
   leverb: 'props/lever-base', // Kar talpa
   levera: 'props/lever-arm', // Kar nyele
+  seal: 'props/seal', // Pecsét, amit a kijárathoz kell összegyűjteni
+  generator: 'props/generator', // Áramfejlesztő, amit fel kell robbantani
+  eye: 'props/eye', // Kapcsolókristály, amit meg kell lőni
   switchb: 'props/switch-base', // Sugárkapcsoló táblája
   switcha: 'props/switch-arm', // Sugárkapcsoló kései, fogantyúja
   crystal: 'props/crystal', // Világító kristály a titkos kamrákban

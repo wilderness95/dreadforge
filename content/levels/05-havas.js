@@ -1,8 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'V. A hágó',
+  name: '5-3. A hágó',
+  was: 'V. A hágó', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 5, // havas hegység
-  story: 'havas', // képes történet előtte: content/story/index.js
+  seed: 4, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   intro:
     'Két út visz föl a hegyre, és a hágó közepén, a jég alatt alszik a Jégszarvú. A nyugati utat lila kapu zárja, a keletit rács. A kapcsolók mindig a másik oldalon vannak.',
 

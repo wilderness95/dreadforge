@@ -1,8 +1,9 @@
 // Jelmagyarázat: content/levels/README.md
 export default {
-  name: 'IV. A kanyon',
+  name: '4-3. A kanyon',
+  was: 'IV. A kanyon', // a régi neve: a játéknapló ez alapján is megtalálja
   theme: 4, // kanyon
-  story: 'kanyon', // képes történet előtte: content/story/index.js
+  seed: 3, // a díszlet mintája: maradjon a régi, akkor is, ha a sorrend változik
   intro:
     'A szurdok kettévágja a hegyet, és a hidak nem égnek. Nyugaton van a rézkulcs, keleten a kapcsolók. Fent, a hegy tetején a Skorpiókirálynő őrzi a kijáratot.',
 

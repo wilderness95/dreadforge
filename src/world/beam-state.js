@@ -17,9 +17,15 @@ export function resetBeams() {
 
 // Mentés a lámpásnál: az újraéledő Korom ugyanazt a kapcsolóállást kapja vissza, amellyel a lámpáshoz ért, így nem
 // rekedhet egy kapu mögé.
-export const saveBeams = () => ({ ...game.beams });
+// A járó időzár átváltását nem menti: mire Korom újraéled, rég visszabillent volna.
+export function saveBeams() {
+  const saved = { ...game.beams };
+  for (const e of game.entities) if (e.k === 'timer' && e.left > 0) saved[e.color] = !saved[e.color];
+  return saved;
+}
 
 export function restoreBeams(saved) {
   game.beams = { ...saved };
+  for (const e of game.entities) if (e.k === 'timer') e.left = 0;
   applyBeams();
 }
