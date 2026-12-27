@@ -3,11 +3,13 @@
 // Egy lap: { title, text, items, body, leave, look }
 //   items   függvény, ami a sorokat adja:
 //             { label, run }                         gomb (id, disabled, note: szöveg a jobb szélen)
+//             { label, note, art, tag, run }           kártya: rajz (SVG), név, leírás; tag: kis szöveg a sarkában
 //             { label, value: () => szöveg, change: (irány) => … }   ← → váltja, kattintásra a következő jön
 //             { label, share: () => 0–1, set: (0–1) => … }           csúszka
 //   body    függvény, ami a sorok fölé egy elemet ad (például táblázatot)
 //   leave   ez történik, ha a legalsó lapról visszalépnek
 //   look    CSS-osztály a panelre
+//   row     a sorai egymás mellett állnak: a ← → is lépked köztük
 //   calm    ennyi másodpercig nem választ: harc közben nyíló lapon a még nyomva tartott gomb ne döntsön helyette
 import { startAudio } from '../audio/engine.js';
 import { $ } from '../core/dom.js';
@@ -92,8 +94,9 @@ function buildRow(item) {
   if (item.id) row.id = item.id;
   row.disabled = !!item.disabled;
   row.append(label);
-  const note = item.value?.() ?? item.note;
-  if (note) row.append(Object.assign(document.createElement('b'), { textContent: note }));
+  const note = item.value?.() ?? (typeof item.note === 'function' ? item.note() : item.note);
+  if (item.art) buildCard(row, item, note);
+  else if (note) row.append(Object.assign(document.createElement('b'), { textContent: note }));
   row.onclick = () => {
     startAudio();
     if (performance.now() - openedAt < (pages.at(-1)?.calm ?? 0) * 1000) return;
@@ -103,6 +106,14 @@ function buildRow(item) {
   };
   row.onpointermove = () => document.activeElement === row || row.focus();
   return row;
+}
+
+function buildCard(row, { art, tag }, note) {
+  row.className = 'card';
+  const picture = Object.assign(document.createElement('i'), { innerHTML: art });
+  if (tag) picture.append(Object.assign(document.createElement('em'), { textContent: tag }));
+  row.prepend(picture);
+  row.append(Object.assign(document.createElement('p'), { textContent: note }));
 }
 
 function buildSlider({ share, set }, label) {
@@ -127,6 +138,7 @@ export function menuKey(e) {
   if (!isMenuOpen()) return false;
   if ($('ov').classList.contains('loading')) return true;
   if (STEP[e.code]) step(STEP[e.code]);
+  else if (TURN[e.code] && pages.at(-1)?.row) step(TURN[e.code]);
   else if (TURN[e.code]) turn(TURN[e.code]);
   else if (['Escape', 'Backspace', 'KeyP'].includes(e.code)) {
     if (!e.repeat) back();

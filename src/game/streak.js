@@ -26,7 +26,7 @@ export function gain(feat, x, y) {
     { text, color } = FEATS[feat];
   if (!(s.t > 0)) Object.assign(s, { n: 0, kinds: [] });
   const isNew = s.n > 0 && !s.kinds.includes(feat);
-  if (!s.kinds.includes(feat)) s.kinds.push(feat);
+  for (const list of [s.kinds, s.shown]) if (!list.includes(feat)) list.push(feat);
   popup(text, x, y - 50, color);
   if (isNew) popup('Új fogás: +1', x, y - 40, '#e9dcc0', 7.5);
   for (let i = isNew ? 2 : 1; i > 0; i--) reward(++s.n);

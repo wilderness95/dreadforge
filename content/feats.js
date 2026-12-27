@@ -22,6 +22,9 @@ export const FEATS = {
   gong: { text: 'Gong leverve', color: '#ffd98a' },
 };
 
+// Ennyiszer kell sikerülnie egy fogásnak a három fokhoz a fogáskönyvben.
+export const MASTERY = [1, 10, 50];
+
 // Kitérés az utolsó pillanatban (src/game/dodge.js).
 export const DODGE = {
   window: 0.3, // a gurulás első ennyi másodpercében érje a csapás

@@ -3,17 +3,43 @@ import { SFX } from '../../content/sounds/effects.js';
 import { nextStrength, rescued } from '../core/health.js';
 import { gradeOf } from '../game/grade.js';
 import { GRADES } from '../../content/rewards.js';
+import { untried } from './feat-book.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 export const clock = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
 
 // best: az eddigi legjobb eredmény ezen a pályán, ha volt már
 export function buildSummary(result, best) {
+  const grade = gradeOf(result.score);
+  return build(rowsOf(result, best), grade, grade.name);
+}
+
+// Végtelen Akna: az érem közepén a mélység áll
+export function buildDepth(result, best) {
+  const { depth, saved, kills, streak, score, isRecord } = result,
+    metal = GRADES[[...DEEP, 0].findIndex((from) => depth >= from)];
+  const rows = [
+    ['Pontszám', `${score}`, isRecord ? 'új rekord' : best?.score ? `a rekord: ${best.score}` : ''],
+    ['Kiszabadítva', `${saved}`],
+    ['Leterítve', `${kills}`],
+    streak > 1 && ['Lendület', `×${streak}`],
+    tryRow(),
+  ].filter(Boolean);
+  return build(rows, { ...metal, name: `${depth}. mélység`, number: depth }, `${depth}. mélység`);
+}
+const DEEP = [12, 7, 3]; // ettől a mélységtől arany, acél, vas
+
+// a legtöbb játékos két-három fogásnál leragad: mutat egyet, amelyik még nem volt
+function tryRow() {
+  const feat = untried();
+  return feat && ['Próbáld ki', feat.name, feat.how];
+}
+
+function build(rows, grade, caption) {
   const box = document.createElement('section'),
-    list = document.createElement('dl'),
-    grade = gradeOf(result.score);
+    list = document.createElement('dl');
   box.className = 'summary';
-  rowsOf(result, best).forEach(([name, value, note], i) => {
+  rows.forEach(([name, value, note], i) => {
     const row = document.createElement('div');
     row.style.setProperty('--i', i);
     for (const [tag, text] of [
@@ -26,13 +52,13 @@ export function buildSummary(result, best) {
   });
   const medal = document.createElement('figure');
   medal.innerHTML = drawMedal(grade);
-  medal.append(Object.assign(document.createElement('figcaption'), { textContent: grade.name }));
+  medal.append(Object.assign(document.createElement('figcaption'), { textContent: caption }));
   medal.addEventListener('animationstart', () => setTimeout(() => medal.isConnected && SFX.clang(), 180));
   box.append(medal, list);
   return box;
 }
 
-function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed, streak, score }, best) {
+function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed, streak, feats, score }, best) {
   const isRecord = best && t < best.t;
   return [
     ['Pontszám', `${score} / 100`, best && score > best.score ? 'új csúcs' : goalOf(score)],
@@ -49,7 +75,9 @@ function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed, streak
     ],
     ['Elesett', deaths ? `${deaths}×` : 'egyszer sem'],
     killed && ['Általad halt meg', `${killed} ember`],
+    feats > 1 && ['Fogások', `${feats} féle`],
     ['Idő', clock(t), isRecord ? 'új csúcs' : best ? `a legjobb: ${clock(best.t)}` : ''],
+    tryRow(),
   ].filter(Boolean);
 }
 
@@ -69,7 +97,7 @@ export function strengthNote() {
 }
 
 // Kovácsolt érem: fogazott perem, benne üllő és kalapács.
-function drawMedal({ name, metal: [light, middle, dark] }) {
+function drawMedal({ name, number, metal: [light, middle, dark] }) {
   const teeth = Array.from({ length: 24 }, (_, i) => {
     const a = (i / 24) * Math.PI * 2,
       at = (r, d) => `${(100 + Math.cos(a + d) * r).toFixed(1)} ${(100 + Math.sin(a + d) * r).toFixed(1)}`;
@@ -85,11 +113,13 @@ function drawMedal({ name, metal: [light, middle, dark] }) {
     <circle cx="100" cy="100" r="79" fill="url(#bed)"/>
     <circle cx="100" cy="100" r="72" fill="url(#face)"/>
     <circle cx="100" cy="100" r="64" fill="none" stroke="${middle}" stroke-width="1.5" stroke-dasharray="1 6.6" stroke-linecap="round"/>
-    <g fill="url(#rim)" stroke="#0c0806" stroke-width="1.6" stroke-linejoin="round">
+    ${number ? `<text x="100" y="133" text-anchor="middle" fill="url(#rim)" stroke="#0c0806" stroke-width="2" paint-order="stroke" font-family="Saira Stencil One, Impact, sans-serif" font-size="94">${number}</text>` : anvil(light)}
+  </svg>`;
+}
+
+const anvil = (light) => `<g fill="url(#rim)" stroke="#0c0806" stroke-width="1.6" stroke-linejoin="round">
       <path d="M52 104h88c0 15-13 20-27 21v9l14 12v8H74v-8l13-12v-9c-18-1-31-8-35-21Z"/>
       <path d="m112 91 7-5-42-48-8 7Z"/>
       <path d="m53 57 28-27 14 4 3 11-28 26-12-2Z"/>
     </g>
-    <path d="M56 107h80" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-  </svg>`;
-}
+    <path d="M56 107h80" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;

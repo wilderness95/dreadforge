@@ -22,7 +22,8 @@ export const game = {
   flashes: [],
   marks: [], // nyomok a falon (src/game/marks.js)
 
-  streak: { n: 0, t: 0, best: 0, kinds: [] }, // a lendület: hány tett egymás után, meddig él, a leghosszabb, milyen fogások
+  // a lendület: hány tett egymás után, meddig él, a leghosszabb, milyen fogások vannak benne, és mik voltak a pályán
+  streak: { n: 0, t: 0, best: 0, kinds: [], shown: [] },
   focus: 0, // kitérés után ennyi másodpercig lassú a világ (src/game/dodge.js)
   counter: 0, // ennyi ideig ér kétszeresét a következő találata
   popups: [], // felszálló feliratok (src/game/streak.js)

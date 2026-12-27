@@ -105,7 +105,7 @@ function drawGun() {
 let shown = '';
 
 export function drawStreak() {
-  const { n, t } = game.streak,
+  const { n, t, kinds } = game.streak,
     runs = n > 1,
     text = runs ? `×${n}` : game.endless ? `${game.endless.depth}. mélység` : '',
     box = $('streak');
@@ -113,13 +113,15 @@ export function drawStreak() {
     box.style.setProperty('--left', Math.max(0, t / streakWindow()).toFixed(3));
     box.classList.toggle('late', t < 2.5);
   }
-  if (text === shown) return;
-  shown = text;
+  const state = text + kinds.length;
+  if (state === shown) return;
+  shown = state;
   box.hidden = !text;
   box.classList.toggle('runs', runs);
   box.classList.toggle('hot', n >= 5);
   box.querySelector('b').textContent = text;
   box.querySelector('small').textContent = runs ? `ellátmány: ×${nextReward(n)}` : '';
+  box.querySelector('i').dataset.kinds = '•'.repeat(kinds.length); // ennyiféle fogás van benne
   if (runs) box.querySelector('p').animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 180);
 }
 

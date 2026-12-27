@@ -18,10 +18,21 @@ import { LEVELS, trial } from '../world/levels.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
+import { bookNote, buildBook } from './feat-book.js';
 import { enterPage } from './menu.js';
-import { buildSummary, clock, strengthNote } from './summary.js';
+import { perkArt } from './perk-art.js';
+import { buildDepth, buildSummary, clock, strengthNote } from './summary.js';
+
+const bookPage = () => ({
+  look: 'long',
+  title: 'Fogások',
+  text: 'Aki egy sorozaton belül más és más fogással dolgozik, annak kétszer olyan gyorsan nő a lendülete.',
+  body: buildBook,
+  items: () => [],
+});
 
 const COMMON = [
+  { label: 'Fogások', note: () => bookNote(), run: () => enterPage(bookPage()) },
   { label: 'Beállítások', run: () => enterPage(settingsPage()) },
   { label: 'Irányítás', run: () => enterPage(controlsPage()) },
 ];
@@ -191,26 +202,32 @@ export const cardPage = (start) => ({
 export const perkPage = (depth, perks, choose) => ({
   title: `${depth}. mélység: kész`,
   text: 'Válassz egy képességet, mielőtt lejjebb mész.',
+  look: 'cards',
+  row: true,
   calm: 0.6,
-  wide: true,
-  items: () => perks.map(({ id, name, note }) => ({ label: name, note, run: () => choose(id) })),
+  items: () =>
+    perks.map(({ id, name, note, max, gun }) => {
+      const has = game.endless.perks.filter((p) => p === id).length;
+      return {
+        label: name,
+        note,
+        art: perkArt(id),
+        tag: gun ? 'fegyver' : max > 1 ? `${has + 1}. / ${max}` : 'képesség',
+        run: () => choose(id),
+      };
+    }),
 });
 
 export const overPage = (result, best) => ({
   title: 'Elnyelt az akna',
+  look: 'result',
   calm: 0.6,
-  text: [
-    `Mélység: ${result.depth}`,
-    `Kiszabadítva: ${result.saved}`,
-    `Leterítve: ${result.kills}`,
-    `Leghosszabb lendület: ×${result.streak}`,
-    `Pontszám: ${result.score}`,
-    result.isRecord
-      ? 'Új rekord!'
-      : best?.score && `A rekord ${best.score} pont: még ${best.score - result.score + 1} kell hozzá.`,
-  ]
-    .filter(Boolean)
-    .join('\n'),
+  text: result.isRecord
+    ? 'Új rekord!'
+    : best?.score
+      ? `A rekord ${best.score} pont: még ${best.score - result.score + 1} kell hozzá.`
+      : '',
+  body: () => buildDepth(result, best),
   leave: toTitle,
   items: () => [
     { id: 'go', label: 'Még egy menet', run: startEndless },
@@ -221,6 +238,7 @@ export const overPage = (result, best) => ({
 // Egy pálya végén: result a mostani eredmény, best az eddigi legjobb.
 export const summaryPage = (result, best, goOn) => ({
   title: game.level.name,
+  look: 'result',
   text: strengthNote(),
   body: () => buildSummary(result, best),
   leave: goOn,
@@ -266,6 +284,7 @@ export const endPage = () => ({
 
 export const trialEndPage = (result) => ({
   title: 'Kijutottál',
+  look: 'result',
   text: game.level.name,
   body: () => buildSummary(result),
   items: () => [{ id: 'go', label: 'Újra', run: beginTrial }],
