@@ -45,6 +45,13 @@ function rideOn(lift) {
   return true;
 }
 
+// Korom ugrás közben a felvonó fölött van: ilyenkor is vele utazik.
+function isAbove(lift) {
+  const p = game.player,
+    gap = lift.y - p.y;
+  return !p.g && ['free', 'roll'].includes(p.st) && p.x > lift.x && p.x < lift.x + lift.w && gap > -2 && gap < 2 * TILE;
+}
+
 export function updateGame(dt) {
   game.time += dt;
   game.stats.t += dt;
@@ -65,13 +72,19 @@ export function updateGame(dt) {
     if (e.k === 'E') {
       const ty = e.stops[e.i] * TILE;
       if (Math.abs(ty - e.y) > 0.5) {
-        const on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y);
-        const speed = e.own ? ITEMS.levitator.speed : on !== e ? LIFT.call : e.far ? LIFT.far : LIFT.ride,
+        const on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y) === e,
+          above = isAbove(e);
+        const speed = e.own ? ITEMS.levitator.speed : !on && !above ? LIFT.call : e.far ? LIFT.far : LIFT.ride,
           m = clamp(ty - e.y, -speed * dt, speed * dt);
         e.y += m;
         if (on) game.player.y = e.y;
+        // a felfelé tartó felvonó utoléri az ugrót: a következő lépésben a tetejére érkezik
+        if (above && game.player.y >= e.y) {
+          game.player.y = e.y - 0.01;
+          game.player.vy = Math.max(game.player.vy, 20);
+        }
         // a keskeny lebegtetőn középre húzza, hogy ne súrolja a falat
-        if (on === e && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * dt, 40 * dt);
+        if (on && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * dt, 40 * dt);
       } else if (e.mv && rideOn(e)) e.y = ty;
       else {
         e.y = ty;
