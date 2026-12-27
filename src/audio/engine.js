@@ -1,6 +1,5 @@
 // A hangok útja: a zene, az effektek és a háttérhangok csatornája, a visszhangok, a kórus, a torzító, a főhangerő.
 import { startAmbience } from './ambience.js';
-import { startTrack } from './recorded-track.js';
 import { sequence } from './sequencer.js';
 import { sound } from './state.js';
 import { applyVolume } from './volume.js';
@@ -18,7 +17,6 @@ export function startAudio() {
   buildChannels();
   setInterval(sequence, 50);
   startAmbience();
-  startTrack();
 }
 
 const gain = (value) => {

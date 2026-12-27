@@ -13,13 +13,19 @@ export let trackMissing = false;
 
 export let track = null;
 
-const trackFile = fetch(new URL('../../content/sounds/zene.mp3', import.meta.url))
-  .then((r) => (r.ok ? r.arrayBuffer() : null))
-  .catch(() => null);
+const load = () =>
+  fetch(new URL('../../content/sounds/zene.mp3', import.meta.url))
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null);
 
+let asked = false;
+
+// csak akkor tölti be, ha a játékos ezt a hangulatot választja (sequencer.js)
 export async function startTrack() {
+  if (asked) return;
+  asked = true;
   try {
-    const b = await trackFile;
+    const b = await load();
     if (!b) {
       trackMissing = true;
       return;
@@ -42,7 +48,7 @@ export async function startTrack() {
     setInterval(() => {
       const on = sound.mood === 0 && !own,
         pz = game.mode === 'pause',
-        v = (!on || document.hidden ? 0 : pz ? 0.45 : 1.35 + 0.25 * sound.heat) * 1.25 * settings.music,
+        v = (!on || document.hidden ? 0 : pz ? 0.45 : 1.35 + 0.25 * Math.max(sound.heat, Math.min(1, game.streak.n / 8))) * 1.25 * settings.music,
         n = sound.ctx.currentTime;
       q.gain.setTargetAtTime(v, n, pz ? 0.12 : 0.25);
       f.frequency.setTargetAtTime(pz ? 420 : 20000, n, 0.12);

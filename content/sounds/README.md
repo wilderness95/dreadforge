@@ -19,7 +19,7 @@ Alapból minden helyszínnek a saját zenéje szól. A címlapon, a stáblistán
 | kanyon        | `songs/canyon.js`   | Déli harang    | gitár és füttyszó, harcban vágta                                   |
 | havas hegység | `songs/snow.js`     | Fehér csend    | háromnegyedes, jégcsengők, magas vonósok, magányos cselló          |
 
-Mind saját szerzemény. Egy tétel három módon szól: nyugalomban (`explore`), harcban (`fight`) és főnök ellen (`boss`). Fedezékben a zene tompább lesz, és szívdobogás kerül alá: ezt az ütemező (`src/audio/sequencer.js`) intézi, a tételnek nincs vele dolga.
+Mind saját szerzemény. Egy tétel három módon szól: nyugalomban (`explore`), harcban (`fight`) és főnök ellen (`boss`). Fedezékben a zene tompább lesz, és szívdobogás kerül alá: ezt az ütemező (`src/audio/sequencer.js`) intézi, a tételnek nincs vele dolga. A lendület is hallatszik: 3-as sorozattól cintányér, 5-től lábdob, 8-tól pergő és üstdob lép be a zene alá (`src/audio/drive.js`).
 
 Új tétel: egy fájl a `songs/` mappában, és egy sor a `songs/index.js` listájában, ahol a mezők leírása is van. A sorrend a `content/themes/index.js` sorrendje. Egy pálya a `music` mezővel másik helyszín zenéjét is kérheti.
 

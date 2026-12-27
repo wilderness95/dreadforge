@@ -3,9 +3,10 @@ import { SONGS } from '../../content/sounds/songs/index.js';
 import { CHORDS, NOTE_CODES, PLACES, TRACKS, VASER } from '../../content/sounds/songs/moods.js';
 import { playVaser } from '../../content/sounds/songs/vaser.js';
 import { taiko } from './acoustic.js';
+import { driveLevel, playDrive } from './drive.js';
 import { DRUMS, bass, bell, choir, guitar, hit, lead, strings } from './instruments.js';
 import { own } from './own-music.js';
-import { trackMissing } from './recorded-track.js';
+import { startTrack, trackMissing } from './recorded-track.js';
 import { sound } from './state.js';
 import { cutSilent, envelope, noteHz, osc } from './synth.js';
 import { isFoe } from '../core/characters.js';
@@ -30,6 +31,7 @@ export function sequence() {
     0,
     1,
   );
+  if (sound.mood === 0 && !own) startTrack();
   if (
     own ||
     (sound.mood === 0 && !trackMissing) ||
@@ -72,6 +74,7 @@ function playScene(t, local) {
   if (sound.mood === VASER || wanted === 'theme') {
     song = null;
     dress(false);
+    playDrive(t, sound.step % 16, 4);
     playVaser(t, sound.step++, VASER_STEP, game.mode !== 'play' ? 'theme' : inCover ? 'cover' : wanted);
     return VASER_STEP;
   }
@@ -90,6 +93,7 @@ function playScene(t, local) {
     i = sound.step % (beat * 4);
   dress(inCover, scene === 'explore' ? song.loudness : 1);
   if (inCover && (i === 0 || i === beat - 1)) hit(t, 78, 42, 0.34, i ? 0.13 : 0.3, 0); // szívdobogás
+  playDrive(t, i, beat);
   song.play(t, sound.step++, step, scene);
   return step;
 }
@@ -119,9 +123,10 @@ function playMood(q, until) {
       b8 = bar % 8,
       sec = Math.floor(bar / 8) % 5,
       t = nextTime,
-      hot = sound.heat > 0.3,
+      hot = sound.heat > 0.3 || driveLevel() > 1,
       am = sound.mood === 2,
       hv = sound.mood === 3;
+    playDrive(t, i, 4);
     // tagolás: 0 bevezető, 1 téma, 2 dallam, 3 kórus (szellős), 4 minden
     const P2 = (sec === 2 || sec === 3 ? q.B : q.A)[b8],
       rt = parseInt(P2),

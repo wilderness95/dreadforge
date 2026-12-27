@@ -159,7 +159,7 @@ A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van ra
 
 - **Lopakodás:** a futó lépteket a közeli őrök meghallják. Aki sétálva (F) vagy guggolva kerül egy gyanútlan ellenfél mögé, puskatussal (V) egyetlen ütéssel, csendben leszámolhat vele.
 - **Kitérés az utolsó pillanatban:** mielőtt valaki lő vagy lecsap, megvillan a keze ügyében. Aki ekkor gurul el (↓ + ← →), annak lelassul körülötte a világ, ő viszont nem, és a következő találata kétszeres.
-- **Változatos fogások:** amelyik leterítési mód a mostani lendületben még nem volt, az kettőt ér. Rúgd a falnak az egyiket, robbantsd fel a másikat, a harmadikat lövesd le a társával.
+- **Változatos fogások:** amelyik leterítési mód a mostani lendületben még nem volt, az kettőt ér. Rúgd a falnak az egyiket, robbantsd fel a másikat, a harmadikat lövesd le a társával. A menü **Fogások** lapja mutatja, melyik hányszor sikerült már. Ahogy nő a sorozat, a zene is egyre erősebben dobol.
 - **Láncos kampó (B):** az előtte álló ellenfelet magához rántja, az elszédül (a páncélost csak megtántorítja). Ha nincs kit, átlendül vele a szakadék vagy a verem fölött, vagy fel egy emelettel magasabb peremre. Ahová sugárhíd való, ott nem visz át.
 - **Rúgás (V a szédülő ellenfélen):** elrepül. A szakadék és a tüske megöli, a falnak csapódva sebződik, a társát elsodorja, a hordót begyújtja.
 - **Közelről** a puska nagyobbat üt, hátralöki és elszédíti az ellenfelet.
