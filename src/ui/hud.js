@@ -121,8 +121,7 @@ export function drawStreak() {
   box.classList.toggle('runs', runs);
   box.classList.toggle('hot', n >= 5);
   box.querySelector('b').textContent = text;
-  box.querySelector('small').textContent = runs ? `ellátmány: ×${nextReward(n)}` : '';
-  box.querySelector('i').dataset.kinds = '•'.repeat(kinds.length); // ennyiféle fogás van benne
+  box.querySelector('small').textContent = runs ? `ellátmány: ×${nextReward(n)}${kinds.length > 1 ? ` · ${kinds.length} féle fogás` : ''}` : '';
   if (runs) box.querySelector('p').animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 180);
 }
 

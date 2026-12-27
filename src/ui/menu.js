@@ -148,6 +148,11 @@ export function menuKey(e) {
     if (!e.repeat) listening(e);
     return true;
   }
+  // aki még a harcból tartja nyomva a gombot, az ne válasszon vele véletlenül
+  if (e.repeat && ['Enter', 'NumpadEnter', 'Space'].includes(e.code)) {
+    e.preventDefault();
+    return true;
+  }
   const columns = columnsNow();
   if (STEP[e.code]) step(STEP[e.code], columns);
   else if (TURN[e.code] && (pages.at(-1)?.row || columns > 1)) step(TURN[e.code]);

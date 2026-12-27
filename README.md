@@ -59,6 +59,9 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Végtelen Akna: ellenfelek, képességek                                 | `content/endless.js`; a pálya: `src/world/generate.js`, a menet: `src/game/endless.js`                                             |
 | Kitérés: mikor számít utolsó pillanatnak, mennyire lassul a világ     | `DODGE` a `content/feats.js`-ben, a menete: `src/game/dodge.js`                                                                    |
 | Fogások: a leterítés módjai, felirataik                               | `FEATS` a `content/feats.js`-ben                                                                                                   |
+| A Fogások lapot, és hány siker kell egy fokhoz                        | `src/ui/feat-book.js`, a fokok: `MASTERY` a `content/feats.js`-ben                                                                 |
+| A képességkártyák rajzát                                              | `src/ui/perk-art.js`                                                                                                               |
+| A lendülettel belépő dobokat                                          | `src/audio/drive.js`                                                                                                               |
 | Láncos kampó és rúgás                                                 | `src/game/hook.js`, `src/game/enemies/tossed.js`                                                                                   |
 | Mozdulatot javítani                                                   | `content/animations/clips.js`, a gurulás: `roll.js`                                                                                |
 | Hangeffektet módosítani                                               | `content/sounds/effects.js`                                                                                                        |
