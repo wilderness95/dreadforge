@@ -249,7 +249,6 @@ export const SFX = {
     tone('sine', 150, 40, 0.18, 0.8);
     setTimeout(() => tone('sawtooth', 170, 92, 0.22, 0.09), 70);
   },
-  // a lendület hangja: minden taggal egy lépéssel magasabban
   // kitérés az utolsó pillanatban: mély szívás, fölötte egy hosszan csengő üveghang
   focus() {
     tone('sine', 210, 42, 0.7, 0.55);
@@ -257,6 +256,14 @@ export const SFX = {
     tone('sine', 1320, 1290, 1.1, 0.05);
     tone('sine', 1980, 1950, 0.8, 0.03, 0.05);
   },
+  // belépés egy nagy terembe: mélyről nyíló akkord, a tetején csengéssel
+  hall() {
+    tone('sine', 41, 55, 3.4, 0.55);
+    for (const [i, f] of [110, 165, 220, 277, 330].entries()) tone('triangle', f * 0.985, f, 3 - i * 0.2, 0.07, i * 0.16);
+    for (const [i, f] of [880, 1109, 1319, 1760].entries()) tone('sine', f, f * 0.998, 1.6, 0.022, 0.7 + i * 0.13);
+    hiss(2.2, 0.1, 420);
+  },
+  // a lendület hangja: minden taggal egy lépéssel magasabban
   combo(n) {
     const f = 520 * 2 ** (Math.min(n, 12) / 12);
     tone('triangle', f, f, 0.09, 0.14);

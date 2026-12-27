@@ -7,8 +7,9 @@ export const BRIDGE = 10; // a mélység fölött átfutó hidak vastagsága (ro
 
 export const fragment = `${HEADER}
 in vec2 uv;uniform vec2 uC,uMS;uniform sampler2D uM,uX;uniform float uSd;uniform vec3 uDark,uLight,uFarD,uFarL;
+// uVein: a kő mélyén izzó erek (kristály, láva, jég); a: mennyi
 // uGrow: moha a kövön, uCover: ami a felfelé néző lapokra rakódik (hó, homok); a: mennyi
-uniform vec4 uGrow,uCover;uniform float uNear,uIce,uSky,uWide;
+uniform vec4 uGrow,uCover,uVein;uniform float uNear,uIce,uSky,uWide;
 // uHole: nyílások a közeli hátsó falban (közép, fél méretek), mögöttük a mélység óriásai mozognak; uWide: átvonul-e valami
 uniform vec4 uHole[2];
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
@@ -69,7 +70,7 @@ void main(){vec2 u=vec2(uv.x*384.,(1.-uv.y)*216.),p=u+uC,c=floor(p/24.),f=p-c*24
  vec2 q=L==0?p:L==1?p+vec2(190.,77.):p*.9+vec2(40.,300.);float h=0.,hx=0.,hy=0.;
  for(int i=0;i<3*uOne;i++){float v=H(q+vec2(i==1,i==2)*E);if(i==0)h=v;else if(i==1)hx=v;else hy=v;}n=normalize(vec3(-(hx-h)/E,-(hy-h)/E,L==0?.95:1.05));
  if(L==0){z=-9.+h*.35;col=mix(A,B,smoothstep(1.,BR==1?8.:11.,h));col*=mix(1.,.55,dirt)*(1.-.35*st);col=mix(col,uGrow.rgb,smoothstep(.56,.75,fb(vec3(p*.06,uSd+77.)))*uGrow.a);
-  float deep=smoothstep(8.,40.,-d);ao=mix(1.,.10+.45*smoothstep(.42,.66,n3(vec3(p*.03,uSd+3.))),deep)*(.35+.65*smoothstep(1.,BR==1?6.:9.,h));if(top>0.){float l=smoothstep(.55,1.,top);col=mix(col,B*1.05,l*.5);n=normalize(mix(n,vec3(n.x*.6,-1.,.35),l*.75));ao=max(ao,.75*l);}
+  float deep=smoothstep(8.,40.,-d);ao=mix(1.,.19+.45*smoothstep(.42,.66,n3(vec3(p*.03,uSd+3.))),deep)*(.35+.65*smoothstep(1.,BR==1?6.:9.,h));if(top>0.){float l=smoothstep(.55,1.,top);col=mix(col,B*1.05,l*.5);n=normalize(mix(n,vec3(n.x*.6,-1.,.35),l*.75));ao=max(ao,.75*l);}
   if(sol(c+vec2(0,1))<.5)ao*=1.-.75*smoothstep(8.,24.,f.y);sp=.20*smoothstep(.45,.75,n3(vec3(p*.09,4.)));
   sp=mix(sp,.55,uIce*smoothstep(.5,.72,fb(vec3(p*vec2(.05,.02),uSd+31.))));}
  else if(L==1){z=-25.+h*.4;col=mix(A,B,smoothstep(1.,10.,h))*.72*mix(1.,.5,dirt);ao=smoothstep(.60,.70,wall)*.8+.2;ao*=.35+.65*smoothstep(1.,8.,h);sp=.14;}
@@ -80,4 +81,6 @@ void main(){vec2 u=vec2(uv.x*384.,(1.-uv.y)*216.),p=u+uC,c=floor(p/24.),f=p-c*24
 #endif
  if(uCover.a>0.){float k=smoothstep(.12,.5,-n.y+(fb(vec3(p*.12,uSd+15.))-.5)*.9)*uCover.a;if(L==0&&top>0.)k=max(k,smoothstep(.2,.8,top)*uCover.a);col=mix(col,uCover.rgb,k*(L==0?1.:.55));sp=mix(sp,.12,k);}
  if(e>0.){float cd=99.;for(int i=1;i<4*uOne;i++)if(sol(c-vec2(0,i))>.5){cd=f.y+float(i-1)*24.;break;}ao*=.18+.82*smoothstep(0.,26.,cd);ao*=.45+.55*smoothstep(0.,14.,e);}
- o0=vec4(sqrt(col),sp);o1=vec4(n*.5+.5,0);o2=vec4(0,0,0,ao);gl_FragDepth=(-z/64.)*.5+.5;}`;
+ vec3 lit=vec3(0);if(L==0&&uVein.a>0.&&d<-9.){vec2 w=p+vec2(fb(vec3(p*.06,uSd+81.))-.5,fb(vec3(p*.06,uSd+84.))-.5)*16.;float v=abs(fb(vec3(w*.0125,uSd+90.))-.5),t=abs(fb(vec3(w*.034,uSd+95.))-.5),m=smoothstep(9.,24.,-d)*smoothstep(.44,.62,n3(vec3(p*.017,uSd+99.)));
+  lit=uVein.rgb*uVein.a*m*(smoothstep(.013,.002,v)*(.45+.9*n3(vec3(p*.21,3.)))+smoothstep(.011,.002,t)*smoothstep(.10,.02,v)*.6+smoothstep(.06,.0,v)*.10);}
+ o0=vec4(sqrt(col),sp);o1=vec4(n*.5+.5,0);o2=vec4(lit,ao);gl_FragDepth=(-z/64.)*.5+.5;}`;

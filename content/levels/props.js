@@ -18,6 +18,7 @@
 //   half         a szélessége fele, ha nagyobb 6-nál
 //   clear        ilyen magasan nem tesz mellé, elé, mögé semmit a gép, ha ezt kézzel letették
 //   models       ha több modellből áll
+//   hall         nagy terem: ez a neve, és az első belépéskor megjelenik (src/game/halls.js)
 //   opening      a mélységben mozgó óriások nyílása a hátsó falban (fél szélesség, fél magasság); feet: a lába ennyivel lejjebb
 //   marker       true: magában nem látszik, az editor jelet rajzol a helyére
 //   box          (p) => [bal, felső, jobb, alsó] a helyéhez mérve: az editor kijelölőkerete, ha nincs modellje
@@ -40,6 +41,9 @@ const giant = (name, models, opening, fields, more) => ({
   fields,
   box: ({ s }) => [-Math.min(90, opening[0]) * s, -opening[1] * s, Math.min(90, opening[0]) * s, opening[1] * s],
 });
+
+// egy helyszín nagy terme; title jelenik meg, amikor Korom először lép be
+const hall = (title, models, opening = [170, 100]) => giant(title, models, opening, {}, { hall: title });
 
 export const PROPS = {
   barrel: { name: 'Hordó', group: 'Tárgyak', model: 'barrel', on: 'floor', z: -13 },
@@ -450,6 +454,13 @@ export const PROPS = {
   airship: giant('Léghajó', ['airship'], [200, 34]),
   crawler: giant('Kerekes erőd', ['crawler', 'crawlerWheel'], [200, 40], {}, { feet: 26 }),
   strider: giant('Lápi óriás', ['strider', 'striderLeg'], [200, 52], {}, { feet: 50 }),
+  // a hat nagy terem: a terem közepére kell tenni őket
+  crystalHeart: hall('A kristályszív', ['crystal']),
+  blastFurnace: hall('A nagykohó', ['crucible', 'boiler', 'hoistChain']),
+  elderTree: hall('Az Öreg Fa', ['trunk', 'shrooms']),
+  dragonBones: hall('A sárkány csontjai', ['ribs', 'beastSkull']),
+  iceOrgan: hall('A jégorgona', ['icePillar'], [160, 62]),
+  ironHall: hall('A kőóriások csarnoka', ['statue', 'bigCog', 'hoistChain']),
 };
 
 // Egy dísz minden értéke: amit a pályafájl nem mond meg, azt a jegyzék adja.

@@ -2,6 +2,7 @@
 import { meshOf } from '../../content/characters/survivors.js';
 import { BOX, DRUM, LOAD } from '../../content/levels/breakables.js';
 import { PROPS } from '../../content/levels/props.js';
+import { THEMES } from '../../content/themes/index.js';
 import { MODEL_FILES } from '../../content/models/index.js';
 import { CHARACTERS, codeOf } from '../core/characters.js';
 import { game } from '../core/state.js';
@@ -57,6 +58,8 @@ export function missingModels() {
   for (let ry = 0; ry < game.rows / 9; ry++)
     for (let rx = 0; rx < game.cols / 16; rx++)
       for (const { prop } of planRoom(rx, ry).props) modelsOf(PROPS[prop]).forEach((name) => used.add(name));
+  const { front } = THEMES[game.level.theme]; // az előtér (scene/foreground.js)
+  for (const { prop } of [...(front?.low ?? []), ...(front?.high ?? [])]) used.add(PROPS[prop].model);
   const isNeeded = (name) => {
     // egy szereplő vagy tárgy modelljei csak akkor kellenek, ha rajta van a pályán
     const owner = OWNERS[name];

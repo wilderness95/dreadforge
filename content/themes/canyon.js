@@ -42,6 +42,9 @@ export default {
   torch: { prop: 'brazier', every: 7, at: 0 },
   rays: { color: [255, 176, 104], strength: 1.7, length: 0.6 },
   fog: { color: [150, 92, 54], strength: 0.24, height: 14 }, // por
+  vein: { color: [255, 170, 60], strength: 0.075 }, // aranyér
+  buried: [{ prop: 'ribs', s: [1.1, 1.5], tilt: 0.5, up: 18 }, { prop: 'beastSkull', s: [1.2, 1.7], tilt: 0.9, up: 8 }, { prop: 'bones', s: [1.3, 1.8], tilt: 0.7, up: 3 }],
+  front: { low: [{ prop: 'rock1', s: 2.3 }, { prop: 'cactus', s: 1.5 }, { prop: 'rock2', s: 2 }, { prop: 'pots', s: 1.8 }], high: [{ prop: 'cage', s: 1.2 }] },
 
   depths: {
     share: 0.66,

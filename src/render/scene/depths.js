@@ -3,17 +3,15 @@
 import { THEMES } from '../../../content/themes/index.js';
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { clamp, hash } from '../../core/math.js';
-import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { sprite } from '../sprites.js';
 import { view } from '../view.js';
-import { addFarModel, addLight } from './collector.js';
+import { hallRise } from '../../game/halls.js';
+import { addLight } from './collector.js';
+import { BACK, FAR, HAZE, backlight, put, smoke } from './far.js';
+import { HALLS } from './halls.js';
 
-const BACK = -36, // itt mozognak; a hátsó fal -25, a legtávolabbi szikla -44 körül van
-  FAR = -42.5, // mögöttük: a derengés
-  HAZE = -27, // előttük: a füst
-  FLAT = 0.34, // mélységben laposabbak, hogy elférjenek a két fal között
-  PARALLAX = 0.035; // ennyit mozdulnak Korommal ellentétesen
+const PARALLAX = 0.035; // ennyit mozdulnak Korommal ellentétesen
 
 export function drawDepths(room) {
   if (!room.depths.length) return;
@@ -22,44 +20,11 @@ export function drawDepths(room) {
     drift = clamp(ROOM_W / 2 - (game.player.x - game.cam.x), -ROOM_W / 2, ROOM_W / 2) * PARALLAX;
   for (const p of room.depths) {
     const spot = { ...p, x: game.cam.x + p.x + drift, y: game.cam.y + p.y, sd: p.sd ?? hash(p.x, p.y, 5) * 1000 };
-    GIANTS[p.prop]({ ...spot, light, haze, sky, look: { f: 0.17, t: FADED } });
+    (GIANTS[p.prop] ?? HALLS[p.prop])({ ...spot, light, haze, sky, look: { f: 0.17, t: FADED }, rise: hallRise() });
   }
 }
 const FADED = [0.74, 0.74, 0.77]; // a messzeségben fakóbbak
 const FALLBACK = { light: [255, 140, 60], haze: [60, 56, 54] };
-
-const put = (name, x, y, { s = 1, z = BACK, ...turn }, look, lit = 1) =>
-  addFarModel(name, flatten(placeModel(x, y, z, { s, ...turn }), FLAT / Math.max(s, 0.6)), { ...look, em: lit });
-const flatten = (m, by) => {
-  for (const i of [2, 6, 10]) m[i] *= by;
-  return m;
-};
-
-// derengés mögötte: ettől válik ki a sötétből a körvonala
-function backlight({ x, y, light, s }, r, a = 0.3) {
-  sprite(x, y, FAR, r * s, r * s * 0.8, 0, 0, light, a * 0.62);
-  addLight(x, y, r * 1.5 * s, light, 1.5, -22);
-}
-
-// lassan felszálló füst vagy gőz: n gomoly h magasra, közben w szélesre terül
-function smoke(x, y, { n = 6, h = 60, w = 14, size = 5, speed = 0.1, color, a = 0.35, z = HAZE, wind = 0, sd = 0 }) {
-  for (let i = 0; i < n; i++) {
-    const p = (game.time * speed + i / n + hash(i, sd, 41)) % 1,
-      r = size * (0.7 + p * 2.6);
-    sprite(
-      x + (hash(i, sd, 42) - 0.5) * w * p + wind * p * p,
-      y - h * p,
-      z,
-      r,
-      r * 0.85,
-      i,
-      1,
-      color,
-      a * Math.min(1, p * 6) * (1 - p),
-      i + sd,
-    );
-  }
-}
 
 const GIANTS = {
   bigGears(o) {

@@ -21,7 +21,7 @@ export async function loadModels(names, { onModel, onProgress } = {}) {
       if (!MODEL_FILES[name]) throw new Error(`Nincs ilyen modell a jegyzékben: ${name}`);
       const parts = readMesh(await download(MODEL_FILES[name] + '.mesh', files[i], report)),
         [first, ...more] = parts.map(upload);
-      MODELS[name] = { ...first, more };
+      MODELS[name] = { ...first, more, ...extent(parts) };
       onModel?.(name, parts);
     }),
   );
@@ -43,6 +43,20 @@ async function download(file, progress, report) {
     },
   });
   return new Response(response.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
+// A modell legalsó és legfelső pontja képpontban, a lábához mérve.
+function extent(parts) {
+  let low = 0,
+    top = 0;
+  for (const { vertices } of parts) {
+    const at = new Int16Array(vertices.buffer);
+    for (let i = 1; i < at.length; i += STRIDE / 2) {
+      low = Math.min(low, at[i]);
+      top = Math.max(top, at[i]);
+    }
+  }
+  return { low: low / 512, top: top / 512 };
 }
 
 // Egy modell több részből állhat, mert egy rész legfeljebb 65536 csúcsot címezhet.

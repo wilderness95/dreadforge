@@ -23,6 +23,9 @@ export default {
   rays: { color: [170, 190, 255], strength: 1.5, length: 0.55 },
   fog: { color: [56, 60, 78], strength: 0.26, height: 13 },
   wet: { share: 0.62, color: [186, 196, 226], strength: 0.5, drip: 0.15 }, // fényesre koptatott kő
+  vein: null,
+  buried: [{ prop: 'city', s: [0.42, 0.55] }, { prop: 'stained', s: [0.7, 0.8] }, { prop: 'city', s: [0.36, 0.42] }],
+  front: { low: [{ prop: 'rock1', s: 2.2 }, { prop: 'ruin', s: 1.5 }, { prop: 'spears', s: 1.3 }], high: [{ prop: 'chandelier', s: 1.3 }, { prop: 'cage', s: 1.2 }] },
 
   depths: {
     share: 0.62,

@@ -113,6 +113,7 @@ export default {
 
   // szabadon elhelyezett díszek; a fajtáik: content/levels/props.js
   props: [
+    { prop: 'crystalHeart', x: 960, y: 324 }, // a nagy terem
     { prop: 'bunks', x: 1204, y: 120, yaw: 0.1 },
     { prop: 'torch', x: 1240, y: 120, yaw: -1.4 },
     { prop: 'bunks', x: 1276, y: 120, yaw: -0.03 },

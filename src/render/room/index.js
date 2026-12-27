@@ -5,6 +5,7 @@ import { roomSeed } from '../../world/ground.js';
 import { freeRoom } from '../targets.js';
 import { view } from '../view.js';
 import { bakeSteps } from './bake.js';
+import { buryDecor } from './buried.js';
 import { autoDecor } from './decor.js';
 import { addDepths, bridgesOver, openingsOf, spoils } from './depths.js';
 import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
@@ -97,6 +98,7 @@ export function planRoom(rx, ry) {
     ? []
     : autoDecor(room).filter((p) => !own.some((big) => isInWay(p, big)) && !room.openings.some((o) => spoils(p, o)));
   room.scattered.push(...giants);
+  if (!isBare) room.scattered.push(...buryDecor(room));
   room.props = [...room.scattered, ...own];
   return room;
 }

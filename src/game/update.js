@@ -21,6 +21,7 @@ import { updateRevolt } from './revolt.js';
 import { updateCrackle } from './fire.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
+import { tickHalls } from './halls.js';
 import { noteLamp, tickRun } from './journal.js';
 import { pickUpKey } from './keys.js';
 import { noticeFall } from './passage.js';
@@ -60,6 +61,7 @@ export function updateGame(dt) {
   game.time += world;
   game.stats.t += dt;
   tickRun(dt);
+  tickHalls(dt);
   tickStreak(world);
   drawStreak();
   for (const k in taps) taps[k] -= dt;

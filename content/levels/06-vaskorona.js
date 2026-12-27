@@ -163,6 +163,7 @@ export default {
 
   // szabadon elhelyezett díszek; a fajtáik: content/levels/props.js
   props: [
+    { prop: 'ironHall', x: 960, y: 756 }, // a nagy terem
     { prop: 'cell', x: 1212, y: 984 },
     { prop: 'torch', x: 1248, y: 984, yaw: 1 },
     { prop: 'cell', x: 1356, y: 984 },
@@ -296,7 +297,6 @@ export default {
     { prop: 'statue', x: 1068, y: 624, yaw: -0.01 },
     { prop: 'stained', s: 1.5, x: 1236, y: 312 },
     { prop: 'glow', r: 90, a: 0.8, x: 1236, y: 366 },
-    { prop: 'stained', s: 1.5, x: 996, y: 748 },
     { prop: 'throne', s: 1.8, z: -12, x: 1344, y: 192 },
     { prop: 'stained', s: 1.9, x: 1306, y: 76 },
     { prop: 'stained', s: 1.9, x: 1382, y: 76 },

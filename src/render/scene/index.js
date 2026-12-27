@@ -6,6 +6,7 @@ import { addCharacters } from './characters.js';
 import { resetScene } from './collector.js';
 import { addEffects } from './effects.js';
 import { addEnvironment } from './environment.js';
+import { addForeground } from './foreground.js';
 import { addObjects } from './objects.js';
 
 export function renderScene(room, options) {
@@ -23,6 +24,7 @@ export function collectScene(room, { effects = true } = {}) {
   if (effects) {
     addEffects();
     addAtmosphere(room);
+    addForeground(room);
   }
   view.dynamicBatch.up();
 }

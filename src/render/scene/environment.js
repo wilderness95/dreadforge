@@ -118,9 +118,11 @@ function addSteam(fall) {
 function addCrystals(room) {
   const light = THEMES[room.theme].crystal,
     lamp = light.map((v) => (v / 255) ** 1.7);
-  for (const { x, y, z, s, yaw } of room.crystals) {
+  for (const { x: foot, y: base, z, s, yaw, roll } of room.crystals) {
+    const x = foot - Math.sin(roll) * 8 * s,
+      y = base + (1 - Math.cos(roll)) * 8 * s; // a megdőlt kristály közepe
     const pulse = 0.85 + 0.15 * Math.sin(game.time * 1.4 + x);
-    addModel('crystal', placeModel(game.cam.x + x, game.cam.y + y, z, { s, yaw }), { lamp, em: 1.05 * pulse, sd: x });
+    addModel('crystal', placeModel(game.cam.x + foot, game.cam.y + base, z, { s, yaw, roll }), { lamp, em: 1.05 * pulse, sd: x });
     addLight(game.cam.x + x, game.cam.y + y - 9 * s, 78 * s, light, 1.9 * pulse, z + 12);
     sprite(game.cam.x + x, game.cam.y + y - 8 * s, z + 7, 20 * s, 17 * s, 0, 0, light, 0.13 * pulse);
   }

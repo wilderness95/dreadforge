@@ -153,6 +153,7 @@ Elhagyható mezők:
 
 - `props`: szabadon elhelyezett díszek, például `{ prop: 'torch', x: 200, y: 120 }`. Az `x`, `y` a pálya bal felső sarkától mért képpont, egy csempe 24. A díszek neve és további értékei a `props.js` fájlban vannak.
 - A **Mélység** csoport díszei (óriás fogaskerekek, Vaskoloszus, léghajó…) nyílást vágnak a hátsó falba, és mögötte mozognak. Magától is kerül ilyen a termekbe; ha egyet kézzel leteszel, abban a teremben csak az lesz. Egy teremben legfeljebb kettő fér el.
+- A **nagy termek** is ide tartoznak (`crystalHeart`, `blastFurnace`, `elderTree`, `dragonBones`, `iceOrgan`, `ironHall`): a terem közepére kell tenni őket. Amikor Korom először lép be, a hátterük lassan kivilágosodik, és megjelenik a nevük.
 - `bareRooms`: ezekben a termekben nem szór díszletet a gép, például `['0,0', '2,1']` (oszlop, sor, nullától).
 - `caveRooms`: ezekben a termekben szabadtéri stílusban is szikla van a háttérben, nem a táj; ugyanolyan lista.
 - `seed`: a szétszórt díszlet mintája. Ha nincs megadva, a pálya sorszáma; más számtól másképp szóródik.

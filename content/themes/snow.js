@@ -40,6 +40,9 @@ export default {
   rays: { color: [176, 214, 255], strength: 1.0, length: 0.55 },
   fog: { color: [104, 122, 150], strength: 0.4, height: 16 }, // hófúvás
   wet: { share: 0.5, color: [186, 218, 255], strength: 0.72, dryFalls: true }, // jég
+  vein: { color: [120, 200, 255], strength: 0.17 }, // kék jég
+  buried: [{ prop: 'iceShards', s: [0.9, 1.4], tilt: 1.6, up: 5 }, { prop: 'crystal', s: [0.7, 1.1], tilt: 2, up: 6 }, { prop: 'ribs', s: [1, 1.3], tilt: 0.4, up: 18 }],
+  front: { low: [{ prop: 'fir', s: 1.4 }, { prop: 'drift', s: 2 }, { prop: 'rock2', s: 2 }], high: [{ prop: 'cage', s: 1.1 }] },
 
   depths: {
     share: 0.66,

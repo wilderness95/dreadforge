@@ -402,6 +402,37 @@ body.playing.pointer {
   }
 }
 
+/* egy nagy terem neve az első belépéskor (src/game/halls.js) */
+#place {
+  position: absolute;
+  inset: 17% 0 auto;
+  text-align: center;
+  font:
+    400 clamp(26px, 7.4vh, 84px) / 1.1 'Saira Stencil One',
+    Impact,
+    sans-serif;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-shadow:
+    0 0 0.5em #000,
+    0 0.05em 0.12em #000;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 1.2s,
+    letter-spacing 0s 1.2s;
+}
+.playing #place.show {
+  opacity: 0.94;
+  letter-spacing: 0.06em;
+  transition:
+    opacity 0.9s 0.35s,
+    letter-spacing 4.5s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+.playing .filming #place {
+  opacity: 0;
+}
+
 /* ---------- szövegek az alsó pánton ---------- */
 #foot {
   position: relative;

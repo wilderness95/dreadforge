@@ -44,7 +44,7 @@ const SPECIAL = {
   },
   camera: (room, { x, y }) => room.cams.push([x, y]),
   tube: (room, { x, y, sd = seedOf(x, y) }) => room.tubes.push([x, y, sd]),
-  crystal: (room, { x, y, z, s, yaw }) => room.crystals.push({ x, y, z, s, yaw }),
+  crystal: (room, { x, y, z, s, yaw, roll = 0 }) => room.crystals.push({ x, y, z, s, yaw, roll }),
   glow: (room, { x, y, z, r, color, a }) => room.decor.push([x, y, r, color, a, z]),
   chain(room, { x, y, z, s, n }) {
     for (let i = 0; i < n; i++)

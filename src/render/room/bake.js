@@ -88,7 +88,7 @@ export const isRock = (name) => /^rock\d$/.test(name);
 
 function drawRock({ ox, oy, ry, theme, openings, bridges }) {
   const { cols, rows } = game,
-    { rock, backdrop: scenery } = THEMES[theme],
+    { rock, vein, backdrop: scenery } = THEMES[theme],
     closed = closedCells(),
     sky = scenery && backdrop(scenery); // előbb készüljön el, mert az elkészítése a textúrahelyeket is használja
   const pixels = new Uint8Array(cols * rows * 4),
@@ -114,6 +114,7 @@ function drawRock({ ox, oy, ry, theme, openings, bridges }) {
   gl.uniform3f(u.uFarL, ...rock.farLight);
   gl.uniform4f(u.uGrow, ...rock.growth, rock.growthAmount);
   gl.uniform4f(u.uCover, ...rock.cover, rock.coverAmount);
+  gl.uniform4f(u.uVein, ...(vein?.color ?? [0, 0, 0]).map((v) => (v / 255) ** 2), vein?.strength ?? 0);
   gl.uniform1f(u.uNear, rock.near);
   gl.uniform1f(u.uIce, rock.ice);
   const holes = new Float32Array(OPENINGS * 4);

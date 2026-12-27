@@ -126,6 +126,7 @@ export default {
 
   // szabadon elhelyezett díszek; a fajtáik: content/levels/props.js
   props: [
+    { prop: 'blastFurnace', x: 960, y: 324 }, // a nagy terem
     { prop: 'coal', x: 110, y: 984, yaw: 0.01 },
     { prop: 'torch', x: 150, y: 984, yaw: 0.2 },
     { prop: 'coal', x: 330, y: 984, yaw: 0.01 },
@@ -199,16 +200,8 @@ export default {
     { prop: 'torch', x: 1048, y: 624, yaw: -0.2 },
     { prop: 'torch', x: 828, y: 264, yaw: 0.6 },
     { prop: 'torch', x: 1098, y: 264, yaw: 0.6 },
-    { prop: 'gears', x: 808, y: 311, yaw: 0.02 },
     { prop: 'torch', x: 878, y: 336, yaw: 0.2 },
-    { prop: 'boiler', x: 918, y: 336, yaw: 0.02 },
-    { prop: 'torch', x: 998, y: 336, yaw: 0.2 },
-    { prop: 'furnace', x: 1038, y: 336, yaw: 0.02 },
-    { prop: 'boiler', x: 1098, y: 336, yaw: 0.02 },
-    { prop: 'furnace', x: 818, y: 408, yaw: -0.02 },
     { prop: 'torch', x: 858, y: 408, yaw: -0.2 },
-    { prop: 'gears', x: 908, y: 383, yaw: -0.02 },
-    { prop: 'boiler', x: 998, y: 408, yaw: -0.02 },
     { prop: 'torch', x: 1088, y: 408, yaw: -0.2 },
     { prop: 'moulds', x: 444, y: 768, yaw: 0.01 },
     { prop: 'torch', x: 526, y: 768, yaw: 1.8 },
