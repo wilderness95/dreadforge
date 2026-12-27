@@ -2,16 +2,19 @@
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { hiss } from '../audio/synth.js';
-import { CHARACTERS, isBoss, isFoe } from '../core/characters.js';
+import { CHARACTERS, isBoss, isFoe, isSoldier } from '../core/characters.js';
 import { difficulty } from '../core/difficulty.js';
 import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
+import { cutGongs } from './alarm.js';
 import { blastBreakables, strikeBreakables } from './breakables.js';
 import { film } from './film.js';
 import { bloodBehind, mark } from './marks.js';
 import { fireball, light, smoke, spark } from './particles.js';
 import { gloat } from './enemies/taunts.js';
 import { count, noteDeath } from './journal.js';
+import { breakStreak, countKill, gain } from './streak.js';
+import { kick } from './enemies/tossed.js';
 import { isOut } from './enemies/senses.js';
 import { speak } from './speech.js';
 import { endTalk } from './talk.js';
@@ -40,6 +43,7 @@ export function hurt(n, why, by) {
   const loss = Math.min(game.player.hp, n * difficulty().damage),
     cause = by?.k ?? by ?? 'other';
   count('hurt', cause, loss);
+  breakStreak();
   game.player.hp -= loss;
   game.player.inv = CHARACTERS.hero.body.invulnerable;
   game.shake = 0.25;
@@ -156,7 +160,7 @@ export function inReach(reach) {
 export function strike({ damage, reach, daze }) {
   const { dir } = game.player,
     targets = inReach(reach),
-    broke = strikeBreakables(reach);
+    broke = [strikeBreakables(reach), cutGongs(reach)].includes(true);
   for (const e of targets) {
     const { ai } = CHARACTERS[e.k];
     // aki háttal áll, és nem sejt semmit, azt hangtalanul leüti
@@ -165,6 +169,11 @@ export function strike({ damage, reach, daze }) {
       continue;
     }
     spark(e.x - dir * 6, e.y - 26, 8, '#ffe2a0', 90);
+    // aki szédül, azt már elrúgja
+    if (e.daze > 0 && isSoldier(e.k) && !isBoss(e.k)) {
+      kick(e, dir);
+      continue;
+    }
     if (e.safe || (e.sh && dir === -e.dir)) {
       SFX.clang();
       if (e.safe) continue;
@@ -204,6 +213,8 @@ function die(e, d, how) {
   e.sh = false;
   e.beat = null;
   game.hitStop = 0.07;
+  countKill();
+  if (how !== 'friendly') gain(how === 'silent' ? 'Nesztelen!' : 'Leterítve', e.x, e.y, how === 'silent' ? '#a8d4ff' : '#ffc27a');
   if (how !== 'silent') spark(e.x, e.y - 20, 14, BLOOD[e.k] ?? '#7d1f1a');
   if (how === 'silent') SFX.knock();
   else (DEATH_CRY[e.k] ?? SFX.hurt)();
@@ -248,6 +259,7 @@ export function hitInnocent(e, n, d, by) {
 
 function killInnocent(e, d, by) {
   const { stats } = game;
+  if (!by) breakStreak();
   e.dead = e.done = 1;
   e.t = 0;
   e.fd = d * (e.dir || 1) > 0 ? 1 : -1;

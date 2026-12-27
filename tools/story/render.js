@@ -67,7 +67,7 @@ function stage(scene) {
     },
     () => {},
   );
-  Object.assign(game, { mode: 'card', fade: 0, shake: 0, time: TIME - SETTLE / 60, cam: { rx: 0, ry: 0, x: 0, y: 0 } });
+  Object.assign(game, { mode: 'card', fade: 0, shake: 0, time: TIME - SETTLE / 60, cam: { rx: 0, ry: 0, x: 0, y: 0, top: 0 } });
   game.player.hidden = true;
   const actors = scene.actors.map((a) => makeActor({ ...a, y: a.y - liftOf(scene) }));
   game.entities = [...game.entities.filter((e) => e.k === 'pool'), ...actors.filter((e) => !isLoose(e))];

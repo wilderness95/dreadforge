@@ -30,7 +30,8 @@ const isBusy = (c, r) =>
       !e.own &&
       (e.k === 'E'
         ? c * TILE >= e.x - 2 && c * TILE < e.x + 50
-        : Math.abs(e.x - (c * TILE + 12)) < TILE && Math.abs(e.y - r * TILE) < 4),
+        : (Math.abs(e.x - (c * TILE + 12)) < TILE || (e.job && Math.abs(e.x + e.dir * 26 - (c * TILE + 12)) < TILE)) &&
+          Math.abs(e.y - r * TILE) < 4),
   ) || !!poolAt(c * TILE + 12, r * TILE);
 
 // titkos kamra: kristályok, csontok, omladék

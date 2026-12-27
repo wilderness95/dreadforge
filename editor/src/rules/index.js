@@ -151,7 +151,7 @@ const RULES = [
 
   // aki a hordó mellett van, azt a robbanás is eléri
   function drums(level) {
-    const people = [...findSigns(level, 'M'), ...findSigns(level, 'N')];
+    const people = findSigns(level, 'MmN');
     return findSigns(level, DRUM)
       .filter((at) => people.some(({ c, r }) => Math.abs(c - at.c) < 3 && Math.abs(r - at.r) < 3))
       .map((at) => ({ level: 'warn', text: 'Olajoshordó: a robbanása eléri a mellette lévő embert.', ...at }));
@@ -197,7 +197,7 @@ const RULES = [
   },
 
   function captives(level) {
-    return findSigns(level, 'M')
+    return findSigns(level, 'Mm')
       .filter(({ c, r }) => !level.lines[c + ',' + r]?.trim())
       .map(({ c, r }) => ({ level: 'warn', text: `A rab nem mond semmit. Írj neki egy mondatot!`, c, r }));
   },

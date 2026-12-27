@@ -3,10 +3,12 @@ import { REST_CLIPS } from '../../content/animations/beast-clips.js';
 import { GUN_PICKUPS } from '../../content/items/weapons.js';
 import { BEAMS } from '../../content/levels/beams.js';
 import { ELEMENTS } from '../../content/levels/elements.js';
+import { JOBS, JOB_OF_THEME } from '../../content/levels/jobs.js';
 import { LOAD } from '../../content/levels/breakables.js';
 import { DOOR_SIGNS, KEY_SIGNS } from '../../content/levels/locks.js';
 import { anim } from '../animation/animator.js';
 import { animBeast } from '../animation/beasts.js';
+import { workSide } from '../game/work.js';
 import { CHARACTERS, WEAPONS, isFoe, isSoldier } from '../core/characters.js';
 import { ROOM_W, TILE } from '../core/constants.js';
 import { hash, rnd } from '../core/math.js';
@@ -92,6 +94,9 @@ export function buildWorld(level, report = console.error) {
   game.bullets = [];
   game.particles = [];
   game.marks = [];
+  game.popups = [];
+  game.chain = null;
+  game.streak = { n: 0, t: 0, best: 0 };
   game.film = null;
   game.bombs = [];
   game.drone = null;
@@ -149,14 +154,16 @@ export function buildWorld(level, report = console.error) {
         game.entities.push({ k: 'E', w: 2 * TILE, x: c * TILE, y: r * TILE, stops, i: stops.indexOf(r), t: 0 });
       } else
         game.entities.push({
-          k: ch in KEY_SIGNS ? 'K' : ch,
+          // a dolgozó rab (m) is rab, csak nem láncon térdel
+          k: ch in KEY_SIGNS ? 'K' : ch === 'm' ? 'M' : ch,
           lock: KEY_SIGNS[ch],
           x,
           y,
           t: 0,
           ph: rnd(1),
           x0: rnd(9),
-          say: ch === 'M' ? (lines[mi++ % lines.length] ?? '…') : 0,
+          say: 'Mm'.includes(ch) ? (lines[mi++ % lines.length] ?? '…') : 0,
+          ...(ch === 'm' && { job: JOB_OF_THEME[level.theme] ?? JOB_OF_THEME[0] }),
         });
     }
   game.placed = game.entities.length; // ami ezután kerül a pályára, azt a játék tette oda
@@ -173,8 +180,10 @@ export function buildWorld(level, report = console.error) {
       anim(e, CHARACTERS[e.k].animations.idle, 0);
     } else if (REST_CLIPS[e.k]) animBeast(e, REST_CLIPS[e.k], 0);
     if (e.k === 'M') {
-      e.dir = 1;
-      anim(e, 'bound', 0);
+      e.dir = e.job ? workSide(e) : 1;
+      // a munkahelye ott marad, akkor is, ha ő megfordul vagy elmegy
+      if (e.job) e.post = { x: e.x, y: e.y, side: e.dir };
+      anim(e, e.job ? JOBS[e.job].clip : 'bound', 0);
     }
     if (e.k === 'N') anim(e, 'stand', 0);
   });

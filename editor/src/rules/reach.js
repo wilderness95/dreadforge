@@ -9,7 +9,7 @@ const JUMP = 5, // ennyi csempével odébb ér földet egy ugrással
   DROP = 9; // ekkora esést még túlél (csempe)
 
 const COLORS = Object.values(BEAMS);
-const NEEDED = ['M', '1', 'S', ...Object.keys(KEY_SIGNS), ...COLORS.map((color) => color.switch)]; // ami nélkül hiányos a pálya
+const NEEDED = ['M', 'm', '1', 'S', ...Object.keys(KEY_SIGNS), ...COLORS.map((color) => color.switch)]; // ami nélkül hiányos a pálya
 
 export function checkReach(level) {
   const [start] = findSigns(level, 'P'),

@@ -177,12 +177,19 @@
 }
 
 /* ---------- képes történet ---------- */
+/* pontosan a játék képének helyén, a kereten belül (--pic, --bar, --foot: game.css) */
 #story {
   position: absolute;
-  inset: 0;
+  width: var(--pic);
+  aspect-ratio: 16/9;
+  left: calc(50% - var(--pic) / 2);
+  top: calc((100% - var(--pic) * 9 / 16 + var(--bar) - var(--foot)) / 2);
   background: #000;
   overflow: hidden;
   cursor: pointer;
+}
+#stage:has(#story:not([hidden])) #ov {
+  visibility: hidden;
 }
 #story img {
   position: absolute;
@@ -200,12 +207,12 @@
   position: absolute;
   inset: auto 0 0;
   margin: 0;
-  padding: 5em 14vw 2.2em;
+  padding: 5em 12% 1.6em;
   text-align: center;
   text-wrap: balance;
-  font-size: clamp(18px, 3.6vh, 38px);
+  font-size: clamp(13px, min(3.6vh, 3.6vw), 38px);
   line-height: 1.25;
-  min-height: 9.6em;
+  min-height: 9em;
   display: flex;
   align-items: end;
   justify-content: center;
@@ -331,8 +338,8 @@
 #ov .summary dl {
   display: flex;
   flex-direction: column;
-  gap: 0.34em;
-  font-size: clamp(17px, 2.9vh, 30px);
+  gap: 0.2em;
+  font-size: clamp(15px, 2.5vh, 28px);
 }
 .summary dl div {
   display: grid;

@@ -41,6 +41,20 @@ export const MODEL_FILES = {
   shell: 'weapons/shell', // Kirepülő hüvely
   bomb: 'weapons/bomb', // Bomba
 
+  // A dolgozó rabok szerszámai és munkadarabjai (content/levels/jobs.js)
+  pickaxe: 'work/pickaxe', // Csákány
+  sledge: 'work/sledge', // Kőtörő kalapács
+  axe: 'work/axe', // Fejsze
+  smithHammer: 'work/hammer', // Kovácskalapács
+  shovel: 'work/shovel', // Lapát
+  ladle: 'work/ladle', // Öntőkanál
+  anvil: 'work/anvil', // Üllő, rajta izzó vas
+  mold: 'work/mold', // Öntőforma
+  chopBlock: 'work/chop-block', // Tuskó rönkkel
+  peat: 'work/peat', // Tőzegrakás
+  gongStand: 'work/gong-stand', // Riadógong állványa
+  gong: 'work/gong', // Riadógong
+
   // Épített elemek
   post: 'structures/wood-post', // Faoszlop
   lintel: 'structures/wood-lintel', // Fagerenda az oszlopokon

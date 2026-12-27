@@ -16,6 +16,22 @@ export const RUN_GAIT = {
   ],
 };
 
+// a kiszabadult rab futása: rövidebb, alacsonyabb léptek, mint Koromé
+export const FLEE_GAIT = {
+  c: 40,
+  st: 0.4,
+  a: 7.6,
+  b: -8.4,
+  sw: [
+    [-8.4, 1, -0.6],
+    [-9.4, 4.6, -1.1],
+    [-3.5, 6.6, -0.8],
+    [4, 5.2, -0.2],
+    [9, 2.4, 0.2],
+    [7.6, 0, 0.12],
+  ],
+};
+
 export const WALK_GAIT = {
   c: 30,
   st: 0.6,

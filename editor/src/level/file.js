@@ -38,7 +38,7 @@ export function readLevel({
     n = 0;
   cells.forEach((row, r) =>
     [...row].forEach((sign, c) => {
-      if (sign === 'M') lines[c + ',' + r] = captiveLines[i++ % captiveLines.length] ?? '';
+      if ('Mm'.includes(sign)) lines[c + ',' + r] = captiveLines[i++ % captiveLines.length] ?? '';
       if (sign === 'N') lines[c + ',' + r] = survivors[n++] ?? NEW_SURVIVOR;
     }),
   );
@@ -81,7 +81,7 @@ export function toGameLevel(level) {
     ...(seed !== undefined && { seed }),
     ...(music !== undefined && { music }),
     intro,
-    captiveLines: said(level, 'M', ''),
+    captiveLines: said(level, 'Mm', ''),
     ...(survivors.length && { survivors }),
     ...extra,
     map: mapText(cells),
@@ -91,10 +91,10 @@ export function toGameLevel(level) {
   };
 }
 
-// amit az ilyen jelű szereplők mondanak, a térkép szerinti sorrendben
+// amit az ilyen jelű szereplők mondanak, a térkép szerinti sorrendben; who: egy vagy több jel
 function said({ cells, lines }, who, nothing) {
   const list = [];
-  cells.forEach((row, r) => [...row].forEach((sign, c) => sign === who && list.push(lines[c + ',' + r] ?? nothing)));
+  cells.forEach((row, r) => [...row].forEach((sign, c) => who.includes(sign) && list.push(lines[c + ',' + r] ?? nothing)));
   return list;
 }
 

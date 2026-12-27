@@ -38,6 +38,7 @@ const KEYMAP = {
   KeyT: 'gun',
   KeyV: 'melee',
   KeyH: 'melee',
+  KeyB: 'hook',
 };
 
 export const press = (k) => {

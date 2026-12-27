@@ -99,7 +99,7 @@ function lightPass(room) {
   bindTexture(u.gd, g.d, 3);
   bindTexture(u.s0, room.sh.d, 4);
   bindTexture(u.s1, view.targets.sh.d, 5);
-  gl.uniform2f(u.uC, game.cam.x, game.cam.y);
+  gl.uniform2f(u.uC, game.cam.x, game.cam.top);
   gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
   const power = (l) => l[3] * (l[4] + l[5] + l[6] * 0.7);
   lights.sort((a, b) => power(b) - power(a));
@@ -184,6 +184,11 @@ function postPass([shakeX, shakeY]) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const slide = slideNow();
+  if (slide) {
+    // ha a két terem képe nem egy magasságban van, csúszás közben marad köztük egy keskeny rés
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
   if (slide) paint(slide.old.lit.t, slide.old.glow.t, slide.old.x, slide.old.y);
   paint(view.targets.h, view.targets.b[1].t, slide?.x, slide?.y);
 }

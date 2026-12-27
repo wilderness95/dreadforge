@@ -8,6 +8,7 @@ import { hiss } from '../../audio/synth.js';
 import { CHARACTERS, isBoss, isSoldier } from '../../core/characters.js';
 import { difficulty } from '../../core/difficulty.js';
 import { rnd } from '../../core/math.js';
+import { ringGong } from '../alarm.js';
 import { game } from '../../core/state.js';
 import { hurl, hurt, isDodging, shoot } from '../combat.js';
 import { dustPuff, smoke } from '../particles.js';
@@ -37,6 +38,7 @@ export function updateSoldier(e, dt) {
   }
   if (e.st === 'pat') return anim(e, patrol(e, dt), dt);
   meet(e); // ha lövésre riadt föl, akkor is
+  if (ringGong(e, dt)) return; // a gonghoz fut, vagy épp veri
 
   const s = sees(e, true);
   e.lost = s && game.player.st !== 'cover' ? 0 : (e.lost || 0) + dt;
@@ -96,8 +98,10 @@ function patrol(e, dt) {
       }
     }
   }
-  if (sees(e, ai.sight.bothWays) && inSight(distance, ai) && !['cover', 'climb'].includes(game.player.st)) {
-    alarm(e, ai.alert);
+  // a riadó óta hátra is figyel, messzebbre lát, és gyorsabban kapcsol (alarm.js)
+  const far = e.vigil ? distance / 1.5 : distance;
+  if (sees(e, ai.sight.bothWays || e.vigil) && inSight(far, ai) && !['cover', 'climb'].includes(game.player.st)) {
+    alarm(e, e.vigil ? ai.alert * 0.6 : ai.alert);
     SFX.alert();
     speak(e, 'spot', 0.7);
     meet(e);

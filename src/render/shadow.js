@@ -8,7 +8,7 @@ export const KEY_LIGHT = vNorm([-0.42, -0.72, 0.62]);
 
 export const shadowMatrix = () => {
   // árnyékvetítő: a fény irányából nézett, a teremre illesztett nézet
-  const c = [game.cam.x + 192, game.cam.y + 108, -10],
+  const c = [game.cam.x + 192, game.cam.top + 108, -10],
     L = KEY_LIGHT,
     X = vNorm(vCross([0, 1, 0], L)),
     Y = vCross(L, X),
@@ -31,7 +31,7 @@ export function meshPass(shadow, f) {
   const u = useProgram(shadow ? 'shadow' : 'mesh');
   view.shadowPass = shadow;
   if (shadow) gl.uniformMatrix4fv(u.uSh, false, shadowMatrix());
-  else gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.y + view.shakeY);
+  else gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.top + view.shakeY);
   f();
   view.shadowPass = 0;
 }

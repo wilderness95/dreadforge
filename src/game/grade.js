@@ -21,6 +21,7 @@ export function levelResult() {
     t: since('t'),
     deaths: since('deaths'),
     killed: since('killed'),
+    streak: game.streak.best,
   };
   return { ...result, score: scoreOf(result) };
 }

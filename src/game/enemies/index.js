@@ -14,6 +14,7 @@ import { updateOverseer } from './overseer.js';
 import { updateScorpion } from './scorpion.js';
 import { fall, slide } from './senses.js';
 import { updateSoldier } from './soldier.js';
+import { updateTossed } from './tossed.js';
 import { updateWorm } from './worm.js';
 import { updateWraith } from './wraith.js';
 import { updateYeti } from './yeti.js';
@@ -36,6 +37,7 @@ const WAITS = ['alert', 'wind', 'rec', 'cov'];
 
 export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
+  if (e.st !== 'dead' && updateTossed(e, dt)) return;
   e.t -= WAITS.includes(e.st) ? dt * difficulty().tempo : dt;
   if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb');
   if (e.st === 'dead') return updateDead(e, dt);

@@ -245,6 +245,8 @@
             "friendly": { "description": "A saját társa lőtte meg.", "$ref": "#/$defs/lines" },
             "drum": { "description": "Meggyulladt mellette egy olajoshordó.", "$ref": "#/$defs/lines" },
             "beaten": { "description": "Őt verik.", "$ref": "#/$defs/lines" },
+            "revolt": { "description": "Rab: kiszabadulva nekiront a repedt falnak.", "$ref": "#/$defs/lines" },
+            "scald": { "description": "Öntő: kiszabadulva a hajcsárra ront.", "$ref": "#/$defs/lines" },
             "greet": { "description": "Túlélő: Korom a közelbe ér.", "$ref": "#/$defs/lines" },
             "afraid": { "description": "Túlélő: Korom embert ölt.", "$ref": "#/$defs/lines" },
             "scared": { "description": "Túlélő: lövöldöznek körülötte.", "$ref": "#/$defs/lines" },

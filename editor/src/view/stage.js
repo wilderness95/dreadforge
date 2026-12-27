@@ -79,7 +79,7 @@ export function renderRoom(level, rx, ry, { scale = 2, light = false } = {}) {
   view.ambient = light ? LIGHT : 1;
   const { player } = game,
     hidden = player.hidden;
-  game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H };
+  game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H, top: ry * ROOM_H };
   player.hidden ||= Math.floor(player.x / ROOM_W) !== rx || Math.floor((player.y - 1) / ROOM_H) !== ry;
   const room = getRoom(rx, ry);
   renderScene(room, { effects: false });

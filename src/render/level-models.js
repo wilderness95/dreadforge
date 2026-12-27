@@ -11,7 +11,7 @@ import { planRoom } from './room/index.js';
 import { setScale } from './targets.js';
 import { view } from './view.js';
 
-const CAVE = ['rock0', 'rock1', 'rock2', 'crystal']; // a titkos kamrák szája és kristályai
+const CAVE = ['rock0', 'rock1', 'rock2', 'crystal', 'link']; // a titkos kamrák szája és kristályai, és a kampó lánca
 
 // modell -> melyik jelű szereplőé vagy tárgyé
 const OWNERS = {
@@ -38,6 +38,8 @@ const OWNERS = {
   splinter: BOX,
   ration: BOX,
   load: LOAD,
+  gong: 'Q',
+  gongStand: 'Q',
 };
 
 // ő maga az, vagy a főnök, aki segítségül hívja

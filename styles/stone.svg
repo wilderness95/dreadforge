@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+  <!-- Sötét, faragott kő a játék kerete körül; szélein összeér -->
+  <filter id="s" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="7" seed="11" stitchTiles="stitch" />
+    <feDiffuseLighting surfaceScale="16" diffuseConstant=".95" lighting-color="#5c4a3c">
+      <feDistantLight azimuth="235" elevation="38" />
+    </feDiffuseLighting>
+  </filter>
+  <rect width="512" height="512" filter="url(#s)" />
+</svg>

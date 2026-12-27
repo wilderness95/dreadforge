@@ -1,4 +1,4 @@
-// Életerő, fegyver, a kiválasztott tárgy, kulcs, és a szövegek a kép alján. Ami ritkán változik, csak akkor látszik,
+// Életerő, lendület, fegyver, a kiválasztott tárgy, kulcs, és a szövegek a kép alján. Ami ritkán változik, csak akkor látszik,
 // amikor változik: a táska többi tárgya, a kiszabadított és a lelőtt emberek száma.
 import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
@@ -7,6 +7,7 @@ import { LOCKS } from '../../content/levels/locks.js';
 import { maxHp } from '../core/health.js';
 import { game } from '../core/state.js';
 import { topLevel } from '../core/weapons.js';
+import { nextReward, streakWindow } from '../game/streak.js';
 
 let strength = 0; // a legnagyobb életerő, ahogy legutóbb kirajzoltuk
 
@@ -97,6 +98,29 @@ function drawGun() {
     'aria-label',
     'Fegyver: ' + name + (top > 1 ? `, ${level}. fokozat` : '') + (ammo === undefined ? '' : `, ${ammo} lövés`),
   );
+}
+
+// A felső pánt közepén a futó lendület: hányadik, mennyi ideje maradt, és mikor jön a következő ellátmány. Amíg
+// nincs, a Végtelen Aknában a mélység áll ott. Minden lépésben lefut, ezért csak azt írja át, ami változott.
+let shown = '';
+
+export function drawStreak() {
+  const { n, t } = game.streak,
+    runs = n > 1,
+    text = runs ? `×${n}` : game.endless ? `${game.endless.depth}. mélység` : '',
+    box = $('streak');
+  if (runs) {
+    box.style.setProperty('--left', Math.max(0, t / streakWindow()).toFixed(3));
+    box.classList.toggle('late', t < 2.5);
+  }
+  if (text === shown) return;
+  shown = text;
+  box.hidden = !text;
+  box.classList.toggle('runs', runs);
+  box.classList.toggle('hot', n >= 5);
+  box.querySelector('b').textContent = text;
+  box.querySelector('small').textContent = runs ? `ellátmány: ×${nextReward(n)}` : '';
+  if (runs) box.querySelector('p').animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 180);
 }
 
 export function say(t, d = 4) {

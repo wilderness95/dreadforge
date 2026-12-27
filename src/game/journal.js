@@ -39,6 +39,11 @@ export function startRun() {
   since = 0;
 }
 
+// a Végtelen Akna nem kerül a naplóba
+export function dropRun() {
+  run = null;
+}
+
 // A Folytatás után. Ha a naplót közben törölték, új menet kezdődik.
 export function resumeRun() {
   const last = run ?? readCurrent();

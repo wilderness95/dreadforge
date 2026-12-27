@@ -28,7 +28,7 @@ const MARKS = {
 
 function addMarks() {
   for (const { kind, x, y, r, z, turn, sd } of game.marks) {
-    if (x < game.cam.x - 30 || x > game.cam.x + ROOM_W + 30 || y < game.cam.y || y > game.cam.y + ROOM_H + 20) continue;
+    if (x < game.cam.x - 30 || x > game.cam.x + ROOM_W + 30 || y < game.cam.top || y > game.cam.top + ROOM_H + 20) continue;
     const { color, strength, flat } = MARKS[kind];
     sprite(x, y, z, r, r * flat, kind === 'blood' ? turn * 0.1 : turn, kind === 'hole' ? 12 : 11, color, strength, sd);
   }
@@ -216,6 +216,6 @@ function addFloatingDust() {
       x = (x0 + Math.sin(game.time * 0.4 + phase) * 12 + game.time * v * wind + ROOM_W) % ROOM_W,
       r = (0.5 + v * 0.05) * size,
       lit = blink ? Math.max(0, Math.sin(game.time * (0.6 + v * 0.1) + phase * 5)) ** 2 : 1;
-    if (lit > 0.02) sprite(game.cam.x + x, game.cam.y + y, 14, r * stretch, r, 0, 0, color, strength * lit);
+    if (lit > 0.02) sprite(game.cam.x + x, game.cam.top + y, 14, r * stretch, r, 0, 0, color, strength * lit);
   }
 }

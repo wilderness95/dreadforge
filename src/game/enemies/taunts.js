@@ -1,4 +1,4 @@
-// Amivel az ellenfél idegesít: kineveti Koromot, ha eltalálta, és unalmában a rabokat veri.
+// Amivel az ellenfél idegesít: kineveti Koromot, ha eltalálta, és a dolgozó rabokat veri. A láncon térdelőket nem.
 import { SFX } from '../../../content/sounds/effects.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
@@ -6,6 +6,7 @@ import { game } from '../../core/state.js';
 import { speak } from '../speech.js';
 import { inRoom } from '../../world/grid.js';
 import { canGo } from './senses.js';
+import { flog } from '../work.js';
 
 const LAUGH_TIME = 1.15;
 const PITCH = { G: 1, H: 0.72, O: 0.62, J: 0.85, 5: 0.66 };
@@ -23,7 +24,7 @@ export function gloat(e) {
 
 /* ---------- rabverés, őrjárat közben ---------- */
 
-const isVictim = (m) => m.k === 'M' && !m.free && !m.dead && inRoom(m);
+const isVictim = (m) => m.k === 'M' && m.job && !m.free && !m.dead && inRoom(m);
 
 function findVictim(e) {
   const near = game.entities
@@ -68,6 +69,7 @@ export function beatCaptive(e, dt, step) {
   if (beat.t < 0) return 'idle';
   if (before < hitAt && beat.t >= hitAt) {
     victim.fl = 1;
+    flog(victim);
     clip === 'lash' ? SFX.whip() : SFX.thud();
     SFX.groan();
     speak(victim, 'beaten', 0.5);
