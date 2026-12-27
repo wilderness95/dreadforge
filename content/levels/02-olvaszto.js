@@ -29,7 +29,7 @@ export default {
     'A páncélosok nem bújnak el, de lassan töltenek.',
     'Ha a nagy pöröly leáll, mindenki a lépteket figyeli. Szerencséd, hogy sosem áll le.',
     'Ide vetett le, mert elrontottam egy láncszemet. Egyetlenegyet.',
-    'A felvonón a ↑ és a ↓ visz. De fönt minden járat zárva van.',
+    'A felvonón a {up} és a {down} visz. De fönt minden járat zárva van.',
     'Az a hűtővíz. Aki mögé lépett, azt sosem találták meg az őrök.',
     'A mieinket veri, mert lassan hűl a vas. Mintha rajtunk múlna.',
     'Hátulról, Korom! Mindig hátulról!',

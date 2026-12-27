@@ -265,6 +265,24 @@
   }
 }
 
+/* ---------- billentyűk ---------- */
+#ov.long #menu:has(> :nth-child(9)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2.2em;
+  width: min(100%, 46em);
+  font-size: clamp(15px, 2.6vh, 26px);
+}
+#menu > .asking b {
+  color: #fff;
+  animation: ask 0.5s infinite alternate;
+}
+@keyframes ask {
+  to {
+    opacity: 0.35;
+  }
+}
+
 /* ---------- fogáskönyv ---------- */
 #ov.long {
   background: linear-gradient(90deg, #050403f5, #050403e8 70%, #050403a0);

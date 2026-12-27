@@ -5,6 +5,8 @@ import { nextMood } from '../audio/mood.js';
 import { sound } from '../audio/state.js';
 import { applyVolume } from '../audio/volume.js';
 import { DIFFICULTIES } from '../../content/difficulty.js';
+import { isDefault, isFixed, keyName, keyNames, rebind, resetBindings } from '../core/bindings.js';
+import { $ } from '../core/dom.js';
 import { difficulty } from '../core/difficulty.js';
 import { setSetting, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
@@ -19,7 +21,7 @@ import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
 import { mapPage } from './map.js';
 import { bookNote, buildBook } from './feat-book.js';
-import { enterPage } from './menu.js';
+import { enterPage, listen, refreshMenu } from './menu.js';
 import { perkArt } from './perk-art.js';
 import { buildDepth, buildSummary, clock, strengthNote } from './summary.js';
 
@@ -117,7 +119,7 @@ const settingsPage = () => ({
     onOff('Teljes képernyő', isFullscreen, toggleFullscreen),
     toggle('Retró mód', 'retro'),
     toggle('Képremegés', 'shake'),
-    toggle('E jel a tárgyak fölött', 'hints'),
+    toggle('Jel a használható tárgyak fölött', 'hints'),
     slider('Hangerő', 'volume'),
     slider('Zene', 'music'),
     slider('Háttérhangok', 'ambience'),
@@ -129,39 +131,91 @@ const settingsPage = () => ({
   ],
 });
 
-const KEYS = [
-  ['← →', 'futás'],
-  ['Szóköz', 'lövés'],
-  ['F + ← →', 'séta'],
-  ['C', 'lövés hátrafelé'],
-  ['↑', 'ugrás, mászás'],
-  ['V', 'ütés, rúgás'],
-  ['B', 'láncos kampó'],
-  ['↓', 'fedezék, leereszkedés'],
-  ['T', 'fegyverváltás'],
-  ['↓ + ← →', 'gurulás'],
-  ['E', 'használat, beszéd'],
-  ['G', 'guggolás be/ki'],
-  ['Q', 'tárgy használata'],
-  ['Tab', 'térkép'],
-  ['Esc, P', 'szünet'],
-  ['R, 1–5', 'tárgyválasztás'],
-  ['M', 'némítás'],
+// [tettek, mit csinálnak]; aminek nincs tette, az állandó
+const HELP = [
+  ['left right', 'futás'],
+  ['fire', 'lövés'],
+  ['walk +left right', 'séta'],
+  ['back', 'lövés hátrafelé'],
+  ['up', 'ugrás, mászás'],
+  ['melee', 'ütés, rúgás'],
+  ['hook', 'láncos kampó'],
+  ['down', 'fedezék, leereszkedés'],
+  ['gun', 'fegyverváltás'],
+  ['down +left right', 'gurulás'],
+  ['use', 'használat, beszéd'],
+  ['crouch', 'guggolás be/ki'],
+  ['item', 'tárgy használata'],
+  [null, 'térkép', 'Tab'],
+  [null, 'szünet', 'Esc, P'],
+  ['next', 'tárgyválasztás', '1–5'],
+  [null, 'némítás', 'M'],
 ];
+
+const keysOf = (actions, also) =>
+  [actions && actions.replace(/\+/g, '+ ').replace(/[a-z]+/g, (action) => keyName(action)), also].filter(Boolean).join(', ');
 
 const controlsPage = () => ({
   title: 'Irányítás',
   body() {
     const list = document.createElement('dl');
-    for (const [key, what] of hasPad() ? PAD_HELP : KEYS)
+    for (const [key, what] of hasPad() ? PAD_HELP : HELP.map(([actions, what, also]) => [keysOf(actions, also), what]))
       list.append(
         Object.assign(document.createElement('dt'), { textContent: key }),
         Object.assign(document.createElement('dd'), { textContent: what }),
       );
     return list;
   },
-  items: () => [],
+  items: () => [{ label: 'Billentyűk átállítása', run: () => enterPage(bindingsPage()) }],
 });
+
+const ACTIONS = {
+  left: 'Futás balra',
+  right: 'Futás jobbra',
+  up: 'Ugrás, mászás',
+  down: 'Fedezék, leereszkedés',
+  fire: 'Lövés',
+  back: 'Lövés hátrafelé',
+  melee: 'Ütés, rúgás',
+  hook: 'Láncos kampó',
+  crouch: 'Guggolás be/ki',
+  walk: 'Séta',
+  use: 'Használat, beszéd',
+  gun: 'Fegyverváltás',
+  item: 'Tárgy használata',
+  next: 'Tárgyválasztás',
+  cover: 'Csak fedezék',
+};
+
+const ASK = 'Válassz egy sort, és nyomd le hozzá az új billentyűt.';
+
+const bindingsPage = () => ({
+  look: 'long',
+  title: 'Billentyűk',
+  text: ASK,
+  columns: 2,
+  items: () => [
+    ...Object.entries(ACTIONS).map(([action, label]) => ({ label, note: keyNames(action), run: () => askKey(action, label) })),
+    { label: 'Eredeti billentyűk', note: isDefault() ? 'ez van beállítva' : '', run: () => (resetBindings(), refreshMenu()) },
+  ],
+});
+
+// A következő leütés lesz az új billentyű; az Esc meghagyja a régit.
+function askKey(action, label) {
+  const row = document.activeElement,
+    value = row.querySelector('b');
+  row.classList.add('asking');
+  value.textContent = 'nyomj le egyet…';
+  $('op').textContent = `${label}: melyik legyen? Esc: marad a régi.`;
+  listen((e) => {
+    if (e.code !== 'Escape' && isFixed(e.code)) {
+      value.textContent = 'ez foglalt, másikat';
+      return;
+    }
+    if (e.code !== 'Escape') rebind(action, e);
+    refreshMenu();
+  });
+}
 
 export const pausePage = () => ({
   title: 'Szünet',

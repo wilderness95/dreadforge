@@ -1,5 +1,6 @@
 // Életerő, lendület, fegyver, a kiválasztott tárgy, kulcs, és a szövegek a kép alján. Ami ritkán változik, csak akkor látszik,
 // amikor változik: a táska többi tárgya, a kiszabadított és a lelőtt emberek száma.
+import { withKeys } from '../core/bindings.js';
 import { $ } from '../core/dom.js';
 import { ITEMS } from '../../content/items/index.js';
 import { GUNS } from '../../content/items/weapons.js';
@@ -126,7 +127,7 @@ export function drawStreak() {
 }
 
 export function say(t, d = 4) {
-  $('msg').textContent = t;
+  $('msg').textContent = withKeys(t);
   $('msg').hidden = false;
   game.messageTime = d;
 }

@@ -9,7 +9,7 @@ export default {
   // ezt mondják a rabok, a térkép szerinti sorrendben
   captiveLines: [
     'Korom? Azt mondták, kivégeztek! Kiút csak keleten van, a tárnák végén.',
-    'Ha lőnek, nyomd a ↓-t, és lapulj a falhoz! Aztán lőj, amikor töltenek.',
+    'Ha lőnek, nyomd a {down}-t, és lapulj a falhoz! Aztán lőj, amikor töltenek.',
     'Nyolcan alszunk egy priccsen. Aludnánk, ha hagynának.',
     'A hajcsár odaát van. Előbb hallod a korbácsát, mint a lépteit.',
     'Messzire elér a korbácsával. De ha leguggolsz, elsuhan fölötted.',

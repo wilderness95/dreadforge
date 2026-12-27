@@ -68,7 +68,7 @@ export default {
       lines: [
         'Megálltál? Jól tetted. Itt a homok alól jön, ami megöl.',
         'A skorpió páncélja elöl mindent felfog. De lassan fordul: kerülj mögé, vagy várd meg, amíg csap!',
-        'A felvonó a peremre visz. Állj rá, és nyomd a ↑-t.',
+        'A felvonó a peremre visz. Állj rá, és nyomd a {up}-t.',
       ],
       gift: 'potion',
       again: 'Elölről hiába lövöd. Ha csapott, nyitva van a páncélja!',

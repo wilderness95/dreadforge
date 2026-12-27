@@ -54,7 +54,7 @@ function load() {
   openMenu(
     cardPage(() => {
       play();
-      if (run.depth === 1) say('B: láncos kampó. V: ütés, és akit a lánc elszédített, azt elrúgja.', 6);
+      if (run.depth === 1) say('{hook}: láncos kampó. {melee}: ütés, és akit a lánc elszédített, azt elrúgja.', 6);
     }),
   );
   game.mode = 'card';

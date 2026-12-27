@@ -100,7 +100,7 @@ function hint(e) {
   if (hinted || !game.bullets.some((b) => !b.who && Math.abs(b.x - e.x) < 9 && b.y < e.y - 24 && b.y > e.y - 40))
     return;
   hinted = true;
-  say('A lövés elment fölötte. G: guggolás, V: ütés.', 3.5);
+  say('A lövés elment fölötte. {crouch}: guggolás, {melee}: ütés.', 3.5);
 }
 
 function wake(e, dx) {

@@ -10,6 +10,7 @@
 //   leave   ez történik, ha a legalsó lapról visszalépnek
 //   look    CSS-osztály a panelre
 //   row     a sorai egymás mellett állnak: a ← → is lépked köztük
+//   columns ennyi hasábban állnak a sorok: a ← → a szomszédra, a ↑ ↓ az alatta, fölötte lévőre lép
 //   calm    ennyi másodpercig nem választ: harc közben nyíló lapon a még nyomva tartott gomb ne döntsön helyette
 import { startAudio } from '../audio/engine.js';
 import { $ } from '../core/dom.js';
@@ -61,10 +62,15 @@ export function focusMenu() {
   (rows()[at]?.disabled ? rows().find((row) => !row.disabled) : rows()[at])?.focus();
 }
 
+// A következő leütött billentyűt nem a menü kapja, hanem ez (átállítás). Lapváltáskor magától elmúlik.
+let listening = null;
+export const listen = (heard) => (listening = heard);
+
 const rows = () => [...box.children].map((row) => row.querySelector('input') ?? row);
 const focused = () => Math.max(0, rows().indexOf(document.activeElement));
 
 function show() {
+  listening = null;
   const page = pages.at(-1),
     loading = $('ov').classList.contains('loading');
   $('ov').className = page.look ?? '';
@@ -137,8 +143,14 @@ const STEP = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 },
 export function menuKey(e) {
   if (!isMenuOpen()) return false;
   if ($('ov').classList.contains('loading')) return true;
-  if (STEP[e.code]) step(STEP[e.code]);
-  else if (TURN[e.code] && pages.at(-1)?.row) step(TURN[e.code]);
+  if (listening) {
+    e.preventDefault();
+    if (!e.repeat) listening(e);
+    return true;
+  }
+  const { row, columns = 1 } = pages.at(-1) ?? {};
+  if (STEP[e.code]) step(STEP[e.code], columns);
+  else if (TURN[e.code] && (row || columns > 1)) step(TURN[e.code]);
   else if (TURN[e.code]) turn(TURN[e.code]);
   else if (['Escape', 'Backspace', 'KeyP'].includes(e.code)) {
     if (!e.repeat) back();
@@ -147,9 +159,10 @@ export function menuKey(e) {
   return true;
 }
 
-function step(d) {
+function step(d, columns = 1) {
   const all = rows();
   let i = rows().includes(document.activeElement) ? focused() : -d;
+  if (columns > 1) return all[Math.max(0, Math.min(all.length - 1, i + d * columns))].focus();
   do i = (i + d + all.length) % all.length;
   while (all[i].disabled);
   all[i].focus();

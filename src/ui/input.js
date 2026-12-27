@@ -1,5 +1,6 @@
-// Billentyűzet és érintőgombok.
+// Billentyűzet és érintőgombok. Hogy melyik billentyű mit csinál: core/bindings.js
 import { toggleMute } from '../audio/volume.js';
+import { actionOf } from '../core/bindings.js';
 import { $ } from '../core/dom.js';
 import { game } from '../core/state.js';
 import { selectItem, selectSlot } from '../game/inventory.js';
@@ -11,35 +12,6 @@ import { storyKey } from './story.js';
 export const keys = {};
 
 export const taps = {};
-
-const KEYMAP = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  ArrowUp: 'up',
-  KeyW: 'up',
-  ArrowDown: 'down',
-  KeyS: 'down',
-  ShiftLeft: 'cover',
-  ShiftRight: 'cover',
-  KeyF: 'walk',
-  KeyG: 'crouch',
-  Space: 'fire',
-  KeyJ: 'fire',
-  KeyX: 'fire',
-  KeyC: 'back',
-  KeyK: 'back',
-  KeyE: 'use',
-  Enter: 'use',
-  KeyQ: 'item',
-  KeyL: 'item',
-  KeyR: 'next',
-  KeyT: 'gun',
-  KeyV: 'melee',
-  KeyH: 'melee',
-  KeyB: 'hook',
-};
 
 export const press = (k) => {
   if (!keys[k]) taps[k] = 0.14;
@@ -70,7 +42,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') return pause();
   const slot = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
   if (slot && game.mode === 'play') return selectSlot(+slot[1]);
-  const k = KEYMAP[e.code];
+  const k = actionOf(e.code);
   if (k && game.mode === 'play') {
     e.preventDefault();
     if (!e.repeat) press(k);
@@ -78,7 +50,7 @@ addEventListener('keydown', (e) => {
 });
 
 addEventListener('keyup', (e) => {
-  const k = KEYMAP[e.code];
+  const k = actionOf(e.code);
   if (k) release(k);
 });
 addEventListener('blur', () => {

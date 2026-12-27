@@ -84,7 +84,7 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Mi legyen, ha Korom rabot vagy túlélőt lő le                          | `src/game/combat.js`, a párbeszédben: `src/game/talk.js`                                                                           |
 | A találat és a robbanás szabályait                                    | `src/game/combat.js`                                                                                                               |
 | Mi történjen az E gombra                                              | `src/game/interactions.js`                                                                                                         |
-| Billentyűket                                                          | `src/ui/input.js`                                                                                                                  |
+| Billentyűket                                                          | `src/core/bindings.js`                                                                                                             |
 | A kontroller gombjait                                                 | `src/ui/gamepad.js`                                                                                                                |
 | Mi mozogjon a termek mögött, a mélyben                                | a stílus `depths` mezője: `content/themes/`, a mozgásuk: `src/render/scene/depths.js`, a helyük: `src/render/room/depths.js`       |
 | Főnök belépőjét, közelítést, lassítást                                | `src/game/film.js`, a névtábla: `src/ui/film.js`, a mozdulat: az adatlap `boss.entrance` mezője                                    |
@@ -151,7 +151,7 @@ A nagy pályákon az utak visszatérnek: egy kulcs vagy kapcsoló sokszor egy r�
 
 ## Irányítás
 
-A billentyűk a menüben, az **Irányítás** lapon vannak. Ha kontroller van csatlakoztatva, ugyanott annak a gombjai látszanak; a menü is kezelhető vele.
+A billentyűk a menüben, az **Irányítás** lapon vannak, és ugyanott át is állíthatók. A szövegekben `{hook}`, `{melee}`… áll a billentyű helyén, így mindig az látszik, amit a játékos beállított. Ha kontroller van csatlakoztatva, ugyanott annak a gombjai látszanak; a menü is kezelhető vele.
 
 A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van rajta, ahol Korom már járt; ahová még vezet út, azt nyíl jelzi. Rajta maradnak a leláncolt rabok, a zárt ajtók, a kapcsolók, a lámpások és az otthagyott tárgyak.
 
