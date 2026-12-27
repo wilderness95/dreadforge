@@ -22,6 +22,9 @@ const DEFAULTS = {
   wallTint: [1, 1, 1],
   dust: [132, 98, 72],
   windowLight: [150, 70, 52],
+  rays: null,
+  fog: null,
+  wet: null,
 };
 const ROCK = {
   farDark: [0.01, 0.015, 0.021],

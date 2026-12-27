@@ -1,12 +1,13 @@
 // A képkocka rajzolási menetei, sorrendben: árnyék, állókép másolása, modellek, fények, fényfoltok, izzás, utómunka.
 import { THEMES } from '../../content/themes/index.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
-import { clamp, lerp } from '../core/math.js';
+import { clamp, hash, lerp } from '../core/math.js';
 import { FAINT } from '../core/health.js';
 import { game } from '../core/state.js';
 import { focusNow } from '../game/dodge.js';
 import { drawFigure } from './figure.js';
 import { bindTexture, canvas, gl, useProgram } from './gl.js';
+import { wetFloors } from './scene/atmosphere.js';
 import { draws, figures, lights } from './scene/collector.js';
 import { KEY_LIGHT, meshPass, shadowMatrix } from './shadow.js';
 import { drawSprites } from './sprites.js';
@@ -36,8 +37,9 @@ export function passes(room) {
     () => lightPass(room),
     spritePass,
     bloomPass,
+    () => raysPass(room),
     () => {
-      postPass(shake);
+      postPass(shake, room);
       [view.shakeX, view.shakeY] = shake;
     },
   ];
@@ -156,7 +158,26 @@ function bloomPass() {
   }
 }
 
-function postPass([shakeX, shakeY]) {
+// A fénycsóvák az izzás képére kerülnek rá, negyedakkora felbontásban (shaders/rays.js).
+function raysPass(room) {
+  const { rays } = THEMES[game.level.theme];
+  if (!rays) return;
+  const u = useProgram('rays'),
+    { g, h, b } = view.targets;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, b[1].f);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  bindTexture(u.uX, h, 0);
+  bindTexture(u.uG, g.t[1], 1);
+  bindTexture(u.uZ, g.d, 2);
+  gl.uniform3f(u.uSun, 0.5 + 0.9 * (hash(room.rx, room.ry, 77) - 0.5), 1.45, rays.length);
+  gl.uniform1f(u.uTm, game.time % 500);
+  gl.uniform3f(u.uTint, ...rays.color.map((v) => (v / 255) * rays.strength));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.BLEND);
+}
+
+function postPass([shakeX, shakeY], room) {
   const p = game.player,
     w = canvas.width,
     h = canvas.height;
@@ -182,12 +203,18 @@ function postPass([shakeX, shakeY]) {
   gl.uniform3f(u.uZoom, shot.x, 1 - shot.y, 1 / shot.zoom);
   gl.uniform1f(u.uVig, view.vignette * (1 + 0.35 * shot.k));
   gl.uniform1f(u.uRetro, view.retro ? 1 : 0);
+  const { n, wet, wave } = wetFloors(room),
+    { color = [255, 255, 255], strength = 0 } = THEMES[game.level.theme].wet ?? {};
+  gl.uniform4fv(u.uWet, wet);
+  gl.uniform2fv(u.uWave, wave);
+  gl.uniform4f(u.uGloss, ...color.map((v) => v / 255), strength);
   gl.bindVertexArray(view.emptyVao);
   // x, y: hol van a kép a képernyőhöz mérve
   const paint = (lit, glow, x = 0, y = 0) => {
     gl.viewport(Math.round((x + shakeX / ROOM_W) * w), -Math.round((y + shakeY / ROOM_H) * h), w, h);
     bindTexture(u.uX, lit, 0);
     bindTexture(u.uY, glow, 1);
+    gl.uniform1i(u.uWetN, lit === view.targets.h ? n : 0); // a kicsúszó régi képen már nem
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const slide = slideNow();

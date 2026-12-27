@@ -8,6 +8,7 @@ import { bakeSteps } from './bake.js';
 import { autoDecor } from './decor.js';
 import { addDepths, bridgesOver, openingsOf, spoils } from './depths.js';
 import { addFixtures, addFloors, addSoft, findWaterfalls, secretFloors } from './fixtures.js';
+import { findPuddles, floorRuns } from './floors.js';
 import { isInWay, ownProps, placeProp } from './props.js';
 
 export function getRoom(rx, ry) {
@@ -81,10 +82,14 @@ export function planRoom(rx, ry) {
     falls: [], // vízesések
     crystals: [], // a titkos kamrákban
     depths: [], // a hátsó fal mögött mozgó óriások
+    floors: [], // padlódarabok, fölöttük köd
+    puddles: [], // tócsák, jégfoltok: tükröznek (floors.js)
   };
   const own = ownProps(room);
   room.falls = findWaterfalls(room, own, isBare);
   room.secret = secretFloors(room.falls);
+  room.floors = floorRuns(room);
+  room.puddles = isBare ? [] : findPuddles(room);
   const giants = isBare ? [] : addDepths(room, own);
   room.openings = openingsOf([...giants, ...own]);
   room.bridges = bridgesOver(room);

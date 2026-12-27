@@ -40,6 +40,9 @@ export default {
   dust: [92, 96, 62],
   crystal: [110, 255, 170],
   torch: null,
+  rays: { color: [170, 255, 200], strength: 1.0, length: 0.55 },
+  fog: { color: [66, 104, 82], strength: 0.62, height: 24 },
+  wet: { share: 0.34, color: [176, 214, 170], strength: 0.72, drip: 0.6, drop: [150, 210, 150] },
 
   depths: {
     share: 0.6,

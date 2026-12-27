@@ -40,6 +40,8 @@ export default {
   crystal: [255, 150, 80],
   windowLight: [190, 100, 50],
   torch: { prop: 'brazier', every: 7, at: 0 },
+  rays: { color: [255, 176, 104], strength: 1.7, length: 0.6 },
+  fog: { color: [150, 92, 54], strength: 0.24, height: 14 }, // por
 
   depths: {
     share: 0.66,

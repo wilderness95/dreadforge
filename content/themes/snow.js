@@ -37,6 +37,9 @@ export default {
   dust: [206, 218, 236],
   crystal: [130, 205, 255],
   torch: { prop: 'campfire', every: 7, at: 5 },
+  rays: { color: [176, 214, 255], strength: 1.0, length: 0.55 },
+  fog: { color: [104, 122, 150], strength: 0.4, height: 16 }, // hófúvás
+  wet: { share: 0.5, color: [186, 218, 255], strength: 0.72, dryFalls: true }, // jég
 
   depths: {
     share: 0.66,

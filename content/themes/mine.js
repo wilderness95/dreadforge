@@ -19,6 +19,9 @@ export default {
   water: { scenic: 0.5 },
   crystal: [96, 220, 255],
   varied: true,
+  rays: { color: [170, 200, 255], strength: 1.5, length: 0.55 },
+  fog: { color: [58, 66, 80], strength: 0.34, height: 15 },
+  wet: { share: 0.3, color: [190, 214, 240], strength: 0.72, drip: 0.8 },
 
   depths: {
     share: 0.62,

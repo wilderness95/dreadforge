@@ -20,6 +20,9 @@ export default {
   varied: true,
   water: { scenic: 0.15 },
   crystal: [150, 170, 255],
+  rays: { color: [170, 190, 255], strength: 1.5, length: 0.55 },
+  fog: { color: [56, 60, 78], strength: 0.26, height: 13 },
+  wet: { share: 0.62, color: [186, 196, 226], strength: 0.5, drip: 0.15 }, // fényesre koptatott kő
 
   depths: {
     share: 0.62,

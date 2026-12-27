@@ -51,5 +51,7 @@ void main(){float r=dot(q,q);
   float al=smoothstep(-.35,.25,d)*mix(.70,.985,smoothstep(0.,8.,d));al=max(al,pad)*smoothstep(0.,4.,bank)*smoothstep(0.,6.,bed)*c.a;o=vec4(h*al,al);}
  // 11: folt a falon (vér, korom), szakadozott széllel; 12: golyóütötte lyuk, világosabb, lepattogzott peremmel
  else if(k<11.5){float n=fb(vec3(q*2.2,sd)),m=n3(vec3(q*7.,sd+4.)),a=smoothstep(1.,.35,r+(n-.5)*1.7+(m-.5)*.5)*smoothstep(1.,.75,r);o=vec4(c.rgb*a*c.a,a*c.a);}
+ // 13: padlón ülő köd, lassan sodródó foszlányokkal
+ else if(k>12.5){float e=(1.-abs(q.x))*sz.x,y=q.y*.5+.5,n=n3(vec3(wp.x*.021+uTm*.05,wp.y*.05-uTm*.03,sd))*.62+n3(vec3(wp.x*.062-uTm*.09,wp.y*.13,sd+uTm*.07))*.38;float a=smoothstep(.30,.78,n)*smoothstep(0.,.75,y)*smoothstep(1.,.86,y)*smoothstep(0.,26.,e)*c.a;o=vec4(c.rgb*a,a*.72);}
  else{float e=.42+.30*n3(vec3(q*2.4,sd)),d=sqrt(r),a=smoothstep(1.,.8,d/(e+.42)),pit=smoothstep(e+.06,e-.12,d);vec3 h=mix(vec3(.13,.115,.10)*(.7+.7*smoothstep(.6,-.6,q.x+q.y)),c.rgb,pit);a*=c.a*mix(.75,1.,pit);o=vec4(h*a,a);}
 }`;

@@ -23,6 +23,9 @@ export default {
   crystal: [255, 176, 90],
   varied: true,
   windowLight: [190, 92, 40],
+  rays: { color: [255, 150, 80], strength: 1.4, length: 0.5 },
+  fog: { color: [92, 58, 44], strength: 0.3, height: 17 }, // füst
+  wet: { share: 0.24, color: [226, 176, 140], strength: 0.62, dryFalls: true }, // olaj
 
   depths: {
     share: 0.72,
