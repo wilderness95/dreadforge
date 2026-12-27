@@ -8,6 +8,8 @@ import { DIFFICULTIES } from '../../content/difficulty.js';
 import { difficulty } from '../core/difficulty.js';
 import { setSetting, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
+import { PERKS } from '../../content/endless.js';
+import { endlessOver, record, startEndless } from '../game/endless.js';
 import { respawn } from '../game/player.js';
 import { gradeOf } from '../game/grade.js';
 import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
@@ -35,6 +37,11 @@ export const titlePage = () => ({
     canContinue() && { id: 'cont', label: 'Folytatás', note: LEVELS[savedLevel()]?.name, run: continueGame },
     { id: 'go', label: 'Új játék', run: () => enterPage(difficultyPage()) },
     { label: 'Pályák', run: () => enterPage(levelsPage()) },
+    !trial && {
+      label: 'Végtelen Akna',
+      note: record() ? `rekord: ${record().depth}. mélység` : 'új',
+      run: startEndless,
+    },
     ...COMMON,
   ],
 });
@@ -129,7 +136,8 @@ const KEYS = [
   ['F + ← →', 'séta'],
   ['C', 'lövés hátrafelé'],
   ['↑', 'ugrás, mászás'],
-  ['V', 'ütés'],
+  ['V', 'ütés, rúgás'],
+  ['B', 'láncos kampó'],
   ['↓', 'fedezék, leereszkedés'],
   ['T', 'fegyverváltás'],
   ['↓ + ← →', 'gurulás'],
@@ -159,6 +167,10 @@ const controlsPage = () => ({
 export const pausePage = () => ({
   title: 'Szünet',
   text() {
+    if (game.endless) {
+      const names = game.endless.perks.map((id) => PERKS.find((p) => p.id === id).name);
+      return `${game.level.name}${names.length ? '\nKépességek: ' + names.join(', ') + '.' : ''}`;
+    }
     const captives = game.entities.filter((e) => e.k === 'M'),
       secrets = game.entities.filter((e) => e.secret);
     const todo = openTasks().length ? `\nMég hiányzik: ${missingText()}.` : '';
@@ -168,14 +180,15 @@ export const pausePage = () => ({
   items: () => [
     { id: 'go', label: 'Folytatás', run: play },
     { label: 'Térkép', note: 'Tab', run: () => enterPage(mapPage()) },
-    {
+    !game.endless && {
       label: 'Vissza a lámpáshoz',
       run() {
         play();
         respawn();
       },
     },
-    { label: 'Pálya elölről', run: () => (trial ? beginTrial() : startFrom(game.levelIndex)) },
+    game.endless && { label: 'Menet feladása', run: endlessOver },
+    !game.endless && { label: 'Pálya elölről', run: () => (trial ? beginTrial() : startFrom(game.levelIndex)) },
     ...COMMON,
     !trial && { label: 'Főmenü', run: toTitle },
   ],
@@ -187,6 +200,37 @@ export const cardPage = (start) => ({
   items: () => [{ id: 'go', label: 'Indulás', run: start }],
 });
 
+// Végtelen Akna: két mélység között.
+export const perkPage = (depth, perks, choose) => ({
+  title: `${depth}. mélység: kész`,
+  text: 'Válassz egy képességet, mielőtt lejjebb mész.',
+  calm: 0.6,
+  wide: true,
+  items: () => perks.map(({ id, name, note }) => ({ label: name, note, run: () => choose(id) })),
+});
+
+export const overPage = (result, best) => ({
+  title: 'Elnyelt az akna',
+  calm: 0.6,
+  text: [
+    `Mélység: ${result.depth}`,
+    `Kiszabadítva: ${result.saved}`,
+    `Leterítve: ${result.kills}`,
+    `Leghosszabb lendület: ×${result.streak}`,
+    `Pontszám: ${result.score}`,
+    result.isRecord
+      ? 'Új rekord!'
+      : best?.score && `A rekord ${best.score} pont: még ${best.score - result.score + 1} kell hozzá.`,
+  ]
+    .filter(Boolean)
+    .join('\n'),
+  leave: toTitle,
+  items: () => [
+    { id: 'go', label: 'Még egy menet', run: startEndless },
+    { label: 'Főmenü', run: toTitle },
+  ],
+});
+
 // Egy pálya végén: result a mostani eredmény, best az eddigi legjobb.
 export const summaryPage = (result, best, goOn) => ({
   title: game.level.name,
@@ -195,7 +239,11 @@ export const summaryPage = (result, best, goOn) => ({
   leave: goOn,
   items: () => [
     { id: 'go', label: 'Tovább', run: goOn },
-    { label: 'Pálya elölről', run: () => startFrom(game.levelIndex) },
+    // ha van még mit javítani, ezt mondja is
+    {
+      label: result.score < 90 ? 'Még egyszer, jobb éremért' : 'Még egyszer, jobb időért',
+      run: () => startFrom(game.levelIndex),
+    },
   ],
 });
 

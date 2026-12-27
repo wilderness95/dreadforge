@@ -35,4 +35,10 @@ void main(){vec4 a=texture(g0,uv),b=texture(g1,uv),e=texture(g2,uv);float z=Z(uv
  if(rim>.2){float f=1.-max(N.z,0.);c+=uRim*pow(f,2.6)*(.35+.65*max(-N.y,0.)+.3*abs(N.x))*rim*(al*2.2+.035);}
  float dust=smoothstep(-14.,-46.,z);c=mix(c,c*.72+uA0*.012,dust);
  // uBack: a hátsó fal és a díszek sötétítése, fakítása, hogy a szereplők elváljanak tőle; akinek peremfénye van, az nem sötétül, hanem kicsit világosabb
- float far=smoothstep(.5,-7.,z)*(1.-smoothstep(.05,.25,rim));c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),far*(1.-uBack)*.6);c*=mix(1.,uBack,far)*(1.+.28*smoothstep(.05,.25,rim));o=vec4(c+e.rgb*2.2,1);}`;
+ float far=smoothstep(.5,-7.,z)*(1.-smoothstep(.05,.25,rim));c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),far*(1.-uBack)*.6);c*=mix(1.,uBack,far)*(1.+.28*smoothstep(.05,.25,rim));
+ // körvonal: a szereplő (peremfény .75 fölött) mögött a háttér elsötétül, a saját széle pedig kivilágosodik
+ float man=step(.75,rim),halo=0.,edge=0.;
+ for(int i=0;i<8*uOne;i++){float t=float(i)*.785;vec2 at=uv+vec2(cos(t),sin(t))*1.15/vec2(384.,216.);float na=textureLod(g1,at,0.).a,nz=Z(at);
+  float other=step(.75,(na-.5*step(.48,na))/.4)*step(na,.98);halo=max(halo,other*step(z+1.5,nz));edge+=(1.-other)*step(nz+1.5,z)*(sin(t)>-.1?.16:.02);}
+ c*=1.-.34*halo*(1.-man);c+=(uRim*.1+vec3(.005,.004,.003))*min(edge,1.)*man;
+ o=vec4(c+e.rgb*2.2,1);}`;

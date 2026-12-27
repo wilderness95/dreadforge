@@ -1,5 +1,4 @@
 // A világ egy lépése (1/60 másodperc).
-import { RUN_GAIT } from '../../content/animations/gaits.js';
 import { ITEMS, PICKUPS } from '../../content/items/index.js';
 import { SEAL } from '../../content/levels/breakables.js';
 import { SFX } from '../../content/sounds/effects.js';
@@ -10,11 +9,15 @@ import { $ } from '../core/dom.js';
 import { FAINT } from '../core/health.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
+import { noticeGong } from './alarm.js';
 import { noticeBridge, updateBeam, updateEye, updateSwitch, updateTimer } from './beams.js';
 import { eatRation, isBreakable, updateBreakable } from './breakables.js';
 import { updateBombs, updateBullets } from './bullets.js';
+import { hitEnemy } from './combat.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
+import { GO, updateFreed } from './escape.js';
+import { updateRevolt } from './revolt.js';
 import { isGunPickup, pickUpGun } from './guns.js';
 import { pickUp } from './inventory.js';
 import { noteLamp, tickRun } from './journal.js';
@@ -22,15 +25,15 @@ import { pickUpKey } from './keys.js';
 import { noticeFall } from './passage.js';
 import { updatePlayer } from './player.js';
 import { storeLamp } from './save.js';
+import { tickStreak } from './streak.js';
 import { updateSurvivor } from './survivors.js';
 import { tasks } from './tasks.js';
-import { hud, say } from '../ui/hud.js';
+import { updateWorker } from './work.js';
+import { drawStreak, hud, say } from '../ui/hud.js';
 import { keys, taps } from '../ui/input.js';
 import { saveBeams } from '../world/beam-state.js';
 import { setCam } from '../world/camera.js';
 import { inRoom, liftAt, solidP } from '../world/grid.js';
-
-const captive = CHARACTERS.M;
 
 // a felvonó sebessége (képpont másodpercenként): Korommal, Korommal hosszú úton, illetve üresen, amikor hívják
 const LIFT = { ride: 52, far: 95, call: 150 };
@@ -48,6 +51,8 @@ export function updateGame(dt) {
   game.time += dt;
   game.stats.t += dt;
   tickRun(dt);
+  tickStreak(dt);
+  drawStreak();
   for (const k in taps) taps[k] -= dt;
   if (game.messageTime > 0 && (game.messageTime -= dt) <= 0) $('msg').hidden = true;
   game.shake = Math.max(0, game.shake - dt);
@@ -100,6 +105,7 @@ export function updateGame(dt) {
     else if (e.k === 'eye') updateEye(e, dt);
     if (!inRoom(e)) continue;
     if (e.k === 'S') e.near &&= Math.abs(e.x - game.player.x) < 26;
+    if (e.k === 'Q') noticeGong(e);
     if (e.k === 'bridge') noticeBridge(e);
     else if (e.k === 'switch') updateSwitch(e, dt);
     else if (e.k === 'fall') noticeFall(e, dt);
@@ -109,14 +115,8 @@ export function updateGame(dt) {
     }
     if (isFoe(e.k)) updateEnemy(e, dt);
     else if (e.k === 'N') updateSurvivor(e, dt);
-    else if (e.k === 'M') {
-      if (e.free || e.dead) e.t += dt;
-      if (e.free && e.t > 0.85) {
-        e.ph += (dt * captive.movement.run) / RUN_GAIT.c;
-        e.dir = 1;
-      } else if (!e.dead && !e.free) e.dir = Math.sign(game.player.x - e.x) || 1;
-      anim(e, e.dead ? 'slain' : e.free ? (e.t > 0.85 ? 'run' : 'freed') : 'bound', dt);
-    } else if (
+    else if (e.k === 'M') updateCaptive(e, dt);
+    else if (
       Math.abs(e.x - game.player.x) < 13 &&
       Math.abs(e.y - game.player.y) < 8 &&
       !e.done &&
@@ -164,6 +164,26 @@ function takeSeal(e) {
   hud();
   const { done, total } = tasks().find(({ name }) => name === 'Pecsét');
   say(done < total ? `Pecsét: ${done}/${total}.` : 'Megvan az összes pecsét!', 3);
+}
+
+// amit a felkelő eltalált
+function revolted(e, hit) {
+  if (hit?.k === 'W') say('A fal leomlott: megnyílt egy rövidebb út.', 3.5);
+  else if (hit) {
+    hitEnemy(hit, Infinity, e.dir, 'bomb'); // ettől nem véd se pajzs, se fedezék
+    say('Olvadt vas zúdult a hajcsárra.', 3.5);
+  }
+}
+
+function updateCaptive(e, dt) {
+  if (e.free || e.dead) e.t += dt;
+  if (e.dead) return anim(e, e.job ? 'fallen' : 'slain', dt);
+  // a felkelő: a falbontó előbb feltápászkodik, az öntő rögtön nekiindul
+  if (e.free && e.revolt && (e.revolt.foe || e.t >= GO)) return revolted(e, updateRevolt(e, dt));
+  if (e.free) return updateFreed(e, dt);
+  if (e.job) return updateWorker(e, dt);
+  e.dir = Math.sign(game.player.x - e.x) || 1;
+  anim(e, 'bound', dt);
 }
 
 // Aki alig él, annak hallani a szívét; minél kevesebb van hátra, annál szaporább.

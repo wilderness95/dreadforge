@@ -229,6 +229,20 @@ export const SFX = {
     tone('sine', 150, 40, 0.18, 0.8);
     setTimeout(() => tone('sawtooth', 170, 92, 0.22, 0.09), 70);
   },
+  // a lendület hangja: minden taggal egy lépéssel magasabban
+  combo(n) {
+    const f = 520 * 2 ** (Math.min(n, 12) / 12);
+    tone('triangle', f, f, 0.09, 0.14);
+    setTimeout(() => tone('triangle', f * 1.5, f * 1.5, 0.14, 0.12), 70);
+  },
+  // a riadógong: mély ütés, hosszan zengő, elhangolt felhangokkal
+  gong() {
+    hiss(0.12, 0.8, 900);
+    tone('sine', 92, 86, 2.4, 0.7);
+    tone('triangle', 233, 226, 1.8, 0.3);
+    tone('sine', 367, 355, 1.4, 0.18);
+    setTimeout(() => tone('triangle', 196, 190, 1.6, 0.22), 340);
+  },
   // kő morajlik a falban, aztán a csapás
   rumble() {
     hiss(0.65, 0.7, 300);
@@ -246,6 +260,33 @@ export const SFX = {
       tone('sawtooth', f, f * 0.97, 2.6, v, 0.5);
     tone('sine', 88, 25, 1.6, 0.9, 0.55);
     hiss(0.9, 0.5, 420, 'lowpass', 0.55);
+  },
+  // a dolgozó rabok csapásai: halkak, mert egyszerre többen is dolgoznak
+  pickHit() {
+    tone('triangle', rnd(1500, 1900), 880, 0.07, 0.045);
+    hiss(0.05, 0.1, 3200, 'bandpass');
+  },
+  stoneHit() {
+    tone('sine', rnd(130, 160), 60, 0.1, 0.14);
+    hiss(0.09, 0.16, 1400);
+  },
+  chopHit() {
+    tone('triangle', rnd(200, 250), 90, 0.08, 0.13);
+    hiss(0.04, 0.09, 1900);
+  },
+  anvilHit() {
+    const f = rnd(1150, 1250);
+    tone('sine', f, f * 0.98, 0.32, 0.035);
+    tone('sine', f * 1.51, f * 1.48, 0.2, 0.02);
+    hiss(0.03, 0.09, 4200, 'highpass');
+  },
+  digHit() {
+    hiss(0.13, 0.13, 900);
+    tone('sine', 110, 70, 0.08, 0.07);
+  },
+  pourHiss() {
+    hiss(1.3, 0.07, 3800, 'highpass');
+    hiss(1.1, 0.05, 700);
   },
   slam() {
     hiss(0.4, 1, 700);

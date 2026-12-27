@@ -63,7 +63,7 @@ export function placeElement(level, sign, c, r, line) {
   }
   // a rab mondata szöveg, a túlélő leírása objektum
   const words = line ?? level.lines[c + ',' + r];
-  if (sign === 'M') list.push([c, r, sign, typeof words === 'string' ? words : '']);
+  if ('Mm'.includes(sign)) list.push([c, r, sign, typeof words === 'string' ? words : '']);
   else if (sign === 'N') list.push([c, r, sign, typeof words === 'object' ? words : NEW_SURVIVOR]);
   else list.push([c, r, sign]);
   return setCells(level, list);

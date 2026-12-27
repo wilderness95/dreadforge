@@ -1,10 +1,12 @@
 // A szereplők a képkockán: Korom, ellenfelek, vakféreg, rabok, és a címlap nagy figurája.
 import { anim } from '../../animation/animator.js';
+import { JOBS } from '../../../content/levels/jobs.js';
 import { pack, plant } from '../../animation/rig.js';
 import { CHARACTERS, isSoldier } from '../../core/characters.js';
 import { clamp, hash, lerp, rnd, smooth } from '../../core/math.js';
-import { placeModel, transform, vAdd } from '../../core/matrix.js';
+import { mulMat, placeModel, transform, vAdd } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
+import { escapeOf } from '../../game/escape.js';
 import { THEMES } from '../../../content/themes/index.js';
 import { inRoom } from '../../world/grid.js';
 import { prepareFigure } from '../figure.js';
@@ -60,7 +62,7 @@ function addPlayer() {
 function addTitleHero() {
   anim(titleHero, 'idle', 1 / 60);
   const X = game.cam.x + 304,
-    Y = game.cam.y + 204;
+    Y = game.cam.top + 204;
   addFigure(prepareFigure('hero', titleHero, X, Y, { s: 4.52, rim: 1.15, yaw: 0.84, tint: [0.68, 0.68, 0.78] }));
   addLight(X + 55, Y - 174, 155, [255, 166, 109], 2.35, 58);
   addLight(X - 78, Y - 134, 175, [112, 162, 235], 2.15, 22);
@@ -72,12 +74,16 @@ function addEnemy(e) {
   const { x, y } = e;
   const dead = e.st === 'dead';
   if (dead && e.t > 6) return;
+  // akit leforráztak: még izzik rajta a vas, a bőre megfeketedett
+  const scalded = e.scald !== undefined,
+    burn = scalded ? clamp(1 - (game.time - e.scald) / 3, 0, 1) : 0;
+  if (burn) addLight(x, y - 16, 54, [255, 130, 40], 1.3 * burn, 14);
   const cv2 = e.st === 'cov',
     f = prepareFigure(e.k, e, x, y - (cv2 ? 1 : 0), {
-      tint: cv2 ? [0.35, 0.35, 0.4] : [1, 1, 1],
+      tint: scalded ? [0.55, 0.42, 0.36] : cv2 ? [0.35, 0.35, 0.4] : [1, 1, 1],
       rim: cv2 ? 0.15 : 1,
-      alpha: dead ? clamp(6 - e.t, 0, 1) : e.st === 'leave' ? clamp(e.t - 0.25, 0, 1) : 1,
-      glow: e.w > 0 ? [0.5, 0.16, 0.08] : [0, 0, 0],
+      alpha: e.born && game.time - e.born < 0.8 ? (game.time - e.born) / 0.8 : dead ? clamp(6 - e.t, 0, 1) : e.st === 'leave' ? clamp(e.t - 0.25, 0, 1) : 1,
+      glow: burn ? [0.2 * burn * burn, 0.05 * burn * burn, 0] : e.w > 0 ? [0.5, 0.16, 0.08] : [0, 0, 0],
       sd: x % 50,
     });
   addFigure(f);
@@ -397,29 +403,121 @@ function addWorm(e) {
   }
 }
 
+const WORK_YAW = 0.42; // a munkás kicsit oldalról látszik, hogy a mozdulata kiolvasható legyen
+
 export function addCaptive(e) {
-  const { model, movement } = CHARACTERS.M;
-  const { x, y } = e;
-  if (e.free && e.t > 2.9) return;
-  const wk = e.free && e.t > 0.85,
-    mx = x + (wk ? (e.t - 0.85) * movement.run : 0),
-    bo = !e.free,
-    yw = bo ? model.yaw : lerp(model.yaw, 0.35, smooth(e.t / 0.6));
-  e.grab = bo ? [0, 34.4] : 0;
-  if (e.free) e.dir = 1;
-  e.fs = e.fs ?? 1;
-  const f = prepareFigure('M', e, mx, y, { yaw: yw, alpha: e.free ? clamp((2.9 - e.t) * 1.4, 0, 1) : 1, sd: x });
+  const { model } = CHARACTERS.M,
+    { x, y } = e,
+    job = JOBS[e.job];
+  if (job) addWorkplace(e, job);
+  const way = e.free ? escapeOf(e) : null;
+  if (way?.done) return;
+  const hangs = !e.free && !job,
+    z = way?.z ?? 0,
+    mx = x + (way?.dx ?? 0),
+    shade = clamp(1 + z / 21, 0.1, 1),
+    alpha = way?.alpha ?? 1;
+  let yaw = job ? WORK_YAW : model.yaw;
+  if (way) {
+    yaw = lerp(yaw, job ? WORK_YAW : 0.5, smooth(e.t / 0.6));
+    if (way.go) yaw = lerp(0.4, -Math.PI / 2, -way.turn); // hátat fordít, és elmegy a sötétbe
+  }
+  e.grab = hangs ? [0, 34.4] : 0;
+  e.fs = e.fs ?? e.dir ?? 1;
+  const f = prepareFigure('M', e, mx, y, {
+    yaw,
+    z,
+    alpha,
+    tint: [shade, shade, shade],
+    rim: shade,
+    tool: e.dead || (e.free && !e.revolt?.armed) ? null : job?.tool,
+    sd: x,
+  });
   addFigure(f);
-  addLight(x - 6, y - 50, 58, [170, 180, 205], 1.5, 30);
-  if (bo)
+  addLight(mx - 6, y - 50, 58, [170, 180, 205], 1.5 * alpha * shade, 30);
+  if (hangs)
     for (const w of [f.P3.hand, f.P3.hand2]) {
       const q = f.wp(w);
       addDraw(() => drawChain(q[0], y - 49, q[1] - y + 48, q[2]));
     }
-  else
+  else if (!job)
     for (const d of [-4, 5])
       addDraw(() => drawChain(x + d, y - 49, 13, -3, Math.sin(e.t * 7) * 4 * Math.max(0, 1 - e.t / 2.4)));
+  if (job?.pour && !e.free && !e.dead && !(e.ouch > 0)) addPour(e, job, f);
+  if (e.revolt?.foe && !e.dead) addMolten(e.revolt, f);
   if (e.dead) sprite(x, y - 0.3, 6, Math.min(18, e.t * 8), 1.5, 0, 1, [42, 5, 4], 1, x);
+}
+
+// A felkelő öntő vasa: előbb a kanálban izzik, aztán ívben repül a hajcsárra.
+function addMolten({ flight, span, from, to }, f) {
+  if (flight === undefined) {
+    const [x, y, z] = transform(mulMat(f.W, f.P3.gun), [15.6, 0, 0]);
+    sprite(x, y - 1.2, z + 3, 3.6, 2.4, 0, 0, [255, 176, 64], 0.9);
+    return addLight(x, y - 4, 46, [255, 140, 50], 1.5, 14);
+  }
+  if (flight >= span) return;
+  const at = (k) => [lerp(from[0], to[0], k), lerp(from[1], to[1], k) - Math.sin(Math.PI * k) * 10];
+  for (let i = 0; i < 8; i++) {
+    const [x, y] = at(Math.max(0, flight - i * 0.018) / span);
+    sprite(x, y, 8, 5 - i * 0.5, 3.8 - i * 0.38, 0, 0, [255, 190 - i * 14, 62], 0.95 - i * 0.08);
+  }
+  const [x, y] = at(flight / span);
+  addLight(x, y, 62, [255, 140, 50], 2.2, 16);
+}
+
+// A dolgozó rab helye: a munkadarab, a bokáját tartó lánc, és ha már nem dolgozik, a földre ejtett szerszám.
+function addWorkplace(e, job) {
+  const { x, y, side: dir } = e.post;
+  for (const [name, dx, up, z, s] of job.pieces)
+    addModel(name, placeModel(x + dir * dx, y - up + 0.3, z, { s, yaw: dir > 0 ? 0 : Math.PI }), { sd: e.x0 });
+  addLight(x + dir * 14, y - 32, 56, [255, 188, 128], 1.1, 24); // hogy a sötét sarokban is látsszon, mit csinál
+  if (job.glow) {
+    const [dx, up, r] = job.glow,
+      flicker = 0.85 + 0.15 * Math.sin(game.time * 11 + e.x0) * Math.sin(game.time * 4.3);
+    addLight(x + dir * dx, y - up, r, [255, 128, 44], 1.7 * flicker, 14);
+    sprite(x + dir * dx, y - up + 3, 6, 9, 3.4, 0, 0, [255, 132, 44], 0.3 * flicker);
+  }
+  // a lánc a padlóba vert karóhoz
+  addDraw(() => drawFloorChain(x - dir * 17, y - 0.9, dir, e.free ? 8 : 13));
+  if ((!e.free && !e.dead) || e.revolt?.armed) return;
+  // a szerszám ott esik le, ahol utoljára a kezében volt
+  const at = e.toolAt,
+    side = at?.dir ?? dir,
+    fall = clamp((at ? game.time - at.t : e.t) / 0.34, 0, 1);
+  addModel(
+    job.tool,
+    placeModel((at?.x ?? x) + side * (5 + 4 * fall), lerp(y - 20, y - 1.4, fall * fall), 7, {
+      yaw: side > 0 ? 0 : Math.PI,
+      roll: side * 0.7 * (1 - fall),
+      pitch: (Math.PI / 2) * fall,
+    }),
+    { sd: e.x0 },
+  );
+}
+
+function drawFloorChain(x, y, dir, length) {
+  drawModel('link', placeModel(x, y - 1.6, 3, { s: 1.3 }), { sd: 9 });
+  for (let i = 0, n = 0; i < length; i += 2.5, n++)
+    drawModel('link', placeModel(x + dir * (i + 1.4), y, 3, { roll: Math.PI / 2, pitch: n & 1 ? 1.4 : 0.2 }), {
+      sd: n,
+    });
+}
+
+// az öntőkanálból a formába csorgó vas
+function addPour(e, job, f) {
+  const [from, to] = job.pour,
+    now = (e.clock ?? 0) % job.period;
+  if (now < from || now > to) return;
+  const flow = smooth((now - from) / 0.18) * (1 - smooth((now - to + 0.2) / 0.2)),
+    [x, y, z] = transform(mulMat(f.W, f.P3.gun), [18.4, -0.4, 0]),
+    floor = e.y - 4;
+  for (let i = 0; i < 9; i++) {
+    const k = i / 8,
+      wobble = Math.sin(game.time * 31 + i * 1.7) * 0.25;
+    sprite(x + e.dir * 2.4 * k + wobble, lerp(y, floor, k * k), z + 1, 1.1 * flow, 2.2, 0, 0, [255, 168, 56], 0.95);
+  }
+  sprite(x + e.dir * 2.4, floor, z + 2, 5 * flow, 2.4, 0, 0, [255, 196, 96], 0.7);
+  addLight(x, (y + floor) / 2, 46, [255, 140, 50], 1.6 * flow, 14);
 }
 
 export function drawChain(x, y, l, z, sw = 0) {

@@ -76,7 +76,15 @@ export const ELEMENTS = [
       h: 2,
       on: 'floor',
       fields: ['captiveLine'],
-      hint: 'Kiszabadítható. Van egy mondata. Az őrök golyója is megöli.',
+      hint: 'Láncon térdel. Kiszabadítható, van egy mondata. Az őrök golyója is megöli.',
+    },
+    {
+      sign: 'm',
+      name: 'Dolgozó rab',
+      h: 2,
+      on: 'floor',
+      fields: ['captiveLine'],
+      hint: 'A pálya stílusa szerint fejt, követ tör, önt, kovácsol, ás vagy fát hasít. A hajcsár veri. Kiszabadítható.',
     },
     {
       sign: 'N',
@@ -89,7 +97,8 @@ export const ELEMENTS = [
     { sign: 'G', name: 'Őr', h: 2, on: 'floor', hint: 'Fedezékbe húzódik, onnan lő.' },
     { sign: 'H', name: 'Páncélos', h: 2, on: 'floor', hint: 'Sokat bír, sorozatot lő.' },
     { sign: 'C', name: 'Vakféreg', on: 'floor', hint: 'Lépésre ébred, és harap.' },
-    { sign: 'J', name: 'Hajcsár', h: 2, on: 'floor', hint: 'Korbáccsal jár, a közeli rabokat veri.' },
+    { sign: 'Q', name: 'Riadógong', h: 2, on: 'floor', hint: 'Aki meglát, odafut és megkongatja. Puskatussal leverhető.' },
+    { sign: 'J', name: 'Hajcsár', h: 2, on: 'floor', hint: 'Korbáccsal jár, a közeli dolgozó rabokat veri.' },
     { sign: 'Y', name: 'Véreb', h: 2, on: 'floor', hint: 'Gyors és alacsony. Hosszú, sík padlóra való.' },
     {
       sign: 'F',

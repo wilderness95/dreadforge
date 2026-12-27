@@ -79,6 +79,6 @@ export function filmNow() {
     k,
     zoom: 1 + (zoom - 1) * k,
     x: who.x - game.cam.x,
-    y: who.y - game.cam.y - (CHARACTERS[who.k]?.body.hitHeight ?? 40) * 0.6,
+    y: who.y - game.cam.top - (CHARACTERS[who.k]?.body.hitHeight ?? 40) * 0.6,
   };
 }

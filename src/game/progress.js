@@ -4,13 +4,14 @@ import { anim } from '../animation/animator.js';
 import { isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { game } from '../core/state.js';
+import { settleRevolts } from './revolt.js';
 import { hangLoad } from '../world/loads.js';
 import { mapSum } from '../world/map-sum.js';
 import { newPlayer } from '../world/spawn.js';
 import { applyBeams, isBeam, restoreBeams, saveBeams } from '../world/beam-state.js';
 
 // Amit egy szereplőről, tárgyról meg kell jegyezni, ha már nem olyan, mint a pálya kezdetén.
-const KEPT = ['done', 'free', 'dead', 'closed', 'met', 'gift', 'gave', 'greeted', 'found', 'hinted', 'seen', 'i'];
+const KEPT = ['done', 'free', 'dead', 'closed', 'met', 'gift', 'gave', 'greeted', 'found', 'hinted', 'seen', 'i', 'rung', 'cut', 'vigil'];
 const LONG_AGO = 99; // másodperc: ami meghalt vagy elszaladt, az rég történt
 
 // Ugyanaz a pálya-e még: ha a térképet közben átírták, a régi fénykép nem illik rá.
@@ -54,6 +55,7 @@ export function applyProgress(progress) {
   for (const { k, x, y, loot } of progress.drops)
     game.entities.push({ k, x, y, t: 0, ph: 0, x0: 0, ...(loot ? { loot } : { dropped: true }) });
   game.entities.filter((e) => e.k === LOAD).forEach(hangLoad); // ami leszakadt, az lent hever
+  settleRevolts();
   Object.assign(game.keys, progress.keys);
   game.seen = new Set(progress.seen);
   restoreBeams(progress.beams);

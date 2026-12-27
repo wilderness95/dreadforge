@@ -2,6 +2,7 @@
 import { SFX } from '../../content/sounds/effects.js';
 import { nextStrength, rescued } from '../core/health.js';
 import { gradeOf } from '../game/grade.js';
+import { GRADES } from '../../content/rewards.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 export const clock = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
@@ -31,9 +32,11 @@ export function buildSummary(result, best) {
   return box;
 }
 
-function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed }, best) {
+function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed, streak, score }, best) {
   const isRecord = best && t < best.t;
   return [
+    ['Pontszám', `${score} / 100`, best && score > best.score ? 'új csúcs' : goalOf(score)],
+    streak > 1 && ['Lendület', `×${streak}`, best && streak > (best.streak ?? 0) ? 'új csúcs' : ''],
     [
       'Kiszabadítva',
       `${saved} / ${total}`,
@@ -48,6 +51,12 @@ function rowsOf({ saved, total, secrets, secretsTotal, t, deaths, killed }, best
     killed && ['Általad halt meg', `${killed} ember`],
     ['Idő', clock(t), isRecord ? 'új csúcs' : best ? `a legjobb: ${clock(best.t)}` : ''],
   ].filter(Boolean);
+}
+
+// mennyi hiányzik a következő éremig
+export function goalOf(score) {
+  const above = [...GRADES].reverse().find(({ from }) => from > score);
+  return above ? `még ${above.from - score} pont: ${above.name}` : 'ennél nincs feljebb';
 }
 
 // amivel a következő pályán számolhat

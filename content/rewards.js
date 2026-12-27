@@ -3,6 +3,18 @@
 // Ennyi kiszabadított ember után (az egész történetben összeszámolva) nő eggyel a legnagyobb életereje.
 export const STRENGTH = [15, 35, 60, 90];
 
+// A lendület (src/game/streak.js): window másodpercen belül kell a következő tett, különben elvész. rewards: a sorozat
+// hányadik tagjánál melyik tárgy jár; azon túl minden every-edik egy életerőt ad vissza. popup: eddig látszik egy felirat
+export const STREAK = {
+  window: 8,
+  popup: 1.4,
+  every: 3,
+  rewards: [
+    { at: 3, kind: 'bomb' },
+    { at: 5, kind: 'potion' },
+  ],
+};
+
 // Miből áll össze egy pálya pontszáma (legfeljebb 100).
 export const POINTS = {
   captives: 60, // ha mindenkit kihozott; ha csak a felét, a fele jár

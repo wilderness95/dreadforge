@@ -13,7 +13,7 @@ export function resetScene() {
 
 // x, y: hely a pályán, r: sugár, c: szín 0–255, a: erősség, z: mélység (a néző felé nő)
 export const addLight = (x, y, r, c = [255, 150, 72], a = 1, z = 10) =>
-  lights.push([x - game.cam.x, y - game.cam.y, z, r * 1.45, (c[0] / 255) * a, (c[1] / 255) * a, (c[2] / 255) * a]);
+  lights.push([x - game.cam.x, y - game.cam.top, z, r * 1.45, (c[0] / 255) * a, (c[1] / 255) * a, (c[2] / 255) * a]);
 
 export const addDraw = (draw) => draws.push(draw);
 export const addModel = (name, matrix, options) => draws.push(() => drawModel(name, matrix, options));

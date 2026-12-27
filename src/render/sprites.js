@@ -25,7 +25,7 @@ export const sprite = (x, y, z, w, h, rot, k, c, a = 1, sd = 0) => {
 export function drawSprites() {
   if (!view.spriteCount) return;
   const u = useProgram('spr');
-  gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.y + view.shakeY);
+  gl.uniform2f(u.uC, game.cam.x + view.shakeX, game.cam.top + view.shakeY);
   gl.uniform1f(u.uTm, game.time % 1000);
   gl.bindVertexArray(view.spriteVao);
   gl.bindBuffer(gl.ARRAY_BUFFER, view.spriteBuffer);

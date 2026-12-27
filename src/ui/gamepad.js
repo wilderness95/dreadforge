@@ -48,7 +48,8 @@ export const PAD_HELP = [
   ['bal kar félig', 'séta'],
   ['jobb kar', 'lövés előre, hátra'],
   ['A', 'ugrás, mászás'],
-  ['R3', 'ütés'],
+  ['R3', 'ütés, rúgás'],
+  ['jobb kar föl', 'láncos kampó'],
   ['LT', 'fedezék'],
   ['RB', 'fegyverváltás'],
   ['LT + bal kar', 'gurulás'],
@@ -123,6 +124,7 @@ function steerPlayer(pad, now, isNew) {
   for (const [name, buttons] of Object.entries(PLAY))
     set(name, buttons.some((button) => now.has(button)) || (name === 'fire' && aims === game.player.dir));
   set('back', aims === -game.player.dir);
+  set('hook', (pad.axes[3] ?? 0) < -0.7); // jobb kar fölfelé
   set('walk', Math.abs(x) > TILT && Math.abs(x) < RUN);
 }
 

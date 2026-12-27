@@ -6,6 +6,7 @@ import { fullProp } from '../../../content/levels/props.js';
 import { hash } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
+import { isOpenAbove } from '../../world/camera.js';
 import { cell } from '../../world/grid.js';
 import { hasPlanks } from '../../world/ground.js';
 import { grass, icicles, moss, roots, snowCap, vine, wire } from '../soft-geometry.js';
@@ -38,6 +39,12 @@ export function findWaterfalls(room, own, isBare) {
     }
   const scenic = !falls.length && !isBare && findScenicFall(room);
   return scenic ? [scenic] : falls;
+}
+
+// Hol kezdődik a képen: ha a terem fölött is akna van, a kép tetején, különben a mennyezetnél.
+export function topOfFall({ x, y0 }) {
+  const { cam } = game;
+  return y0 > 0 || !isOpenAbove(Math.floor((cam.x + x) / TILE), cam.ry) ? y0 : cam.top - cam.y;
 }
 
 // A titkos kamrák padlója: a belső vízeséstől a falakig ("oszlop,sor").
@@ -140,7 +147,7 @@ function addLiftShaft(room, lift, add) {
     top = lift.stops[0] * TILE - 48,
     bottom = lift.stops[lift.stops.length - 1] * TILE;
   for (let y = top; y < bottom; y += 24) {
-    if (y <= room.oy - 24 || y >= room.oy + ROOM_H + 24) continue;
+    if (y <= game.cam.top - 24 || y >= room.oy + ROOM_H + 24) continue;
     add('rail', placeModel(lift.x + 3, y + 24, -14), { sd: y, t });
     add('rail', placeModel(lift.x + 45, y + 24, -14), { sd: y + 9, t });
     const roll = (y / 24) & 1 ? 0.48 : -0.48;
@@ -175,7 +182,7 @@ export function addSoft(room) {
         batch,
         ox + fall.x - fall.w - 10,
         ox + fall.x + fall.w + 10,
-        oy + fall.y0 - 2,
+        oy + topOfFall(fall) - 2,
         17,
         rx * 7 + ry,
         -6,

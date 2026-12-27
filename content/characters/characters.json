@@ -150,7 +150,19 @@
     "cower": { "loop": true, "blend": 0.12, "about": "Túlélő: lekuporodik a lövések elől" },
     "bound": { "loop": true, "blend": 0.01, "about": "Láncon térdel" },
     "freed": { "loop": false, "blend": 0.06, "about": "Lehull a lánc, feláll" },
-    "slain": { "loop": false, "blend": 0.05, "about": "Holtan lóg a láncon" }
+    "slain": { "loop": false, "blend": 0.05, "about": "Holtan lóg a láncon" },
+    "flee": { "loop": true, "blend": 0.2, "about": "A kiszabadult rab elfut" },
+    "rush": { "loop": true, "blend": 0.15, "about": "Felkelő rab: a szerszámmal a falnak rohan" },
+    "lug": { "loop": true, "blend": 0.15, "about": "Felkelő öntő: a teli kanállal rohan" },
+    "fling": { "loop": false, "blend": 0.06, "about": "Felkelő öntő: ráloccsantja az olvadt vasat a hajcsárra" },
+    "pickaxe": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: csákánnyal fejt" },
+    "sledge": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: követ tör" },
+    "chop": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: fát hasít" },
+    "forge": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: üllőn kovácsol" },
+    "dig": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: tőzeget ás" },
+    "pour": { "loop": true, "blend": 0.25, "about": "Dolgozó rab: vasat önt" },
+    "cringe": { "loop": false, "blend": 0.05, "about": "Dolgozó rab: ütés éri" },
+    "fallen": { "loop": false, "blend": 0.05, "about": "Dolgozó rab: holtan esik össze" }
   },
 
   "weapons": {
@@ -442,7 +454,7 @@
       "role": "enemy",
       "faction": "ironCrown",
       "mapCode": "J",
-      "about": "Korbáccsal jár, a rabokat veri. Közel jön, messzire csap, és a fedezékből is kiránt. Gurulva vagy guggolva kikerülhető.",
+      "about": "Korbáccsal jár, a dolgozó rabokat veri. Közel jön, messzire csap, és a fedezékből is kiránt. Gurulva vagy guggolva kikerülhető.",
       "look": {
         "build": "széles, görnyedt",
         "head": "hóhércsuklya, izzó szemüveg, vasszájkosár",
@@ -1048,7 +1060,7 @@
       "role": "captive",
       "faction": "rebels",
       "mapCode": "M",
-      "about": "Láncon térdel. Kiszabadítható, de az eltévedt lövés megöli: Koromé is, az őröké is.",
+      "about": "Láncon térdel, vagy a hajcsárnak dolgozik. Kiszabadítható, de az eltévedt lövés megöli: Koromé is, az őröké is.",
       "look": {
         "build": "lesoványodott, kilátszó bordák",
         "head": "beesett arc, kopaszodó",
@@ -1078,7 +1090,9 @@
       "defense": { "cover": false, "roll": false, "frontShield": false, "backstab": false },
       "ai": null,
       "voice": {
-        "beaten": ["Ne! Kérlek…", "Elég!", "Segítség!"]
+        "beaten": ["Ne! Kérlek…", "Elég!", "Segítség!"],
+        "revolt": ["Ezt a falat velünk rakatták. Le is bontom!", "Állj félre! Van még erő a karomban."],
+        "scald": ["Idd meg, amit öntettél velem!", "Ezt neked olvasztottam!"]
       },
       "interaction": { "action": "free", "time": 0.7, "range": 30 },
       "onDeath": "countKilled",

@@ -150,6 +150,21 @@ import { buildWormHead, buildWormLeg, buildWormSegment } from './worm.js';
 import { buildScorpion } from './scorpion.js';
 import { buildYeti } from './yeti.js';
 
+import {
+  buildGong,
+  buildGongStand,
+  buildAnvil,
+  buildAxe,
+  buildHammer as buildForgeHammer,
+  buildLadle,
+  buildMold,
+  buildPeat,
+  buildPickaxe,
+  buildShovel,
+  buildSledge,
+  buildChopBlock,
+} from './work.js';
+
 export const MODELS = {
   'characters/captive': buildCaptive,
   'characters/guard': buildGuard,
@@ -246,6 +261,19 @@ export const MODELS = {
   'props/switch-base': buildSwitchBase,
   'structures/beam-head': buildBeamHead,
   'structures/gate-head': buildGateHead,
+
+  'work/pickaxe': buildPickaxe,
+  'work/sledge': buildSledge,
+  'work/axe': buildAxe,
+  'work/hammer': buildForgeHammer,
+  'work/shovel': buildShovel,
+  'work/ladle': buildLadle,
+  'work/anvil': buildAnvil,
+  'work/mold': buildMold,
+  'work/chop-block': buildChopBlock,
+  'work/peat': buildPeat,
+  'work/gong-stand': buildGongStand,
+  'work/gong': buildGong,
 
   'scenery/mine/minecart': buildMinecart,
   'scenery/mine/crates': buildCrates,

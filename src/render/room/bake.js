@@ -4,6 +4,7 @@
 import { game } from '../../core/state.js';
 import { backdrop } from '../../../content/textures/backdrops.js';
 import { THEMES } from '../../../content/themes/index.js';
+import { isOpenAbove } from '../../world/camera.js';
 import { closedCells } from '../../world/caves.js';
 import { cell } from '../../world/grid.js';
 import { bindTexture, createTexture, gl, useProgram } from '../gl.js';
@@ -88,23 +89,26 @@ const PATTERNS = ['rock', 'brick', 'root', 'strata'];
 export const rockOf = (theme) => 'rock' + PATTERNS.indexOf(THEMES[theme].rock.pattern);
 export const isRock = (name) => /^rock\d$/.test(name);
 
-function drawRock({ ox, oy, theme, openings, bridges }) {
+function drawRock({ ox, oy, ry, theme, openings, bridges }) {
   const { cols, rows } = game,
     { rock, backdrop: scenery } = THEMES[theme],
     closed = closedCells(),
     sky = scenery && backdrop(scenery); // előbb készüljön el, mert az elkészítése a textúrahelyeket is használja
-  const pixels = new Uint8Array(cols * rows * 4);
+  const pixels = new Uint8Array(cols * rows * 4),
+    first = ry * 9; // a terem felső sora; a kép egy kicsit följebb is lát
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
-      pixels[(y * cols + x) * 4] = cell(x, y) === '#' ? 255 : 0;
-      pixels[(y * cols + x) * 4 + 1] = closed.has(x + ',' + y) ? 255 : 0;
+      // a fölötte lévő terem berendezése itt nem látszana, ezért abból csak kő van, vagy a fölfelé vezető akna
+      const isRock = y < first ? !isOpenAbove(x, ry) : cell(x, y) === '#';
+      pixels[(y * cols + x) * 4] = isRock ? 255 : 0;
+      pixels[(y * cols + x) * 4 + 1] = closed.has(x + ',' + Math.max(y, first)) ? 255 : 0;
       pixels[(y * cols + x) * 4 + 2] = bridges.has(x + ',' + y) ? 255 : 0;
     }
   const u = useProgram(rockOf(theme));
   const map = createTexture(cols, rows, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   bindTexture(u.uM, map, 0);
-  gl.uniform2f(u.uC, ox, oy);
+  gl.uniform2f(u.uC, ox, game.cam.top);
   gl.uniform2f(u.uMS, cols, rows);
   gl.uniform1f(u.uSd, (game.level.seed ?? game.levelIndex) * 3 + 1);
   gl.uniform3f(u.uDark, ...rock.dark);
@@ -126,10 +130,10 @@ function drawRock({ ox, oy, theme, openings, bridges }) {
   gl.deleteTexture(map);
 }
 
-function drawDecals({ ox, oy, decals }) {
+function drawDecals({ ox, decals }) {
   const u = useProgram('decal');
   gl.bindVertexArray(view.emptyVao);
-  gl.uniform2f(u.uC, ox, oy);
+  gl.uniform2f(u.uC, ox, game.cam.top);
   for (const [texture, x, y, w, h, z, rotation, glow, seed] of decals) {
     bindTexture(u.uX, texture, 0);
     gl.uniform4f(u.uR, x, y, w, h);

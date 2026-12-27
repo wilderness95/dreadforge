@@ -1,17 +1,98 @@
-/* A játék képernyője: a kép, fölötte az állapotjelzők és a szövegek */
+/* A játék képernyője: kőfalba foglalt vaskeret. A felső pántján az állapotjelzők vannak, az alsón a szövegek, így a
+   képből semmi nem lóg le, és semmi nem takarja. */
 #stage {
+  --bar: clamp(30px, 5vh, 56px); /* a felső pánt */
+  --foot: clamp(30px, 4.6vh, 52px); /* az alsó */
+  --rim: clamp(6px, 1.7vh, 20px); /* a keret legkisebb széle a kép mellett */
+  /* a kép szélessége: a pántokkal együtt is mindig kiférjen */
+  --pic: min(100vw - 2 * var(--rim), (100dvh - var(--bar) - var(--foot)) * 16 / 9);
+  /* a két oldalsó oszlop: a kép melletti üres hely nagyobb részét kitölti */
+  --post: clamp(var(--rim), (100vw - var(--pic)) * 0.32, 16vh);
   position: fixed;
   inset: 0;
-  background: var(--bg);
+  background:
+    linear-gradient(#070504a6, #070504a6),
+    var(--bg) url('stone.svg') center / 460px;
   overflow: hidden;
 }
-/* A terem 384×216. Széles ablakban a felső és az alsó kőből legfeljebb 15-15 egység lelóg, így a kép kiér a szélekig. */
-#view {
+#frame {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: min(100vw, calc(100dvh * 384 / 186));
+  width: calc(var(--pic) + 2 * var(--post));
+  height: fit-content;
+  padding: 0 var(--post);
+  background: linear-gradient(90deg, #0003, #0000 4% 96%, #0003), linear-gradient(#4d443b, #2b2520 9% 91%, #17120f);
+  box-shadow:
+    inset 0 0 0 1px #0a0807,
+    inset 0 2px 0 1px #ffffff26,
+    inset 2px 0 0 1px #ffffff17,
+    inset -2px 0 0 1px #0006,
+    0 0 0 1px #000,
+    0 6px 50px 10px #000d;
+}
+/* szegecsek a négy sarokban */
+#frame::before {
+  --size: calc(var(--bar) * 0.24);
+  --rivet: radial-gradient(circle at 38% 32%, #a08f78, #574a3d 34%, #1b1512 60%, #000 66%, #0000 70%);
+  content: '';
+  position: absolute;
+  inset: calc((var(--bar) - var(--size)) / 2) var(--size) calc((var(--foot) - var(--size)) / 2);
+  background:
+    var(--rivet) 0 0,
+    var(--rivet) 100% 0,
+    var(--rivet) 0 100%,
+    var(--rivet) 100% 100%;
+  background-size: var(--size) var(--size);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+/* rácsos mélyedés a két oszlopban; ha az oszlop keskeny, magától eltűnik */
+#frame::after,
+#view::before {
+  --gap: calc(var(--rim) * 0.9);
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gap) - var(--post));
+  width: max(0px, var(--post) - 2 * var(--gap));
+  /* elöl a keresztpántok, mögöttük a rudak, leghátul a kő */
+  background:
+    linear-gradient(#000, #6d5e4e 12%, #41372e 30%, #221b16 85%, #000) 0 25% / 100% 2.2vh no-repeat,
+    linear-gradient(#000, #6d5e4e 12%, #41372e 30%, #221b16 85%, #000) 0 75% / 100% 2.2vh no-repeat,
+    linear-gradient(90deg, #0000 33%, #000 34%, #5f5142 42%, #372e26 54%, #15100d 65%, #000 66%, #0000 78%) 50% 0 /
+      3.6vh 100% repeat-x,
+    linear-gradient(#0a0807a0, #0a0807a0),
+    url('stone.svg') center / 460px;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 5px 14px 3px #000d,
+    inset 0 0 0 2px #7a644a50;
+  pointer-events: none;
+}
+#frame::after {
+  top: var(--bar);
+  bottom: var(--foot);
+  left: auto;
+  right: var(--gap);
+}
+/* A terem 384×216 egység: mindig az egész látszik. */
+#view {
+  position: relative;
   aspect-ratio: 16/9;
+  background: #000;
+  box-shadow:
+    0 0 0 3px #080605,
+    0 0 0 4px #7a644a90;
+}
+/* a kép a keret mögé süpped */
+#view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 14px 2px #000b;
+  pointer-events: none;
 }
 #view canvas {
   position: absolute;
@@ -32,14 +113,14 @@ body.playing.pointer {
 
 /* ---------- állapotjelzők ---------- */
 #hud {
-  position: absolute;
-  inset: 0 0 auto;
+  position: relative;
+  height: var(--bar);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: clamp(6px, 1.4vh, 16px) clamp(10px, 1.6vw, 28px);
-  font-size: clamp(14px, 1.9vh, 20px);
+  padding: 0 calc(var(--bar) * 0.75);
+  font-size: clamp(12px, min(2.1vh, 2.9vw), 21px);
   text-shadow: 0 1px 3px #000;
   opacity: 0;
   transition: opacity 0.25s;
@@ -75,18 +156,9 @@ body.playing.pointer {
   }
 }
 #tasks {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  translate: -50% 0;
   display: flex;
-  gap: 1.2em;
-  padding: 0.15em 0.9em;
-  border-radius: 999px;
-  background: #050403c4;
-  white-space: nowrap;
-  font-size: 1.1em;
-  letter-spacing: 0.02em;
+  gap: 0.9em;
+  color: #e4d8c2;
 }
 #tasks:empty {
   display: none;
@@ -94,10 +166,62 @@ body.playing.pointer {
 #tasks span.done {
   opacity: 0.55;
 }
-#hud .r {
+#hud :is(.l, .r) {
   display: flex;
   align-items: center;
   gap: 0.9em;
+  white-space: nowrap;
+}
+/* a lendület a pánt közepén, hogy a képből semmit ne takarjon (hud.js) */
+#streak {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+#streak p {
+  margin: 0;
+  color: #e4d8c2b0;
+  font:
+    400 1.1em / 1 'Saira Stencil One',
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+#streak.runs p {
+  color: #ff9d5c;
+  font-size: 1.3em;
+}
+#streak.hot p {
+  color: #ffd98a;
+}
+#streak:not(.runs) :is(span, i, small) {
+  display: none;
+}
+/* mennyi idő maradt a következő tettre */
+#streak i {
+  display: block;
+  width: 9em;
+  height: 0.28em;
+  margin: 0.22em auto 0;
+  background: linear-gradient(var(--brass), var(--brass)) no-repeat 0 0 / calc(var(--left) * 100%) 100% #050404d0;
+}
+#streak.late i {
+  background-image: linear-gradient(#e0402a, #e0402a);
+}
+#streak small {
+  position: absolute;
+  left: calc(100% + 1em);
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 0.85em;
+  color: #e4d8c2;
+}
+/* a kinyíló táskának kell a hely */
+#streak:has(~ .r > #items.open) small {
+  visibility: hidden;
 }
 #hud span b {
   color: var(--brass);
@@ -111,6 +235,33 @@ body.playing.pointer {
 #hmw.show,
 #hdw.show {
   opacity: 1;
+}
+/* kis ablakban a rejtett számláló ne foglaljon helyet, a lendületből pedig csak a szám látszik */
+@media (max-width: 920px), (max-height: 480px), (max-aspect-ratio: 11/10) {
+  #streak :is(span, small) {
+    display: none;
+  }
+  #streak i {
+    width: 4em;
+  }
+  #streak.runs:has(~ .r > #items.open) {
+    visibility: hidden;
+  }
+  #hud:has(#streak.runs) :is(#hmw, #hdw) {
+    display: none;
+  }
+  #hmw:not(.show),
+  #hdw:not(.show) {
+    display: none;
+  }
+  #hud,
+  #hud :is(.l, .r) {
+    gap: 0.5em;
+  }
+  #hud #gun,
+  #hud #items button {
+    min-width: 0;
+  }
 }
 #keys,
 #keys span {
@@ -202,7 +353,7 @@ body.playing.pointer {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 11vh;
+  height: 11%;
   background: #000;
   transform: translateY(-100%);
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -217,8 +368,8 @@ body.playing.pointer {
 }
 #film p {
   position: absolute;
-  left: 6vw;
-  bottom: 16vh;
+  left: 6%;
+  bottom: 16%;
   margin: 0;
   padding-bottom: 0.7em;
   background: linear-gradient(90deg, var(--red), #8f241800) no-repeat 0 100% / 0 3px;
@@ -262,24 +413,48 @@ body.playing.pointer {
   }
 }
 
-/* ---------- szövegek a kép alján ---------- */
+/* ---------- szövegek az alsó pánton ---------- */
+#foot {
+  position: relative;
+  height: var(--foot);
+}
 #msg,
 #talk {
   position: absolute;
   inset: auto 0 0;
   text-align: center;
-  background: linear-gradient(#05040300, #050403d8 42%, #050403f0);
-  font-size: clamp(16px, 3vh, 30px);
+  font-size: clamp(14px, min(2.9vh, 3.4vw), 30px);
   line-height: 1.25;
   text-wrap: balance;
   text-shadow: 0 1px 4px #000;
   pointer-events: none;
 }
+/* ami egy sorba nem fér, az fölfelé nő, a kép aljára */
 #msg {
-  padding: 2.4em 12vw 0.9em;
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  padding: 0.15em 2.4em;
+  background: linear-gradient(90deg, #0b090800, #0b0908e8 14% 86%, #0b090800);
 }
 #talk {
-  padding: 3em 14vw 1.1em;
+  inset: auto var(--post) 0;
+  padding: 2.4em 12% 0.9em;
+  background: linear-gradient(#05040300, #050403d8 34%, #050403f5);
+}
+/* magas ablakban van hely két sornak, és ami abba sem fér, az lefelé nő */
+@media (max-aspect-ratio: 4/3) {
+  #stage {
+    --bar: clamp(30px, 5.6vw, 60px);
+    --foot: clamp(44px, 9vw, 92px);
+  }
+  #msg,
+  #talk {
+    font-size: clamp(14px, 2.9vw, 30px);
+  }
+  #msg {
+    inset: 0 0 auto;
+  }
 }
 #talk b {
   display: block;
@@ -293,7 +468,7 @@ body.playing.pointer {
 /* „folytasd” jel: lefelé mutató háromszög */
 #talk i {
   position: absolute;
-  right: 12vw;
+  right: 9%;
   bottom: 1.2em;
   border: 0.32em solid transparent;
   border-top-color: var(--brass);
@@ -346,6 +521,10 @@ body.playing.pointer {
     font-size: clamp(10px, 2.8vw, 14px);
     pointer-events: auto;
     touch-action: none;
+  }
+  /* a tömb fölött, a jobb szélen */
+  #pad [data-k='hook'] {
+    grid-column: 4;
   }
   #pad .f {
     background: var(--red);

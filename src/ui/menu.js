@@ -8,17 +8,20 @@
 //   body    függvény, ami a sorok fölé egy elemet ad (például táblázatot)
 //   leave   ez történik, ha a legalsó lapról visszalépnek
 //   look    CSS-osztály a panelre
+//   calm    ennyi másodpercig nem választ: harc közben nyíló lapon a még nyomva tartott gomb ne döntsön helyette
 import { startAudio } from '../audio/engine.js';
 import { $ } from '../core/dom.js';
 
 const box = $('menu');
 let pages = [],
-  items = [];
+  items = [],
+  openedAt = 0;
 
 export const isMenuOpen = () => !$('ov').hidden;
 
 export function openMenu(page) {
   pages = [page];
+  openedAt = performance.now();
   $('ov').hidden = false;
   $('msg').hidden = $('talk').hidden = true;
   document.body.classList.remove('playing');
@@ -93,6 +96,7 @@ function buildRow(item) {
   if (note) row.append(Object.assign(document.createElement('b'), { textContent: note }));
   row.onclick = () => {
     startAudio();
+    if (performance.now() - openedAt < (pages.at(-1)?.calm ?? 0) * 1000) return;
     if (!item.change) return item.run();
     item.change(1);
     refreshMenu();

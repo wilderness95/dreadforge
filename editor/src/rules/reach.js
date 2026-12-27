@@ -12,7 +12,7 @@ const JUMP = 5, // ennyi csempével odébb ér földet egy ugrással
 
 const COLORS = Object.values(BEAMS);
 // ami nélkül hiányos a pálya
-const NEEDED = ['M', '1', 'S', 'p', ...Object.keys(KEY_SIGNS), ...COLORS.flatMap((color) => [color.switch, color.timer])];
+const NEEDED = ['M', 'm', '1', 'S', 'p', ...Object.keys(KEY_SIGNS), ...COLORS.flatMap((color) => [color.switch, color.timer])];
 const SHOT = ['g', ...COLORS.map((color) => color.eye)]; // ezeket messziről éri el: nem kell odamenni
 
 export function checkReach(level) {

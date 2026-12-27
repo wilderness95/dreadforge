@@ -293,7 +293,7 @@ function controls() {
 }
 
 /* ---------- indulás ---------- */
-Object.assign(game, { level: { theme: 0 }, player: { hp: 6 }, mode: 'play', cam: { rx: 0, ry: 0, x: 0, y: 0 } });
+Object.assign(game, { level: { theme: 0 }, player: { hp: 6 }, mode: 'play', cam: { rx: 0, ry: 0, x: 0, y: 0, top: 0 } });
 view.vignette = 0.3;
 $('theme').append(...THEMES.map((theme, i) => new Option(theme.name, i)));
 

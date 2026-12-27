@@ -94,7 +94,7 @@ const GIANTS = {
 
   oreHoist(o) {
     const { x, s, look, light } = o,
-      top = game.cam.y - 30,
+      top = game.cam.top - 30,
       gap = 76 * s, // két vödör között
       run = game.time * 13,
       part = 48 * s;

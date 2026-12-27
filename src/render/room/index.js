@@ -2,6 +2,7 @@
 // A szomszéd termeket játék közben előre elkészítjük (prepareAhead), hogy belépéskor ne álljon meg a kép.
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { game } from '../../core/state.js';
+import { topOf } from '../../world/camera.js';
 import { cell } from '../../world/grid.js';
 import { roomSeed } from '../../world/ground.js';
 import { bindCanvas } from '../gl.js';
@@ -71,7 +72,7 @@ function isPassage(rx, ry, dx, dy) {
 // az elkészítés lépései a kamera termét rajzolják, ezért a futásuk idejére oda állítjuk
 function asCamera(rx, ry, f) {
   const { cam } = game;
-  game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H };
+  game.cam = { rx, ry, x: rx * ROOM_W, y: ry * ROOM_H, top: topOf(rx, ry) };
   try {
     return f();
   } finally {

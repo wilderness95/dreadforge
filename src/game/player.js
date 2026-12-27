@@ -7,6 +7,7 @@ import { hiss } from '../audio/synth.js';
 import { CHARACTERS, isFoe } from '../core/characters.js';
 import { TILE } from '../core/constants.js';
 import { clamp, lerp, rnd, smooth } from '../core/math.js';
+import { perk } from '../core/perks.js';
 import { game } from '../core/state.js';
 import { statsOf } from '../core/weapons.js';
 import { barrierAt, touchBarrier } from './beams.js';
@@ -14,7 +15,9 @@ import { edgeDown, edgeUp, startClimb } from './climbing.js';
 import { hurt, inReach, shoot, strike } from './combat.js';
 import { recover } from './enemies/boss.js';
 import { hearSteps, warnOfShot } from './enemies/soldier.js';
+import { endlessOver } from './endless.js';
 import { nextGun, spendRound } from './guns.js';
+import { throwHook, updateHook } from './hook.js';
 import { use } from './interactions.js';
 import { selectNext, takeLevitator, useItem } from './inventory.js';
 import { noteRespawn } from './journal.js';
@@ -72,6 +75,8 @@ export function updatePlayer(dt) {
   p.wet = wet;
   if (p.st === 'pass') return updatePassage(dt);
   if (p.st === 'talk') return updateTalk(dt);
+  if (p.st === 'hook') return updateHook(dt);
+  if ((p.st === 'free' || p.st === 'cover') && !(p.tos > 0) && take('hook') && throwHook()) return;
   if (p.st === 'climb') {
     const c = p.cl;
     p.t += dt / movement.climb.time;
@@ -214,7 +219,7 @@ export function updatePlayer(dt) {
       }
     } else {
       const fr = p.cd > weapon.interval - weapon.stand; // lövés után ennyi ideig áll egy helyben
-      const speed = p.crouch ? 24 : keys.walk ? movement.walk : movement.run * (p.wet ? WADING : 1);
+      const speed = p.crouch ? 24 : keys.walk ? movement.walk : movement.run * (p.wet ? WADING : 1) * (perk('gyors') ? 1.18 : 1);
       const want = fr || p.tos > 0 ? 0 : dx * speed;
       p.vx += clamp(want - p.vx, -movement.accel * dt, movement.accel * dt);
       if (dx && !fr && p.tos <= 0) {
@@ -445,6 +450,8 @@ function ejectShell(p, s) {
 
 // Az utolsó lámpásnál éled újra.
 export function respawn() {
+  // a Végtelen Aknában nincs újraéledés
+  if (game.endless) return endlessOver();
   game.slow = 0;
   noteRespawn(game.player.st === 'dead');
   game.player = newPlayer(game.checkpoint.x, game.checkpoint.y);

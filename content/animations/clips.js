@@ -1,8 +1,9 @@
 // Az összes mozdulat. Egy mozdulat = egy függvény, ami pózt ad vissza.
-import { RUN_GAIT, WALK_GAIT } from './gaits.js';
+import { FLEE_GAIT, RUN_GAIT, WALK_GAIT } from './gaits.js';
 import { ROLL_KEYS } from './roll.js';
 import { footCycle } from '../../src/animation/gait.js';
 import { hermiteKeys, keyframes, mixPose, pose } from '../../src/animation/pose.js';
+import { JOBS } from '../levels/jobs.js';
 import { holdOf } from '../models/weapons/holds.js';
 import { CHARACTERS, isHuge } from '../../src/core/characters.js';
 import { TAU, clamp, lerp, smooth } from '../../src/core/math.js';
@@ -13,6 +14,10 @@ const whipHand = (e, q, sway = 0) => (e.k === 'J' ? Object.assign(q, { gx: 2.4 +
 
 // szabad kéz: nincs benne fegyver
 const BARE = { nw: 0, ow: 0 };
+
+// A dolgozó rabok körbe-körbe ismétlődő mozdulata. A szerszám a fegyver helyén van (gx, gh, ga),
+// a két keze a nyelét fogja. e.clock: a saját órája, ettől nem egyszerre csapnak le.
+const working = (e, job, keys) => keyframes((e.clock || 0) % JOBS[job].period, keys.map(([t, q]) => [t, pose({ fx: 7, bx: -6.4, br: -0.2, ...q })]));
 
 export const CLIPS = {
   idle(e) {
@@ -513,14 +518,210 @@ export const CLIPS = {
       hr: s.hr,
     });
   },
+  // Lehull a lánc: a karja leesik, megdörzsöli a csuklóját, fél térdre áll, felnyomja magát, és a szívére teszi a kezét.
   freed(e) {
-    const H = { nw: 0, ow: 0 };
-    return keyframes(e.at, [
-      [0, pose({ ...H, hh: 9.4, hx: -1, fx: -7.6, fr: -1.3, bx: -8.8, br: -1.3, nx: 3, nh: 6, ox: 4, oh: 6 })],
-      [0.22, pose({ ...H, hh: 9.4, tl: 0.35, hr: 0.4, fx: -7.6, fr: -1.3, bx: -8.8, br: -1.3, nx: 5, nh: -8, ox: 5.6, oh: -8 })],
-      [0.5, pose({ ...H, hh: 12, tl: 0.5, fx: 6, bx: -8, br: -1.1, nx: 5, nh: -9, ox: 5.6, oh: -9 })],
-      [0.85, pose({ ...H, hh: 19, tl: 0.02, fx: 3, bx: -3, nx: 4, nh: -6, ox: 5, oh: 9, hr: -0.15 })],
+    const H = { nw: 0, ow: 0 },
+      knees = { ...H, fx: -7.6, fr: -1.3, bx: -8.8, br: -1.3 },
+      rub = Math.sin(e.at * 19) * (smooth((e.at - 0.38) / 0.12) - smooth((e.at - 0.92) / 0.12));
+    const q = keyframes(e.at, [
+      [0, pose({ ...knees, hh: 9.4, hx: -1, hr: 0.3, nx: 1, nh: 12, ox: 2, oh: 12 })],
+      [0.24, pose({ ...knees, hh: 8.6, hx: -1, tl: 0.3, hr: 0.6, nx: 4, nh: -9, ox: 4.6, oh: -9 })],
+      [0.45, pose({ ...knees, hh: 9.4, tl: 0.14, hr: 0.4, nx: 7, nh: -6.4, ox: 7.4, oh: -5.8 })],
+      [0.95, pose({ ...knees, hh: 9.6, tl: 0.08, hr: -0.18, nx: 7, nh: -6.4, ox: 7.4, oh: -5.8 })],
+      [1.22, pose({ ...H, hh: 11.4, tl: 0.44, hr: 0.1, fx: 5.6, bx: -8, br: -1.2, nx: 6.4, nh: -9, ox: 3.4, oh: -11 })],
+      [1.5, pose({ ...H, hh: 16.2, tl: 0.36, hr: -0.05, fx: 4.6, bx: -5.6, br: -0.5, nx: 4, nh: -10.4, ox: 3, oh: -11 })],
+      [1.7, pose({ ...H, hh: 19.5, tl: 0.03, hr: -0.08, fx: 3, bx: -3, nx: 1.6, nh: -12, ox: 2.4, oh: -12 })],
+      [1.88, pose({ ...H, hh: 19.1, tl: 0.28, tb: 0.12, hr: 0.42, fx: 3, bx: -3.4, nx: 3.9, nh: -2.6, ox: 2.4, oh: -12 })],
+      [2.1, pose({ ...H, hh: 19, tl: 0.16, hr: 0, fx: 5, bx: -4, nx: 2, nh: -9.4, ox: 2, oh: -10 })],
     ]);
+    return { ...q, nx: q.nx + rub, ox: q.ox - rub };
+  },
+  // A kiszabadult rab futása: előredőlve, a karját a lábával ellentétesen lendítve, néha hátrasandítva.
+  flee(e) {
+    const f = e.ph,
+      A = footCycle(FLEE_GAIT, f),
+      B = footCycle(FLEE_GAIT, f + 0.5),
+      c = Math.cos(TAU * f),
+      bob = Math.cos(2 * TAU * (f - 0.12)),
+      glance = smooth((e.at - 0.35) / 0.2) - smooth((e.at - 0.8) / 0.2);
+    return pose({
+      nw: 0,
+      ow: 0,
+      hh: 17.8 - bob * 1.1,
+      hx: 0.5,
+      tl: 0.32 + bob * 0.04,
+      tb: 0.1,
+      hr: -0.24,
+      look: glance,
+      tw: -c * 1.6,
+      fx: A[0],
+      fh: A[1],
+      fr: A[2],
+      bx: B[0],
+      bh: B[1],
+      br: B[2],
+      nx: -1.5 - c * 5.5,
+      nh: -8.2 + Math.max(0, -c) * 3.4,
+      ox: -1.5 + c * 5.5,
+      oh: -8.2 + Math.max(0, c) * 3.4,
+    });
+  },
+  // A felkelő dolgozó: a szerszámot két kézre fogva rohan a falnak.
+  rush(e) {
+    const f = e.ph,
+      A = footCycle(FLEE_GAIT, f),
+      B = footCycle(FLEE_GAIT, f + 0.5),
+      bob = Math.cos(2 * TAU * (f - 0.12));
+    return pose({
+      hh: 17.6 - bob * 1.1,
+      hx: 0.5,
+      tl: 0.36 + bob * 0.04,
+      tb: 0.1,
+      hr: -0.3,
+      tw: -Math.cos(TAU * f),
+      fx: A[0],
+      fh: A[1],
+      fr: A[2],
+      bx: B[0],
+      bh: B[1],
+      br: B[2],
+      gx: 3,
+      gh: -7 + bob * 0.5,
+      ga: 0.7,
+    });
+  },
+  // A felkelő öntő: maga elé tartott, teli kanállal rohan.
+  lug(e) {
+    const f = e.ph,
+      A = footCycle(FLEE_GAIT, f),
+      B = footCycle(FLEE_GAIT, f + 0.5),
+      bob = Math.cos(2 * TAU * (f - 0.12));
+    return pose({
+      hh: 17.6 - bob * 0.9,
+      hx: 0.5,
+      tl: 0.3 + bob * 0.03,
+      hr: -0.22,
+      fx: A[0],
+      fh: A[1],
+      fr: A[2],
+      bx: B[0],
+      bh: B[1],
+      br: B[2],
+      gx: 3,
+      gh: -8.4 + bob * 0.3,
+      ga: 0.16,
+    });
+  },
+  // hátralendíti a kanalat, aztán előrecsapja, és kifordítja belőle a vasat
+  fling(e) {
+    const at = (q) => pose({ fx: 7, bx: -6.4, br: -0.2, ...q });
+    return keyframes(e.at, [
+      [0, at({ hh: 18, tl: 0.18, gx: 2.5, gh: -9, ga: 0.14 })],
+      [0.22, at({ hh: 17.4, tl: -0.06, hr: -0.1, tw: 1.6, gx: -1.5, gh: -7, ga: 0.2 })],
+      [0.34, at({ hh: 17, hx: 1, tl: 0.42, tw: -1.4, gx: 5.5, gh: -3.5, ga: 0.5 })],
+      [0.5, at({ hh: 17, hx: 1, tl: 0.46, tw: -1.6, gx: 6, gh: -5, ga: -0.6 })],
+    ]);
+  },
+  /* ---------- a dolgozó rabok ---------- */
+  pickaxe(e) {
+    const ready = { hh: 18.2, tl: 0.16, gx: 3.5, gh: -8, ga: -0.15 },
+      wound = { hh: 19.2, tl: -0.12, hr: 0.05, gx: -1.5, gh: 3, ga: 2.25, tw: 1.6 },
+      struck = { hh: 16.6, hx: 1.2, tl: 0.42, hr: -0.12, gx: 4.5, gh: -6, ga: -0.35, tw: -1.4, fx: 8 };
+    return working(e, 'mine', [
+      [0, ready],
+      [0.32, { hh: 19, tl: 0.04, gx: 2, gh: -2.5, ga: 1.25, tw: 0.8 }],
+      [0.55, wound],
+      [0.64, wound],
+      [0.74, struck],
+      [0.98, { ...struck, gh: -5.4, ga: -0.24 }],
+      [1.6, ready],
+    ]);
+  },
+  sledge(e) {
+    const ready = { hh: 17.6, tl: 0.24, gx: 3.5, gh: -9.4, ga: -0.7 },
+      wound = { hh: 19.2, tl: -0.14, gx: -1.5, gh: 3, ga: 2.4, tw: 1.6 },
+      struck = { hh: 15.4, hx: 0.5, tl: 0.6, tb: 0.15, hr: -0.35, gx: 3.5, gh: -9, ga: -0.75, tw: -1.4, fx: 8, bx: -7 };
+    return working(e, 'stone', [
+      [0, ready],
+      [0.4, { hh: 19, tl: 0.02, gx: 2, gh: -2, ga: 1.3, tw: 0.8 }],
+      [0.66, wound],
+      [0.76, wound],
+      [0.86, struck],
+      [1.16, { ...struck, ga: -0.64 }],
+      [1.8, ready],
+    ]);
+  },
+  chop(e) {
+    const ready = { hh: 18, tl: 0.18, gx: 4, gh: -8.5, ga: -0.3 },
+      wound = { hh: 19.2, tl: -0.1, gx: -2, gh: 3, ga: 2.3, tw: 1.4 },
+      struck = { hh: 16, tl: 0.5, hr: -0.18, gx: 4, gh: -7.5, ga: -0.55, tw: -1.5, fx: 8 };
+    return working(e, 'wood', [
+      [0, ready],
+      [0.3, { hh: 19, tl: 0, gx: 1, gh: -1, ga: 1.5 }],
+      [0.5, wound],
+      [0.6, wound],
+      [0.7, struck],
+      [0.96, struck],
+      [1.5, ready],
+    ]);
+  },
+  // üllőn kovácsol: a jobbjában a kalapács, a baljával a vasat tartja
+  forge(e) {
+    const stand = { hh: 18, tl: 0.26, tb: 0.1, hr: 0.14, fx: 6, bx: -5.5, ow: 0, ox: 9.5, oh: -11 },
+      rest = { ...stand, gx: 5, gh: -6.5, ga: 0.3 },
+      raised = { ...stand, gx: 1.5, gh: -0.5, ga: 1.75, tw: 1 };
+    return working(e, 'forge', [
+      [0, rest],
+      [0.28, raised],
+      [0.36, raised],
+      [0.46, { ...stand, tl: 0.34, gx: 6.5, gh: -10, ga: -0.35, tw: -0.8 }],
+      [0.58, { ...stand, gx: 6, gh: -8, ga: 0.1 }],
+      [1, rest],
+    ]);
+  },
+  // tőzeget ás: beszúrja a lapátot, megemeli, és a rakásra borítja
+  dig(e) {
+    const ready = { hh: 18, tl: 0.3, gx: 3.5, gh: -9, ga: -0.7, fx: 8 },
+      deep = { hh: 15.4, tl: 0.7, tb: 0.12, hr: -0.35, gx: 4, gh: -9.6, ga: -1, fx: 9, bx: -7 };
+    return working(e, 'peat', [
+      [0, ready],
+      [0.38, { hh: 18.6, tl: 0.2, gx: 3, gh: -6.5, ga: -0.95, fx: 8 }],
+      [0.6, deep],
+      [0.9, { ...deep, hh: 15, gx: 4.6, ga: -0.92 }],
+      [1.18, { hh: 17.4, tl: 0.36, gx: 3.5, gh: -8, ga: -0.12 }],
+      [1.45, { hh: 18.8, tl: 0.1, gx: 4, gh: -4.6, ga: 0.42, tw: -1 }],
+      [1.68, { hh: 18.8, tl: 0.1, gx: 4, gh: -4.6, ga: 0.3, tw: -1 }],
+      [2.2, ready],
+    ]);
+  },
+  // öntőkanállal a formába csorgatja az olvadt vasat
+  pour(e) {
+    const carry = { hh: 18, tl: 0.18, gx: 2.5, gh: -9, ga: 0.14 },
+      tipped = { hh: 17, tl: 0.3, hr: 0.1, gx: 3.6, gh: -7.5, ga: -0.55 };
+    return working(e, 'pour', [
+      [0, carry],
+      [0.65, { hh: 17.6, tl: 0.22, gx: 4, gh: -8, ga: 0.1 }],
+      [1.05, tipped],
+      [2.55, { ...tipped, ga: -0.62 }],
+      [3, { hh: 17.8, tl: 0.2, gx: 3.5, gh: -8, ga: 0.12 }],
+      [3.6, carry],
+    ]);
+  },
+  // eltalálta a korbács: megfeszül a háta, aztán összegörnyed, a bal karját a feje fölé kapja
+  cringe(e) {
+    const s = Math.sin(e.at * 34) * 0.25 * Math.max(0, 1 - e.at),
+      low = { hh: 14.6 + s, hx: -1, tl: 0.62, tb: 0.3, hr: 0.6, gx: 4, gh: -10, ga: -1.05, fx: 7, bx: -6, br: -0.4, ow: 0, ox: 3, oh: 6 };
+    return keyframes(e.at, [
+      [0, pose({ hh: 19, tl: -0.34, tb: -0.16, hr: -0.6, gx: 3, gh: -9, ga: -0.9, fx: 6, bx: -5, ow: 0, ox: -4, oh: -6 })],
+      [0.18, pose(low)],
+      [0.6, pose(low)],
+      [0.9, pose({ hh: 18, tl: 0.22, hr: 0.1, gx: 3.5, gh: -9, ga: -0.7, fx: 7, bx: -6 })],
+    ]);
+  },
+  // a lelőtt munkás úgy esik el, mint bárki, csak a keze üres
+  fallen(e) {
+    const q = CLIPS.die(e);
+    return { ...q, nw: 0, ow: 0, nx: q.gx, nh: q.gh };
   },
   die(e) {
     if ((e.fd || 1) < 0)

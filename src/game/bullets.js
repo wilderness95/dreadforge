@@ -75,7 +75,7 @@ function hitsAnyone(b) {
     if (e === b.who || !CHARACTERS[e.k]) continue;
     const { hitHalfWidth, hitHeight } = CHARACTERS[e.k].body,
       foot = e.y - (e.lift || 0);
-    if (Math.abs(b.x - e.x) >= hitHalfWidth || b.y >= foot || b.y <= foot - (e.cower ? 20 : hitHeight)) continue;
+    if (Math.abs(b.x - e.x) >= hitHalfWidth || b.y >= foot || b.y <= foot - (e.cower ? 20 : e.job && !e.free ? 42 : hitHeight)) continue;
     const close = !b.who && b.close && Math.abs(e.x - b.start) < b.close.range ? b.close : undefined,
       damage = b.damage * (close?.damage ?? 1);
     if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, close)) return true;

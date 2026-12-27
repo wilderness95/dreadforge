@@ -54,7 +54,7 @@ export function solve(P, without = new Set()) {
   const tasks = [
     ...of((s) => s === 'p').map(id),
     ...generators.map(id),
-    ...(P.level.rescue ? of((s) => s === 'M').map(id) : []),
+    ...(P.level.rescue ? of((s) => s === 'M' || s === 'm').map(id) : []),
   ];
 
   const solid = (c, r, bits, has) => {
@@ -170,7 +170,7 @@ export function solve(P, without = new Set()) {
     if (sign === 'p') here.push(gain([c + ',' + (r - 1)], 'walk'));
     if (sign === 'B') here.push(gain(['bomb'], 'use'));
     if (sign === 'L') here.push(gain(['levitator'], 'walk'));
-    if (sign === 'M') here.push(gain([c + ',' + (r - 1)], 'use'));
+    if (sign === 'M' || sign === 'm') here.push(gain([c + ',' + (r - 1)], 'use'));
     if (sign === '1') here.push(gain(['lever'], 'use'));
     if (sign === 'N') {
       const gift = P.survivors.find((e) => e.c === c && e.r === r - 1)?.gift;

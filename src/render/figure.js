@@ -45,6 +45,7 @@ export function prepareFigure(k, e, x, y, o = {}) {
     l.push({ m: 'magnum', W: G });
     if (!e.bare) l.push({ m: 'shield', W: mulMat(W0, P3.sh) });
   } else if (k === '5') l.push({ m: 'shotgun', W: G });
+  else if (k === 'M' && o.tool) l.push({ m: o.tool, W: G });
   else if (k === 'J') {
     l.push({ m: 'whip', W: G });
     addWhip(e, transform(G, [4.4, -0.8, 0]), dir, y - 0.6, e.an === 'lash' ? e.at : null);

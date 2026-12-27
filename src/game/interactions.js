@@ -5,10 +5,13 @@ import { CHARACTERS } from '../core/characters.js';
 import { maxHp, rescued } from '../core/health.js';
 import { game } from '../core/state.js';
 import { flipSwitch, startTimer } from './beams.js';
+import { planEscape } from './escape.js';
 import { addItem, busy, carryLimit } from './inventory.js';
 import { takeKeyFor } from './keys.js';
+import { planRevolt, wallFor } from './revolt.js';
 import { light, spark } from './particles.js';
 import { finish } from './session.js';
+import { freedOne } from './streak.js';
 import { startTalk } from './talk.js';
 import { missingText, openTasks } from './tasks.js';
 import { hud, say } from '../ui/hud.js';
@@ -16,7 +19,9 @@ import { livingBoss, textsOf } from '../world/bosses.js';
 
 const NUMBERS = [, 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz'];
 
-const crackedWallHint = () => {
+const crackedWallHint = (wall) => {
+  if (game.entities.some((q) => q.k === 'M' && !q.free && !q.dead && wallFor(q) === wall))
+    return 'Repedt fal. A rab csákánya is áttörné: oldd el!';
   if (!game.items.bomb) return 'Repedt fal. Egy bomba áttörné.';
   return game.selected === 'bomb' ? 'Repedt fal. Egy bomba áttöri.' : 'Repedt fal. Vedd elő a bombát!';
 };
@@ -31,9 +36,11 @@ export function use(e) {
       const before = maxHp();
       e.free = 1;
       e.t = 0;
+      if (!planRevolt(e)) planEscape(e);
       game.stats.debt = Math.max(0, game.stats.debt - 1);
       SFX.clang();
       spark(e.x, e.y - 24, 10, '#ffe2a0');
+      freedOne(e);
       const isStronger = maxHp() > before;
       if (isStronger) {
         p.hp = Math.min(maxHp(), p.hp + 1);
@@ -62,7 +69,7 @@ export function use(e) {
         hud();
       });
   } else if (e.k === '6') say('A rácsot egy kar mozgatja, valahol máshol.', 3);
-  else if (e.k === 'W') say(crackedWallHint(), 3);
+  else if (e.k === 'W') say(crackedWallHint(e), 3);
   else if (e.k === 'B') {
     const carry = carryLimit('bomb');
     if (game.items.bomb < carry) {

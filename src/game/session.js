@@ -4,6 +4,7 @@ import { STORY } from '../../content/story/index.js';
 import { own } from '../audio/own-music.js';
 import { sound } from '../audio/state.js';
 import { game } from '../core/state.js';
+import { nextDepth } from './endless.js';
 import { unpackGuns } from './guns.js';
 import { levelResult } from './grade.js';
 import { missingText, openTasks } from './tasks.js';
@@ -118,6 +119,7 @@ export function startFrom(i) {
 }
 
 export function finish() {
+  if (game.endless) return nextDepth();
   finishRun();
   const result = levelResult(),
     best = bestOf(game.levelIndex);

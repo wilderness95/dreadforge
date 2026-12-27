@@ -19,6 +19,7 @@ const DRAW = {
   D: addDoor,
   6: addDoor,
   W: addCrackedWall,
+  Q: addGong,
   X: addExit,
   S: addLantern,
   K: addKey,
@@ -47,13 +48,37 @@ const DRAW = {
   [GENERATOR]: addGenerator,
 };
 
+// a kampó lánca Korom kezétől a célig
+function addHookChain() {
+  const p = game.player,
+    foe = game.chain && game.time < game.chain.until && game.chain.foe;
+  const end = p.st === 'hook' ? [p.hk.ax, p.hk.ay] : foe ? [foe.x, foe.y - 26] : null;
+  if (!end) return;
+  const x = p.x + p.dir * 5,
+    y = p.y - 29,
+    dx = end[0] - x,
+    dy = end[1] - y,
+    length = Math.hypot(dx, dy) || 1;
+  for (let i = 0, n = 0; i < length; i += 2.9, n++)
+    addModel(
+      'link',
+      placeModel(x + (dx * i) / length, y + (dy * i) / length, 4, {
+        yaw: n & 1 ? 1.57 : 0.25,
+        roll: -Math.atan2(dx, dy),
+      }),
+      { sd: n, f: 1 },
+    );
+  sprite(end[0], end[1], 8, 3, 3, 0, 0, [255, 214, 140], 0.9);
+}
+
 export function addObjects() {
+  addHookChain();
   for (const e of game.entities) {
     if (e.own) addLevitator(e.x + e.w / 2, e.y, e.mv);
     else if (e.k === 'E') {
       // a felvonó két terem határán is látszik
       if (e.x + 48 >= game.cam.x && e.x <= game.cam.x + ROOM_W) addModel('lift', placeModel(e.x, e.y + 0.2, -13));
-    } else if (inRoom(e)) DRAW[e.k]?.(e);
+    } else if (inRoom(e) || (e.post && inRoom(e.post))) DRAW[e.k]?.(e); // a rab elmehet, a munkahelye marad
   }
 }
 
@@ -78,20 +103,42 @@ function addDoor(e) {
   addLight(x + 1, top - 21, 40, light, 1.5, 12);
 }
 
+// a riadógong: megütve leng és felizzik, leverve a padlón hever
+function addGong({ x, y, cut, struck }) {
+  const t = game.time - (struck ?? -99);
+  addModel('gongStand', placeModel(x, y + 0.3, -8), { sd: x % 17 });
+  if (cut) {
+    const fall = Math.min(1, t / 0.3);
+    // a korong alja a padlóra ér, és ferdén megdőlve marad
+    return addModel('gong', placeModel(x + 5 * fall, y - 35 + 10 * fall * fall, -6, { roll: 0.5 * fall }), { sd: 3 });
+  }
+  const ringing = Math.max(0, 1 - t / 2.2),
+    swing = Math.sin(t * 11) * 0.34 * ringing;
+  addModel('gong', placeModel(x, y - 35, -7, { roll: swing }), {
+    sd: 3,
+    e: [0.22 * ringing, 0.13 * ringing, 0.02 * ringing],
+  });
+  addLight(x, y - 20, 54 + 70 * ringing, [255, 186, 96], 0.9 + 2.2 * ringing, 16);
+}
+
 function addCrackedWall(e) {
   if (!e.closed) return;
-  const { x, y } = e;
+  const { x, y } = e,
+    jolt = game.time - (e.jolt ?? -9) < 0.2 ? Math.sin(game.time * 90) * 1.2 : 0; // csákánycsapás éri
   for (let j = 0; j < 6; j++)
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < 2; i++) {
+      const loose = hash(i, j, e.c + 7) < (e.hits ?? 0) * 0.22 ? (hash(i, j, e.c + 9) - 0.5) * 7 : 0;
       addModel(
         'brk' + ((i + j) & 1),
-        placeModel(x - 6 + i * 12 + (j & 1 ? -2.5 : 2.5) * (i ? 0.6 : 1), y - 4 - j * 8.2, -1 + hash(i, j, e.c) * 3, {
-          s: 0.98,
-          roll: (hash(i, j, e.c + 3) - 0.5) * 0.22,
-          yaw: hash(i, j, 5) * 3.1,
-        }),
+        placeModel(
+          x - 6 + i * 12 + (j & 1 ? -2.5 : 2.5) * (i ? 0.6 : 1) + jolt + loose,
+          y - 4 - j * 8.2,
+          -1 + hash(i, j, e.c) * 3 + Math.abs(loose),
+          { s: 0.98, roll: (hash(i, j, e.c + 3) - 0.5) * 0.22 + loose * 0.06, yaw: hash(i, j, 5) * 3.1 },
+        ),
         { sd: i * 7 + j * 3 + e.c, t: THEMES[game.level.theme].wallTint },
       );
+    }
 }
 
 function addExit(e) {

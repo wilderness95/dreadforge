@@ -105,10 +105,14 @@ export const startStats = () => ({ ...NEW_STATS, ...(!trial && saved.kits[game.l
 export const bestOf = (level) => (trial ? undefined : saved.best[level]);
 
 // A jobb pontszám és a rövidebb idő külön-külön marad meg.
-export function storeBest({ score, t }) {
+export function storeBest({ score, t, streak }) {
   if (trial) return;
   const old = bestOf(game.levelIndex);
-  saved.best[game.levelIndex] = old ? { score: Math.max(score, old.score), t: Math.min(t, old.t) } : { score, t };
+  saved.best[game.levelIndex] = {
+    score: Math.max(score, old?.score ?? 0),
+    t: Math.min(t, old?.t ?? t),
+    streak: Math.max(streak, old?.streak ?? 0),
+  };
   write();
 }
 

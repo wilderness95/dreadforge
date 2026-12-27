@@ -11,17 +11,18 @@ Minden terem 16 karakter széles és 9 sor magas. A termeket egymás mellett sz�
 | Jel | Szerkezet, út                                 | Jel | Szereplő                           |
 | --- | --------------------------------------------- | --- | ---------------------------------- |
 | `#` | kő                                            | `P` | Korom kezdőhelye (pontosan egy)    |
-| `.` | üres                                          | `M` | rab                                |
+| `.` | üres                                          | `M` | láncon térdelő rab                 |
 | `^` | tüske                                         | `N` | szabad túlélő, lehet vele beszélni |
 | `w` | mocsárvíz, a padló sorában; lassít            | `G` | őr                                 |
 | `X` | kijárat                                       | `H` | páncélos                           |
-| `S` | lámpás (mentés)                               | `J` | hajcsár, a közeli rabokat veri     |
+| `S` | lámpás (mentés)                               | `J` | hajcsár, a dolgozókat veri         |
 | `E` | felvonó, két csempe széles, a jel a bal széle | `Y` | véreb, hosszú, sík padlóra való    |
 | `1` | kar                                           | `C` | vakféreg                           |
 | `6` | rács, bármelyik kar nyitja                    | `F` | falrém, a hátsó falból tör ki      |
 | `W` | repedt fal, bomba áttöri                      | `b` | lápi rém, mocsárvíz fölé           |
 | `V` | vízesés, amely mögé be lehet menni            | `q` | skorpió                            |
 | `v` | a párja, a titkos kamrában                    | `h` | hórém                              |
+| `m` | dolgozó rab                                   |     |                                    |
 
 | Jel | Tárgy                                          | Jel | Főnök                                         |
 | --- | ---------------------------------------------- | --- | --------------------------------------------- |
@@ -62,7 +63,7 @@ Sugarak, színenként öt jellel:
 | ---- | -------- | -------- | ------ | -------- | --------- |
 | kék  | `2`      | `x`      | `i`    | `=`      | `\|`      |
 | lila | `3`      | `y`      | `j`    | `~`      | `!`       |
-| zöld | `4`      | `z`      | `m`    | `-`      | `:`       |
+| zöld | `4`      | `z`      | `n`    | `-`      | `:`       |
 
 A kristályt meg kell lőni, az időzár meghúzva `BEAM_TIME` másodpercre vált (`beams.js`).
 
@@ -127,7 +128,11 @@ A számaik a `breakables.js` fájlban vannak.
 
 ## Melyik ellenfélnek mekkora hely kell
 
-- **Hajcsár:** a rabig összefüggő padlón kell tudnia odamenni, különben csak fenyegetőzik.
+- **Hajcsár:** dolgozó rab (`m`) legyen hét csempén belül, vele egy szinten, összefüggő padlón; a láncon térdelőket (`M`) nem veri.
+- **Dolgozó rab:** a munkája a pálya stílusából adódik (`jobs.js`). Legalább az egyik oldalán maradjon üres, járható csempe a munkadarabnak.
+- **Falbontó rab:** a bányában és a kanyonban a dolgozó (`m`) a vele egy szinten, legfeljebb nyolc csempére álló repedt falat (`W`) kiszabadítva ledönti, ha végig padlón oda tud érni. Bomba továbbra is áttöri.
+- **Riadógong** (`Q`): ahhoz az őrhöz vagy páncéloshoz tedd, amelyik ugyanazon a szinten, egy termen belül, járható padlón eléri. Sugárkapu vagy rés ne legyen közöttük. Riadóra a szomszéd termek őrei éberek lesznek, és a gong szintjén előlép még egy őr, ha Koromtól elég messze van neki hely.
+- **Visszavágó öntő:** az olvasztóban a dolgozó (`m`) a vele egy teremben és egy szinten, legfeljebb nyolc csempére álló hajcsárt (`J`) kiszabadítva leforrázza, ha végig padlón oda tud érni.
 - **Véreb:** legalább öt-hat csempe sík padló kell neki, hogy nekifusson.
 - **Falrém:** legyen mögötte fal. Rab vagy túlélő ne álljon közvetlenül mellette, mert könnyű véletlenül meglőni.
 - **Lápi rém:** legalább öt csempe széles `w` alá; sosem hagyja el a tócsáját. Tegyél olyan tócsát is a pályára, amelyikben nem lakik senki.
@@ -149,7 +154,7 @@ A láp (`03-mocsar.js`) és a Vaskorona (`06-vaskorona.js`) jó minta. Ami bevá
 ## Mezők
 
 - `theme`: helyszín (stílus). 0 bánya, 1 olvasztó, 2 fellegvár, 3 mocsár, 4 kanyon, 5 havas hegység. Ettől függ a díszlet, a kőzet, a táj és a fény ([leírás](../themes/README.md)).
-- `captiveLines`: a rabok mondatai. A térképen balról jobbra, felülről lefelé haladva kapják meg őket; ha elfogynak, elölről kezdődnek.
+- `captiveLines`: a rabok mondatai (`M` és `m` együtt). A térképen balról jobbra, felülről lefelé haladva kapják meg őket; ha elfogynak, elölről kezdődnek.
 
 Elhagyható mezők:
 

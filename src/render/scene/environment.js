@@ -5,6 +5,7 @@ import { hash, noise } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
 import { cell } from '../../world/grid.js';
+import { topOfFall } from '../room/fixtures.js';
 import { sprite } from '../sprites.js';
 import { addLight, addModel } from './collector.js';
 import { drawDepths } from './depths.js';
@@ -55,12 +56,13 @@ function addGlows(room) {
 
 // inside: a titkos kamrából nézve; ott átdereng rajta a túloldal fénye
 function addWaterfall(fall, { color, light, steam }) {
+  const y0 = topOfFall(fall);
   sprite(
     game.cam.x + fall.x,
-    game.cam.y + (fall.y0 + fall.y1) / 2,
+    game.cam.y + (y0 + fall.y1) / 2,
     -7.5,
     fall.w,
-    (fall.y1 - fall.y0) / 2,
+    (fall.y1 - y0) / 2,
     0,
     4,
     fall.inside ? [470, 500, 520].map((v, i) => (v * color[i]) / 255) : color,
@@ -160,14 +162,18 @@ function addTubes(room) {
 }
 
 // A tüskék az állóképen vannak (render/room/fixtures.js); itt csak az él, ami alattuk van: láva, mérges mocsár.
+// Ahol nincs ilyen, ott a hegyük dereng, hogy fáklya nélkül is látsszon, hol halálos leugrani.
 function addPit() {
   const { pit } = THEMES[game.level.theme];
-  if (!pit) return;
   for (let r = game.cam.ry * 9; r < game.cam.ry * 9 + 9; r++)
     for (let c = game.cam.rx * 16; c < game.cam.rx * 16 + 16; c++)
       if (cell(c, r) === '^') {
         const x = c * TILE,
           y = r * TILE;
+        if (!pit) {
+          addLight(x + 12, y - 2, 46, [196, 208, 235], 1.9, 8);
+          continue;
+        }
         sprite(x + 12, y + 20, -13, 12, 6, 0, 6, pit.color, 1);
         addLight(x + 12, y + 12, 84, pit.light, 2.4, 2);
       }

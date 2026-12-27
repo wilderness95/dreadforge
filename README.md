@@ -44,6 +44,14 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | Fegyverek nevét, leírását, ikonját, térképjelét                       | `content/items/weapons.js`                                                                                                         |
 | Kulcsok és ajtók színét, jelét                                        | `content/levels/locks.js`                                                                                                          |
 | Fegyverek felvételét, váltását, lőszerét                              | `src/game/guns.js`                                                                                                                 |
+| A dolgozó rabok munkáit (szerszám, ütem, munkadarab)                 | `content/levels/jobs.js`, a mozdulatok: `content/animations/clips.js`                                                              |
+| Melyik rab dönt falat vagy támad vissza                               | `breaks`, `scalds` a `content/levels/jobs.js`-ben, a menete: `src/game/revolt.js`                                                  |
+| Riadógong (a térképen `Q`)                                            | működése: `src/game/alarm.js`, modellje: `tools/sculpt/work.js`                                                                    |
+| Lendület: mennyi idő van rá, mi jár érte                              | `STREAK` a `content/rewards.js`-ben, a menete: `src/game/streak.js`                                                                |
+| A keretet a kép körül: szélessége, oszlopai, a kőfal                  | `#stage`, `#frame` a `styles/game.css`-ben, a kő: `styles/stone.svg`                                                               |
+| A teremből mennyi látszik fölül és alul                               | `topOf` a `src/world/camera.js`-ben                                                                                                |
+| Végtelen Akna: ellenfelek, képességek                                 | `content/endless.js`; a pálya: `src/world/generate.js`, a menet: `src/game/endless.js`                                             |
+| Láncos kampó és rúgás                                                 | `src/game/hook.js`, `src/game/enemies/tossed.js`                                                                                   |
 | Mozdulatot javítani                                                   | `content/animations/clips.js`, a gurulás: `roll.js`                                                                                |
 | Hangeffektet módosítani                                               | `content/sounds/effects.js`                                                                                                        |
 | Egy helyszín zenéjét                                                  | `content/sounds/songs/`, leírás: `content/sounds/README.md`                                                                        |
@@ -164,11 +172,17 @@ A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van ra
 ## Harc
 
 - **Lopakodás:** a futó lépteket a közeli őrök meghallják. Aki sétálva (F) vagy guggolva kerül egy gyanútlan ellenfél mögé, puskatussal (V) egyetlen ütéssel, csendben leszámolhat vele.
+- **Láncos kampó (B):** az előtte álló ellenfelet magához rántja, az elszédül (a páncélost csak megtántorítja). Ha nincs kit, átlendül vele a szakadék vagy a verem fölött, vagy fel egy emelettel magasabb peremre. Ahová sugárhíd való, ott nem visz át.
+- **Rúgás (V a szédülő ellenfélen):** elrepül. A szakadék és a tüske megöli, a falnak csapódva sebződik, a társát elsodorja, a hordót begyújtja.
 - **Közelről** a puska nagyobbat üt, hátralöki és elszédíti az ellenfelet.
 - **Olajoshordó:** az első golyótól kigyullad, és bő egy másodperc múlva robban; a másodiktól azonnal. Elviszi, aki mellette áll, áttöri a repedt falat, és a közeli hordót is begyújtja. Az őrök az égő hordó elől elszaladnak, és abba, amelyik mellettük áll, nem lőnek bele.
 - **Láda:** lövésre, ütésre széttörik. Addig megfogja a golyót, tehát fedezék. Néha elemózsia van benne: egy életerőt ad.
 - **Függő teher:** ha ellövöd a láncát, lezuhan arra, aki alatta áll. A Kohómester, a Jégszarvú és a Felvigyázó csarnokában is lóg kettő.
 - **Ha Korom elesik,** lövésre, használatra vagy ugrásra azonnal folytatódik a játék a lámpástól.
+
+## Végtelen Akna
+
+A főmenüből indul, a történettől függetlenül. Minden mélység más, véletlenül összerakott pálya, egyre több és erősebb ellenféllel. A kijáratnál három képesség közül egyet választhatsz, az életerőd és a felszerelésed megmarad. Ha elesel, a menetnek vége; a legjobb mélység és pontszám a böngészőben marad. A történet mentéséhez nem nyúl.
 
 ## Értékelés, életerő
 
@@ -182,7 +196,7 @@ Az összesen 15., 35., 60. és 90. kiszabadított ember után Korom egy-egy éle
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Őr                | Ha célba veszed, a falhoz lapul, és onnan lő vissza. Várd ki a sorozatát.                                                    |
 | Páncélos          | Lassú, sokat bír, bombát is dob.                                                                                             |
-| Hajcsár           | Korbáccsal messzebbre elér, mint gondolnád. Amíg nem vesz észre, a rabokat veri.                                             |
+| Hajcsár           | Korbáccsal messzebbre elér, mint gondolnád. Amíg nem vesz észre, a dolgozó rabokat veri.                                     |
 | Véreb             | Nekifut és ráugrik Koromra. Gurulj el előle, vagy várd be egy lövéssel.                                                      |
 | Falrém            | A hátsó falban lakik. Ahol parázslik a kő, ott csap ki; csak akkor sebezhető, amikor kint van.                               |
 | Vakféreg          | Nem lát, de megérzi a lépéseidet, és rád ront.                                                                               |
@@ -219,7 +233,7 @@ A szorzók a `content/difficulty.js` fájlban vannak.
 
 ## Rabok és túlélők
 
-A leláncolt rabokat az **E** oldja el. A szabad túlélőkkel ugyanígy lehet beszélni: tanácsot adnak, és mindegyik ad egy tárgyat.
+A rabokat az **E** oldja el. Van, aki a fal mellett térdel láncra verve, és van, akit dolgoztatnak: a helyszínhez illően érct fejt, vasat önt, kovácsol, tőzeget ás, követ tör vagy fát hasít. Őket a hajcsár és az őrök verik, a láncon térdelőket nem bántják. A kiszabadított rab feltápászkodik, és Koromtól elfelé elszalad. Akinek csákány vagy pöröly volt a kezében, és repedt falat lát a közelben, előbb ledönti: az első pályán a kar melletti bányász így nyit rövidebb utat. Az öntő, ha hajcsár van a közelében, a teli kanállal ráront, és leforrázza az olvadt vassal. A szabad túlélőkkel ugyanígy lehet beszélni: tanácsot adnak, és mindegyik ad egy tárgyat.
 
 Korom golyója őket is megöli. Ennek ára van: a túlélők félnek tőle, és nem adnak semmit, amíg minden halottért három rabot ki nem szabadít. A játék vége is más, ha volt áldozat.
 

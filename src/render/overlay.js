@@ -1,8 +1,9 @@
 // Feliratok a kép fölött: riadó felkiáltójel, a főnök életereje, az E gomb jelzése.
 import { ITEMS } from '../../content/items/index.js';
+import { STREAK } from '../../content/rewards.js';
 import { CHARACTERS } from '../core/characters.js';
 import { clamp } from '../core/math.js';
-import { ROOM_W } from '../core/constants.js';
+import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { $ } from '../core/dom.js';
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
@@ -40,7 +41,7 @@ export function drawOverlay() {
     0,
     s,
     (slideX + 0.5 - shot.x * shot.zoom) * cw - game.cam.x * s,
-    (slideY + 0.5 - shot.y * shot.zoom) * ch2 - game.cam.y * s,
+    (slideY + 0.5 - shot.y * shot.zoom) * ch2 - game.cam.top * s,
   );
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -48,9 +49,28 @@ export function drawOverlay() {
     drawAlerts();
     drawShouts();
     drawBossHealth();
+    drawUseHint();
   }
-  drawUseHint();
   drawDroneFuel();
+  if (game.mode === 'play' && !isStaged()) drawPopups();
+}
+
+// felszálló feliratok: ami épp sikerült, és mi jár érte
+function drawPopups() {
+  for (const q of game.popups) {
+    const age = game.time - q.born,
+      pop = 1 + Math.max(0, 0.18 - age) * 2.5; // nagyobban ugrik elő
+    ctx.globalAlpha = clamp((STREAK.popup - age) * 3, 0, 1);
+    ctx.font = `700 ${q.size * pop}px "Saira Condensed",Arial,sans-serif`;
+    const x = clamp(q.x, game.cam.x + 46, game.cam.x + ROOM_W - 46),
+      y = Math.max(game.cam.top + 10, q.y - age * 14);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#0d0a09';
+    ctx.strokeText(q.text, x, y);
+    ctx.fillStyle = q.color;
+    ctx.fillText(q.text, x, y);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawAlerts() {
@@ -69,7 +89,7 @@ function drawShouts() {
     if (!e.shout || !isShouting(e) || !inRoom(e) || e.st === 'dead' || e.dead) continue;
     const w = ctx.measureText(e.shout.text).width + 7,
       x = clamp(e.x, game.cam.x + w / 2 + 4, game.cam.x + ROOM_W - w / 2 - 4),
-      y = Math.max(game.cam.y + 23, e.y - ({ M: 60, N: 70 }[e.k] ?? 58));
+      y = Math.max(game.cam.top + 9, e.y - ({ M: 60, N: 70 }[e.k] ?? 58));
     ctx.globalAlpha = clamp((e.shout.until - game.time) * 4, 0, 1);
     ctx.fillStyle = '#0d0a09e8';
     ctx.beginPath();
@@ -84,17 +104,19 @@ function drawShouts() {
   }
 }
 
+// a kép alján, a padló kövén: ott senkit nem takar
 function drawBossHealth() {
   const bo = fightingBoss();
   if (bo) {
+    const y = game.cam.top + ROOM_H - 6.5;
     ctx.fillStyle = '#050404d0';
-    ctx.fillRect(game.cam.x + 92, game.cam.y + 30, 200, 4);
+    ctx.fillRect(game.cam.x + 92, y, 200, 4);
     ctx.fillStyle = '#8f1d14';
-    ctx.fillRect(game.cam.x + 92.6, game.cam.y + 30.6, (198.8 * bo.hp) / bo.max, 2.8);
+    ctx.fillRect(game.cam.x + 92.6, y + 0.6, (198.8 * bo.hp) / bo.max, 2.8);
     // ahol új szakasz kezdődik
     ctx.fillStyle = '#e4d8c2';
     for (const { belowHp } of textsOf(bo).stages ?? [])
-      ctx.fillRect(game.cam.x + 92.6 + (198.8 * belowHp) / bo.max - 0.4, game.cam.y + 30, 0.8, 4);
+      ctx.fillRect(game.cam.x + 92.6 + (198.8 * belowHp) / bo.max - 0.4, y, 0.8, 4);
   }
 }
 

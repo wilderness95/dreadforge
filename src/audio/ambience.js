@@ -2,7 +2,7 @@
 // hogy mennyire visszhangzik a terem. A helyszínek hangjai: content/sounds/places/
 import { crackle, windBuffer } from './nature.js';
 import { sound } from './state.js';
-import { filter } from './synth.js';
+import { cutAfter, filter } from './synth.js';
 import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, rnd } from '../core/math.js';
 import { settings } from '../core/settings.js';
@@ -13,6 +13,7 @@ import { soundscapeAt } from '../world/ground.js';
 
 const TICK = 0.1; // másodperc
 const LEVEL = 2.4; // a teljes csatorna erősítése
+const LONGEST = 12; // másodperc: ennél egyik esemény sem szól tovább
 const HEARD_FROM = 210; // játékpixel: ennyiről hallatszik egy forrás
 
 let playing = null, // az éppen szóló helyszín: { place, out, stop, next: mikor szóljanak az események }
@@ -97,6 +98,7 @@ function startPlace(place) {
     stop() {
       out.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
       for (const node of nodes) node.stop(ctx.currentTime + 2.5);
+      cutAfter(out, ctx.currentTime + 2.5);
     },
   };
 }
@@ -120,6 +122,7 @@ function somewhere(to) {
   pan.pan.value = rnd(-0.85, 0.85);
   level.gain.value = 1 - 0.65 * distance;
   pan.connect(level).connect(to);
+  cutAfter(level, ctx.currentTime + LONGEST);
   return filter('lowpass', 7000 * 0.14 ** distance, 0.5, pan);
 }
 
