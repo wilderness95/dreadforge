@@ -12,6 +12,8 @@ import { respawn } from '../game/player.js';
 import { gradeOf } from '../game/grade.js';
 import { bestOf, canContinue, reachedLevel, savedLevel } from '../game/save.js';
 import { beginTrial, continueGame, newGame, play, startFrom, toTitle } from '../game/session.js';
+import { applyQuality } from '../render/quality.js';
+import { view } from '../render/view.js';
 import { LEVELS, trial } from '../world/levels.js';
 import { isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { hasPad, PAD_HELP } from './gamepad.js';
@@ -97,6 +99,14 @@ const settingsPage = () => ({
       },
     },
     onOff('Teljes képernyő', isFullscreen, toggleFullscreen),
+    onOff(
+      'Éles kép',
+      () => settings.sharp,
+      () => {
+        setSetting('sharp', !settings.sharp);
+        if (view.ready) applyQuality();
+      },
+    ),
     toggle('Retró mód', 'retro'),
     toggle('Képremegés', 'shake'),
     toggle('E jel a tárgyak fölött', 'hints'),

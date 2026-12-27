@@ -6,6 +6,7 @@ export const settings = {
   music: 0.8, // a zene aránya ehhez képest (0–1)
   ambience: 0.8, // a háttérhangok aránya (0–1)
   retro: false, // kevés szín, nagy képpontok, szaggatott mozgás
+  sharp: true, // a kép mindig legalább a kijelző felbontásában készül; kikapcsolva gyenge gépen gyorsabb, de elmosódhat
   difficulty: 'normal', // content/difficulty.js
   shake: true, // képremegés robbanáskor, találatkor
   hints: true, // E jel a használható dolgok fölött

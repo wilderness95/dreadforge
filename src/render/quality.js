@@ -2,6 +2,7 @@
 // ettől lesznek simák az élek és a finom rajzolatok.
 import { ROOM_W } from '../core/constants.js';
 import { clamp } from '../core/math.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { draw } from './frame.js';
 import { bindCanvas, canvas, gl } from './gl.js';
@@ -30,7 +31,10 @@ const ratioFor = (reserve) => clamp(Math.floor(Math.sqrt(reserve) * 4) / 4, SMAL
 // ennyiszeres felbontás felel meg pontosan a képernyő képpontjainak
 const native = () => ((canvas.clientWidth || 1000) * (window.devicePixelRatio || 1)) / ROOM_W;
 
-const apply = () => setScale(clamp(native() * ratio, LEAST, MAX_WIDTH / ROOM_W));
+// Ez alá nem megyünk. Éles képnél ez a kijelző felbontása, különben a lassulásra felnagyított, pixeles kép a válasz.
+const least = () => (settings.sharp ? clamp(native(), LEAST, MAX_WIDTH / ROOM_W) : LEAST);
+
+export const applyQuality = () => setScale(clamp(native() * ratio, least(), MAX_WIDTH / ROOM_W));
 
 // A vászon mindig a képernyő képpontjaihoz igazodik, különben a böngésző elmosná.
 export function fitCanvas() {
@@ -81,7 +85,7 @@ export const firstRoom = (onStep) => run(firstSteps(), onStep);
 // Az első kép. A videokártya minden shadert az első használatakor készít elő igazán, ez a leghosszabb része: ezért
 // előbb egy aprócska képen végigmegyünk mindenen. Utána a valódi felbontásban mérünk, és ebből választunk.
 export async function firstImage(onStep) {
-  if (window.__test) return apply();
+  if (window.__test) return applyQuality();
   const part = (from, to) => (share) => onStep(from + share * (to - from));
 
   setScale(TINY);
@@ -94,7 +98,7 @@ export async function firstImage(onStep) {
   await run([...steps, () => collectScene(room), ...passes(room).map(dark)], part(0, 0.6));
   game.fade = 0;
 
-  apply();
+  applyQuality();
   ratio = ratioFor(ROOM / (await run(firstSteps(), part(0.6, 0.8), slowest(ROOM))));
   // ha már a terem is a legkisebb felbontást kérte, nincs mit tovább mérni
   for (let i = 0, best = Infinity; i < 3 && ratio > SMALLEST; i++) {
@@ -102,7 +106,7 @@ export async function firstImage(onStep) {
     if (i === 2) ratio = Math.min(ratio, ratioFor(FRAME / best));
   }
   if (ratio === 1) return onStep(1);
-  apply();
+  applyQuality();
   await firstRoom(part(0.8, 1));
 }
 
@@ -110,9 +114,9 @@ export async function firstImage(onStep) {
 let slow = 0;
 export function watchSpeed(dt) {
   slow = slow * 0.97 + Math.min(dt, 70) * 0.03;
-  if (slow < 26 || view.scale <= LEAST) return;
+  if (slow < 26 || view.scale <= least()) return;
   ratio *= 0.8;
-  apply();
+  applyQuality();
   slow = 8;
 }
 
@@ -120,7 +124,7 @@ let resized;
 function resize() {
   if (view.loading)
     resized = setTimeout(resize, 250); // előbb készüljön el, amin épp dolgozik
-  else if (view.ready && !window.__test) apply();
+  else if (view.ready && !window.__test) applyQuality();
 }
 addEventListener('resize', () => {
   clearTimeout(resized);

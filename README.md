@@ -205,6 +205,10 @@ A pályák előtt és a játék végén rövid képsor megy. Kattintásra, Enter
 
 A képeket a játék motorja rajzolja a saját modelljeiből. Ha egy modell megváltozik, a képek újra elkészíthetők: `npm start`, majd http://localhost:8080/tools/story/; a kész képre kattintva letöltöd, és a `content/story/` mappába teszed. A jelenetek (ki hol áll, milyen fényben) a `tools/story/scenes.js` fájlban vannak.
 
+## Éles kép
+
+A Beállítások között kapcsolható, alapból be van kapcsolva: a kép mindig legalább a kijelző felbontásában készül. Ha a játék akadozik, kapcsold ki: akkor a gép sebességéhez igazítja a felbontást, ami elmosódott, pixeles képet is adhat.
+
 ## Retró mód
 
 A menüben, a Beállítások között kapcsolható: nagy képpontok, 48 szín, másodpercenként 15 kép. A játék sebessége és az irányítás ugyanaz marad.
