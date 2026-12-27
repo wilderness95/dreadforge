@@ -4,7 +4,8 @@ import { animBeast } from '../../animation/beasts.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
-import { hurt, isDodging } from '../combat.js';
+import { hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { dustPuff } from '../particles.js';
 import { say } from '../../ui/hud.js';
 import { groundAt } from '../../world/ground.js';
@@ -68,7 +69,7 @@ export function updateHound(e, dt) {
     const u = 1 - Math.max(0, e.t) / leap.time;
     if (canGo(e, e.dir, 14)) e.x += e.dir * leap.speed * dt;
     e.lift = Math.sin(u * Math.PI) * leap.height;
-    if (!e.bit && ad < leap.reach && Math.abs(player.y - e.y) < 24 && !isDodging()) {
+    if (!e.bit && ad < leap.reach && Math.abs(player.y - e.y) < 24 && !dodges(e)) {
       e.bit = true;
       hurt(leap.damage, 'A vérebek széttéptek.', e);
     }

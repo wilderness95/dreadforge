@@ -8,7 +8,8 @@ import { TILE } from '../../core/constants.js';
 import { clamp, lerp, rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { poolAt } from '../../world/grid.js';
-import { hurl, hurt, isDodging } from '../combat.js';
+import { hurl, hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { splash } from '../particles.js';
 import { callForHelp, meet, pace } from './boss.js';
 import { inSight, sees } from './senses.js';
@@ -63,7 +64,7 @@ export function updateLurker(e, dt) {
     case 'bite':
       if (e.t <= 0) {
         const ahead = dx * e.dir;
-        if (ahead > -10 && ahead < lunge.reach && Math.abs(player.y - e.y) < 26 && !isDodging())
+        if (ahead > -10 && ahead < lunge.reach && Math.abs(player.y - e.y) < 26 && !dodges(e))
           hurt(lunge.damage, 'A mocsár mélyére rántottak.', e);
         e.st = 'rec';
         e.t = lunge.recover * pace(e);

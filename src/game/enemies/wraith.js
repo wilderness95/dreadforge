@@ -5,7 +5,8 @@ import { animBeast } from '../../animation/beasts.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { clamp, lerp, rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
-import { hurt, isDodging } from '../combat.js';
+import { hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { dustPuff, spark } from '../particles.js';
 
 // e.out: mennyire jött ki a falból (0–1); e.heat: mennyire izzik a hasadék; e.lean: merre hajol
@@ -47,7 +48,7 @@ export function updateWraith(e, dt) {
   } else if (e.st === 'slam') {
     toward('out', 1, 30);
     if (e.t <= 0) {
-      if (near && ad < slam.reach && !isDodging()) hurt(slam.damage, 'A falból jött. Nem engedett el.', e);
+      if (near && ad < slam.reach && !dodges(e)) hurt(slam.damage, 'A falból jött. Nem engedett el.', e);
       e.st = 'rec';
       e.t = slam.recover;
       game.shake = Math.max(game.shake, 0.3);

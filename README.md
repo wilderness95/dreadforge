@@ -57,6 +57,8 @@ A **`content/`** az, ami a játékban van. Az **`src/`** az, ahogyan működik.
 | A keretet a kép körül: szélessége, oszlopai, a kőfal                  | `#stage`, `#frame` a `styles/game.css`-ben, a kő: `styles/stone.svg`                                                               |
 | A teremből mennyi látszik fölül és alul                               | `topOf` a `src/world/camera.js`-ben                                                                                                |
 | Végtelen Akna: ellenfelek, képességek                                 | `content/endless.js`; a pálya: `src/world/generate.js`, a menet: `src/game/endless.js`                                             |
+| Kitérés: mikor számít utolsó pillanatnak, mennyire lassul a világ     | `DODGE` a `content/feats.js`-ben, a menete: `src/game/dodge.js`                                                                    |
+| Fogások: a leterítés módjai, felirataik                               | `FEATS` a `content/feats.js`-ben                                                                                                   |
 | Láncos kampó és rúgás                                                 | `src/game/hook.js`, `src/game/enemies/tossed.js`                                                                                   |
 | Mozdulatot javítani                                                   | `content/animations/clips.js`, a gurulás: `roll.js`                                                                                |
 | Hangeffektet módosítani                                               | `content/sounds/effects.js`                                                                                                        |
@@ -156,6 +158,8 @@ A **Tab** (kontrolleren a Select) a térképet nyitja ki. Csak az a terem van ra
 ## Harc
 
 - **Lopakodás:** a futó lépteket a közeli őrök meghallják. Aki sétálva (F) vagy guggolva kerül egy gyanútlan ellenfél mögé, puskatussal (V) egyetlen ütéssel, csendben leszámolhat vele.
+- **Kitérés az utolsó pillanatban:** mielőtt valaki lő vagy lecsap, megvillan a keze ügyében. Aki ekkor gurul el (↓ + ← →), annak lelassul körülötte a világ, ő viszont nem, és a következő találata kétszeres.
+- **Változatos fogások:** amelyik leterítési mód a mostani lendületben még nem volt, az kettőt ér. Rúgd a falnak az egyiket, robbantsd fel a másikat, a harmadikat lövesd le a társával.
 - **Láncos kampó (B):** az előtte álló ellenfelet magához rántja, az elszédül (a páncélost csak megtántorítja). Ha nincs kit, átlendül vele a szakadék vagy a verem fölött, vagy fel egy emelettel magasabb peremre. Ahová sugárhíd való, ott nem visz át.
 - **Rúgás (V a szédülő ellenfélen):** elrepül. A szakadék és a tüske megöli, a falnak csapódva sebződik, a társát elsodorja, a hordót begyújtja.
 - **Közelről** a puska nagyobbat üt, hátralöki és elszédíti az ellenfelet.

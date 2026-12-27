@@ -8,12 +8,13 @@ import { clamp, rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { cutGongs } from './alarm.js';
 import { blastBreakables, strikeBreakables } from './breakables.js';
+import { dodges, takeCounter } from './dodge.js';
 import { film } from './film.js';
 import { bloodBehind, mark } from './marks.js';
 import { fireball, light, smoke, spark } from './particles.js';
 import { gloat } from './enemies/taunts.js';
 import { count, noteDeath } from './journal.js';
-import { breakStreak, countKill, gain } from './streak.js';
+import { breakStreak, countKill, gain, popup } from './streak.js';
 import { kick } from './enemies/tossed.js';
 import { isOut } from './enemies/senses.js';
 import { speak } from './speech.js';
@@ -34,12 +35,10 @@ export function shoot(x, y, d, who, weapon, barrel = 0, from = x) {
   smoke(x + d * 3, y, who || weapon.auto ? 3 : 7, d);
 }
 
-// gurulás közben nem sebezhető
-export const isDodging = () => CHARACTERS.hero.defense.roll && game.player.st === 'roll';
-
 // by: melyik ellenfél találta el, az kineveti érte; vagy mi történt vele: 'fall', 'spikes', 'bomb' (a saját bombája)
 export function hurt(n, why, by) {
-  if (game.player.inv > 0 || game.player.st === 'dead' || window.__god) return;
+  if (game.player.st === 'dead' || window.__god) return;
+  if (dodges(by) || game.player.inv > 0) return;
   const loss = Math.min(game.player.hp, n * difficulty().damage),
     cause = by?.k ?? by ?? 'other';
   count('hurt', cause, loss);
@@ -86,8 +85,11 @@ const isSteady = (e) => CHARACTERS[e.k].role === 'boss' || e.k === 'F';
 const STEADY_TIME = 1.6; // ennyi ideig nem szédül meg újra a közeli lövéstől
 
 // how: 'bomb', 'melee' vagy 'silent' (hátulról, csendben): ezek a fedezéken és a pajzson is átjutnak; 'friendly': a saját
-// társa lőtte meg. close: közelről lőtt sörétes, ez hátra is löki (characters.json, weapons.shotgun.close)
-export function hitEnemy(e, n, d, how, close) {
+// társa lőtte meg. close: közelről lőtt sörétes, ez hátra is löki (characters.json, weapons.shotgun.close). feat: melyik
+// fogásnak számít, ha belehal (content/feats.js); ha üres, abból derül ki, hogyan érte
+const FEAT_OF = { bomb: 'blast', melee: 'butt', silent: 'silent', friendly: 'friendly' };
+
+export function hitEnemy(e, n, d, how, { close, feat = FEAT_OF[how] ?? 'shot' } = {}) {
   const isShot = !how || how === 'friendly';
   if (e.st === 'dead') return false;
   if (isShot && e.st === 'cov') return false;
@@ -107,6 +109,13 @@ export function hitEnemy(e, n, d, how, close) {
   // hátulról kétszeres a sebzés, de aki még ép, az egy találatba sosem hal bele
   if (how !== 'bomb' && how !== 'silent' && defense.backstab && e.st === 'pat' && d === e.dir)
     n = e.hp === e.max ? Math.min(n * 2, e.hp - 0.5) : n * 2;
+  const counters = (!how || how === 'melee') && takeCounter();
+  if (counters) {
+    n *= 2;
+    feat = 'counter';
+    game.hitStop = Math.max(game.hitStop, 0.07);
+    spark(e.x, e.y - 24, 16, '#cfe9ff', 150);
+  }
   if (!how) count('hits', game.gun);
   e.hp -= n;
   if (e.flees) e.hp = Math.max(e.hp, 1); // onnan elmenekül, nem hal meg
@@ -117,8 +126,9 @@ export function hitEnemy(e, n, d, how, close) {
   if (how === 'friendly') speak(e, 'friendly');
   if (e.hp <= 0) {
     if (how !== 'friendly') count('kills', e.k);
-    die(e, d, how);
+    die(e, d, how, feat);
   } else {
+    if (counters) popup('Kétszeres!', e.x, e.y - 50, '#9fd8ff');
     SFX.clang();
     e.flinch = 0.16;
     if (!isSteady(e)) e.kv = d * 16;
@@ -205,7 +215,7 @@ const DEATH_CRY = {
 // aki a falban vagy a vízben él, azt nem löki el a találat
 const ROOTED = 'Fb7';
 
-function die(e, d, how) {
+function die(e, d, how, feat) {
   e.st = 'dead';
   e.t = 0;
   e.fd = d * e.dir > 0 ? 1 : -1;
@@ -214,7 +224,7 @@ function die(e, d, how) {
   e.beat = null;
   game.hitStop = 0.07;
   countKill();
-  if (how !== 'friendly') gain(how === 'silent' ? 'Nesztelen!' : 'Leterítve', e.x, e.y, how === 'silent' ? '#a8d4ff' : '#ffc27a');
+  gain(feat, e.x, e.y);
   if (how !== 'silent') spark(e.x, e.y - 20, 14, BLOOD[e.k] ?? '#7d1f1a');
   if (how === 'silent') SFX.knock();
   else (DEATH_CRY[e.k] ?? SFX.hurt)();
@@ -355,7 +365,7 @@ export function boom(b) {
     if (e === b.from) continue;
     const d = Math.sign(e.x - b.x) || 1,
       isNear = Math.hypot(e.x - b.x, e.y - 16 - b.y) < radius;
-    if (isNear && isFoe(e.k) && e.st !== 'dead') hitEnemy(e, damage, d, 'bomb');
+    if (isNear && isFoe(e.k) && e.st !== 'dead') hitEnemy(e, damage, d, 'bomb', { feat: b.from ? 'friendly' : 'blast' });
     if (isNear && isInnocent(e)) hitInnocent(e, damage, d, b.from ?? b.by);
     if (e.k === 'W' && e.closed && !b.foe && Math.hypot(e.x - b.x, e.y - 20 - b.y) < radius + 2) {
       e.closed = false;

@@ -39,7 +39,7 @@ export function updateEnemy(e, dt) {
   e.w = (e.w || 0) - dt;
   if (e.st !== 'dead' && updateTossed(e, dt)) return;
   e.t -= WAITS.includes(e.st) ? dt * difficulty().tempo : dt;
-  if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb');
+  if (e.st !== 'dead' && !isGround(e.x, e.y)) hitEnemy(e, Infinity, e.dir, 'bomb', { feat: 'abyss' });
   if (e.st === 'dead') return updateDead(e, dt);
   (UPDATE[e.k] ?? updateSoldier)(e, dt);
 }

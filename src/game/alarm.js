@@ -134,7 +134,7 @@ export function cutGongs(reach) {
     g.struck = game.time;
     SFX.knock();
     dustPuff(g.x, g.y, 5);
-    gain('Gong leverve', g.x, g.y, '#ffd98a');
+    gain('gong', g.x, g.y);
   }
   return hit.length > 0;
 }

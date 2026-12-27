@@ -1,10 +1,13 @@
 // Lövedékek, bombák, szikra, füst, torkolattűz, lebegő por.
 import { THEMES } from '../../../content/themes/index.js';
+import { CHARACTERS, isFoe, isSoldier } from '../../core/characters.js';
 import { ROOM_H, ROOM_W } from '../../core/constants.js';
 import { clamp, hex, rnd } from '../../core/math.js';
 import { placeModel } from '../../core/matrix.js';
 import { game } from '../../core/state.js';
+import { focusNow } from '../../game/dodge.js';
 import { sprite } from '../sprites.js';
+import { inRoom } from '../../world/grid.js';
 import { addLight, addModel } from './collector.js';
 import { addDrone, addGlider } from './objects.js';
 
@@ -12,6 +15,7 @@ const floatingDust = Array.from({ length: 90 }, () => [rnd(ROOM_W), rnd(ROOM_H),
 
 export function addEffects() {
   addMarks();
+  addWarnings();
   addBullets();
   addBombs();
   addFlyingDrone();
@@ -35,11 +39,28 @@ function addMarks() {
 }
 
 function addBullets() {
+  const tail = 1 + focusNow(); // a lelassult világban hosszabb csíkot húznak
   for (const b of game.bullets) {
     const s = Math.sign(b.vx);
-    sprite(b.x - s * 7, b.y + 0.6, 4, 11, 1.1, s > 0 ? 0 : Math.PI, 2, b.who ? [255, 90, 30] : [255, 210, 130], 3);
+    sprite(b.x - s * 7 * tail, b.y + 0.6, 4, 11 * tail, 1.1, s > 0 ? 0 : Math.PI, 2, b.who ? [255, 90, 30] : [255, 210, 130], 3);
     sprite(b.x, b.y + 0.6, 5, 4, 3, 0, 0, b.who ? [255, 90, 30] : [255, 200, 120], 0.9);
     addLight(b.x, b.y, 38, b.who ? [255, 100, 40] : [255, 200, 120], 1.8, 12);
+  }
+}
+
+// Aki mindjárt lecsap vagy lő, annak a keze ügyében megvillan valami: ilyenkor kell elgurulni.
+const STRIKES = ['wind', 'mel', 'lash', 'brace', 'roar'];
+const WARNING = 0.26; // ennyivel előbb
+
+function addWarnings() {
+  for (const e of game.entities) {
+    if (!STRIKES.includes(e.st) || !(e.t > 0 && e.t < WARNING) || !isFoe(e.k) || e.daze > 0 || !inRoom(e)) continue;
+    const k = Math.sin((1 - e.t / WARNING) * Math.PI),
+      { hitHeight } = CHARACTERS[e.k].body,
+      x = e.x + e.dir * (isSoldier(e.k) ? 15 : 11),
+      y = e.y - (e.lift || 0) - hitHeight * 0.66;
+    for (const turn of [0.5, 0.5 + Math.PI / 2]) sprite(x, y, 14, 13 * k, 0.9, turn, 0, [255, 214, 170], 2.4 * k);
+    sprite(x, y, 14, 7 * k, 7 * k, 0, 0, [255, 120, 60], 0.8 * k);
   }
 }
 

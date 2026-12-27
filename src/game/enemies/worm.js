@@ -2,7 +2,8 @@
 import { SFX } from '../../../content/sounds/effects.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { game } from '../../core/state.js';
-import { hurt, isDodging } from '../combat.js';
+import { hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { canGo, inSight, sees } from './senses.js';
 
 export function updateWorm(e, dt) {
@@ -21,7 +22,7 @@ export function updateWorm(e, dt) {
   if (canGo(e, d)) e.x += v * e.dir * dt;
   else if (e.st === 'pat') e.dir *= -1;
   e.ph += dt * Math.abs(v) * 0.3;
-  if (ad < bite.reach && Math.abs(game.player.y - e.y) < 20 && e.t <= 0 && !isDodging()) {
+  if (ad < bite.reach && Math.abs(game.player.y - e.y) < 20 && e.t <= 0 && !dodges(e)) {
     hurt(bite.damage, 'A vakférgek elkaptak.', e);
     e.t = bite.recover;
   }

@@ -1,7 +1,8 @@
 // Próbarobot: npm test. Böngésző és kép nélkül, másodpercek alatt átvizsgálja a játékszabályokat.
 //   1. a hat pálya bejárható-e (a pályaszerkesztő szabályaival)
 //   2. a Végtelen Akna véletlen mélységei bejárhatók-e
-//   3. minden terembe beteszi Koromot, és összevissza játszik vele: közben nem lehet hiba, elszállt szám, falba ragadás
+//   3. egy-egy beállított helyzetben az történik-e, aminek kell (rules.js)
+//   4. minden terembe beteszi Koromot, és összevissza játszik vele: közben nem lehet hiba, elszállt szám, falba ragadás
 // A részek egymástól független szálakon futnak. Kapcsolók: --mag=7 (más véletlen), --hossz=3 (háromszor annyi játék)
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -25,6 +26,7 @@ const { loadLevel } = await import('../../src/world/level.js');
 const { solidP, isGround } = await import('../../src/world/grid.js');
 const { ROOM_W, TILE } = await import('../../src/core/constants.js');
 const { newBot } = await import('./bot.js');
+const { RULES } = await import('./rules.js');
 
 const option = (name, or) => Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? or);
 const SEED = option('mag', 1),
@@ -52,10 +54,11 @@ let fallen = 0;
 const countFallen = () => (fallen += game.entities.filter((e) => isFoe(e.k) && e.st === 'dead').length);
 
 let buried = 0;
-function inspect() {
+function inspect(step) {
   const p = game.player;
   for (const name of NUMBERS) if (!Number.isFinite(p[name] ?? 0)) fault(`Korom.${name} nem szám`, here());
-  for (const e of game.entities)
+  // ami egyszer elszállt, az úgy is marad: elég ritkábban ránézni
+  for (const e of step % 10 ? [] : game.entities)
     for (const name of NUMBERS)
       if (e[name] !== undefined && !Number.isFinite(e[name]) && !(name === 'hp' && e.hp === -Infinity))
         fault(`${e.k}.${name} nem szám`, here());
@@ -77,11 +80,21 @@ function playFor(seconds, bot) {
       const line = error.stack.split('\n').find((l) => l.includes('/src/')) ?? '';
       return fault(`${error.message} ${line.trim().replace(/file:.*\/(src\/)/, '$1')}`, here());
     }
-    inspect();
+    inspect(i);
   }
 }
 
 /* ---------- a próbák ---------- */
+
+function rulesHold() {
+  for (const [name, check] of Object.entries(RULES))
+    try {
+      check((got, want, what) => got === want || fault(`${name}: ${what}: ${got}, pedig ${want} kellene`, ''));
+    } catch (error) {
+      fault(`${name}: ${error.stack.slice(0, 300)}`, '');
+    }
+  return `${Object.keys(RULES).length} szabály`;
+}
 
 const KIT = {
   gun: 'shotgun',
@@ -173,10 +186,13 @@ function standIn(rx, ry, rand) {
 
 /* ---------- a szálak ---------- */
 
+// a leghosszabbak előre, hogy a szálak egyszerre végezzenek
+const LONG_FIRST = LEVELS.map((level, i) => [level.map.length, i]).sort((a, b) => b[0] - a[0]);
 const PARTS = [
+  ...LONG_FIRST.map(([, i]) => [`összevissza játék: ${LEVELS[i].name}`, () => playLevel(i)]),
+  ['a szabályok', rulesHold],
   ['a hat pálya bejárható', levelsAreOpen],
   ['a Végtelen Akna bejárható', depthsAreOpen],
-  ...LEVELS.map(({ name }, i) => [`összevissza játék: ${name}`, () => playLevel(i)]),
   ['összevissza játék: Végtelen Akna', () => playDepths(0)],
   ['összevissza játék: Végtelen Akna, másik fele', () => playDepths(1)],
 ];

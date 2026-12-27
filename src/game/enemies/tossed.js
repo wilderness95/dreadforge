@@ -24,7 +24,7 @@ export function kick(e, dir) {
   SFX.thud();
   game.hitStop = Math.max(game.hitStop, 0.09);
   game.shake = Math.max(game.shake, 0.25);
-  hitEnemy(e, 1, dir, 'bomb');
+  hitEnemy(e, 1, dir, 'bomb', { feat: 'kick' });
   dizzy(e);
 }
 
@@ -42,7 +42,7 @@ export function updateTossed(e, dt) {
     y.t += dt / YANK;
     e.x = lerp(y.from, y.to, Math.min(1, y.t));
     anim(e, 'hurt', dt);
-    if (!isGround(e.x, e.y)) drop(e, 'A mélybe!');
+    if (!isGround(e.x, e.y)) drop(e);
     else if (y.t >= 1) {
       e.daze = y.daze;
       e.yank = null;
@@ -57,11 +57,11 @@ export function updateTossed(e, dt) {
   anim(e, 'hurt', dt);
   if (isWall(x + dir * 8, e.y, 30)) {
     e.flung = null;
-    popup('Falnak csapva!', e.x, e.y - 50, '#ffc27a');
     SFX.slam();
     dustPuff(e.x + dir * 8, e.y, 7, 1.4);
     game.shake = Math.max(game.shake, 0.3);
-    hitEnemy(e, perk('bika') ? Infinity : 2, dir, 'bomb');
+    hitEnemy(e, perk('bika') ? Infinity : 2, dir, 'bomb', { feat: 'wall' });
+    if (e.st !== 'dead') popup('Falnak csapva!', e.x, e.y - 50, '#ffc27a');
     dizzy(e);
     return true;
   }
@@ -71,18 +71,17 @@ export function updateTossed(e, dt) {
       if (Math.abs(o.x - e.x) < 13 && !f.hit.includes(o)) {
         f.hit.push(o);
         o.daze = 1.3;
-        popup('Tarolás!', o.x, o.y - 50, '#ffd98a');
-        hitEnemy(o, 1, dir, 'bomb');
+        hitEnemy(o, 1, dir, 'bomb', { feat: 'bowl' });
+        if (o.st !== 'dead') popup('Tarolás!', o.x, o.y - 50, '#ffd98a');
         dizzy(o);
       }
   blastBreakables({ x: e.x + dir * 8, y: e.y - 12, by: null }, 9);
-  if (!isGround(e.x, e.y)) drop(e, 'A mélybe!');
+  if (!isGround(e.x, e.y)) drop(e);
   else if ((f.t -= dt) <= 0) e.flung = null;
   return true;
 }
 
-function drop(e, text) {
+function drop(e) {
   e.yank = e.flung = null;
-  popup(text, e.x, e.y - 40, '#ffc27a', 10);
-  hitEnemy(e, Infinity, e.dir, 'bomb');
+  hitEnemy(e, Infinity, e.dir, 'bomb', { feat: 'abyss' });
 }

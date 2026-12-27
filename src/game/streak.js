@@ -1,11 +1,13 @@
 // A lendület: ha gyors egymásutánban szabadít ki embert, terít le ellenfelet vagy ver le gongot, a sorozat nő, és
 // ellátmány jár érte. Ha Korom sebet kap, vagy sokáig nem történik semmi, elvész. A számok: content/rewards.js
+import { FEATS } from '../../content/feats.js';
 import { STREAK } from '../../content/rewards.js';
 import { ITEMS } from '../../content/items/index.js';
 import { SFX } from '../../content/sounds/effects.js';
 import { maxHp, nextStrength, rescued } from '../core/health.js';
 import { perk } from '../core/perks.js';
 import { game } from '../core/state.js';
+import { noteFeat } from './feats.js';
 import { addItem, carryLimit } from './inventory.js';
 import { hud } from '../ui/hud.js';
 
@@ -17,15 +19,21 @@ export function popup(text, x, y, color = '#e4d8c2', size = 9) {
   game.popups.push({ text, x, y, color, size, born: game.time });
 }
 
-// a sorozat egy újabb tagja; x, y: ahol történt
-export function gain(text, x, y, color) {
-  const s = game.streak;
-  s.n = s.t > 0 ? s.n + 1 : 1;
+// a sorozat egy újabb tagja; feat: melyik fogás volt (content/feats.js), x, y: ahol történt. Amelyik ebben a sorozatban
+// még nem volt, az kettőt ér: aki váltogatja a fogásait, annak gyorsabban nő a lendülete.
+export function gain(feat, x, y) {
+  const s = game.streak,
+    { text, color } = FEATS[feat];
+  if (!(s.t > 0)) Object.assign(s, { n: 0, kinds: [] });
+  const isNew = s.n > 0 && !s.kinds.includes(feat);
+  if (!s.kinds.includes(feat)) s.kinds.push(feat);
+  popup(text, x, y - 50, color);
+  if (isNew) popup('Új fogás: +1', x, y - 40, '#e9dcc0', 7.5);
+  for (let i = isNew ? 2 : 1; i > 0; i--) reward(++s.n);
   s.t = streakWindow();
   s.best = Math.max(s.best, s.n);
-  popup(text, x, y - 50, color);
   if (s.n > 1) SFX.combo(s.n);
-  reward(s.n);
+  noteFeat(feat);
 }
 
 // ennyi ideje van a következő tettre
@@ -71,17 +79,18 @@ export function breakStreak() {
   const s = game.streak;
   if (s.n > 2 && s.t > 0) popup('A lendület odalett', game.player.x, game.player.y - 56, '#c8705a', 8);
   s.n = s.t = 0;
+  s.kinds = [];
 }
 
 // egy ember kiszabadult: mutatja, mennyi kell még a következő szívig
 export function freedOne(e) {
-  gain('Kiszabadítva!', e.x, e.y, '#9fe0a0');
+  gain('free', e.x, e.y);
   const next = nextStrength();
   if (next) popup(`még ${next - rescued()} ember: +1 szív`, e.x, e.y - 40, '#ff9d86', 7.5);
 }
 
 export function tickStreak(dt) {
   const s = game.streak;
-  if (s.t > 0 && (s.t -= dt) <= 0) s.n = 0;
+  if (s.t > 0 && (s.t -= dt) <= 0) Object.assign(s, { n: 0, kinds: [] });
   if (game.popups.length) game.popups = game.popups.filter((q) => game.time - q.born < STREAK.popup);
 }

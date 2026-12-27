@@ -10,7 +10,8 @@ import { TILE } from '../../core/constants.js';
 import { clamp, rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
 import { solidP } from '../../world/grid.js';
-import { hurl, hurt, isDodging } from '../combat.js';
+import { hurl, hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { dustPuff, spark } from '../particles.js';
 import { meet, pace } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
@@ -55,7 +56,7 @@ export function updateYeti(e, dt) {
 
     case 'run': {
       const ahead = dx * e.dir;
-      if (!e.done && Math.abs(ahead) < charge.reach && Math.abs(player.y - e.y) < 26 && !isDodging()) {
+      if (!e.done && Math.abs(ahead) < charge.reach && Math.abs(player.y - e.y) < 26 && !dodges(e)) {
         e.done = true;
         hurt(charge.damage, 'Elsodort a hegy vadja.', e);
       }
@@ -86,7 +87,7 @@ export function updateYeti(e, dt) {
       if (!e.done && e.at >= SMASH_AT) {
         e.done = true;
         const ahead = dx * e.dir;
-        if (ahead > -12 && ahead < smash.reach && Math.abs(player.y - e.y) < 26 && !isDodging())
+        if (ahead > -12 && ahead < smash.reach && Math.abs(player.y - e.y) < 26 && !dodges(e))
           hurt(smash.damage, 'A Hórém agyoncsapott.', e);
         SFX.slam();
         game.shake = Math.max(game.shake, isBoss(e.k) ? 0.5 : 0.3);

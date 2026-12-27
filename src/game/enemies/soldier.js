@@ -10,7 +10,8 @@ import { difficulty } from '../../core/difficulty.js';
 import { rnd } from '../../core/math.js';
 import { ringGong } from '../alarm.js';
 import { game } from '../../core/state.js';
-import { hurl, hurt, isDodging, shoot } from '../combat.js';
+import { hurl, hurt, shoot } from '../combat.js';
+import { dodges, isDodging } from '../dodge.js';
 import { dustPuff, smoke } from '../particles.js';
 import { shout, speak } from '../speech.js';
 import { inRoom, wallBetween } from '../../world/grid.js';
@@ -189,7 +190,7 @@ function gunFight(e, dt, s, distance) {
 
     case 'mel':
       if (e.t <= 0) {
-        if (distance < melee.reach && Math.abs(player.y - e.y) < 20 && !isDodging()) hurt(melee.damage, undefined, e);
+        if (distance < melee.reach && Math.abs(player.y - e.y) < 20 && !dodges(e)) hurt(melee.damage, undefined, e);
         if (e.st === 'joy') return 'melee';
         e.st = 'rec';
         e.t = melee.recover;
@@ -272,7 +273,7 @@ function gunFight(e, dt, s, distance) {
 
 /* ---------- a Hajcsár korbácsa: messzire elér, a fedezékből is kicsap; guruló vagy guggoló alak fölött elsuhan ---------- */
 
-const ducksWhip = () => isDodging() || game.player.crouch;
+const ducksWhip = (e) => game.player.crouch || dodges(e);
 
 function whipFight(e, dt, s, distance) {
   const { movement, whip } = CHARACTERS.J,
@@ -290,7 +291,7 @@ function whipFight(e, dt, s, distance) {
         e.st = 'rec';
         e.t = whip.recover;
         game.shake = Math.max(game.shake, 0.08);
-        if (s && distance < whip.reach && Math.abs(player.y - e.y) < 20 && !ducksWhip())
+        if (s && distance < whip.reach && Math.abs(player.y - e.y) < 20 && !ducksWhip(e))
           hurt(whip.damage, undefined, e);
       }
       return 'lash';

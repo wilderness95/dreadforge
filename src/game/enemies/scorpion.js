@@ -7,7 +7,8 @@ import { hiss } from '../../audio/synth.js';
 import { CHARACTERS, isBoss } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
-import { hurl, hurt, isDodging } from '../combat.js';
+import { hurl, hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { dustPuff, spark } from '../particles.js';
 import { callForHelp, meet, pace } from './boss.js';
 import { canGo, inSight, sees, slide } from './senses.js';
@@ -45,7 +46,7 @@ export function updateScorpion(e, dt) {
     case 'sting':
       if (e.t <= 0) {
         const ahead = dx * e.dir;
-        if (ahead > -8 && ahead < sting.reach && Math.abs(player.y - e.y) < 24 && !isDodging())
+        if (ahead > -8 && ahead < sting.reach && Math.abs(player.y - e.y) < 24 && !dodges(e))
           hurt(sting.damage, 'A méreg gyorsabb volt nálad.', e);
         e.st = 'rec';
         e.t = sting.recover * pace(e);

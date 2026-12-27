@@ -161,7 +161,7 @@ function land(e) {
   for (const q of [...game.entities]) {
     if (!isUnder(q)) continue;
     const d = Math.sign(q.x - e.x) || 1;
-    if (isFoe(q.k) && q.st !== 'dead') hitEnemy(q, damage, d, 'bomb');
+    if (isFoe(q.k) && q.st !== 'dead') hitEnemy(q, damage, d, 'bomb', { feat: 'load' });
     else if (isInnocent(q)) hitInnocent(q, damage, d);
     else if (q.k === DRUM && !q.done) ignite(q, 0.1);
     else if (q.k === BOX && !q.done) breakBox(q, d);

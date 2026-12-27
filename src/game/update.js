@@ -13,6 +13,7 @@ import { noticeBridge, updateBeam, updateSwitch } from './beams.js';
 import { eatRation, isBreakable, updateBreakable } from './breakables.js';
 import { updateBombs, updateBullets } from './bullets.js';
 import { hitEnemy } from './combat.js';
+import { tickDodge, worldPace } from './dodge.js';
 import { updateDrone } from './drone.js';
 import { updateEnemy } from './enemies/index.js';
 import { GO, updateFreed } from './escape.js';
@@ -53,10 +54,12 @@ function isAbove(lift) {
 }
 
 export function updateGame(dt) {
-  game.time += dt;
+  tickDodge(dt);
+  const world = dt * worldPace(); // kitérés után a világ lelassul, Korom nem
+  game.time += world;
   game.stats.t += dt;
   tickRun(dt);
-  tickStreak(dt);
+  tickStreak(world);
   drawStreak();
   for (const k in taps) taps[k] -= dt;
   if (game.messageTime > 0 && (game.messageTime -= dt) <= 0) $('msg').hidden = true;
@@ -75,7 +78,7 @@ export function updateGame(dt) {
         const on = game.player.g && game.player.st !== 'climb' && liftAt(game.player.x, game.player.y) === e,
           above = isAbove(e);
         const speed = e.own ? ITEMS.levitator.speed : !on && !above ? LIFT.call : e.far ? LIFT.far : LIFT.ride,
-          m = clamp(ty - e.y, -speed * dt, speed * dt);
+          m = clamp(ty - e.y, -speed * world, speed * world);
         e.y += m;
         if (on) game.player.y = e.y;
         // a felfelé tartó felvonó utoléri az ugrót: a következő lépésben a tetejére érkezik
@@ -84,7 +87,7 @@ export function updateGame(dt) {
           game.player.vy = Math.max(game.player.vy, 20);
         }
         // a keskeny lebegtetőn középre húzza, hogy ne súrolja a falat
-        if (on && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * dt, 40 * dt);
+        if (on && e.own) game.player.x += clamp(e.x + 12 - game.player.x, -40 * world, 40 * world);
       } else if (e.mv && rideOn(e)) e.y = ty;
       else {
         e.y = ty;
@@ -107,23 +110,23 @@ export function updateGame(dt) {
       continue;
     }
     if ('DW6'.includes(e.k)) {
-      if (!e.closed) e.open = Math.min(1, e.open + dt * 1.6);
+      if (!e.closed) e.open = Math.min(1, e.open + world * 1.6);
       continue;
     }
-    if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, dt);
+    if (e.k === 'bridge' || e.k === 'barrier') updateBeam(e, world);
     if (!inRoom(e)) continue;
     if (e.k === 'S') e.near &&= Math.abs(e.x - game.player.x) < 26;
     if (e.k === 'Q') noticeGong(e);
     if (e.k === 'bridge') noticeBridge(e);
-    else if (e.k === 'switch') updateSwitch(e, dt);
-    else if (e.k === 'fall') noticeFall(e, dt);
+    else if (e.k === 'switch') updateSwitch(e, world);
+    else if (e.k === 'fall') noticeFall(e, world);
     if (isBreakable(e)) {
-      updateBreakable(e, dt);
+      updateBreakable(e, world);
       continue;
     }
-    if (isFoe(e.k)) updateEnemy(e, dt);
-    else if (e.k === 'N') updateSurvivor(e, dt);
-    else if (e.k === 'M') updateCaptive(e, dt);
+    if (isFoe(e.k)) updateEnemy(e, world);
+    else if (e.k === 'N') updateSurvivor(e, world);
+    else if (e.k === 'M') updateCaptive(e, world);
     else if (
       Math.abs(e.x - game.player.x) < 13 &&
       Math.abs(e.y - game.player.y) < 8 &&
@@ -141,18 +144,18 @@ export function updateGame(dt) {
       }
     }
   }
-  updateBullets(dt);
-  updateBombs(dt);
+  updateBullets(dt, world);
+  updateBombs(world);
   for (const q of game.particles) {
-    q.l -= dt;
-    q.vy += q.g * dt;
+    q.l -= world;
+    q.vy += q.g * world;
     if (q.k === 'd') {
-      q.vx *= 1 - 2.6 * dt;
-      q.vy *= 1 - 1.2 * dt;
+      q.vx *= 1 - 2.6 * world;
+      q.vy *= 1 - 1.2 * world;
     }
-    q.x += q.vx * dt;
-    q.y += q.vy * dt;
-    if (q.va) q.a += q.va * dt;
+    q.x += q.vx * world;
+    q.y += q.vy * world;
+    if (q.va) q.a += q.va * world;
     if (q.g > 0 && solidP(q.x, q.y)) {
       q.vx *= 0.4;
       q.vy *= -0.32;
@@ -161,7 +164,7 @@ export function updateGame(dt) {
     }
   }
   game.particles = game.particles.filter((q) => q.l > 0);
-  for (const f of game.flashes) f.l -= dt;
+  for (const f of game.flashes) f.l -= world;
   game.flashes = game.flashes.filter((f) => f.l > 0);
 }
 
@@ -169,7 +172,7 @@ export function updateGame(dt) {
 function revolted(e, hit) {
   if (hit?.k === 'W') say('A fal leomlott: megnyílt egy rövidebb út.', 3.5);
   else if (hit) {
-    hitEnemy(hit, Infinity, e.dir, 'bomb'); // ettől nem véd se pajzs, se fedezék
+    hitEnemy(hit, Infinity, e.dir, 'bomb', { feat: 'revolt' }); // ettől nem véd se pajzs, se fedezék
     say('Olvadt vas zúdult a hajcsárra.', 3.5);
   }
 }

@@ -96,7 +96,8 @@ export function buildWorld(level, report = console.error) {
   game.marks = [];
   game.popups = [];
   game.chain = null;
-  game.streak = { n: 0, t: 0, best: 0 };
+  game.streak = { n: 0, t: 0, best: 0, kinds: [] };
+  game.focus = game.counter = 0;
   game.film = null;
   game.bombs = [];
   game.drone = null;

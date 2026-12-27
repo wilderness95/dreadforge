@@ -31,7 +31,7 @@ export function flipSwitch(e) {
 function burn(gate) {
   for (const e of game.entities)
     if (isFoe(e.k) && e.st !== 'dead' && Math.abs(e.x - gate.x) < TILE * 0.7 && Math.abs(e.y - gate.y) < 20)
-      hitEnemy(e, Infinity, Math.sign(e.x - gate.x) || 1, 'bomb');
+      hitEnemy(e, Infinity, Math.sign(e.x - gate.x) || 1, 'bomb', { feat: 'beam' });
 }
 
 // képkockánként: a sugár kigyullad vagy kialszik

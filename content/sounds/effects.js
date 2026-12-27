@@ -230,6 +230,13 @@ export const SFX = {
     setTimeout(() => tone('sawtooth', 170, 92, 0.22, 0.09), 70);
   },
   // a lendület hangja: minden taggal egy lépéssel magasabban
+  // kitérés az utolsó pillanatban: mély szívás, fölötte egy hosszan csengő üveghang
+  focus() {
+    tone('sine', 210, 42, 0.7, 0.55);
+    hiss(0.5, 0.28, 520);
+    tone('sine', 1320, 1290, 1.1, 0.05);
+    tone('sine', 1980, 1950, 0.8, 0.03, 0.05);
+  },
   combo(n) {
     const f = 520 * 2 ** (Math.min(n, 12) / 12);
     tone('triangle', f, f, 0.09, 0.14);

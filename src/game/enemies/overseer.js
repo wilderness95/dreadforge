@@ -10,7 +10,8 @@ import { hiss } from '../../audio/synth.js';
 import { CHARACTERS } from '../../core/characters.js';
 import { rnd } from '../../core/math.js';
 import { game } from '../../core/state.js';
-import { hurl, hurt, isDodging } from '../combat.js';
+import { hurl, hurt } from '../combat.js';
+import { dodges } from '../dodge.js';
 import { film } from '../film.js';
 import { dustPuff, light, smoke, spark } from '../particles.js';
 import { shout } from '../speech.js';
@@ -132,7 +133,7 @@ export function updateDisc(b, dt) {
   }
   b.x += b.vx * dt;
   const p = game.player;
-  if (!isDodging() && !p.crouch && Math.abs(b.x - p.x) < 13 && b.y < p.y && b.y > p.y - 46)
+  if (!p.crouch && Math.abs(b.x - p.x) < 13 && b.y < p.y && b.y > p.y - 46 && !dodges(b.from))
     hurt(b.attack.damage, 'A Felvigyázó pajzsa kettészelt.', b.from);
   if ((b.hum = (b.hum ?? 0) - dt) <= 0) {
     b.hum = 0.11;
@@ -180,7 +181,7 @@ function updateRush(e, dt) {
     ahead = (player.x - e.x) * e.dir;
   e.sh = !e.bare;
   anim(e, 'charge', dt);
-  if (!e.done && Math.abs(ahead) < charge.reach && Math.abs(player.y - e.y) < 26 && !isDodging()) {
+  if (!e.done && Math.abs(ahead) < charge.reach && Math.abs(player.y - e.y) < 26 && !dodges(e)) {
     e.done = true;
     hurt(charge.damage, 'A Felvigyázó eltaposott.', e);
     if (e.st !== 'rush') return; // rögtön ki is neveti

@@ -22,7 +22,9 @@ export const game = {
   flashes: [],
   marks: [], // nyomok a falon (src/game/marks.js)
 
-  streak: { n: 0, t: 0, best: 0 }, // a lendület: hány tett egymás után, meddig él, a pályán a leghosszabb
+  streak: { n: 0, t: 0, best: 0, kinds: [] }, // a lendület: hány tett egymás után, meddig él, a leghosszabb, milyen fogások
+  focus: 0, // kitérés után ennyi másodpercig lassú a világ (src/game/dodge.js)
+  counter: 0, // ennyi ideig ér kétszeresét a következő találata
   popups: [], // felszálló feliratok (src/game/streak.js)
   chain: null, // a kampó kivetett lánca: foe, until (src/game/hook.js)
   endless: null, // Végtelen Akna: depth, perks, …; a történetben null (src/game/endless.js)

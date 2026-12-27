@@ -7,7 +7,8 @@ import { ROOM_W, TILE } from '../core/constants.js';
 import { rnd } from '../core/math.js';
 import { game } from '../core/state.js';
 import { shootBreakable } from './breakables.js';
-import { boom, hitEnemy, hitInnocent, hurt, isDodging, isInnocent } from './combat.js';
+import { boom, hitEnemy, hitInnocent, hurt, isInnocent } from './combat.js';
+import { dodges } from './dodge.js';
 import { updateDisc } from './enemies/overseer.js';
 import { isOut } from './enemies/senses.js';
 import { mark } from './marks.js';
@@ -16,8 +17,10 @@ import { inRoom, solidP } from '../world/grid.js';
 
 const { body, defense } = CHARACTERS.hero;
 
-export function updateBullets(dt) {
+// world: a lelassult világ ideje; Korom golyóját a lassítás nem fogja (dodge.js)
+export function updateBullets(own, world = own) {
   for (const b of game.bullets) {
+    const dt = b.who ? world : own;
     for (let i = 0; i < 3 && b.l > 0; i++) {
       const from = b.from ?? b.x;
       b.from = undefined;
@@ -49,8 +52,8 @@ function hitsPlayer(b) {
     b.y <= p.y - height ||
     b.y >= p.y ||
     (defense.cover && p.st === 'cover') ||
-    isDodging() ||
     p.st === 'dead' ||
+    dodges(b.who) ||
     p.inv > 0
   )
     return false;
@@ -67,7 +70,7 @@ function hitsAnyone(b) {
     if (Math.abs(b.x - e.x) >= hitHalfWidth || b.y >= foot || b.y <= foot - (e.cower ? 20 : e.job && !e.free ? 42 : hitHeight)) continue;
     const close = !b.who && b.close && Math.abs(e.x - b.start) < b.close.range ? b.close : undefined,
       damage = b.damage * (close?.damage ?? 1);
-    if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, close)) return true;
+    if (isFoe(e.k) && hitEnemy(e, damage, dir, b.who ? 'friendly' : undefined, { close })) return true;
     if (isInnocent(e) && inRoom(e)) {
       hitInnocent(e, b.damage, dir, b.who);
       return true;
@@ -104,7 +107,7 @@ function fly(b, dt) {
 }
 
 const touchesPlayer = (b) =>
-  !isDodging() && Math.abs(b.x - game.player.x) < 9 && b.y < game.player.y && b.y > game.player.y - body.hitHeight;
+  Math.abs(b.x - game.player.x) < 9 && b.y < game.player.y && b.y > game.player.y - body.hitHeight && !dodges(b.from);
 
 // A siklóbomba egyenesen halad, és bármihez ér, robban.
 function glide(b, dt) {

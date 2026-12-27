@@ -103,7 +103,8 @@ function clash(t) {
 // Fedezékben tompább a zene; a halkabb hangszerelésű részeket a loudness emeli meg.
 function dress(inCover, loudness = 1) {
   const now = sound.ctx.currentTime;
-  sound.muffle.frequency.setTargetAtTime(inCover ? 620 : 20000, now, inCover ? 0.12 : 0.05);
+  const isSlow = game.focus > 0.25; // kitérés után, amíg lassú a világ (game/dodge.js)
+  sound.muffle.frequency.setTargetAtTime(isSlow ? 480 : inCover ? 620 : 20000, now, isSlow ? 0.03 : inCover ? 0.12 : 0.05);
   sound.trim.gain.setTargetAtTime(loudness, now, 0.2);
 }
 

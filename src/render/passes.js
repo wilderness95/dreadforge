@@ -4,6 +4,7 @@ import { ROOM_H, ROOM_W } from '../core/constants.js';
 import { clamp, lerp } from '../core/math.js';
 import { FAINT } from '../core/health.js';
 import { game } from '../core/state.js';
+import { focusNow } from '../game/dodge.js';
 import { drawFigure } from './figure.js';
 import { bindTexture, canvas, gl, useProgram } from './gl.js';
 import { draws, figures, lights } from './scene/collector.js';
@@ -171,6 +172,12 @@ function postPass([shakeX, shakeY]) {
     0.12,
   );
   gl.uniform1f(u.uHurt, hurtFlash);
+  gl.uniform3f(
+    u.uFocus,
+    (p.x - game.cam.x) / ROOM_W,
+    1 - (p.y - 22 - game.cam.top) / ROOM_H,
+    game.mode === 'play' ? focusNow() : 0,
+  );
   const shot = zoomNow();
   gl.uniform3f(u.uZoom, shot.x, 1 - shot.y, 1 / shot.zoom);
   gl.uniform1f(u.uVig, view.vignette * (1 + 0.35 * shot.k));

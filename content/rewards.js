@@ -8,7 +8,7 @@ export const STRENGTH = [15, 35, 60, 90];
 export const STREAK = {
   window: 8,
   popup: 1.4,
-  every: 3,
+  every: 4,
   rewards: [
     { at: 3, kind: 'bomb' },
     { at: 5, kind: 'potion' },
